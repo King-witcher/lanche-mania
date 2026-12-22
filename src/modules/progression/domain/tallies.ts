@@ -32,6 +32,11 @@ export function totalOf(
     .reduce((sum, t) => sum + t.total, 0);
 }
 
+/** The different subjects an event type happened to at least once. */
+export function subjectsOf(tallies: readonly EventTally[], eventType: ProgressEvent["type"]): string[] {
+  return [...new Set(tallies.filter((t) => t.eventType === eventType && t.total > 0).map((t) => t.subject))];
+}
+
 function subjectOf(event: ProgressEvent): string {
   switch (event.type) {
     case "recipe_cooked":

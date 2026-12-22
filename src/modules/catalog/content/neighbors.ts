@@ -9,8 +9,8 @@ export const NEIGHBOR_WINDOW_MS = DAY;
 
 /**
  * Appetite: servings a player may eat at neighbors' cafés per window, across
- * all neighbors. Each serving gives the visitor XP_PER_NEIGHBOR_SERVING and the
- * host the usual XP_PER_CUSTOMER_SERVED, so the cap bounds both sides.
+ * all neighbors. Each serving gives both sides XP_PER_NEIGHBOR_SERVING, so the
+ * cap bounds both.
  */
 export function neighborAppetite(level: number): number {
   return 5 + level;
@@ -25,7 +25,7 @@ export function neighborOrderLimit(servingsOnCounter: number): number {
   return Math.floor(servingsOnCounter / 2);
 }
 
-/** XP the visitor earns per serving eaten at a neighbor's café. */
+/** XP the visitor and the host each earn per serving eaten at a neighbor's café, whatever the dish. */
 export const XP_PER_NEIGHBOR_SERVING = 1;
 
 /** Helps (clean a spoiled stove, do a prep step) per neighbor per window. */

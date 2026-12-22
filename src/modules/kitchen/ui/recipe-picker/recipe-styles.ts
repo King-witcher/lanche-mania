@@ -1,0 +1,16 @@
+import type { RecipeStyle } from "@/modules/catalog";
+import type { StyleFilter } from "./recipe-menu";
+
+/** Name of the style on a card's badge; its color is in game-ui.css, by the same key. */
+export const STYLE_BADGE: Record<RecipeStyle, string> = {
+  quick: "Rápido",
+  special: "Especial",
+  batch: "Para render",
+};
+
+export const STYLE_FILTERS: readonly { key: StyleFilter; label: string; hint: string }[] = [
+  { key: "all", label: "Todos", hint: "Escolha o que vai para o fogão." },
+  { key: "quick", label: "Rápidos", hint: "Ficam prontos logo: mantêm o balcão cheio enquanto você joga." },
+  { key: "special", label: "Especiais", hint: "Pagam mais por porção, mas acabam logo." },
+  { key: "batch", label: "Para render", hint: "Muitas porções e XP: seguram a casa enquanto você está fora." },
+];

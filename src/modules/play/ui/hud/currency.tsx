@@ -3,12 +3,12 @@ import { formatCoins } from "@/modules/economy/client";
 import { cx } from "../theme";
 
 export function CurrencyIcon({ currency, className = "size-5" }: { currency: Currency; className?: string }) {
-  return <span aria-hidden className={cx("gm-icon", currency === "coins" ? "gm-icon-coin" : "gm-icon-bean", className)} />;
+  return <span aria-hidden className={cx("gm-icon", currency === "coins" ? "gm-icon-coin" : "gm-icon-diamond", className)} />;
 }
 
 export function currencyName(currency: Currency, amount: number): string {
   if (currency === "coins") return amount === 1 ? "moeda" : "moedas";
-  return amount === 1 ? "Grão de Ouro" : "Grãos de Ouro";
+  return amount === 1 ? "Diamante" : "Diamantes";
 }
 
 export function PriceTag({ currency, amount, short = false }: { currency: Currency; amount: number; short?: boolean }) {

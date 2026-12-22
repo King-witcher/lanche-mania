@@ -29,8 +29,8 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
   const { wallet, progress, dining } = snapshot;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-2 sm:p-3">
-      <div className={cx(ui.panel, "gm-frame-thin pointer-events-auto flex items-center gap-x-3 px-1")}>
+    <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
+      <div data-hud className={cx(ui.panel, "gm-frame-thin pointer-events-auto flex items-center gap-x-3 px-1")}>
         <div className="hidden sm:block">
           <h1>
             <Image src="/ui/logo.png" alt={GAME_TITLE} width={104} height={64} unoptimized preload className="h-16 w-auto" />
@@ -52,7 +52,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
         </InfoPopover>
       </div>
 
-      <div className="pointer-events-auto order-1 flex flex-wrap items-center gap-1 sm:order-none sm:gap-2">
+      <div data-hud className="pointer-events-auto order-1 flex flex-wrap items-center gap-1 sm:order-none sm:gap-2">
         <InfoPopover
           label={`Moedas: ${formatCoins(wallet.coins)}. Como funcionam`}
           triggerClassName={chipButton}
@@ -66,7 +66,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
           <CurrencyExplainer currency="coins" premiumPerLevel={premiumPerLevel} />
         </InfoPopover>
         <InfoPopover
-          label={`Grãos de Ouro: ${formatCoins(wallet.premium)}. Como funcionam`}
+          label={`Diamantes: ${formatCoins(wallet.premium)}. Como funcionam`}
           triggerClassName={chipButton}
           trigger={
             <>
@@ -101,7 +101,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
         {pending && <span className={cx(ui.chip, "animate-pulse")}>Salvando...</span>}
       </div>
 
-      <div className="pointer-events-auto ml-auto flex items-center gap-2">
+      <div data-hud className="pointer-events-auto ml-auto flex items-center gap-2">
         <MusicToggle enabled={music.enabled} onToggle={music.toggle} />
         <LogoutButton className="gm-chip gm-icon-btn h-11 px-3 text-base" />
       </div>

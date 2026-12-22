@@ -6,6 +6,7 @@ import { createPlayContext, type PlayWork } from "./context";
 import { ensurePlayerInitialized } from "./ensure-player-initialized";
 import { messageFor, PlayError } from "./messages";
 import { announceNeighborActions } from "./neighbors/neighbor-notices";
+import { recordProgress } from "./record-progress";
 import type { ActionResult, GameSnapshot } from "./snapshot";
 import { syncWorld } from "./sync-world";
 
@@ -26,6 +27,8 @@ export async function playInTransaction(
   await ensurePlayerInitialized(ctx);
   await ctx.cafe.lockCafe(ctx.playerId);
   const lastSync = await syncWorld(ctx);
+  // A mission may have opened, or changed in the catalog, since the last event.
+  await recordProgress(ctx);
   await work(ctx);
   // Marks them seen: committed with the action, rolled back with it.
   await announceNeighborActions(ctx);

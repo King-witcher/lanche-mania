@@ -1,5 +1,6 @@
 "use client";
 
+import type { RecipeKey } from "@/modules/catalog";
 import { hasCounterFor, RecipePicker, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
@@ -11,9 +12,12 @@ type StoveModalProps = {
   view: "recipes" | "details";
   nowMs: number;
   pending: boolean;
+  /** Dish the current mission asks for. */
+  wantedRecipeKey?: RecipeKey;
   kitchen: KitchenActions;
   onShowRecipes: () => void;
   onDiscard: () => void;
+  onEdit: () => void;
   onClose: () => void;
 };
 
@@ -24,9 +28,11 @@ export function StoveModal({
   view,
   nowMs,
   pending,
+  wantedRecipeKey,
   kitchen,
   onShowRecipes,
   onDiscard,
+  onEdit,
   onClose,
 }: StoveModalProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
@@ -39,7 +45,10 @@ export function StoveModal({
         <RecipePicker
           playerLevel={snapshot.progress.level}
           coins={snapshot.wallet.coins}
+          wantedRecipeKey={wantedRecipeKey}
+          servedRecipeKeys={snapshot.progress.servedRecipeKeys}
           onChoose={(recipeKey) => void kitchen.choose(stoveId, recipeKey).then(closeOnSuccess)}
+          onEditStove={onEdit}
           onClose={onClose}
         />
       ) : (
@@ -55,6 +64,7 @@ export function StoveModal({
           onServe={() => void kitchen.serve(stove).then(closeOnSuccess)}
           onClean={() => void kitchen.clean(stoveId).then(closeOnSuccess)}
           onDiscard={onDiscard}
+          onEdit={onEdit}
           onClose={onClose}
         />
       )}

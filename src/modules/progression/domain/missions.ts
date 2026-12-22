@@ -1,5 +1,5 @@
 import { MISSIONS, type FurnitureKind, type Mission, type MissionGoal, type RecipeKey } from "@/modules/catalog";
-import { totalOf, type EventTally } from "./tallies";
+import { subjectsOf, totalOf, type EventTally } from "./tallies";
 
 /** Something the player did, reported by other modules (via `play`). */
 export type ProgressEvent =
@@ -28,6 +28,8 @@ function goalProgress(goal: MissionGoal, tallies: readonly EventTally[], facts: 
   switch (goal.type) {
     case "cook_recipe":
       return totalOf(tallies, "recipe_cooked", goal.recipeKey);
+    case "cook_variety":
+      return subjectsOf(tallies, "recipe_cooked").length;
     case "serve_customers":
       return totalOf(tallies, "customers_served");
     case "buy_furniture":
@@ -61,12 +63,10 @@ export function isComplete(mission: Mission, progress: number): boolean {
   return progress >= missionTarget(mission.goal);
 }
 
-/** Missions active for a brand-new player: those without `requires`. */
-export function initialMissions(): Mission[] {
-  return MISSIONS.filter((m) => !m.requires);
-}
-
-/** Missions that become active once `claimedKey` is claimed. */
-export function missionsUnlockedBy(claimedKey: string): Mission[] {
-  return MISSIONS.filter((m) => m.requires === claimedKey);
+/**
+ * The guided path has one mission at a time: the first of the catalog not
+ * claimed yet. Null when all of them were.
+ */
+export function nextMission(claimedKeys: ReadonlySet<string>): Mission | null {
+  return MISSIONS.find((mission) => !claimedKeys.has(mission.key)) ?? null;
 }

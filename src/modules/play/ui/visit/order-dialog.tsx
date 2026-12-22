@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { findRecipe, XP_PER_CUSTOMER_SERVED, XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
+import { findRecipe, XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
 import { servingsText } from "../../application/servings-text";
 import type { NeighborAllowanceView } from "../../application/visit-snapshot";
@@ -81,7 +81,7 @@ export function OrderDialog({ counter, hostName, allowance, coins, nowMs, pendin
             </div>
             <p className="mt-4 text-sm">
               Custo: <PriceTag currency="coins" amount={chosen * counter.pricePerServing} /> · +
-              {chosen * XP_PER_NEIGHBOR_SERVING} XP para você e +{chosen * XP_PER_CUSTOMER_SERVED} XP para {hostName}
+              {chosen * XP_PER_NEIGHBOR_SERVING} XP para você e +{chosen * XP_PER_NEIGHBOR_SERVING} XP para {hostName}
             </p>
           </>
         )}

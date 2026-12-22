@@ -26,7 +26,7 @@ export type PlayContext = {
   social: SocialApi;
   /** Only to look players up (neighbors); auth stays at the edge. */
   identity: IdentityApi;
-  /** pt-BR celebration texts (level-ups, missions) shown by the game screen. */
+  /** pt-BR celebration texts (missions, what neighbors did) shown by the game screen. */
   notices: string[];
 };
 

@@ -8,7 +8,7 @@ import type { LayoutActions } from "../interaction/use-layout-actions";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
 import type { SceneHandle } from "../scene/types";
 import { EditBar } from "./edit-bar";
-import { FollowItem } from "./follow-item";
+import { FollowItem } from "../scene/follow-item";
 import { ItemActions } from "./item-actions";
 import { PlacementBar } from "./placement-bar";
 

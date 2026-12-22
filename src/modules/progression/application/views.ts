@@ -1,3 +1,5 @@
+import type { RecipeKey } from "@/modules/catalog";
+
 export type MissionView = {
   key: string;
   progress: number;
@@ -15,4 +17,6 @@ export type ProgressView = {
   xpForNextLevel: number | null;
   /** Active missions and completed-but-unclaimed ones, in catalog order. */
   missions: MissionView[];
+  /** Recipes served at least once. */
+  servedRecipeKeys: RecipeKey[];
 };

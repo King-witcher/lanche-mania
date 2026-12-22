@@ -21,7 +21,8 @@ números em `src/modules/catalog/content/` e `src/modules/dining/domain/rules.ts
 4. [ ] Leia a tabela procurando:
    - receita que **estraga** no padrão de check-in (fresh curto demais);
    - `moedas/h` negativa (custo > o que o salão consegue vender);
-   - receita dominante (melhor em moedas/h **e** em xp/h no mesmo nível);
+   - receita dominante: compare em vários ritmos (15 min, 1 h, 4 h, 10 h),
+     por moedas e por XP; cada nível deve ter pelo menos 3 vencedoras;
    - gargalo: `fogão` (falta prato) vs `salão` (faltam lugares/garçons);
    - degrau de progressão (nível que demora muito mais que o anterior).
 5. [ ] Proponha mudanças **pequenas e explicadas** (tabela antes → depois) e
@@ -36,7 +37,7 @@ Ajuste `pattern` e os caminhos absolutos para o repo.
 
 ```ts
 // <scratchpad>/balance.ts — rodar da raiz do repo: npx tsx <scratchpad>/balance.ts
-import { RECIPES, XP_PER_CUSTOMER_SERVED, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/catalog/index.ts";
+import { RECIPES, xpPerServing, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/catalog/index.ts";
 import { customersPerHour } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/dining/domain/rules.ts";
 
 const H = 3_600_000;
@@ -55,7 +56,7 @@ function perHour(r: Recipe) {
     "clientes/h": +customersH.toFixed(1), gargalo: servingsH < customersH ? "fogão" : "salão",
     "moedas/h": Math.round(Math.min(servingsH, customersH) * r.pricePerServing - dishesH * r.cost),
     // XP comes from customers who eat (GDD §7), so the hall caps it too.
-    "xp/h": +(Math.min(servingsH, customersH) * XP_PER_CUSTOMER_SERVED).toFixed(1),
+    "xp/h": +(Math.min(servingsH, customersH) * xpPerServing(r)).toFixed(1),
   };
 }
 

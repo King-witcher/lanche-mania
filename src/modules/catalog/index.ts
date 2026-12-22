@@ -23,7 +23,7 @@ export {
   levelRewardFor,
   maxWaitersForLevel,
   waiterHirePrice,
-  XP_PER_CUSTOMER_SERVED,
+  xpPerServing,
   xpToReachLevel,
 } from "./content/progression";
 export { STARTING_STATE } from "./content/starting-state";

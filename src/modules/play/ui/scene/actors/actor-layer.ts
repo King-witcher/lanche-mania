@@ -2,7 +2,6 @@ import type { Container } from "pixi.js";
 import type { Character } from "@/modules/catalog";
 import { dishView } from "../dish-art";
 import type { HallGuest } from "../../state/hall-guests";
-import { MAX_MISSED_PER_SYNC } from "../../state/sync-summary";
 import { cellKey, depthOf, isInsideGrid, tileCenter, type Cell, type Point } from "../iso";
 import { artOf, waiterCharacter } from "../actor-art";
 import { Chat, type ChatPerson } from "../chat/chat";
@@ -14,6 +13,7 @@ import { Bike } from "./bike";
 import { startBikeArrival, startBikeDeparture } from "./bike-trip";
 import { Cast } from "./cast";
 import type { HallLayout, Seat } from "./hall-layout";
+import { MissedQueue } from "./missed-queue";
 import { findPath } from "./pathfinding";
 import type { Street } from "../backdrop/backdrop";
 import { TaxiStand } from "./taxi-stand";
@@ -94,8 +94,7 @@ export class ActorLayer {
   private pendingGuests: HallGuest[] = [];
   /** Guests of the last update: each walks in only the first time it is seen. */
   private knownGuests: ReadonlySet<string> = new Set();
-  private pendingMissed = 0;
-  private missedTotal = 0;
+  private readonly missed: MissedQueue;
   private untilSpawnMs = 1_000;
   private lastDishKeys: string[] = [];
   private hidden = false;
@@ -110,7 +109,9 @@ export class ActorLayer {
     private readonly door: Door,
     private readonly speech: SpeechLayer,
     private readonly events: HallEvents,
+    missedShown: number,
   ) {
+    this.missed = new MissedQueue(missedShown);
     this.chat = new Chat(speech.say);
     this.stand = new TaxiStand(() => street.hail("leave"));
   }
@@ -161,10 +162,9 @@ export class ActorLayer {
     if (this.hidden) this.settleEveryone();
   }
 
-  /** `total` keeps counting since the screen opened: only its growth walks in. */
+  /** Running total since the screen opened. Call after `setMood`: it knows whether there is food by now. */
   queueMissed(total: number): void {
-    this.pendingMissed = Math.min(MAX_MISSED_PER_SYNC, this.pendingMissed + Math.max(0, total - this.missedTotal));
-    this.missedTotal = total;
+    this.missed.update(total, this.mood !== null && hasFood(this.mood));
   }
 
   tick(deltaMs: number): void {
@@ -207,8 +207,7 @@ export class ActorLayer {
     if (seat) {
       this.spawnCustomer(mood, seat, this.pendingGuests.shift()!);
       this.untilSpawnMs = SPAWN_GAP_MS * (0.7 + Math.random() * 0.6);
-    } else if (this.pendingMissed > 0) {
-      this.pendingMissed -= 1;
+    } else if (this.missed.take()) {
       this.spawnCustomer(mood, null, null);
       this.untilSpawnMs = SPAWN_GAP_MS;
     }
@@ -305,6 +304,8 @@ export class ActorLayer {
         this.setState(customer, "knocking");
         return;
       case "knocking":
+        // Came to find no food, but the player refilled a counter meanwhile: no complaint to make.
+        if (mood && !customer.seat && hasFood(mood)) return this.goAway(customer, mood);
         if (mood && this.door.pass(customer)) this.comeIn(customer, mood);
         return;
       case "entering":
@@ -505,6 +506,8 @@ const isSettledIn = ({ state, walker }: Customer) => ["waiting", "eating", "happ
 
 /** True in the single tick in which their state gets this old. */
 const hasJustPassed = ({ timerMs }: Customer, ageMs: number, deltaMs: number) => timerMs >= ageMs && timerMs - deltaMs < ageMs;
+
+const hasFood = ({ dishKeys }: HallMood) => dishKeys.length > 0;
 
 /** On the street side of the wall with the door. */
 const isOutside = ({ walker }: Customer) => walker.pos.x < 0;

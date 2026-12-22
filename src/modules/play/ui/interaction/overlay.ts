@@ -1,10 +1,13 @@
+import type { FurnitureKind, SurfaceKind } from "@/modules/catalog";
 import type { ScreenPoint } from "../scene/types";
 
-export type PanelKind = "shop" | "staff" | "missions" | "neighbors";
+export type PanelKind = "menu" | "shop" | "staff" | "missions" | "neighbors";
+
+export type ShopSection = FurnitureKind | SurfaceKind | "expansion";
 
 /** At most one dialog/panel/tooltip is open at a time. */
 export type Overlay =
-  | { kind: "panel"; panel: PanelKind }
+  | { kind: "panel"; panel: PanelKind; shopSection?: ShopSection }
   | { kind: "recipes"; stoveId: string }
   | { kind: "stove"; stoveId: string }
   | { kind: "item-tip"; itemId: string; screen: ScreenPoint }

@@ -1,0 +1,26 @@
+import { MAX_LEVEL } from "@/modules/catalog";
+import { describe, expect, it } from "vitest";
+import { levelUnlockNames, unlocksBetween } from "./level-unlocks";
+
+const LEVELS = Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 2);
+
+describe("unlocks by level", () => {
+  it("brings at least one new dish at every level, and never more than two", () => {
+    for (const level of LEVELS) {
+      const { recipes } = unlocksBetween(level - 1, level);
+      expect(recipes.length, `level ${level}`).toBeGreaterThanOrEqual(1);
+      expect(recipes.length, `level ${level}`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("never drops more than four novelties at once", () => {
+    for (const level of LEVELS) expect(levelUnlockNames(level).length, `level ${level}`).toBeLessThanOrEqual(4);
+  });
+
+  it("adds up several levels gained at once, newest first", () => {
+    const { recipes, waiterSlots } = unlocksBetween(2, 6);
+    expect(recipes.map((r) => r.unlockLevel)).toEqual([6, 6, 5, 5, 4, 4, 3, 3]);
+    expect(waiterSlots).toBe(2);
+    expect(unlocksBetween(6, 6).recipes).toEqual([]);
+  });
+});

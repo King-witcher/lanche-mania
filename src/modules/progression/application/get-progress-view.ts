@@ -1,6 +1,7 @@
 import { MISSIONS } from "@/modules/catalog";
 import { xpThresholds } from "../domain/levels";
 import { missionTarget } from "../domain/missions";
+import { subjectsOf } from "../domain/tallies";
 import type { MissionRecord, ProgressionDeps } from "./ports";
 import { requireProgress } from "./require-progress";
 import type { MissionView, ProgressView } from "./views";
@@ -21,6 +22,7 @@ export async function getProgressView(
     missions: MISSIONS.filter((m) => open.has(m.key)).map((m) =>
       toMissionView(m.key, missionTarget(m.goal), open.get(m.key)!),
     ),
+    servedRecipeKeys: subjectsOf(await progress.listTallies(playerId), "recipe_cooked"),
   };
 }
 

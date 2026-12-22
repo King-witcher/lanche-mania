@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { levelRewardFor } from "@/modules/catalog";
+import { unlocksBetween } from "../../application/level-unlocks";
+import { PriceTag } from "../hud/currency";
+import type { Overlay } from "../interaction/overlay";
+import { PanelShell } from "../panels/panel-shell";
+import { cx, ui } from "../theme";
+import { UnlockRow } from "./unlock-row";
+import { expansionTile, itemTile, recipeTile } from "./unlock-tiles";
+import type { LevelUp } from "./use-level-up";
+
+/** It opens by itself, so a click aimed at the scene must not close it unseen. */
+const IGNORE_CLICKS_MS = 500;
+
+type LevelUpDialogProps = {
+  levelUp: LevelUp;
+  onClose: () => void;
+  /** Opens the menu or the shop from it. Without it (at a neighbor's café) there are no shortcuts. */
+  onShow?: (overlay: Overlay) => void;
+};
+
+/** Congratulations: the new level, what it pays and what it unlocks. Several levels at once share one dialog. */
+export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelUpDialogProps) {
+  const [ready, setReady] = useState(false);
+  const continueButton = useRef<HTMLButtonElement>(null);
+  const { recipes, items, expansions, waiterSlots } = unlocksBetween(from, to);
+  const reward = rewardBetween(from, to);
+  const shopSection = items[0]?.kind ?? "expansion";
+
+  useEffect(() => {
+    // Not autoFocus: on a short screen it would scroll the badge away.
+    continueButton.current?.focus({ preventScroll: true });
+    const timer = setTimeout(() => setReady(true), IGNORE_CLICKS_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const close = () => ready && onClose();
+  const show = (overlay: Overlay) => {
+    if (!ready || !onShow) return;
+    onClose();
+    onShow(overlay);
+  };
+
+  useEffect(() => {
+    if (!ready) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ready, onClose]);
+
+  return (
+    <PanelShell title="Parabéns!" onClose={close}>
+      <div className="flex flex-col items-center text-center">
+        <div className="gm-level-rays grid size-28 place-items-center">
+          <span className="gm-icon gm-icon-level gm-level-badge gm-title grid size-24 place-items-center text-5xl leading-none">{to}</span>
+        </div>
+        <p className="gm-title text-2xl leading-tight">Você chegou ao nível {to}!</p>
+        <p className="mt-1 flex items-center gap-3 text-lg">
+          <span className="text-base">Você ganhou</span>
+          <PriceTag currency="coins" amount={reward.coins} />
+          <PriceTag currency="premium" amount={reward.premium} />
+        </p>
+      </div>
+
+      <UnlockRow
+        title="Novo no cardápio"
+        tiles={recipes.map(recipeTile)}
+        linkLabel="Ver cardápio"
+        onLink={onShow && (() => show({ kind: "panel", panel: "menu" }))}
+      />
+      <UnlockRow
+        title="Novo na loja"
+        tiles={[...items.map(itemTile), ...expansions.map(expansionTile)]}
+        linkLabel="Ver loja"
+        onLink={onShow && (() => show({ kind: "panel", panel: "shop", shopSection }))}
+      />
+      {waiterSlots > 0 && (
+        <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">
+          <span aria-hidden className="gm-icon gm-icon-staff size-7" />
+          {waiterSlots === 1 ? "Você já pode ter mais um garçom." : `Você já pode ter mais ${waiterSlots} garçons.`}
+        </p>
+      )}
+
+      <div className="sticky bottom-0 bg-[#fdf3e0] pt-4 pb-1">
+        <button ref={continueButton} type="button" onClick={close} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>
+          Continuar
+        </button>
+      </div>
+    </PanelShell>
+  );
+}
+
+function rewardBetween(from: number, to: number) {
+  const total = { coins: 0, premium: 0 };
+  for (let level = from + 1; level <= to; level++) {
+    const { coins, premium } = levelRewardFor(level);
+    total.coins += coins;
+    total.premium += premium;
+  }
+  return total;
+}

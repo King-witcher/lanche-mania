@@ -14,9 +14,18 @@ export type Price = { currency: Currency; amount: number };
 
 export type RecipeKey = string;
 
+/**
+ * What a dish is good at. Every level mixes them, so no recipe is the best
+ * at everything: "quick" keeps the counter full while playing, "special"
+ * pays the most per serving but runs out soon, "batch" makes many servings
+ * (so more XP) and holds while the player is away.
+ */
+export type RecipeStyle = "quick" | "special" | "batch";
+
 export type Recipe = {
   key: RecipeKey;
   name: string;
+  style: RecipeStyle;
   unlockLevel: number;
   /** Paid in coins when the player chooses the recipe at a stove. */
   cost: number;
@@ -112,6 +121,8 @@ export type Expansion = {
 
 export type MissionGoal =
   | { type: "cook_recipe"; recipeKey?: RecipeKey; count: number }
+  /** Different recipes served at least once. */
+  | { type: "cook_variety"; count: number }
   | { type: "serve_customers"; count: number }
   | { type: "buy_furniture"; kind?: FurnitureKind; count: number }
   | { type: "place_decor"; count: number }
@@ -123,10 +134,10 @@ export type Mission = {
   key: string;
   title: string;
   description: string;
+  /** The lesson behind the mission: why it helps, in one or two short sentences. */
+  tip: string;
   goal: MissionGoal;
   reward: { coins: number; premium: number; xp: number };
-  /** Mission that must be claimed before this one becomes active. */
-  requires?: string;
 };
 
 // ------------------------------------------------------------- characters

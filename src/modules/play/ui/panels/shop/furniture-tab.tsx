@@ -1,15 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import { FURNITURE, type Furniture, type FurnitureKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
-import { toCssColor } from "../../scene/colors";
 import { canAfford } from "./afford";
+import { FurnitureArt } from "./item-art";
 import { ShopCard, ShopGrid } from "./shop-card";
 
-type FurnitureTabProps = { snapshot: GameSnapshot; kind: FurnitureKind; onBuy: (furnitureKey: string) => void };
+type FurnitureTabProps = {
+  snapshot: GameSnapshot;
+  kind: FurnitureKind;
+  /** The current mission asks for this kind of furniture. */
+  wanted: boolean;
+  onBuy: (furnitureKey: string) => void;
+};
 
-export function FurnitureTab({ snapshot, kind, onBuy }: FurnitureTabProps) {
+export function FurnitureTab({ snapshot, kind, wanted, onBuy }: FurnitureTabProps) {
   return (
     <ShopGrid>
       {FURNITURE.filter((f) => f.kind === kind).map((furniture) => (
@@ -23,17 +28,12 @@ export function FurnitureTab({ snapshot, kind, onBuy }: FurnitureTabProps) {
           playerLevel={snapshot.progress.level}
           affordable={canAfford(snapshot.wallet, furniture.price)}
           actionLabel="Comprar"
+          wanted={wanted}
           onAction={() => onBuy(furniture.key)}
         />
       ))}
     </ShopGrid>
   );
-}
-
-function FurnitureArt({ furniture }: { furniture: Furniture }) {
-  const sprite = furniture.visual.sprite?.front;
-  if (sprite) return <Image src={sprite} alt="" width={96} height={96} unoptimized className="size-24 object-contain" />;
-  return <span className="size-20 rounded-xl border-2 border-[#3b2414]" style={{ backgroundColor: toCssColor(furniture.visual.color) }} />;
 }
 
 /** The size only matters when it is not the usual single tile. */

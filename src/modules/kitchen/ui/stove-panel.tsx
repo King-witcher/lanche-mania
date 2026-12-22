@@ -17,7 +17,7 @@ export type StovePanelProps = {
   stove: StoveView;
   /** Current time in ms epoch, already corrected by the server clock offset. */
   nowMs: number;
-  /** Player's Grãos de Ouro balance, to enable or disable rushing. */
+  /** Player's Diamantes balance, to enable or disable rushing. */
   premium: number;
   /** True while an action is in flight, to avoid double clicks. */
   pending?: boolean;
@@ -30,6 +30,8 @@ export type StovePanelProps = {
   onClean: () => void;
   /** Asks to throw the dish away; the screen confirms first. */
   onDiscard: () => void;
+  /** Goes to the layout editor with this stove selected. */
+  onEdit: () => void;
   onClose: () => void;
 };
 
@@ -60,6 +62,9 @@ export function StovePanel(props: StovePanelProps) {
       </div>
       <div className="px-2 pb-2 text-center">
         <StoveBody {...props} status={status} />
+        <div className="mt-2">
+          <ActionButton label="Mover, girar ou vender" onClick={props.onEdit} tone="muted" />
+        </div>
       </div>
     </section>
   );
@@ -95,7 +100,7 @@ function StoveBody({ status, stove, nowMs, premium, pending, hasCounter, ...on }
             Pronto em {formatDuration(msUntilReady(stove, nowMs) ?? 0)}
           </p>
           <ActionButton
-            label={`Apressar (${cost} ${cost === 1 ? "Grão" : "Grãos"} de Ouro)`}
+            label={`Apressar (${cost} ${cost === 1 ? "Diamante" : "Diamantes"})`}
             onClick={on.onRush}
             pending={pending}
             disabled={premium < cost}

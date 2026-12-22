@@ -53,7 +53,7 @@ export async function orderAtNeighbor(
     ref: recipeKey,
     now,
   });
-  // The host's level-up notices are lost (nobody is watching); the host sees the order notice instead.
+  // The host is not watching: their screen celebrates a level gained here the next time it opens.
   await grantXpWithRewards(host, plan.hostXp);
   await grantXpWithRewards(visitor, plan.visitorXp);
 

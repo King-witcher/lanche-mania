@@ -34,7 +34,7 @@ catálogo, textos de UI, docs).
    itens copiados de um jogo específico, ou assets externos sem origem clara.
    O nome exibido é `GAME_TITLE` (`src/shared/config/game.ts`).
 6. **Texto ao jogador**: pt-BR, claro, consistente com os termos do GDD
-   (Moedas, Grãos de Ouro, balcão, fogão, lanchonete).
+   (Moedas, Diamantes, balcão, fogão, lanchonete).
 7. **Coerência do catálogo**: desbloqueios em ordem, missões apontando para
    chaves existentes, recompensas proporcionais.
 

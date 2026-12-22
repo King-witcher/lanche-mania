@@ -2,6 +2,141 @@
 
 Formato: data — decisão — motivo. Mais recente no topo.
 
+## 2026-12-22 — Pratos mais avançados dão mais XP
+
+**Problema** (levantado pelo usuário): com 1 XP por porção, a progressão arrasta
+no fim. O salão para de crescer perto do nível 15 (6 garçons × 40 = 240
+clientes/h), mas o XP por nível segue subindo: com o salão sempre no máximo, do
+15 ao 16 são ~14 h e do 29 ao 30, ~67 h.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| XP por porção | 1 → 1, 2 ou 3, para pratos dos níveis 1–10, 11–20 e 21–30 (`xpPerServing`). Substitui "XP diferente por receita" descartado em 2026-12-22 (progressão roteirizada) | O número de porções só separa moedas de XP enquanto falta comida; com o salão no teto, só o prato pode render mais |
+| Especiais com 2 XP | Descartado | Já pagam mais por porção: enfraquece a escolha entre moedas e XP |
+| Pratos focados em XP (2 XP, preço 40% menor) | Descartado por ora | No fim sobram moedas, então o preço menor não pesa: para quem prioriza XP, o cuscuz paulista vira ~60% das porções |
+| Vizinhos | Segue 1 XP por porção para cada lado, seja qual for o prato | O apetite limita porções; o XP da visita não deve depender do cardápio do dono |
+
+**Efeito** (robô quase perfeito, 8 h de sono, sem XP de missões nem limite de
+balcões; serve para comparar, não para prever):
+
+| Ritmo | nível 10 | nível 20 | nível 30 |
+|---|---|---|---|
+| A cada 1 h | 1,2 d (igual) | 7,5 → 5,0 d | 27 → 12 d |
+| A cada 4 h | 3,0 d (igual) | 14 → 9,3 d | 38 → 18 d |
+
+## 2026-12-22 — Grãos de Ouro viram Diamantes
+
+**Problema** (relatado pelo usuário): comprou a Jukebox (8 Grãos de Ouro) sem
+perceber que não era em moedas. Os dois ícones eram redondos e dourados, e o
+nome da moeda especial também falava em ouro.
+
+**Decisão:** a moeda comum é toda dourada, com a xícara só em relevo, e a
+especial é um **diamante azul**, chamado "Diamante". As duas se distinguem por
+forma, cor e nome. No código e no banco continua `premium`; saldos, preços e
+regras não mudam. Entradas antigas deste registro mantêm o nome da época.
+
+**Alternativas descartadas:** só trocar o desenho e manter "Grãos de Ouro" (o
+nome não combinaria com o símbolo); moeda lisa, sem xícara (perde a identidade).
+
+## 2026-12-22 — Desbloqueios espalhados até o nível 30 e parabéns ao subir
+
+**Problema** (relatado pelo usuário): no nível 10 quase tudo já estava liberado
+(26 das 32 receitas), com 4 a 7 novidades por nível do 2 ao 9 e níveis vazios
+depois. Subir de nível só mostrava dois avisos de texto.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Ritmo | 2 receitas por nível do 2 ao 10, 1 por nível do 11 ao 30; no máximo 4 novidades por nível, contando a loja | Não sobrecarregar quem sobe rápido e ter sempre algo novo até o fim |
+| Receitas | 32 → 41: bolinho de bacalhau, baião de dois, churros, cuscuz paulista, banana split, camarão na moranga, petit gâteau, costela assada e salmão ao maracujá (níveis 18 a 29). Bolo de festa: nível 20 → 30 | Os níveis altos não tinham novidade |
+| Números | Bolo de fubá: 90 × 4 em 3 h → 100 × 6 em 5 h. Bobó: 64 × 15 → 72 × 18. Bolo de festa: 120 × 21 → 140 × 24 | Continuarem úteis no nível novo; na simulação, toda receita é a melhor em alguma situação |
+| Loja | Fogão industrial 9 → 10, cadeira estofada 5 → 10, estante 6 → 8, aquário 9 → 13, parede listrada 3 → 7, ladrilho 5 → 13, tijolinhos 6 → 16; portas vermelha 8 → 11, retrô 11 → 14, vitral 14 → 17, gala 18 → 22 | Preencher níveis vazios. Quem já comprou, fica |
+| Missões | "Prato especial" pede brigadeiro (era açaí, agora no nível 4). Novas: chegar aos níveis 15 e 30 | O caminho não pode pedir o que ainda não liberou |
+| Receita que mudou de nível | Volta a ficar bloqueada para quem está abaixo do nível novo | Nenhum dos dois jogadores perde um prato que já serviu; regra de exceção descartada |
+| Parabéns | Janela única, com uma linha para o cardápio e outra para a loja, e "+N" no excesso | Lista completa polui; aviso de texto passa despercebido |
+
+**Efeito** (robô simplificado, 8 h de sono): o ritmo quase não muda. A cada 1 h,
+nível 10 em 2,1 dias e nível 20 em 9,9 dias, iguais a antes; a cada 4 h, nível 10
+em 3,6 → 4,0 dias e nível 20 em 17 dias.
+
+## 2026-12-22 — Cardápio na barra, no lugar de Editar
+
+**Problema** (relatado pelo usuário): para ver as receitas era preciso ter um
+fogão vazio e abri-lo. E o botão Editar sobrava, porque clicar num móvel já
+leva ao modo edição.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Cardápio | Botão na barra abre o mesmo quadro do fogão; o prato escolhido vai para o primeiro fogão livre. Sem fogão livre, só consulta | Uma tela só para aprender e menos cliques para cozinhar (pedido do usuário) |
+| Editar | Sai da barra | O móvel clicado já oferece "Mover, girar ou vender" |
+| Fogão | O cardápio e o painel do fogão ganham "Mover, girar ou vender" | O clique no fogão cozinha, então ele era o único móvel sem entrada própria para a edição |
+| Ordem da barra | Cardápio, Loja, Equipe, Missões, Vizinhos | Do dia a dia da lanchonete para fora: cozinhar, montar, contratar, metas, cidade |
+
+## 2026-12-22 — Progressão roteirizada, receitas com estilo e economia revista
+
+**Problema** (relatado pelo usuário): o balcão extra liberava no nível 2, muito
+antes de fazer falta, e dava para gastar as moedas nele cedo (os dois
+jogadores de casa compraram 3). Cada nível tinha uma receita que valia mais
+que todas. A simulação (skill `balance-economy`) mostrou mais: a missão do
+garçom vinha antes do nível que libera a vaga, não havia receita nova depois
+do nível 10, e quem entrava a cada hora ia do nível 10 ao 30 em pouco mais de
+2 dias.
+
+**Decisão:**
+
+- **Uma novidade por nível.** Decoração 1 → 2, balcão 2 → 4, fogão 3 → 5,
+  primeira ampliação 3 → 6 (as seguintes: 6 → 9 e 10 → 12). O nível só é
+  checado na compra: quem já tem, fica.
+- **Missões viram roteiro**: 9 → 30, cada uma com a lição ("por que isso
+  ajuda"), na ordem do catálogo. O campo `requires` saiu: a próxima é a
+  primeira não resgatada, então dá para inserir ou reordenar sem prender
+  quem já jogava. O cartão da missão mostra o próximo passo. O terceiro
+  garçom só é pedido depois das 14 cadeiras, quando a procura passa de 80/h.
+- **Receitas 10 → 32, em três estilos** (rápido, especial, para render). Especial
+  paga mais por porção e rende pouco; para render dá mais porções e XP. Sem
+  regra nova: o XP segue 1 por porção vendida. As receitas antigas também
+  mudaram de porções, preço ou tempo para caber nos estilos.
+- **Curva de XP** `8 × (N² − 1)` → `8 × (N² − 1) + 8 × max(0, N − 4)³`. Até o
+  nível 4 nada muda. A migração `rescale_xp_to_new_curve` leva o XP de quem já
+  joga ao mesmo ponto do nível; ninguém perde nível.
+- **Preços**: garçom `200 × n` → `200 × n²`; ampliações 3 mil / 8 mil / 20 mil /
+  45 mil → 4 mil / 12 mil / 40 mil / 100 mil. Fogão industrial (era 6× o preço
+  do simples por +1 de decoração): 1.200 → 900 e +5. Balcão de mármore: +2 → +4.
+
+**Efeito** (robô que joga quase perfeito, 8 h de sono; um jogador real é mais
+lento):
+
+| Ritmo | nível 5 | nível 10 | nível 15 | nível 20 |
+|---|---|---|---|---|
+| A cada 1 h, antes | 7 h | 22 h | 30 h | 46 h |
+| A cada 1 h, depois | 6 h | 38 h | 5,5 d | 14 d |
+| A cada 4 h, antes | 38 h | 70 h | 86 h | 4,6 d |
+| A cada 4 h, depois | 26 h | 74 h | 7 d | 14 d |
+
+Em cada nível simulado, de 3 a 7 receitas são a melhor escolha em alguma
+situação (volta em 15 min, 1 h, 4 h ou 10 h; moedas ou XP), e todas as 32 são
+a melhor em pelo menos uma.
+
+**Custo aceito:** o saldo de quem joga muito sobe. No 14º dia o robô tem ~200
+mil moedas (antes ~100 mil), com a última ampliação, de 100 mil, ainda por
+comprar.
+
+**Alternativas descartadas:** XP diferente por receita (uma regra a mais, e o
+número de porções já separa moedas de XP); balcão no nível 3 (o nível já
+apresenta o garçom); encarecer o balcão em vez de adiar (não ensina nada).
+
+## 2026-12-22 — Reclamação atrasada não aparece com comida no balcão
+
+**Problema:** a cena encena os clientes perdidos depois da sincronização. Quem
+voltava de uma ausência e servia logo via gente reclamar "Sem comida!" com o
+balcão cheio. Além disso, sair para outra página e voltar recriava a cena com o
+contador zerado e podia repetir reclamações antigas.
+
+**Decisão** (aprovada pelo usuário): com comida em algum balcão, a cena descarta
+as reclamações pendentes, e quem já vinha pela rua vai embora sem entrar. O
+total já encenado sobrevive à cena (`scene-canvas.tsx`). Só a animação muda:
+reputação e totais continuam os do servidor, e o aviso de ausência segue
+contando os perdidos quando são mais de 2.
+
 ## 2026-12-22 — Personagens com nome, conversas e a bicicleta
 
 **Problema:** todo garçom tinha a mesma arte, até a Joana, e os clientes eram

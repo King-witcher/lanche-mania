@@ -16,14 +16,19 @@ type ShopCardProps = {
   owned?: boolean;
   inUse?: boolean;
   disabled?: boolean;
+  /** The current mission asks for it. */
+  wanted?: boolean;
   onAction: () => void;
 };
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
-export function ShopCard({ name, detail, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, onAction }: ShopCardProps) {
+export function ShopCard({ name, detail, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
   const locked = unlockLevel > playerLevel;
+  const missionTag = wanted && !locked;
   return (
-    <li className="gm-board-card flex flex-col items-center p-3 text-center">
+    <li className={cx("gm-board-card relative flex flex-col items-center p-3 text-center", wanted && !locked && "border-[#f8c945]!")}>
+      {missionTag && <MissionTag className="absolute top-2 left-2" />}
+      {!missionTag && !owned && isNewAt(playerLevel, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
       <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>{art}</div>
       <p className="gm-title mt-2 leading-tight">{name}</p>
       <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">{detail}</p>
@@ -47,6 +52,19 @@ export function ShopCard({ name, detail, art, price, unlockLevel, playerLevel, a
       </div>
     </li>
   );
+}
+
+export function MissionTag({ className }: { className?: string }) {
+  return (
+    <span className={cx("gm-title rounded-full bg-[#f8c945] px-2 text-xs leading-5 text-[#3b2414]", className)}>Missão</span>
+  );
+}
+
+/** Unlocked by the level the player is at, so it stands out until the next one. */
+export const isNewAt = (playerLevel: number, unlockLevel: number) => unlockLevel === playerLevel && unlockLevel > 1;
+
+function NewTag({ className }: { className?: string }) {
+  return <span className={cx("gm-title rounded-full bg-[#fff6e3] px-2 text-xs leading-5 text-[#3b2414]", className)}>Novo</span>;
 }
 
 export function ShopGrid({ children }: { children: ReactNode }) {

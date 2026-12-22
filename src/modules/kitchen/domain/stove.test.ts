@@ -15,7 +15,7 @@ import {
 } from "./stove";
 
 const t0 = new Date("2026-12-21T12:00:00Z");
-// pao_de_queijo: 2 prep steps, cooks 5 min, fresh 1 h, level 1.
+// pao_de_queijo: 2 prep steps, level 1.
 const recipe = findRecipe("pao_de_queijo")!;
 
 function expectCode(fn: () => unknown, code: string) {
@@ -110,9 +110,10 @@ describe("rush", () => {
     let stove = feijoada;
     for (let i = 0; i < 4; i++) stove = completePrepStep(stove, t0).stove;
 
-    expect(rushCost(stove, t0)).toBe(24);
-    expect(rushCost(stove, addMs(t0, 23 * HOUR))).toBe(1);
-    expect(rushCost(stove, addMs(t0, 22 * HOUR + 1))).toBe(2);
+    const beforeReady = (ms: number) => addMs(stove.readyAt!, -ms);
+    expect(rushCost(stove, beforeReady(5 * HOUR))).toBe(5);
+    expect(rushCost(stove, beforeReady(HOUR))).toBe(1);
+    expect(rushCost(stove, beforeReady(HOUR + 1))).toBe(2);
     expect(rushCost(cookingStove(t0), addMs(t0, 4 * MINUTE))).toBe(1);
   });
 

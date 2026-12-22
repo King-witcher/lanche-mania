@@ -16,6 +16,7 @@ application/
   sync-world.ts             # salão até `now`: porções, moedas, XP por cliente, missões de clientes
   grant-xp-with-rewards.ts  # XP → paga recompensas de nível → missões
   record-progress.ts        # eventos + WorldFacts → missões (avisos "Missão concluída")
+  level-unlocks.ts          # o que cada nível libera (puro: usado nos parabéns e no card de XP)
   pay-reward.ts, player-level.ts, build-snapshot.ts, messages.ts
   use-cases/<verbo-objeto>.ts   # uma ação do jogador por arquivo: (ctx, args) => Promise<void>
   visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
@@ -27,6 +28,8 @@ ui/visit/                   # tela de visita (cena só leitura, pedido, ajuda)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
 ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otimista do layout, atalhos
 ui/edit/                    # barras do editor e ações junto do móvel selecionado
+ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
+ui/level-up/                # parabéns ao subir de nível: o que ganhou e o que liberou
 ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo
 ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook
@@ -44,6 +47,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
       ensurePlayerInitialized(ctx)   # createCafe (+ registerAppliance), openWallet, initProgress, initDining
       ctx.cafe.lockCafe(playerId)    # select ... for update: serializa as ações do jogador
       syncWorld(ctx)                 # dining.simulate → kitchen.consumeServings → economy.credit → XP + missões
+      recordProgress(ctx)            # a missão aberta pode já estar cumprida (acabou de abrir, ou a meta mudou no catálogo)
       work(ctx)                      # o caso de uso
       announceNeighborActions(ctx)   # o que vizinhos fizeram aqui → ctx.notices (marca como visto)
       buildSnapshot(ctx, user, lastSync)
@@ -73,8 +77,10 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   zero são pulados.
 - Nível (`playerLevel(ctx)`) e `WorldFacts` são montados aqui; os módulos só
   recebem `playerLevel` no input.
-- Avisos (`ctx.notices`, pt-BR) são produzidos pelo `play`: subida de nível
-  e missão concluída.
+- Avisos (`ctx.notices`, pt-BR) são produzidos pelo `play`: missão concluída e
+  o que os vizinhos fizeram. Subida de nível não gera aviso: `useLevelUp`
+  compara o nível do snapshot com o último visto naquele navegador
+  (`localStorage`), então a que veio com o jogo fechado também é comemorada.
 - `snapshot.ts` e `visit-snapshot.ts` são contrato com a UI: mudanças só retrocompatíveis.
 - **Visita** (`neighbors/run-neighbor-action.ts`): uma ação trava visitante e
   dono em ordem de `player_id`; só olhar trava só o dono e roda em
@@ -95,6 +101,11 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   por cliente (comeu, perdeu a cadeira ou a edição abriu); sem isso o saldo da
   tela fica baixo até `MAX_HOLD_MS`. Na visita os clientes não mostram
   pagamento: o dinheiro é do dono.
+- **Guia da missão** (`ui/guide/`): `nextStep(mission, snapshot, nowMs)` é pura
+  e devolve uma frase e um alvo (fogão, seção da loja, painel); sem alvo, é
+  esperar. Tipo de meta novo no catálogo → novo caso em `nextStep`. O balão e
+  o botão pulsando só aparecem até `LAST_POINTING_MISSION`, no modo jogar e
+  sem nada aberto; depois disso só o cartão guia. O balão nunca recebe cliques.
 - Em arquivos `"use server"` só se exportam funções async; helpers ficam
   sem `export`. Nomes que começam com `use` em chamadas disparam a regra de
   hooks do ESLint: por isso a ação é `applySurface` e o caso de uso `applySurfaceStyle`.

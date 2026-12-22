@@ -5,10 +5,17 @@ import type { GameSnapshot } from "../../../application/snapshot";
 import { PriceTag } from "../../hud/currency";
 import { cx, ui } from "../../theme";
 import { canAfford } from "./afford";
+import { MissionTag } from "./shop-card";
 
-type ExpansionTabProps = { snapshot: GameSnapshot; pending: boolean; onExpand: () => void };
+type ExpansionTabProps = {
+  snapshot: GameSnapshot;
+  pending: boolean;
+  /** The current mission asks for it. */
+  wanted: boolean;
+  onExpand: () => void;
+};
 
-export function ExpansionTab({ snapshot, pending, onExpand }: ExpansionTabProps) {
+export function ExpansionTab({ snapshot, pending, wanted, onExpand }: ExpansionTabProps) {
   const { cafe, progress, wallet } = snapshot;
   const next = findExpansion(cafe.tier + 1);
 
@@ -20,7 +27,7 @@ export function ExpansionTab({ snapshot, pending, onExpand }: ExpansionTabProps)
       {next ? (
         <div className="gm-board-card p-4">
           <p className="gm-title text-xl">
-            Ampliar para {next.size}×{next.size}
+            Ampliar para {next.size}×{next.size} {wanted && <MissionTag className="align-middle" />}
           </p>
           <p className="mt-1 text-sm">
             <PriceTag {...next.price} /> · nível {next.unlockLevel}

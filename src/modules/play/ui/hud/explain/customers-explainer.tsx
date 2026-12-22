@@ -89,7 +89,7 @@ const CHAIR_PROBLEM_TIP: Record<SeatProblem, (n: number) => string> = {
   no_table: (n) =>
     `${plural(n, "cadeira não encosta", "cadeiras não encostam")} em nenhuma mesa. Encoste no lado de uma mesa (não na diagonal).`,
   not_facing: (n) =>
-    `${plural(n, "cadeira está virada", "cadeiras estão viradas")} para o lado errado. Em Editar, gire até ficar de frente para a mesa.`,
+    `${plural(n, "cadeira está virada", "cadeiras estão viradas")} para o lado errado. Clique na cadeira, escolha “Mover, girar ou vender” e gire até ficar de frente para a mesa.`,
   no_access: (n) =>
     `${plural(n, "cadeira não tem", "cadeiras não têm")} passagem: o garçom precisa de um caminho livre do balcão até o lado da cadeira ou da mesa.`,
 };

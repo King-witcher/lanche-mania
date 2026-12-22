@@ -7,7 +7,7 @@ const sold = (servings: number, pricePerServing: number) => ({
   customersServed: servings,
   coinsEarned: servings * pricePerServing,
   xpEarned: servings,
-  sales: [{ recipeKey: "cafe", servings, pricePerServing }],
+  sales: [{ recipeKey: "cafe", servings, pricePerServing, xpPerServing: 1 }],
 });
 
 describe("awaySummaryLines", () => {

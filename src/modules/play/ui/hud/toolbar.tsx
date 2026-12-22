@@ -6,32 +6,41 @@ import { cx, ui } from "../theme";
 type ToolbarProps = {
   openPanel: PanelKind | null;
   claimableMissions: number;
+  /** Button the current mission points at. */
+  highlight: PanelKind | null;
   onToggle: (panel: PanelKind) => void;
-  onEdit: () => void;
 };
 
-export function Toolbar({ openPanel, claimableMissions, onToggle, onEdit }: ToolbarProps) {
+/** From the counter outwards: cook, furnish, staff, then goals and the neighborhood. */
+export function Toolbar({ openPanel, claimableMissions, highlight, onToggle }: ToolbarProps) {
   const panelTool = (panel: PanelKind, label: string, badge = 0) => (
-    <Tool icon={`gm-icon-${panel}`} label={label} badge={badge} pressed={openPanel === panel} onClick={() => onToggle(panel)} />
+    <Tool
+      icon={`gm-icon-${panel}`}
+      label={label}
+      badge={badge}
+      pressed={openPanel === panel}
+      highlighted={highlight === panel}
+      onClick={() => onToggle(panel)}
+    />
   );
 
   return (
     <nav className={cx(ui.panel, "pointer-events-auto flex justify-center sm:gap-1")} aria-label="Ferramentas">
+      {panelTool("menu", "Cardápio")}
       {panelTool("shop", "Loja")}
-      <Tool icon="gm-icon-edit" label="Editar" onClick={onEdit} />
-      {panelTool("missions", "Missões", claimableMissions)}
       {panelTool("staff", "Equipe")}
+      {panelTool("missions", "Missões", claimableMissions)}
       {panelTool("neighbors", "Vizinhos")}
     </nav>
   );
 }
 
-type ToolProps = { icon: string; label: string; badge?: number; pressed?: boolean; onClick: () => void };
+type ToolProps = { icon: string; label: string; badge?: number; pressed?: boolean; highlighted?: boolean; onClick: () => void };
 
 /** The icon rises above the wooden sign; the label sits on the paper. */
-export function Tool({ icon, label, badge = 0, pressed, onClick }: ToolProps) {
+export function Tool({ icon, label, badge = 0, pressed, highlighted, onClick }: ToolProps) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={pressed} className="gm-tool relative w-16 px-1 pb-0.5 sm:w-20">
+    <button type="button" onClick={onClick} aria-pressed={pressed} className={cx("gm-tool relative w-16 px-1 pb-0.5 sm:w-20", highlighted && "gm-guide-pulse")}>
       <span aria-hidden className={cx("gm-icon -mt-5 size-12 sm:-mt-7 sm:size-15", icon)} />
       <span className="text-sm leading-tight sm:text-base">{label}</span>
       {badge > 0 && (

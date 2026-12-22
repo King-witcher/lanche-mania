@@ -1,4 +1,3 @@
-import { XP_PER_CUSTOMER_SERVED } from "@/modules/catalog";
 import type { GameSnapshot, SyncSummary } from "../../application/snapshot";
 
 /**
@@ -32,7 +31,7 @@ export function guestsFromSync(sync: SyncSummary, nowMs: number): HallGuest[] {
     guests.push({
       id: `${nowMs}-${guests.length}`,
       recipeKey: sale.recipeKey,
-      pays: { coins: sale.pricePerServing, xp: XP_PER_CUSTOMER_SERVED },
+      pays: { coins: sale.pricePerServing, xp: sale.xpPerServing },
       sinceMs: nowMs,
     });
   }

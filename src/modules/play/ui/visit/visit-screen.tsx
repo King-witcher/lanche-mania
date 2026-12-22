@@ -5,6 +5,8 @@ import { useCallback, useRef, useState } from "react";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { ToastStack } from "../hud/toast-stack";
+import { LevelUpDialog } from "../level-up/level-up-dialog";
+import { useLevelUp } from "../level-up/use-level-up";
 import { NeighborsPanel } from "../panels/neighbors-panel";
 import { SceneCanvas } from "../scene/scene-canvas";
 import type { SceneHandle, SceneView } from "../scene/types";
@@ -47,6 +49,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
     sceneRef.current = handle;
   }, []);
   useOverlayDismiss(overlay, closeOverlay);
+  const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.visitor.player.id, snapshot.visitor.level);
 
   const { helpsLeft } = snapshot.allowance;
   const stoveCalls = stoveCallsAt(snapshot.kitchen.stoves, nowMs);
@@ -74,6 +77,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
         />
       </div>
 
+      {levelUp && overlay === null && <LevelUpDialog levelUp={levelUp} onClose={dismissLevelUp} />}
       {overlay?.kind === "neighbors" && (
         <NeighborsPanel
           neighbors={snapshot.neighbors}

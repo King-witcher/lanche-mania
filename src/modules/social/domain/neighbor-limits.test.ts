@@ -4,7 +4,6 @@ import {
   NEIGHBOR_WINDOW_MS,
   neighborAppetite,
   neighborHelpReward,
-  XP_PER_CUSTOMER_SERVED,
   XP_PER_NEIGHBOR_SERVING,
 } from "@/modules/catalog";
 import { addMs, HOUR } from "@/shared/kernel";
@@ -66,7 +65,7 @@ describe("planOrder", () => {
       servings: 3,
       coins: 3 * 12,
       visitorXp: 3 * XP_PER_NEIGHBOR_SERVING,
-      hostXp: 3 * XP_PER_CUSTOMER_SERVED,
+      hostXp: 3 * XP_PER_NEIGHBOR_SERVING,
     });
   });
 

@@ -2,6 +2,7 @@
 
 import { findMission, type Mission } from "@/modules/catalog";
 import type { MissionView } from "../application/views";
+import { MissionReward } from "./mission-reward";
 
 export type MissionsPanelProps = {
   missions: MissionView[];
@@ -12,7 +13,7 @@ export type MissionsPanelProps = {
 
 export function MissionsPanel({ missions, onClaim, claimingKey = null }: MissionsPanelProps) {
   if (missions.length === 0) {
-    return <p className="text-sm text-[#4a2e1b]/75">Nenhuma missão no momento.</p>;
+    return <p className="text-sm text-[#4a2e1b]/75">Você já fez todas as missões.</p>;
   }
   return (
     <ul className="flex flex-col gap-2">
@@ -59,8 +60,9 @@ function MissionItem({ view, mission, claiming, onClaim }: MissionItemProps) {
           style={{ width: `${Math.min(1, view.progress / view.target) * 100}%` }}
         />
       </span>
+      <p className="gm-note mt-2 px-2.5 py-1.5 text-sm leading-snug">{mission.tip}</p>
       <div className="mt-2 flex items-center justify-between gap-3">
-        <Reward reward={mission.reward} />
+        <MissionReward reward={mission.reward} />
         {done && (
           <button
             type="button"
@@ -73,25 +75,5 @@ function MissionItem({ view, mission, claiming, onClaim }: MissionItemProps) {
         )}
       </div>
     </li>
-  );
-}
-
-function Reward({ reward: { coins, premium, xp } }: { reward: Mission["reward"] }) {
-  const parts = [
-    { icon: "gm-icon-coin", amount: coins, name: "moedas" },
-    { icon: "gm-icon-bean", amount: premium, name: premium === 1 ? "Grão de Ouro" : "Grãos de Ouro" },
-    { icon: "gm-icon-xp", amount: xp, name: "XP" },
-  ].filter((part) => part.amount > 0);
-  return (
-    <span className="flex flex-wrap items-center gap-x-3 text-sm font-bold">
-      <span className="sr-only">Recompensa:</span>
-      {parts.map(({ icon, amount, name }) => (
-        <span key={name} title={`${amount} ${name}`} className="inline-flex items-center gap-1 tabular-nums">
-          <span aria-hidden className={`gm-icon size-5 ${icon}`} />
-          {amount}
-          <span className="sr-only">{name}</span>
-        </span>
-      ))}
-    </span>
   );
 }

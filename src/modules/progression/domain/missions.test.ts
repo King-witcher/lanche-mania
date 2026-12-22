@@ -1,26 +1,28 @@
 import { MISSIONS, findMission, type Mission } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { initialMissions, isComplete, missionProgress, missionsUnlockedBy, type WorldFacts } from "./missions";
+import { isComplete, missionProgress, nextMission, type WorldFacts } from "./missions";
 import { tallyEvents } from "./tallies";
 
 const facts: WorldFacts = { level: 1, expansionTier: 0 };
 
 function mission(goal: Mission["goal"]): Mission {
-  return { key: "test", title: "", description: "", goal, reward: { coins: 0, premium: 0, xp: 0 } };
+  return { key: "test", title: "", description: "", tip: "", goal, reward: { coins: 0, premium: 0, xp: 0 } };
 }
 
-describe("mission chain", () => {
-  it("starts with the missions that require nothing", () => {
-    expect(initialMissions().map((m) => m.key)).toEqual(
-      MISSIONS.filter((m) => !m.requires).map((m) => m.key),
-    );
+describe("nextMission", () => {
+  const [first, second, third] = MISSIONS;
+
+  it("follows the order of the catalog, one at a time", () => {
+    expect(nextMission(new Set())).toBe(first);
+    expect(nextMission(new Set([first.key]))).toBe(second);
   });
 
-  it("unlocks the next mission when one is claimed", () => {
-    const first = initialMissions()[0];
-    const next = missionsUnlockedBy(first.key);
-    expect(next.length).toBeGreaterThan(0);
-    expect(next.every((m) => m.requires === first.key)).toBe(true);
+  it("goes back for a mission inserted before the ones already claimed", () => {
+    expect(nextMission(new Set([first.key, third.key]))).toBe(second);
+  });
+
+  it("ends when everything was claimed", () => {
+    expect(nextMission(new Set(MISSIONS.map((m) => m.key)))).toBeNull();
   });
 });
 
@@ -45,6 +47,16 @@ describe("missionProgress", () => {
     ]);
     expect(missionProgress(mission({ type: "buy_furniture", count: 5 }), 0, tallies, facts)).toBe(3);
     expect(missionProgress(mission({ type: "buy_furniture", kind: "table", count: 5 }), 0, tallies, facts)).toBe(1);
+  });
+
+  it("counts each recipe once for variety", () => {
+    const tallies = tallyEvents([
+      { type: "recipe_cooked", recipeKey: "cafe_coado", count: 9 },
+      { type: "recipe_cooked", recipeKey: "pao_de_queijo", count: 1 },
+      { type: "furniture_bought", kind: "chair", count: 1 },
+    ]);
+    const cookedNone = { eventType: "recipe_cooked" as const, subject: "misto_quente", total: 0 };
+    expect(missionProgress(mission({ type: "cook_variety", count: 6 }), 0, [...tallies, cookedNone], facts)).toBe(2);
   });
 
   it("starts a new mission from what was done before it", () => {

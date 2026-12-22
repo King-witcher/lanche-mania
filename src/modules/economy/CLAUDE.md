@@ -1,6 +1,6 @@
 # Módulo `economy`: carteira e extrato
 
-Dono dos saldos de **moedas** e **Grãos de Ouro** (premium) de cada jogador
+Dono dos saldos de **moedas** e **Diamantes** (premium) de cada jogador
 e do **extrato** (ledger) de todas as alterações. Regras do jogo: GDD seção 3.
 
 ## Invariantes

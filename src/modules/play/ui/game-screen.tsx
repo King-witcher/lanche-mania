@@ -7,11 +7,17 @@ import { claimMission, hireWaiter, setFavoriteNeighbor } from "./actions";
 import { useBackgroundMusic } from "./audio/use-background-music";
 import { EditHud } from "./edit/edit-hud";
 import { SellDialog } from "./edit/sell-dialog";
+import { currentGuide } from "./guide/current-guide";
+import { GuideBalloon } from "./guide/guide-balloon";
+import { guidePanel, guideOverlay } from "./guide/guide-target";
+import { MissionCard } from "./guide/mission-card";
 import { ItemTooltip } from "./hud/item-tooltip";
 import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
 import type { Overlay, PanelKind } from "./interaction/overlay";
+import { LevelUpDialog } from "./level-up/level-up-dialog";
+import { useLevelUp } from "./level-up/use-level-up";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
 import { useLayoutActions } from "./interaction/use-layout-actions";
@@ -19,6 +25,7 @@ import { useLayoutQueue } from "./interaction/use-layout-queue";
 import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
 import { DiscardDialog } from "./panels/discard-dialog";
+import { MenuModal } from "./panels/menu-modal";
 import { MissionsSheet } from "./panels/missions-sheet";
 import { NeighborsPanel } from "./panels/neighbors-panel";
 import { ShopPanel } from "./panels/shop-panel";
@@ -44,6 +51,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const [claimingKey, setClaimingKey] = useState<string | null>(null);
   const sceneRef = useRef<SceneHandle | null>(null);
   const router = useRouter();
+  const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.player.id, snapshot.progress.level);
 
   const visit = (neighborId: string) => {
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
@@ -98,14 +106,23 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
   const closeOverlay = () => setOverlay(null);
   const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
-  const togglePanel = (panel: PanelKind) => setOverlay(openPanel === panel ? null : { kind: "panel", panel });
+  // It waits for the player to finish what is open.
+  const celebrating = mode.kind === "play" && overlay === null ? levelUp : null;
+  const guide = currentGuide(snapshot, nowMs);
+  // While a panel is open or the layout is being edited, nothing points at the scene.
+  const pointedAt = guide?.pointing && mode.kind === "play" && overlay === null && !celebrating ? guide.step.target : null;
+  const togglePanel = (panel: PanelKind) => {
+    // The blinking shop button opens where the mission points.
+    const shopSection = pointedAt?.kind === "shop" ? pointedAt.section : undefined;
+    setOverlay(openPanel === panel ? null : { kind: "panel", panel, shopSection });
+  };
   const claimable = snapshot.progress.missions.filter((m) => m.completed && !m.claimed).length;
 
   const startBuy = (furnitureKey: string) => {
     setOverlay(null);
     modeApi.startBuy(furnitureKey);
   };
-  const startEdit = (itemId: string | null) => {
+  const startEdit = (itemId: string) => {
     setOverlay(null);
     layout.clearHistory();
     modeApi.select(itemId);
@@ -126,7 +143,22 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         onGuestSettled={settleGuest}
         {...handlers}
       />
-      <TopBar snapshot={snapshot} pending={pending} music={music} />
+      {guide && pointedAt?.kind === "stove" && (
+        <GuideBalloon scene={sceneRef} stoveId={pointedAt.stoveId} text={guide.step.text} />
+      )}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
+        <TopBar snapshot={snapshot} pending={pending} music={music} />
+        {guide && mode.kind === "play" && (
+          <div className="flex px-2 sm:px-3">
+            <MissionCard
+              guide={guide}
+              pending={pending}
+              onClaim={(key) => void claim(key)}
+              onShow={(target) => setOverlay(guideOverlay(target, snapshot, nowMs))}
+            />
+          </div>
+        )}
+      </div>
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       {mode.kind === "play" ? (
@@ -134,8 +166,8 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           <Toolbar
             openPanel={openPanel}
             claimableMissions={claimable}
+            highlight={guidePanel(pointedAt)}
             onToggle={togglePanel}
-            onEdit={() => startEdit(null)}
           />
         </div>
       ) : (
@@ -149,10 +181,21 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         />
       )}
 
+      {openPanel === "menu" && (
+        <MenuModal
+          snapshot={snapshot}
+          nowMs={nowMs}
+          wantedRecipeKey={guide?.wantedRecipeKey}
+          kitchen={kitchen}
+          onClose={closeOverlay}
+        />
+      )}
       {openPanel === "shop" && (
         <ShopPanel
           snapshot={snapshot}
           pending={pending}
+          initialSection={overlay?.kind === "panel" ? overlay.shopSection : undefined}
+          wantedSection={guide?.wantedShopSection ?? null}
           onClose={closeOverlay}
           onBuyFurniture={startBuy}
           onUseSurface={layout.chooseSurface}
@@ -185,9 +228,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           view={overlay.kind === "recipes" ? "recipes" : "details"}
           nowMs={nowMs}
           pending={pending}
+          wantedRecipeKey={guide?.wantedRecipeKey}
           kitchen={kitchen}
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId: overlay.stoveId })}
           onDiscard={() => askToDiscard(overlay.stoveId)}
+          onEdit={() => startEdit(overlay.stoveId)}
           onClose={closeOverlay}
         />
       )}
@@ -210,6 +255,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           onClose={closeOverlay}
         />
       )}
+      {celebrating && <LevelUpDialog levelUp={celebrating} onClose={dismissLevelUp} onShow={setOverlay} />}
       {selling && (
         <SellDialog
           item={selling}

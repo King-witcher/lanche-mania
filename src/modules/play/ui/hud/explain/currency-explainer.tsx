@@ -16,12 +16,12 @@ export function CurrencyExplainer({ currency, premiumPerLevel }: { currency: Cur
     </>
   ) : (
     <>
-      <ExplainTitle>Grãos de Ouro</ExplainTitle>
+      <ExplainTitle>Diamantes</ExplainTitle>
       <ExplainText>
         Ganha {premiumPerLevel} a cada nível e em algumas missões. Não existe compra com dinheiro real.
       </ExplainText>
       <ExplainText>
-        Servem para apressar um prato que está cozinhando (1 Grão por hora que falta, mínimo 1) e para móveis especiais.
+        Servem para apressar um prato que está cozinhando (1 Diamante por hora que falta, mínimo 1) e para móveis especiais.
       </ExplainText>
     </>
   );

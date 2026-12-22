@@ -70,7 +70,8 @@ export class CafeScene implements SceneHandle {
   private elapsedMs = 0;
   private destroyed = false;
 
-  static async create(host: HTMLElement, callbacks: SceneCallbacks): Promise<CafeScene> {
+  /** `missedShown`: the `missed` total an earlier scene of this screen already acted out. */
+  static async create(host: HTMLElement, callbacks: SceneCallbacks, missedShown: number): Promise<CafeScene> {
     const app = new Application();
     await Promise.all([loadSprites(), app.init({
       resizeTo: host,
@@ -81,12 +82,13 @@ export class CafeScene implements SceneHandle {
     })]);
     app.canvas.style.display = "block";
     host.appendChild(app.canvas);
-    return new CafeScene(app, callbacks);
+    return new CafeScene(app, callbacks, missedShown);
   }
 
   private constructor(
     private readonly app: Application,
     callbacks: SceneCallbacks,
+    missedShown: number,
   ) {
     this.objects.addChild(this.ghost.container);
     this.world.addChild(this.backdrop.container, this.room, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
@@ -95,7 +97,7 @@ export class CafeScene implements SceneHandle {
       onPaid: (reward, at) => this.floaters.spawnReward(at, reward),
       onNoFood: (at) => this.floaters.spawn(at, "Sem comida!", TONE_COLORS.bad),
       onSettled: (guestId) => callbacks.onGuestSettled?.(guestId),
-    });
+    }, missedShown);
     this.input = new SceneInput(
       {
         view: () => this.view,

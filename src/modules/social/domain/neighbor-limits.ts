@@ -4,7 +4,6 @@ import {
   neighborAppetite,
   neighborHelpReward,
   neighborOrderLimit,
-  XP_PER_CUSTOMER_SERVED,
   XP_PER_NEIGHBOR_SERVING,
 } from "@/modules/catalog";
 import { ensure } from "@/shared/kernel";
@@ -53,8 +52,8 @@ export function helpAllowance(helpTimes: readonly Date[], now: Date): Allowance 
 export type OrderPlan = { servings: number; coins: number; visitorXp: number; hostXp: number };
 
 /**
- * The visitor pays the host's menu price; both earn XP per serving (the host
- * as for any customer). Appetite caps both sides, so two players cannot farm
+ * The visitor pays the host's menu price; both earn the same XP per
+ * serving, whatever the dish. Appetite caps both sides, so two players cannot farm
  * each other's XP; at most half of the counter, so the host's customers
  * still find food.
  */
@@ -72,7 +71,7 @@ export function planOrder(
     servings,
     coins: servings * pricePerServing,
     visitorXp: servings * XP_PER_NEIGHBOR_SERVING,
-    hostXp: servings * XP_PER_CUSTOMER_SERVED,
+    hostXp: servings * XP_PER_NEIGHBOR_SERVING,
   };
 }
 

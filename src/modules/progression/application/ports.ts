@@ -11,8 +11,7 @@ export type MissionRecord = {
 };
 
 export interface ProgressRepository {
-  /** Returns true when the row was created now. */
-  createIfMissing(playerId: string, now: Date): Promise<boolean>;
+  createIfMissing(playerId: string, now: Date): Promise<void>;
   find(playerId: string): Promise<XpState | null>;
   /** Levels of the given players; players without progress are left out. */
   listLevels(playerIds: readonly string[]): Promise<PlayerLevel[]>;
@@ -29,6 +28,7 @@ export interface ProgressRepository {
   activateMissions(playerId: string, missionKeys: string[], now: Date): Promise<void>;
   /** Activated missions that were not claimed yet. */
   listOpenMissions(playerId: string): Promise<MissionRecord[]>;
+  listClaimedMissionKeys(playerId: string): Promise<string[]>;
   findMission(playerId: string, missionKey: string): Promise<MissionRecord | null>;
   saveMissionProgress(
     playerId: string,

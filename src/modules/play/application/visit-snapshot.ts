@@ -34,7 +34,7 @@ export type VisitSnapshot = {
   allowance: NeighborAllowanceView;
   /** Everyone else, for hopping to another neighbor. */
   neighbors: NeighborView[];
-  /** pt-BR texts produced by the action (what the visitor got, level-ups). */
+  /** pt-BR texts produced by the action (what the visitor got). */
   notices: string[];
 };
 

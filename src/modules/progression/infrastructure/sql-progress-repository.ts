@@ -6,14 +6,12 @@ import type { EventTally } from "../domain/tallies";
 export class SqlProgressRepository implements ProgressRepository {
   constructor(private readonly db: Db) {}
 
-  async createIfMissing(playerId: string, now: Date): Promise<boolean> {
-    const rows = await this.db`
+  async createIfMissing(playerId: string, now: Date): Promise<void> {
+    await this.db`
       insert into progression.player_progress (player_id, updated_at)
       values (${playerId}, ${now})
       on conflict (player_id) do nothing
-      returning player_id
     `;
-    return rows.length > 0;
   }
 
   async find(playerId: string): Promise<XpState | null> {
@@ -81,6 +79,15 @@ export class SqlProgressRepository implements ProgressRepository {
         from progression.mission_progress
        where player_id = ${playerId} and claimed_at is null
     `;
+  }
+
+  async listClaimedMissionKeys(playerId: string): Promise<string[]> {
+    const rows = await this.db<{ missionKey: string }[]>`
+      select mission_key
+        from progression.mission_progress
+       where player_id = ${playerId} and claimed_at is not null
+    `;
+    return rows.map((row) => row.missionKey);
   }
 
   async findMission(playerId: string, missionKey: string): Promise<MissionRecord | null> {

@@ -4,6 +4,8 @@ export type { LevelGained, XpGain } from "./domain/levels";
 export type { ProgressEvent, WorldFacts } from "./domain/missions";
 export type { ProgressionErrorCode } from "./domain/errors";
 export { levelForXp } from "./domain/levels";
+export { missionUnlockLevel } from "./domain/mission-requirements";
 export { messages } from "./ui/messages";
 export { XpBar, type XpBarProps } from "./ui/xp-bar";
+export { MissionReward } from "./ui/mission-reward";
 export { MissionsPanel, type MissionsPanelProps } from "./ui/missions-panel";

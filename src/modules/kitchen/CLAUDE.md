@@ -13,7 +13,7 @@ cliente.
 ```
 empty ──chooseRecipe──▶ preparing ──completePrepStep (última)──▶ cooking
 cooking ──now >= readyAt──▶ ready ──now >= spoilsAt──▶ spoiled
-cooking ──rush (Grãos de Ouro)──▶ ready     (readyAt = now, spoilsAt = now + freshMs)
+cooking ──rush (Diamantes)──▶ ready     (readyAt = now, spoilsAt = now + freshMs)
 ready ──collect / serveToCounter──▶ empty    (porções no balcão)
 spoiled ──clean──▶ empty                     (sem reembolso)
 cooking | ready ──discard──▶ empty           (sem reembolso)
@@ -45,11 +45,11 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker`, `StovePanel`.
+  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta), `StovePanel`.
 
 ## O que este módulo NÃO faz
 
-- Não mexe em moedas, Grãos de Ouro, XP ou missões: devolve custos e
+- Não mexe em moedas, Diamantes, XP ou missões: devolve custos e
   recompensas e o `play` debita/credita na mesma transação.
 - Não lê nível do jogador: recebe `playerLevel` no input.
 - Não simula clientes: o `dining` decide quanto foi consumido e o `play`

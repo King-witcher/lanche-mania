@@ -27,26 +27,28 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Chave nova: `snake_case` em pt-BR sem acento (`torta_de_limao`), única
       no seu array. `name`/`title` em pt-BR com acento.
 - [ ] Referências por chave precisam existir: `MISSIONS[].goal.recipeKey`,
-      `MISSIONS[].requires`, `STARTING_STATE.furniture[].key`, `floorKey`, `wallKey`, `doorKey`.
+      `STARTING_STATE.furniture[].key`, `floorKey`, `wallKey`, `doorKey`.
 
 ## Coerência
 
 - [ ] `unlockLevel` entre 1 e `MAX_LEVEL`; item ligado a um item de missão
       não pode ser desbloqueado depois da missão que o pede.
-- [ ] Receita: 1–4 `prepSteps` (verbos curtos no infinitivo), `cookMs` e
+- [ ] Receita: `style` coerente (rápido: minutos; especial: preço alto e poucas
+      porções; para render: muitas porções, aguenta a noite). Preço alto **e**
+      muitas porções domina o nível. 1–4 `prepSteps` (verbos curtos no infinitivo), `cookMs` e
       `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
       `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
       `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
-      altura de reserva. Preço premium só para itens especiais (Grãos de Ouro são escassos: +1 por nível).
+      altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: +1 por nível).
 - [ ] Porta: `decorScore` só conta na porta em uso e não ocupa piso, então
       custa mais que móveis com os mesmos pontos; desbloqueio a partir do nível 5.
 - [ ] Arte: item novo sem `visual.sprite` aparece como placeholder. Para
       gerar o sprite (móvel ou prato), use a skill `generate-art` (Codex) e
       ajuste `visual.height` ao topo da arte.
-- [ ] Missão: nova missão entra na corrente via `requires` (cuidado ao inserir
-      no meio: a seguinte deve apontar para a nova). Recompensa proporcional
-      ao esforço.
+- [ ] Missão: a ordem do array é a ordem do jogo; pode inserir no meio. Uma
+      lição por missão, com `tip` dizendo por que ajuda, depois do nível que
+      libera o que ela pede. Recompensa proporcional ao esforço.
 - [ ] Ampliação: `tier` sequencial, `size` crescente e par, preço crescente.
 - [ ] Personagem ou fala: leia antes [docs/characters.md](../../../docs/characters.md)
       (voz, relações, cuidados) e atualize lá o que mudar.
@@ -85,11 +87,11 @@ npx tsx <scratchpad>/recipes-table.ts
 ```
 
 Confira:
-- [ ] `moedas/check-in` cresce com o tempo de cozimento; `moedas/h` cai
-      (regra do comentário em `recipes.ts`). Uma receita nova não deve
-      dominar as do mesmo nível nas duas colunas.
+- [ ] Compare os estilos: especial ganha em moedas por porção; para render,
+      em porções. Nenhuma receita pode ser pior em tudo que outra já liberada
+      (`recipes.test.ts`).
 - [ ] Lucro sempre positivo.
-- [ ] `porções/h` vs demanda do salão (GDD §6, ~30 clientes/h no início):
+- [ ] `porções/h` vs demanda do salão (GDD §6, ~16 clientes/h no início):
       pratos rápidos são limitados pelos clientes, não pelo fogão.
 
 Para análise de progressão completa use a skill `balance-economy`.

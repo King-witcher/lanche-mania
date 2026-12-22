@@ -20,7 +20,7 @@ export type NeighborView = PlayerView & {
 };
 
 /** Servings of one dish sold to the hall's customers. */
-export type SaleSummary = { recipeKey: string; servings: number; pricePerServing: number };
+export type SaleSummary = { recipeKey: string; servings: number; pricePerServing: number; xpPerServing: number };
 
 /** What happened in the dining room since the previous sync, for the scene to act out. */
 export type SyncSummary = {
@@ -30,7 +30,7 @@ export type SyncSummary = {
   xpEarned: number;
   /** Net reputation change (0..100 scale) over the simulated interval. */
   reputationChange: number;
-  /** What the served customers ate, by counter: adds up to `customersServed` and `coinsEarned`. */
+  /** What the served customers ate, by counter: adds up to `customersServed`, `coinsEarned` and `xpEarned`. */
   sales: SaleSummary[];
 };
 
@@ -45,7 +45,7 @@ export type GameSnapshot = {
   dining: DiningView & { customersPerHour: number };
   lastSync: SyncSummary;
   /**
-   * Level-ups and completed missions produced by the action, plus what
+   * Completed missions produced by the action, plus what
    * neighbors did here since the player last looked, for celebration toasts.
    */
   notices: string[];

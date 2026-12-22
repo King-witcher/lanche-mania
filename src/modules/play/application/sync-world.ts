@@ -1,4 +1,4 @@
-import { XP_PER_CUSTOMER_SERVED } from "@/modules/catalog";
+import { findRecipe, xpPerServing } from "@/modules/catalog";
 import type { CounterConsumption, CounterSupply } from "@/modules/dining";
 import type { KitchenView } from "@/modules/kitchen";
 import type { PlayContext } from "./context";
@@ -8,9 +8,8 @@ import type { SaleSummary, SyncSummary } from "./snapshot";
 /**
  * Brings the dining hall up to `now` (GDD §6): simulates the customers since
  * the last sync, takes the servings they ate from the counters, credits what
- * they paid, grants XP per customer served (GDD §7) and counts them for
- * missions. Must run once per action, after
- * the café lock, so an interval is never simulated twice.
+ * they paid, grants the XP of each dish eaten (GDD §7) and counts them for
+ * missions. Must run once per action, after the café lock, so an interval is never simulated twice.
  */
 export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   const { playerId, now } = ctx;
@@ -31,7 +30,8 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   if (result.coinsEarned > 0) {
     await ctx.economy.credit({ playerId, currency: "coins", amount: result.coinsEarned, reason: "customers", now });
   }
-  const xpEarned = result.customersServed * XP_PER_CUSTOMER_SERVED;
+  const sales = salesOf(result.consumption, kitchenView);
+  const xpEarned = sales.reduce((sum, sale) => sum + sale.servings * sale.xpPerServing, 0);
   if (result.customersServed > 0) {
     await grantXpWithRewards(ctx, xpEarned, [{ type: "customers_served", count: result.customersServed }]);
   }
@@ -42,7 +42,7 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
     coinsEarned: result.coinsEarned,
     xpEarned,
     reputationChange: result.reputationChange,
-    sales: salesOf(result.consumption, kitchenView),
+    sales,
   };
 }
 
@@ -50,8 +50,16 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
 function salesOf(consumption: readonly CounterConsumption[], { counters }: KitchenView): SaleSummary[] {
   return consumption.flatMap(({ counterId, count }) => {
     const counter = counters.find((c) => c.id === counterId);
-    if (!counter?.recipeKey) return [];
-    return [{ recipeKey: counter.recipeKey, servings: count, pricePerServing: counter.pricePerServing }];
+    const recipe = counter?.recipeKey ? findRecipe(counter.recipeKey) : undefined;
+    if (!counter || !recipe) return [];
+    return [
+      {
+        recipeKey: recipe.key,
+        servings: count,
+        pricePerServing: counter.pricePerServing,
+        xpPerServing: xpPerServing(recipe),
+      },
+    ];
   });
 }
 

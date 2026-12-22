@@ -10,7 +10,7 @@ export type XpBarProps = {
 
 export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel }: XpBarProps) {
   const span = xpForNextLevel === null ? 0 : xpForNextLevel - xpForCurrentLevel;
-  const ratio = span > 0 ? Math.min(1, (xp - xpForCurrentLevel) / span) : 1;
+  const ratio = span > 0 ? Math.min(1, Math.max(0, (xp - xpForCurrentLevel) / span)) : 1;
   const label = xpForNextLevel === null ? `${xp} XP (máximo)` : `${xp} / ${xpForNextLevel} XP`;
 
   return (
