@@ -1,0 +1,40 @@
+import type { Cell, Point } from "../iso";
+
+const TILES_PER_SECOND = 2.2;
+
+/** Moves a point through tile centers at a constant speed. */
+export class Walker {
+  private path: Point[] = [];
+
+  constructor(public pos: Point) {}
+
+  walk(cells: Cell[]): void {
+    this.path = cells.map((cell) => ({ x: cell.x + 0.5, y: cell.y + 0.5 }));
+  }
+
+  get arrived(): boolean {
+    return this.path.length === 0;
+  }
+
+  get cell(): Cell {
+    return { x: Math.floor(this.pos.x), y: Math.floor(this.pos.y) };
+  }
+
+  step(deltaMs: number): void {
+    let budget = (TILES_PER_SECOND * deltaMs) / 1000;
+    while (budget > 0 && this.path.length > 0) {
+      const target = this.path[0];
+      const dx = target.x - this.pos.x;
+      const dy = target.y - this.pos.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance <= budget) {
+        this.pos = target;
+        this.path.shift();
+        budget -= distance;
+      } else {
+        this.pos = { x: this.pos.x + (dx / distance) * budget, y: this.pos.y + (dy / distance) * budget };
+        budget = 0;
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+import { simulateDining, type CounterSupply, type DiningSimulationResult } from "../domain/simulate";
+import { loadDiningState } from "./load-state";
+import type { DiningDeps } from "./ports";
+
+export type SimulateDiningInput = {
+  playerId: string;
+  seats: number;
+  decorScore: number;
+  counters: readonly CounterSupply[];
+  now: Date;
+};
+
+/**
+ * Advances the hall from the last simulation up to `now` and persists the
+ * hall's own state. The caller (play) applies `consumption` to the counters
+ * and credits `coinsEarned`.
+ */
+export async function simulateDiningUntil(
+  deps: DiningDeps,
+  { playerId, seats, decorScore, counters, now }: SimulateDiningInput,
+): Promise<DiningSimulationResult> {
+  const state = await loadDiningState(deps.states, playerId);
+  const waiters = await deps.waiters.countByPlayer(playerId);
+
+  const result = simulateDining({
+    fromMs: state.lastSimulatedAt.getTime(),
+    toMs: now.getTime(),
+    reputation: state.reputation,
+    arrivalCarry: state.arrivalCarry,
+    seats,
+    decorScore,
+    waiters,
+    counters,
+  });
+
+  await deps.states.save(
+    {
+      ...state,
+      reputation: result.reputation,
+      arrivalCarry: result.arrivalCarry,
+      lastSimulatedAt: new Date(result.simulatedUntilMs),
+      customersServedTotal: state.customersServedTotal + result.customersServed,
+      customersMissedTotal: state.customersMissedTotal + result.customersMissed,
+      coinsEarnedTotal: state.coinsEarnedTotal + result.coinsEarned,
+    },
+    now,
+  );
+  return result;
+}

@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { GameSnapshot } from "../../application/snapshot";
+import type { CafeScene } from "./cafe-scene";
+import type { SceneCallbacks, SceneHandle, SceneView } from "./types";
+
+type SceneCanvasProps = SceneCallbacks & {
+  snapshot: GameSnapshot;
+  nowMs: number;
+  view: SceneView;
+  /** Receives the live scene (or null on unmount) to trigger floating texts. */
+  onReady?: (scene: SceneHandle | null) => void;
+};
+
+/**
+ * React wrapper of the Pixi scene. Pixi touches `window`, so the scene module
+ * is imported only inside the effect. Safe under Strict Mode double mounting:
+ * a scene that finishes initializing after unmount is destroyed right away.
+ */
+export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: SceneCanvasProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<CafeScene | null>(null);
+  const latest = useRef({ snapshot, nowMs, view, callbacks, onReady });
+
+  useEffect(() => {
+    latest.current = { snapshot, nowMs, view, callbacks, onReady };
+  });
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let cancelled = false;
+    let scene: CafeScene | null = null;
+
+    const stableCallbacks: SceneCallbacks = {
+      onTileClick: (cell, screen) => latest.current.callbacks.onTileClick(cell, screen),
+      onItemClick: (id, screen) => latest.current.callbacks.onItemClick(id, screen),
+      onPointerTile: (cell) => latest.current.callbacks.onPointerTile(cell),
+    };
+
+    void import("./cafe-scene").then(async ({ CafeScene }) => {
+      const created = await CafeScene.create(host, stableCallbacks);
+      if (cancelled) {
+        created.destroy();
+        return;
+      }
+      scene = created;
+      sceneRef.current = created;
+      const { snapshot: s, nowMs: n, view: v } = latest.current;
+      created.update(s, n, v);
+      latest.current.onReady?.(created);
+    });
+
+    return () => {
+      cancelled = true;
+      scene?.destroy();
+      sceneRef.current = null;
+      latest.current.onReady?.(null);
+    };
+  }, []);
+
+  useEffect(() => {
+    sceneRef.current?.update(snapshot, nowMs, view);
+  }, [snapshot, nowMs, view]);
+
+  return <div ref={hostRef} className="absolute inset-0 overflow-hidden" aria-label="Lanchonete" role="img" />;
+}

@@ -1,0 +1,126 @@
+"use server";
+/**
+ * Server actions of the game screen (the edge): read the session, validate
+ * the input, read the clock once and run the use case through the action
+ * pipeline. CONTRACT: these exported signatures are used by the game UI.
+ */
+import { z } from "zod";
+import type { Rotation } from "@/modules/catalog";
+import { requireUser } from "@/modules/identity";
+import { systemNow } from "@/shared/kernel";
+import type { PlayWork } from "../application/context";
+import { messageFor, PlayError } from "../application/messages";
+import { runPlayerAction } from "../application/run-player-action";
+import type { ActionResult } from "../application/snapshot";
+import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
+import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/choose-recipe";
+import { claimMission as claimMissionUseCase } from "../application/use-cases/claim-mission";
+import { cleanStove as cleanStoveUseCase } from "../application/use-cases/clean-stove";
+import { completePrepStep as completePrepStepUseCase } from "../application/use-cases/complete-prep-step";
+import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
+import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
+import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
+import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
+import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
+import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
+import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
+
+const id = z.uuid();
+const key = z.string().min(1).max(64);
+const tile = z.number().int().min(0).max(100);
+const rotation = z.literal([0, 90, 180, 270]);
+
+const noArgs = z.object({});
+const stoveArgs = z.object({ stoveId: id });
+const placementArgs = { x: tile, y: tile, rotation };
+
+/** Edge pipeline shared by every action: session → validation → clock → use case. */
+async function perform<T>(
+  schema: z.ZodType<T>,
+  input: unknown,
+  toWork: (args: T) => PlayWork,
+): Promise<ActionResult> {
+  const user = await requireUser(); // redirects to /login without a session
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, code: PlayError.invalidInput, error: messageFor(PlayError.invalidInput) };
+  }
+  return runPlayerAction(user, systemNow(), toWork(parsed.data));
+}
+
+/** Catches up with the dining hall (coins from customers) without doing anything else. */
+export async function syncGame(): Promise<ActionResult> {
+  return perform(noArgs, {}, () => async () => {});
+}
+
+// kitchen
+export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<ActionResult> {
+  return perform(z.object({ stoveId: id, recipeKey: key }), { stoveId, recipeKey }, (args) => (ctx) =>
+    chooseRecipeUseCase(ctx, args),
+  );
+}
+
+export async function completePrepStep(stoveId: string): Promise<ActionResult> {
+  return perform(stoveArgs, { stoveId }, (args) => (ctx) => completePrepStepUseCase(ctx, args));
+}
+
+export async function rushCooking(stoveId: string): Promise<ActionResult> {
+  return perform(stoveArgs, { stoveId }, (args) => (ctx) => rushCookingUseCase(ctx, args));
+}
+
+export async function serveDish(stoveId: string, counterId?: string): Promise<ActionResult> {
+  return perform(z.object({ stoveId: id, counterId: id.optional() }), { stoveId, counterId }, (args) => (ctx) =>
+    serveDishUseCase(ctx, args),
+  );
+}
+
+export async function cleanStove(stoveId: string): Promise<ActionResult> {
+  return perform(stoveArgs, { stoveId }, (args) => (ctx) => cleanStoveUseCase(ctx, args));
+}
+
+// layout / shop
+export async function buyFurniture(
+  furnitureKey: string,
+  x: number,
+  y: number,
+  rotation: Rotation,
+): Promise<ActionResult> {
+  return perform(
+    z.object({ furnitureKey: key, ...placementArgs }),
+    { furnitureKey, x, y, rotation },
+    (args) => (ctx) => buyFurnitureUseCase(ctx, args),
+  );
+}
+
+export async function moveFurniture(
+  itemId: string,
+  x: number,
+  y: number,
+  rotation: Rotation,
+): Promise<ActionResult> {
+  return perform(z.object({ itemId: id, ...placementArgs }), { itemId, x, y, rotation }, (args) => (ctx) =>
+    moveFurnitureUseCase(ctx, args),
+  );
+}
+
+export async function sellFurniture(itemId: string): Promise<ActionResult> {
+  return perform(z.object({ itemId: id }), { itemId }, (args) => (ctx) => sellFurnitureUseCase(ctx, args));
+}
+
+export async function expandCafe(): Promise<ActionResult> {
+  return perform(noArgs, {}, () => (ctx) => expandCafeUseCase(ctx));
+}
+
+/** Buys the surface if not owned yet, then applies it. */
+export async function applySurface(surfaceKey: string): Promise<ActionResult> {
+  return perform(z.object({ surfaceKey: key }), { surfaceKey }, (args) => (ctx) => applySurfaceStyle(ctx, args));
+}
+
+// staff / missions
+export async function hireWaiter(): Promise<ActionResult> {
+  return perform(noArgs, {}, () => (ctx) => hireWaiterUseCase(ctx));
+}
+
+export async function claimMission(missionKey: string): Promise<ActionResult> {
+  return perform(z.object({ missionKey: key }), { missionKey }, (args) => (ctx) => claimMissionUseCase(ctx, args));
+}

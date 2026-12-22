@@ -1,0 +1,132 @@
+# Arquitetura
+
+Next.js 16 (App Router) + Postgres via **postgres.js** (SQL na mão, sem ORM)
++ PixiJS para a cena isométrica + React/Tailwind para a interface.
+
+## Organização por domínio
+
+```
+src/
+  app/                 # SÓ roteamento do Next: páginas finas que montam UI de módulos
+  modules/
+    catalog/           # conteúdo estático do jogo (receitas, móveis, níveis, missões)
+    identity/          # contas, senha, sessões, provedores de login
+    cafe/              # layout da lanchonete: grade, móveis posicionados, piso/parede, ampliação
+    kitchen/           # fogões (preparo, cozimento, estragar) e balcões (porções)
+    dining/            # salão: simulação de clientes, garçons, reputação
+    economy/           # carteira (moedas, premium) e extrato
+    progression/       # XP, níveis, missões
+    play/              # orquestração entre módulos + tela de jogo (cena Pixi, HUD)
+  shared/
+    kernel/            # DomainError, ensure, constantes de tempo
+    db/                # pool postgres.js, Db, withTransaction
+    config/            # nome do jogo etc.
+scripts/db-migrate.ts  # runner de migrações
+```
+
+## Camadas dentro de um módulo (hexagonal pragmática)
+
+```
+modules/<m>/
+  domain/            # regras puras: tipos + funções. Sem I/O, sem React, sem Date.now().
+  application/       # casos de uso (1 por arquivo) + ports.ts (interfaces de repositório)
+  infrastructure/    # repositórios SQL (implementam os ports) + migrations/*.sql
+  ui/                # componentes React apresentacionais do módulo (+ server actions, se houver)
+  index.ts           # API pública SERVER (começa com import "server-only")
+  client.ts          # API pública CLIENT-SAFE: tipos de view, funções de domínio puras, componentes
+  CLAUDE.md          # regras e invariantes do módulo
+```
+
+Regra de dependência: `ui → application → domain` e
+`infrastructure → application/domain`. **Domain não importa nada** além de
+`@/shared/kernel` e `@/modules/catalog`.
+
+## Fronteiras entre módulos
+
+1. De fora, um módulo só é acessado por `@/modules/<m>` (server) ou
+   `@/modules/<m>/client`. Imports profundos são bloqueados pelo ESLint.
+2. Módulos de jogo (`cafe`, `kitchen`, `dining`, `economy`, `progression`,
+   `identity`) **não importam uns aos outros**. Podem importar apenas
+   `catalog` e `shared`.
+3. Tudo o que envolve mais de um módulo (ex.: "escolher receita" = debitar
+   moedas + mudar fogão + contar missão) é um caso de uso do **`play`**, que
+   compõe as APIs públicas dentro de uma única transação.
+4. Referências entre módulos são por id (`player_id`, `placed_item_id`). A
+   única FK entre schemas é `player_id → identity.users(id)`; a consistência
+   do resto (ex.: fogão ↔ móvel posicionado) é responsabilidade do `play`.
+
+## API pública server (padrão)
+
+```ts
+// modules/kitchen/index.ts
+import "server-only";
+export function kitchen(db: Db) {
+  const stoves = new SqlStoveRepository(db);
+  return {
+    chooseRecipe: (input: ChooseRecipeInput) => chooseRecipe({ stoves }, input),
+    // ...
+  };
+}
+export type { StoveView, ... } from "./application/views";
+```
+
+- Casos de uso recebem `now: Date` no input. **Ninguém lê o relógio** fora
+  da borda (server action), que chama `systemNow()` uma vez por request.
+- Regras violadas lançam `DomainError("kitchen.stove_busy")`. Lançar dentro
+  da transação faz rollback. A borda traduz o código para pt-BR usando
+  `messages` exportado pelo `client.ts` do módulo.
+- Leituras para a tela retornam **views** serializáveis (sem `Date`:
+  timestamps em ms epoch `number`), para atravessar server → client.
+
+## Fluxo de uma ação no jogo
+
+```
+clique no navegador
+  → server action em play/ui/actions.ts → perform(): requireUser, zod, now = systemNow()
+    → runPlayerAction(user, now, work) → withTransaction(tx) → PlayContext
+        ensurePlayerInitialized(ctx)   # cria café/carteira/progresso/salão no 1º acesso (idempotente)
+        ctx.cafe.lockCafe(playerId)    # select ... for update: serializa ações do jogador
+        syncWorld(ctx)                 # dining simula até now → consome porções → credita moedas → missões
+        work(ctx)                      # use case do play (application/use-cases/*) compondo módulos
+        buildSnapshot(ctx, ...)        # GameSnapshot com as views
+  ← ActionResult { ok, snapshot } | { ok:false, code, error (pt-BR), snapshot }
+```
+
+O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
+entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
+cliente com as funções puras de domínio + diferença de relógio servidor.
+
+## Banco de dados
+
+- Um **schema Postgres por módulo**: `identity.users`, `kitchen.stoves`...
+- IDs: `uuid` com default `uuidv7()` (Postgres 18).
+- Colunas `snake_case`; o driver converte para `camelCase` no TS.
+- Tempo: `timestamptz`. Dinheiro/contadores: `integer`/`bigint`.
+- Migrações: `src/modules/<m>/infrastructure/migrations/<YYYYMMDDHHMM>__<m>__<o_que>.sql`,
+  aplicadas em ordem global pelo prefixo. **Migração aplicada nunca é
+  editada**: crie outra. `npm run db:migrate`.
+- SQL sempre com tagged template (`sql\`... ${valor}\``), nunca concatenação.
+
+## Autenticação (identity)
+
+Implementação própria: senha com `scrypt` (node:crypto) + sal; sessão
+aleatória de 32 bytes no cookie `lm_session` (httpOnly, sameSite=lax,
+`secure` via `COOKIE_SECURE`), guardada no banco como hash SHA-256. A porta
+`OAuthProvider` e a tabela `identity.external_accounts` já existem para
+plugar Discord/Google/OIDC depois.
+
+## Renderização
+
+- Cena isométrica em PixiJS (tile 64×32), montada num componente client.
+  Ordenação de profundidade por `x + y`.
+- Placeholders desenhados com `Graphics` a partir de `visual` do catálogo.
+- HUD, lojas e painéis em React por cima do canvas.
+- Música de fundo sintetizada com Web Audio em `play/ui/audio/` (sem
+  arquivos): a partitura é dado puro, agendada com antecedência no relógio
+  do `AudioContext`; o contexto é suspenso quando pausada.
+
+## Testes (mínimo)
+
+Vitest apenas nas regras de domínio críticas (ciclo do fogão, simulação do
+salão, XP/níveis, colocação na grade). Arquivos `*.test.ts` ao lado do
+código de domínio. `npm test`.

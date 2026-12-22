@@ -1,0 +1,66 @@
+# kitchen
+
+Fogões (escolher receita, etapas de preparo, cozinhar, apressar, estragar,
+limpar) e balcões (porções de um prato à espera dos clientes). Regras de
+jogo: GDD seções 4 e 5.
+
+## Máquina de estados do fogão
+
+O status **não é armazenado**: é derivado de `recipeKey`, `readyAt` e
+`spoilsAt` contra `now` (`domain/stove-status.ts`), igual no servidor e no
+cliente.
+
+```
+empty ──chooseRecipe──▶ preparing ──completePrepStep (última)──▶ cooking
+cooking ──now >= readyAt──▶ ready ──now >= spoilsAt──▶ spoiled
+cooking ──rush (Grãos de Ouro)──▶ ready     (readyAt = now, spoilsAt = now + freshMs)
+ready ──collect / serveToCounter──▶ empty    (+XP, porções no balcão)
+spoiled ──clean──▶ empty                     (sem reembolso)
+```
+
+Fronteiras: em `readyAt` exato já está `ready`; em `spoilsAt` exato já
+está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
+
+## Invariantes
+
+- Fogão vazio ⇔ `recipeKey = null`; os três timestamps de cozimento são
+  todos nulos ou todos preenchidos (check no banco).
+- Balcão: `servings = 0` ⇔ `recipeKey = null` (check no banco). Um balcão
+  guarda um só prato; servir o mesmo prato soma porções e mantém `filledAt`.
+- Escolha automática de balcão: primeiro um com o mesmo prato, senão o
+  primeiro vazio (ordem de id = ordem de colocação).
+- Fogão com qualquer prato (inclusive estragado) e balcão com porções não
+  podem ser removidos (`ensureRemovable`).
+- Estado é chaveado por `placed_item_id`, sem FK para `cafe`: o `play`
+  chama `registerAppliance`/`removeAppliance` junto com colocar/vender o móvel.
+- Todo acesso ao repositório é filtrado por `player_id`.
+
+## API pública
+
+- Server (`@/modules/kitchen`): `kitchen(db)` com `registerAppliance`,
+  `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`),
+  `completePrepStep` (→ `{ cookingStarted }`), `rushCooking`
+  (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, xp, counterId }`),
+  `cleanStove`, `consumeServings`, `getKitchenView`.
+- Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`,
+  `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
+  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker`, `StovePanel`.
+
+## O que este módulo NÃO faz
+
+- Não mexe em moedas, Grãos de Ouro, XP ou missões: devolve custos e
+  recompensas e o `play` debita/credita na mesma transação.
+- Não lê nível do jogador: recebe `playerLevel` no input.
+- Não simula clientes: o `dining` decide quanto foi consumido e o `play`
+  aplica com `consumeServings`.
+- Não sabe onde o móvel está na grade (isso é do `cafe`).
+- Componentes não chamam server actions: recebem callbacks por props.
+
+## Erros (`kitchen.*`)
+
+`stove_not_found`, `counter_not_found`, `stove_busy`, `stove_empty`,
+`not_preparing`, `not_cooking`, `not_ready`, `not_spoiled`,
+`unknown_recipe`, `recipe_locked`, `counter_occupied`,
+`no_counter_available`, `invalid_servings`, `not_enough_servings`,
+`stove_not_empty`, `counter_not_empty`. Textos em `ui/messages.ts`: ao criar
+um código novo, adicione a mensagem.

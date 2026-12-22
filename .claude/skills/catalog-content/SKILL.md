@@ -1,0 +1,86 @@
+---
+name: catalog-content
+description: Adiciona ou ajusta conteúdo estático do jogo em src/modules/catalog/content/ (receitas, móveis, pisos/paredes, ampliações, missões, estado inicial) com checagem de chaves persistidas, níveis de desbloqueio e uma tabela de sanidade de balanceamento. Use ao criar um prato, móvel, superfície, tier de ampliação ou missão, ou ao mudar preço/tempo/porções.
+---
+
+# Conteúdo do catálogo
+
+Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
+`src/modules/catalog/content/*.ts`, regras em [docs/GDD.md](../../../docs/GDD.md)
+(§3 economia, §4 cozinha, §6 salão, §7 progressão, §8 layout).
+
+| Arquivo | Conteúdo |
+|---|---|
+| `content/recipes.ts` | `RECIPES` |
+| `content/furniture.ts` | `FURNITURE`, `SURFACES` |
+| `content/progression.ts` | `EXPANSIONS`, `MISSIONS`, fórmulas de XP/nível/garçom |
+| `content/starting-state.ts` | `STARTING_STATE` (jogador novo) |
+
+## Regras de chave (inegociáveis)
+
+- [ ] `key` é persistida no banco: **nunca renomeie nem remova** uma chave
+      existente. Para aposentar, mantenha o item e suba `unlockLevel` acima do
+      `MAX_LEVEL` (ou crie um campo de "descontinuado" com decisão registrada).
+- [ ] Chave nova: `snake_case` em pt-BR sem acento (`torta_de_limao`), única
+      no seu array. `name`/`title` em pt-BR com acento.
+- [ ] Referências por chave precisam existir: `MISSIONS[].goal.recipeKey`,
+      `MISSIONS[].requires`, `STARTING_STATE.furniture[].key`, `floorKey`, `wallKey`.
+
+## Coerência
+
+- [ ] `unlockLevel` entre 1 e `MAX_LEVEL`; item ligado a um item de missão
+      não pode ser desbloqueado depois da missão que o pede.
+- [ ] Receita: 1–4 `prepSteps` (verbos curtos no infinitivo), `cookMs` e
+      `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
+      `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
+- [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
+      `size` em tiles, `decorScore` coerente com preço, `visual` placeholder.
+      Preço premium só para itens especiais (Grãos de Ouro são escassos: +1 por nível).
+- [ ] Missão: nova missão entra na corrente via `requires` (cuidado ao inserir
+      no meio: a seguinte deve apontar para a nova). Recompensa proporcional
+      ao esforço.
+- [ ] Ampliação: `tier` sequencial, `size` crescente e par, preço crescente.
+- [ ] `STARTING_STATE`: coordenadas dentro de 10×10, sem sobreposição,
+      cadeiras ortogonalmente vizinhas de mesas.
+
+## Tabela de sanidade (receitas)
+
+Rode a partir da raiz do repo (o script fica no scratchpad da sessão, **não**
+no repositório; o `tsx` resolve o alias `@/` pelo `tsconfig.json`):
+
+```ts
+// <scratchpad>/recipes-table.ts
+import { RECIPES } from "/abs/path/to/repo/src/modules/catalog/index.ts";
+const H = 3_600_000;
+console.table(RECIPES.map((r) => {
+  const profit = r.servings * r.pricePerServing - r.cost;
+  return {
+    key: r.key, lvl: r.unlockLevel, cookH: +(r.cookMs / H).toFixed(2),
+    freshH: +(r.freshMs / H).toFixed(2), "moedas/check-in": profit,
+    "moedas/h/fogão": Math.round(profit / (r.cookMs / H)),
+    "xp/h/fogão": +(r.xp / (r.cookMs / H)).toFixed(1),
+    "porções/h/fogão": +(r.servings / (r.cookMs / H)).toFixed(1),
+  };
+}));
+```
+
+```bash
+npx tsx <scratchpad>/recipes-table.ts
+```
+
+Confira:
+- [ ] `moedas/check-in` cresce com o tempo de cozimento; `moedas/h` cai
+      (regra do comentário em `recipes.ts`). Uma receita nova não deve
+      dominar as do mesmo nível nas duas colunas.
+- [ ] Lucro sempre positivo.
+- [ ] `porções/h` vs demanda do salão (GDD §6, ~30 clientes/h no início):
+      pratos rápidos são limitados pelos clientes, não pelo fogão.
+
+Para análise de progressão completa use a skill `balance-economy`.
+
+## Fechar
+
+- [ ] Mudou uma **regra** (não só números)? Atualize `docs/GDD.md` e use
+      `record-decision`. Só números: não precisa mexer no GDD.
+- [ ] `npm run typecheck && npm test`.
+- [ ] Opcional: subagente `game-design-keeper` (originalidade e aderência ao GDD).

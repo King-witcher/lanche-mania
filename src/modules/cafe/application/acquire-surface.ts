@@ -1,0 +1,27 @@
+import type { Price } from "@/modules/catalog";
+import { ensureCanAcquireSurface, requireSurface } from "../domain";
+import { requireCafe } from "./load-cafe";
+import type { CafeDeps } from "./ports";
+
+export type AcquireSurfaceInput = {
+  playerId: string;
+  surfaceKey: string;
+  playerLevel: number;
+  now: Date;
+};
+
+/** Adds the surface to the player's collection; does not apply it. */
+export type AcquireSurfaceResult = { price: Price };
+
+export async function acquireSurface(
+  deps: CafeDeps,
+  input: AcquireSurfaceInput,
+): Promise<AcquireSurfaceResult> {
+  const { playerId, surfaceKey, playerLevel, now } = input;
+  await requireCafe(deps, playerId);
+  const surface = requireSurface(surfaceKey);
+  ensureCanAcquireSurface(surface, await deps.surfaces.listKeys(playerId), playerLevel);
+
+  await deps.surfaces.add(playerId, [surface.key], now);
+  return { price: surface.price };
+}

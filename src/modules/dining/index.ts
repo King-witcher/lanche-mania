@@ -1,0 +1,33 @@
+import "server-only";
+import type { Db } from "@/shared/db";
+import { getDiningView } from "./application/get-dining-view";
+import { hireWaiter, type HireWaiterInput } from "./application/hire-waiter";
+import { initDining, type InitDiningInput } from "./application/init-dining";
+import { simulateDiningUntil, type SimulateDiningInput } from "./application/simulate-dining";
+import { SqlDiningStateRepository } from "./infrastructure/sql-dining-state-repository";
+import { SqlWaiterRepository } from "./infrastructure/sql-waiter-repository";
+
+/** Server API of the dining hall. Pass the open transaction as `db`. */
+export function dining(db: Db) {
+  const deps = {
+    states: new SqlDiningStateRepository(db),
+    waiters: new SqlWaiterRepository(db),
+  };
+  return {
+    initDining: (input: InitDiningInput) => initDining(deps, input),
+    simulate: (input: SimulateDiningInput) => simulateDiningUntil(deps, input),
+    hireWaiter: (input: HireWaiterInput) => hireWaiter(deps, input),
+    getDiningView: (playerId: string) => getDiningView(deps, playerId),
+  };
+}
+
+export type DiningApi = ReturnType<typeof dining>;
+export type { InitDiningInput, SimulateDiningInput, HireWaiterInput };
+export type { HireWaiterResult } from "./application/hire-waiter";
+export type { DiningView, WaiterView } from "./application/views";
+export type {
+  CounterConsumption,
+  CounterSupply,
+  DiningSimulationResult,
+} from "./domain/simulate";
+export { DiningError, type DiningErrorCode } from "./domain/errors";

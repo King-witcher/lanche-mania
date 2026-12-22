@@ -1,0 +1,24 @@
+import type { EconomyErrorCode } from "../domain/errors";
+import type { LedgerReason } from "../domain/reasons";
+
+/** pt-BR text for each error code this module throws. */
+export const messages: Record<EconomyErrorCode, string> = {
+  "economy.invalid_amount": "Valor inválido.",
+  "economy.insufficient_funds": "Saldo insuficiente.",
+  "economy.wallet_not_found": "Carteira não encontrada.",
+};
+
+/** pt-BR label for each ledger reason (extrato). */
+export const ledgerReasonLabels: Record<LedgerReason, string> = {
+  start: "Saldo inicial",
+  recipe_cost: "Ingredientes da receita",
+  customers: "Pagamento de clientes",
+  furniture_purchase: "Compra de móvel",
+  furniture_refund: "Venda de móvel",
+  expansion: "Ampliação da lanchonete",
+  surface_purchase: "Compra de piso/parede",
+  waiter_hire: "Contratação de garçom",
+  rush: "Apressar prato",
+  level_reward: "Recompensa de nível",
+  mission_reward: "Recompensa de missão",
+};

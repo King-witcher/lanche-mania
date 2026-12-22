@@ -1,0 +1,10 @@
+import type { ProgressionErrorCode } from "../domain/errors";
+
+/** pt-BR text for each progression error code, used by the delivery layer. */
+export const messages: Record<ProgressionErrorCode, string> = {
+  "progression.invalid_xp": "Quantidade de XP inválida.",
+  "progression.not_initialized": "Progresso do jogador não encontrado.",
+  "progression.unknown_mission": "Missão desconhecida.",
+  "progression.mission_not_completed": "Complete a missão antes de resgatar a recompensa.",
+  "progression.mission_already_claimed": "Esta recompensa já foi resgatada.",
+};

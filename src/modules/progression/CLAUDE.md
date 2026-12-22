@@ -1,0 +1,51 @@
+# Módulo `progression`: XP, níveis e missões
+
+Dono do **XP/nível** do jogador e do **progresso das missões** (corrente do
+catálogo `MISSIONS`). Regras do jogo: GDD seção 7.
+
+## Invariantes
+
+- Nível = maior N `<= MAX_LEVEL` com `xp >= xpToReachLevel(N)` (catálogo).
+  XP continua acumulando no nível máximo; o nível nunca desce.
+- `addXp` devolve `levelsGained` (cada nível com `levelRewardFor`), mesmo
+  ganhando vários de uma vez.
+- Missão só tem linha em `progression.mission_progress` quando está ativa.
+  Ativas no início: as sem `requires`. Resgatar a missão K ativa as que têm
+  `requires === K`.
+- Metas por evento contam só eventos recebidos enquanto a missão está ativa;
+  `reach_level` e `expand_cafe` espelham `WorldFacts` (avaliados mesmo sem
+  eventos). Progresso é limitado ao alvo e nunca diminui.
+- Concluída (`completed_at`) → aguarda resgate manual. Resgatada
+  (`claimed_at`) → sai da view.
+- `initProgress` é idempotente.
+
+## API pública
+
+Server (`@/modules/progression`): `progression(db)` →
+- `initProgress({ playerId, now }): Promise<void>`
+- `grantXp({ playerId, amount, now }): Promise<{ xp, level, levelsGained: { level, reward: { coins, premium } }[] }>`
+- `recordEvents({ playerId, events: ProgressEvent[], facts: WorldFacts, now }): Promise<{ completedMissionKeys }>`
+- `claimMission({ playerId, missionKey, now }): Promise<{ reward: { coins, premium, xp } }>`
+- `getProgressView(playerId): Promise<ProgressView>`
+
+Client (`@/modules/progression/client`): tipos (`ProgressView`,
+`MissionView`, `ProgressEvent`, `WorldFacts`, `XpGain`), `levelForXp`,
+`messages`, componentes `XpBar` e `MissionsPanel` (apresentacionais, sem
+fetch: ações chegam por props).
+
+## Erros (`DomainError`)
+
+`progression.invalid_xp`, `progression.not_initialized`,
+`progression.unknown_mission`, `progression.mission_not_completed`,
+`progression.mission_already_claimed`. Código novo → `domain/errors.ts` e
+`ui/messages.ts`.
+
+## O que este módulo NÃO faz (é do `play`)
+
+- Não paga recompensas: `grantXp` só informa `levelsGained` e
+  `claimMission` só devolve `reward`. O `play` credita moedas/premium no
+  `economy`, chama `grantXp(reward.xp)` e depois `recordEvents` (eventos
+  vazios + fatos atuais) para avaliar metas de nível e missões recém-ativadas.
+- Não descobre fatos do mundo: o `play` monta `WorldFacts` (nível, tier de
+  ampliação do `cafe`) e converte ações de outros módulos em `ProgressEvent`.
+- Não abre transação; `grantXp` trava a linha (`for update`) do jogador.

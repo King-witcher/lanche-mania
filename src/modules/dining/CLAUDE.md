@@ -1,0 +1,47 @@
+# dining — salão: clientes, garçons e reputação
+
+Simula, no servidor, os clientes que chegaram desde a última sincronização,
+quantas porções comeram, quanto pagaram e como a reputação mudou. Também
+contrata garçons.
+
+## Regras (fonte: docs/GDD.md §6)
+
+- Constantes ajustáveis em `domain/rules.ts` (mudou um número: atualize o GDD
+  e `docs/decisions.md`).
+- Fluxo = `min(demanda, garçons × 40)`; demanda =
+  `lugares × 6 × (0,3 + 0,7 × reputação/100) × (1 + min(0,5; decor × 0,01))`.
+- `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o
+  excesso é ignorado). A taxa é recalculada a cada passo (a reputação muda).
+  Chegadas fracionárias ficam em `arrival_carry`; o resto de passo não
+  simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`).
+- Cada cliente pega 1 porção do balcão com mais porções (empate: menor
+  `filledAtMs`, depois `counterId`), paga `pricePerServing`, reputação +0,2.
+  Sem comida: vai embora, reputação −0,5. Reputação sempre em 0..100.
+
+## Invariantes
+
+- **Determinismo**: `simulateDining` é pura. Sem `Math.random`, sem relógio.
+  Mesma entrada → mesma saída; simular em uma chamada ou em várias dá o
+  mesmo resultado (há teste para isso). Animações do cliente são cosméticas: a cena encena os clientes que `lastSync` reportou.
+- A simulação de um intervalo roda uma única vez: `play` a chama dentro da
+  transação com o lock da lanchonete e aplica o resultado na mesma transação.
+
+## API pública
+
+`index.ts` (server): `dining(db)` →
+- `initDining({ playerId, now })`: idempotente; reputação e garçons de `STARTING_STATE`.
+- `simulate({ playerId, seats, decorScore, counters, now })` → `DiningSimulationResult`.
+- `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
+- `getDiningView(playerId)` → `DiningView`.
+- Erros: `dining.waiter_limit`, `dining.not_initialized`.
+
+`client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
+ela), `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
+
+## O que este módulo NÃO faz
+
+- Não conta lugares nem decoração (o `play` calcula a partir do `cafe`).
+- Não guarda porções dos balcões: recebe `counters` e devolve `consumption`;
+  o `play` desconta no `kitchen`.
+- Não mexe em moedas: devolve `coinsEarned` / `price`; o `play` credita ou
+  debita no `economy` e conta `customers_served` nas missões.

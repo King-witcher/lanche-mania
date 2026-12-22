@@ -1,0 +1,45 @@
+import "server-only";
+import type { Db } from "@/shared/db";
+import { acquireSurface, type AcquireSurfaceInput } from "./application/acquire-surface";
+import { applySurface, type ApplySurfaceInput } from "./application/apply-surface";
+import { createCafe, type CreateCafeInput } from "./application/create-cafe";
+import { expandCafe, type ExpandCafeInput } from "./application/expand-cafe";
+import { getCafeView } from "./application/get-cafe-view";
+import { lockCafe } from "./application/lock-cafe";
+import { moveItem, type MoveItemInput } from "./application/move-item";
+import { placeItem, type PlaceItemInput } from "./application/place-item";
+import type { CafeDeps } from "./application/ports";
+import { removeItem, type RemoveItemInput } from "./application/remove-item";
+import { SqlCafeRepository } from "./infrastructure/sql-cafe-repository";
+import { SqlOwnedSurfaceRepository } from "./infrastructure/sql-owned-surface-repository";
+import { SqlPlacedItemRepository } from "./infrastructure/sql-placed-item-repository";
+
+/** Server API of the café layout. Pass the open transaction as `db` inside actions. */
+export function cafe(db: Db) {
+  const deps: CafeDeps = {
+    cafes: new SqlCafeRepository(db),
+    items: new SqlPlacedItemRepository(db),
+    surfaces: new SqlOwnedSurfaceRepository(db),
+  };
+  return {
+    createCafe: (input: CreateCafeInput) => createCafe(deps, input),
+    lockCafe: (playerId: string) => lockCafe(deps, playerId),
+    placeItem: (input: PlaceItemInput) => placeItem(deps, input),
+    moveItem: (input: MoveItemInput) => moveItem(deps, input),
+    removeItem: (input: RemoveItemInput) => removeItem(deps, input),
+    expand: (input: ExpandCafeInput) => expandCafe(deps, input),
+    acquireSurface: (input: AcquireSurfaceInput) => acquireSurface(deps, input),
+    applySurface: (input: ApplySurfaceInput) => applySurface(deps, input),
+    getCafeView: (playerId: string) => getCafeView(deps, playerId),
+  };
+}
+
+export type CafeApi = ReturnType<typeof cafe>;
+export type { CafeView, PlacedItemView } from "./application/views";
+export type { CreateCafeInput, CreateCafeResult } from "./application/create-cafe";
+export type { PlaceItemInput } from "./application/place-item";
+export type { MoveItemInput } from "./application/move-item";
+export type { RemoveItemInput } from "./application/remove-item";
+export type { ExpandCafeInput, ExpandCafeResult } from "./application/expand-cafe";
+export type { AcquireSurfaceInput, AcquireSurfaceResult } from "./application/acquire-surface";
+export type { ApplySurfaceInput } from "./application/apply-surface";

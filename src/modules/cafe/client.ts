@@ -1,0 +1,32 @@
+/**
+ * Client-safe API of the café module: pure layout rules for the scene and
+ * the layout editor (to preview placements), view types and pt-BR messages.
+ * The server re-validates everything.
+ */
+export {
+  ROTATIONS,
+  canPlace,
+  countSeats,
+  decorScore,
+  footprint,
+  isInside,
+  isRotation,
+  occupiedCells,
+} from "./domain";
+export type { Cell, Footprint, Layout, PlacedItem, PlacementCandidate, PlacementCheck } from "./domain";
+export type { CafeView, PlacedItemView } from "./application/views";
+
+/** Player-facing text for each `cafe.*` DomainError code. */
+export const messages: Record<string, string> = {
+  "cafe.not_found": "Sua lanchonete ainda não foi criada.",
+  "cafe.item_not_found": "Esse móvel não está mais na lanchonete.",
+  "cafe.unknown_furniture": "Móvel desconhecido.",
+  "cafe.unknown_surface": "Piso ou parede desconhecido.",
+  "cafe.unknown_tier": "Tamanho de lanchonete desconhecido.",
+  "cafe.out_of_bounds": "O móvel precisa caber dentro da lanchonete.",
+  "cafe.overlap": "Já tem outro móvel nesse lugar.",
+  "cafe.locked_by_level": "Você ainda não tem nível para isso.",
+  "cafe.max_size": "Sua lanchonete já está no tamanho máximo.",
+  "cafe.surface_owned": "Você já tem esse piso/parede.",
+  "cafe.surface_not_owned": "Compre esse piso/parede antes de aplicar.",
+};

@@ -1,0 +1,6 @@
+export type ProgressionErrorCode =
+  | "progression.invalid_xp"
+  | "progression.not_initialized"
+  | "progression.unknown_mission"
+  | "progression.mission_not_completed"
+  | "progression.mission_already_claimed";

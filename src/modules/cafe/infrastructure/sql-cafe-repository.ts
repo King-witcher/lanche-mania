@@ -1,0 +1,50 @@
+import type { Db } from "@/shared/db";
+import type { AppliedSurfaces } from "../domain";
+import type { CafeRecord, CafeRepository } from "../application/ports";
+
+export class SqlCafeRepository implements CafeRepository {
+  constructor(private readonly db: Db) {}
+
+  async insertIfMissing(cafe: CafeRecord, now: Date): Promise<boolean> {
+    const rows = await this.db`
+      insert into cafe.cafes (player_id, expansion_tier, floor_key, wall_key, created_at, updated_at)
+      values (${cafe.playerId}, ${cafe.expansionTier}, ${cafe.floorKey}, ${cafe.wallKey}, ${now}, ${now})
+      on conflict (player_id) do nothing
+      returning player_id`;
+    return rows.length > 0;
+  }
+
+  async find(playerId: string): Promise<CafeRecord | null> {
+    const [row] = await this.db<CafeRecord[]>`
+      select player_id, expansion_tier, floor_key, wall_key
+      from cafe.cafes
+      where player_id = ${playerId}`;
+    return row ?? null;
+  }
+
+  async lock(playerId: string): Promise<CafeRecord | null> {
+    const [row] = await this.db<CafeRecord[]>`
+      select player_id, expansion_tier, floor_key, wall_key
+      from cafe.cafes
+      where player_id = ${playerId}
+      for update`;
+    return row ?? null;
+  }
+
+  async updateTier(playerId: string, tier: number, now: Date): Promise<void> {
+    await this.db`
+      update cafe.cafes set expansion_tier = ${tier}, updated_at = ${now}
+      where player_id = ${playerId}`;
+  }
+
+  async updateSurfaces(playerId: string, surfaces: AppliedSurfaces, now: Date): Promise<void> {
+    await this.db`
+      update cafe.cafes
+      set floor_key = ${surfaces.floorKey}, wall_key = ${surfaces.wallKey}, updated_at = ${now}
+      where player_id = ${playerId}`;
+  }
+
+  async touch(playerId: string, now: Date): Promise<void> {
+    await this.db`update cafe.cafes set updated_at = ${now} where player_id = ${playerId}`;
+  }
+}

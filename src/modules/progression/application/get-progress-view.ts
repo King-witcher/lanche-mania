@@ -1,0 +1,35 @@
+import { MISSIONS } from "@/modules/catalog";
+import { xpThresholds } from "../domain/levels";
+import { missionTarget } from "../domain/missions";
+import type { MissionRecord, ProgressionDeps } from "./ports";
+import { requireProgress } from "./require-progress";
+import type { MissionView, ProgressView } from "./views";
+
+export async function getProgressView(
+  { progress }: ProgressionDeps,
+  playerId: string,
+): Promise<ProgressView> {
+  const state = requireProgress(await progress.find(playerId), playerId);
+  const open = new Map((await progress.listOpenMissions(playerId)).map((r) => [r.missionKey, r]));
+  const thresholds = xpThresholds(state.level);
+
+  return {
+    xp: state.xp,
+    level: state.level,
+    xpForCurrentLevel: thresholds.current,
+    xpForNextLevel: thresholds.next,
+    missions: MISSIONS.filter((m) => open.has(m.key)).map((m) =>
+      toMissionView(m.key, missionTarget(m.goal), open.get(m.key)!),
+    ),
+  };
+}
+
+function toMissionView(key: string, target: number, record: MissionRecord): MissionView {
+  return {
+    key,
+    progress: record.progress,
+    target,
+    completed: record.completedAt !== null,
+    claimed: record.claimedAt !== null,
+  };
+}

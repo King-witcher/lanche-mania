@@ -1,0 +1,36 @@
+import "server-only";
+import type { Db } from "@/shared/db";
+import { loginWithPassword, type LoginWithPasswordInput } from "./application/login-with-password";
+import { logout, type LogoutInput } from "./application/logout";
+import type { IdentityDeps } from "./application/ports";
+import {
+  registerWithPassword,
+  type RegisterWithPasswordInput,
+} from "./application/register-with-password";
+import { resolveSession, type ResolveSessionInput } from "./application/resolve-session";
+import { CryptoSessionTokens } from "./infrastructure/crypto-session-tokens";
+import { ScryptPasswordHasher } from "./infrastructure/scrypt-password-hasher";
+import { SqlPasswordCredentialRepository } from "./infrastructure/sql-password-credential-repository";
+import { SqlSessionRepository } from "./infrastructure/sql-session-repository";
+import { SqlUserRepository } from "./infrastructure/sql-user-repository";
+
+// Stateless, so one instance is shared; it also caches the dummy hash.
+const hasher = new ScryptPasswordHasher();
+const tokens = new CryptoSessionTokens();
+
+/** Wires the identity use cases to a pool or an open transaction. */
+export function identity(db: Db) {
+  const deps: IdentityDeps = {
+    users: new SqlUserRepository(db),
+    credentials: new SqlPasswordCredentialRepository(db),
+    sessions: new SqlSessionRepository(db),
+    hasher,
+    tokens,
+  };
+  return {
+    registerWithPassword: (input: RegisterWithPasswordInput) => registerWithPassword(deps, input),
+    loginWithPassword: (input: LoginWithPasswordInput) => loginWithPassword(deps, input),
+    logout: (input: LogoutInput) => logout(deps, input),
+    resolveSession: (input: ResolveSessionInput) => resolveSession(deps, input),
+  };
+}
