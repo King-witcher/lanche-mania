@@ -38,6 +38,7 @@ export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: Sc
       onTileClick: (cell, screen) => latest.current.callbacks.onTileClick(cell, screen),
       onItemClick: (id, screen) => latest.current.callbacks.onItemClick(id, screen),
       onNeighborClick: (id) => latest.current.callbacks.onNeighborClick?.(id),
+      onDoorClick: () => latest.current.callbacks.onDoorClick?.(),
       onGuestSettled: (id) => latest.current.callbacks.onGuestSettled?.(id),
       onEdit: (event) => latest.current.callbacks.onEdit?.(event),
     };

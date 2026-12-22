@@ -1,6 +1,6 @@
 import { MAX_LEVEL } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { levelUnlockNames, unlocksBetween } from "./level-unlocks";
+import { unlocksBetween } from "./level-unlocks";
 
 const LEVELS = Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 2);
 
@@ -14,7 +14,12 @@ describe("unlocks by level", () => {
   });
 
   it("never drops more than four novelties at once", () => {
-    for (const level of LEVELS) expect(levelUnlockNames(level).length, `level ${level}`).toBeLessThanOrEqual(4);
+    for (const level of LEVELS) {
+      const { recipes, lines, items, expansions, waiterSlots } = unlocksBetween(level - 1, level);
+      const novelties =
+        recipes.length + lines.length + items.length + Math.min(1, expansions.length) + Math.min(1, waiterSlots);
+      expect(novelties, `level ${level}`).toBeLessThanOrEqual(4);
+    }
   });
 
   it("counts a set of matching pieces as one novelty", () => {

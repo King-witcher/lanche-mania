@@ -1,0 +1,37 @@
+@layer components {
+  /* --- Level-up: rays turning slowly behind the badge --- */
+  .gm-level-rays {
+    position: relative;
+    isolation: isolate;
+  }
+  .gm-level-rays::before {
+    content: "";
+    position: absolute;
+    inset: -12%;
+    z-index: -1;
+    background: repeating-conic-gradient(#f8c945 0 15deg, transparent 15deg 30deg);
+    mask-image: radial-gradient(circle, #000 45%, transparent 70%);
+    animation: gm-level-rays 24s linear infinite;
+  }
+  .gm-level-badge {
+    animation: gm-level-badge 600ms cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+}
+
+@keyframes gm-level-rays {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes gm-level-badge {
+  from {
+    scale: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-level-rays::before,
+  .gm-level-badge {
+    animation: none;
+  }
+}

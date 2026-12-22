@@ -1,0 +1,87 @@
+# Decisões: Arte
+
+[Índice de decisões](../decisions.md). Mais recente no topo.
+
+## 2026-12-22 — SVG versionado como fonte; o jogo continua com PNG
+
+**Problema** (levantado pelo usuário): os SVGs dos 8 clientes e das 5 peças estavam fora do
+git, e mudar um detalhe dependia de um arquivo que só existia em um computador.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Fonte | `art/svg/` guarda um SVG por PNG, e `art/draw/`, o código que os desenha (`npm run art:draw` e `art:png`) | Pedido do usuário. Mudar uma cor no código muda as 8 poses de uma vez |
+| No jogo | Continuam os **PNGs** | Medido no Pixi, com essas 71 imagens: em um processador 4× mais lento, o SVG leva de 65 a 220 ms para carregar (PNG: 30 a 35 ms) e trava a página de 45 a 195 ms (PNG: nada). Depois de carregados são iguais, porque os dois viram a mesma textura |
+| O que o SVG daria | Descartado: 1,8 MB a menos de download | É ~4% da arte (as outras 332 imagens são PNG), e cada personagem precisaria dizer qual formato usa |
+| Bianca | Sem roxo: batom preto, blazer, correntes prateadas e polainas | Pedido do usuário |
+| Letícia | Cabelo preto e roupa toda preta, no lugar da jaqueta rosa, da saia jeans e das botas brancas. O coração e as pulseirinhas seguem coloridos | Pedido do usuário. O que a separa da Bianca é o corte: casual, sem renda nem correntes |
+
+## 2026-12-22 — Arte provisória em SVG enquanto o Codex está sem cota
+
+**Problema** (levantado pelo usuário): com o Codex no limite de imagens, 8 clientes e 5 peças
+prontos no código estavam parados, só à espera do desenho.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quem desenha | O Claude, em SVG por código, **só nesta falta de cota** | Pedido do usuário. A regra continua: imagem nova sai do Codex |
+| Estilo | O da arte aprovada: mesmo contorno, cores chapadas, um tom de sombra e luz de cima à esquerda | Precisa conviver com o elenco e os móveis do Codex na mesma cena |
+| Onde entram | Direto no jogo, nos arquivos definitivos de `public/sprites/` | A troca só sobrescreve os PNGs, sem mexer em código nem em dados salvos |
+
+**A refazer no Codex**, quando a cota voltar (jobs e preparo em `asset-drafts/_ferramentas/`):
+
+- Clientes: Bianca, Letícia, Renata, Malu, Farid, Zuleide, Breno e Otávio.
+  `jobs-elenco-2.mjs` (frente, depois costas), `gen.mjs` para `v16-elenco` e `process-elenco-2.mjs`.
+  A Malu mudou (adulta): o texto dela nos jobs precisa ser reescrito antes, a partir de `characters.md`.
+- Garçons: Wesley e Ivo. Ainda sem jobs; visual em `characters.md`.
+- Parede: tapeçaria do elefante, espelho de gala e relógio de sol.
+  `jobs-linhas.mjs`, `gen.mjs` para `v15-linhas` e `process-linhas.mjs`.
+- Portas: industrial e indiana. Os mesmos jobs, e `process-portas.mjs`.
+
+Os SVGs ficam guardados em `art/` mesmo depois da troca (ver a decisão acima).
+
+## 2026-12-22 — Imagens sempre pelo Codex; referência de estilo
+
+**Decisão** (pedida pelo usuário): toda imagem nova do jogo é gerada com o
+Codex CLI, inclusive quando a necessidade aparece dentro de outra skill. O
+passo a passo está na skill `generate-art`. A referência de gosto é o desenho
+da Mini Fazenda: cartoon alegre de jogo social, formas gordinhas, contorno
+grosso, cores vivas. Vale como traço geral; a regra 10 continua: os prompts
+não citam nem anexam jogos existentes, e nada deles é refeito.
+
+**Motivo:** objetos desenhados por código (as primeiras árvores do fundo
+eram círculos num palito) destoam dos sprites e ficam pobres.
+
+## 2026-12-22 — Arte: sprites cartoon chapado gerados com o Codex
+
+**Decisão** (escolhida pelo usuário entre duas amostras): estilo "cartoon
+chapado": contorno marrom-escuro grosso (#3b2414), 4–6 cores chapadas por
+objeto, um tom de sombra, luz de cima à esquerda. Venceu a alternativa em
+degradê e brilho inspirada em jogos sociais de navegador, que perdia
+detalhe no tamanho do jogo. Os prompts descrevem só traços gerais do
+estilo, nunca um jogo existente (regra 10).
+
+**Como foi feito:** imagens geradas com a geração de imagem embutida do
+Codex CLI, com fundo transparente. Móveis em isométrico 2:1 com um
+**guia de projeção** anexado: wireframe da caixa ou, para cadeira de costas
+e aquário, das partes (assento + encosto, armário + tanque). Mais uma peça
+aprovada como referência de estilo; a versão de costas leva a de frente
+como referência de design ("a mesma cadeira, girada"). Sem guia, o modelo
+erra a perspectiva. Rascunhos em resolução cheia e scripts ficam em
+`asset-drafts/` (fora do git).
+
+**Formato no jogo** (`public/sprites/`): PNG a 6× a escala da cena
+(nítido no zoom máximo 3× em tela 2×). A imagem de cada móvel tem a largura
+exata da sua pegada e termina no canto da frente (peças menores que a casa
+ficam centralizadas dentro dela), então a cena só posiciona, sem ajuste por
+peça. Proporções, em px da cena: assento da cadeira ~18, tampo da mesa 32,
+topo do encosto ~44, pessoa 64; mesa nova precisa ficar bem acima do assento. Rotação 90 espelha a arte de 0; 180/270 usam `back`
+(cadeiras) espelhado. `visual.height` passou a medir o topo da arte
+(área de clique, balões, prato na mesa). Personagens (12 clientes e o garçom)
+têm frente/costas, espelhados para as 4 direções, com parado, 2 passos e
+sentado; a passada intercala passo e parado. Todas as poses de uma vista
+saem **numa única imagem**, para o personagem não mudar de uma pose para
+outra, e são recortadas alinhadas pela cabeça. Sem sprite (ou se falhar ao carregar), a
+cena volta ao placeholder por código.
+
+**Alternativas descartadas:** SVG vetorizado: a arte é raster, vetorizar
+perde qualidade e o Pixi rasteriza SVG de qualquer jeito; PNG a 6× cobre
+o zoom. Desenhar à mão em SVG: acabamento muito abaixo do gerado.

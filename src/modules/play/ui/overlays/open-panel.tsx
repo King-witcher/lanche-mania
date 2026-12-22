@@ -1,0 +1,79 @@
+"use client";
+
+import { hireWaiter, setFavoriteNeighbor } from "../actions";
+import type { Overlay } from "../interaction/overlay";
+import { MenuModal } from "../panels/menu-modal";
+import { MissionsSheet } from "../panels/missions-sheet";
+import { NeighborsPanel } from "../panels/neighbors-panel";
+import { ShopPanel } from "../panels/shop-panel";
+import { StaffPanel } from "../panels/staff-panel";
+import type { OverlayContext } from "./overlay-context";
+
+type OpenPanelProps = OverlayContext & {
+  open: Extract<Overlay, { kind: "panel" }>;
+  /** Stamping from the missions panel: the card no longer has to open by itself. */
+  onStampedHere: () => void;
+};
+
+/** The panel of the toolbar button the player pressed. */
+export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
+  const { snapshot, cafe, nowMs, pending, guide, run, modeApi, kitchen, layout, rewards, seenGoals, close } = context;
+
+  switch (open.panel) {
+    case "menu":
+      return (
+        <MenuModal snapshot={snapshot} nowMs={nowMs} wantedRecipeKey={guide?.wantedRecipeKey} kitchen={kitchen} onClose={close} />
+      );
+
+    case "shop": {
+      const place = (furnitureKey: string, options?: { fromChest: true }) => {
+        close();
+        modeApi.startPlacing(furnitureKey, options);
+      };
+      return (
+        <ShopPanel
+          snapshot={snapshot}
+          stored={cafe.stored}
+          pending={pending}
+          initialSection={open.shopSection}
+          initialLine={open.shopLine}
+          wantedSection={guide?.wantedShopSection ?? null}
+          onClose={close}
+          onBuyFurniture={(furnitureKey) => place(furnitureKey)}
+          onUseSurface={layout.chooseSurface}
+          onExpand={layout.expand}
+          onPlaceStored={(furnitureKey) => place(furnitureKey, { fromChest: true })}
+        />
+      );
+    }
+
+    case "staff":
+      return <StaffPanel snapshot={snapshot} pending={pending} onClose={close} onHire={() => void run(hireWaiter)} />;
+
+    case "missions": {
+      const stamp = () => {
+        onStampedHere();
+        rewards.loyaltyCard.onStamp();
+      };
+      return (
+        <MissionsSheet
+          snapshot={snapshot}
+          nowMs={nowMs}
+          rewards={{ ...rewards, loyaltyCard: { ...rewards.loyaltyCard, onStamp: stamp } }}
+          seenGoals={seenGoals}
+          onClose={close}
+        />
+      );
+    }
+
+    case "neighbors":
+      return (
+        <NeighborsPanel
+          neighbors={snapshot.neighbors}
+          pending={pending}
+          onFavorite={(id, favorite) => void run(() => setFavoriteNeighbor(id, favorite))}
+          onClose={close}
+        />
+      );
+  }
+}

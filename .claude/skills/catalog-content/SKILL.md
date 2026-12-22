@@ -1,6 +1,6 @@
 ---
 name: catalog-content
-description: Adiciona ou ajusta conteúdo estático do jogo em src/modules/catalog/content/ (receitas, móveis, pisos/paredes, ampliações, missões, estado inicial) com checagem de chaves persistidas, níveis de desbloqueio e uma tabela de sanidade de balanceamento. Use ao criar um prato, móvel, superfície, tier de ampliação ou missão, ou ao mudar preço/tempo/porções.
+description: Adiciona ou ajusta conteúdo estático do jogo em src/modules/catalog/content/ (receitas, móveis, pisos/paredes, ampliações, missões, desafios e missões especiais com data, estado inicial) com checagem de chaves persistidas, níveis de desbloqueio e uma tabela de sanidade de balanceamento. Use ao criar um prato, móvel, superfície, tier de ampliação ou missão, ou ao mudar preço/tempo/porções.
 ---
 
 # Conteúdo do catálogo
@@ -16,7 +16,10 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/paints.ts` | `PAINTS` (pisos e paredes) |
 | `content/style-lines.ts` | `STYLE_LINES`: as linhas de estilo e a paleta de cada uma |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
-| `content/progression.ts` | `EXPANSIONS`, `MISSIONS`, fórmulas de XP/nível/garçom |
+| `content/progression.ts` | `EXPANSIONS`, fórmulas de XP/nível/garçom |
+| `content/missions.ts` | `MISSIONS`, na ordem do jogo, e `MISSION_SLOTS` |
+| `content/challenges.ts` | `CHALLENGES` (modelos dos desafios), esforço e prêmio de cada tamanho |
+| `content/special-challenges.ts` | `SPECIAL_CHALLENGES`: missões com data, lançadas à mão |
 | `content/characters.ts` | `CUSTOMERS`, `WAITERS` (nome, personalidade, falas próprias; a chave dá nome à pasta e aos sprites) |
 | `content/cast-awaiting-art.ts` | clientes prontos, com as conversas deles, à espera da arte |
 | `content/dialogues.ts` | `DIALOGUES` (papo geral, amizades, rixas e conversas raras) |
@@ -60,6 +63,12 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Missão: a ordem do array é a ordem do jogo; pode inserir no meio. Uma
       lição por missão, com `tip` dizendo por que ajuda, depois do nível que
       libera o que ela pede. Recompensa proporcional ao esforço.
+- [ ] Desafio: texto com `{customer}`, `{dish}`, `{count}`, `{times}`, `{line}` ou `{item}`, sem palavra com gênero para o
+      cliente. Os três do dia são de temas diferentes: prefira um tema com poucos modelos. Todo `sizes` precisa
+      seguir possível em qualquer nível (`draw-challenges.test.ts`).
+- [ ] Missão especial (data marcada): copie o exemplo do topo de `content/special-challenges.ts`. Datas com `-03:00`;
+      `effort` 1 equivale a ~5 dias de meta (`size: "timed"`). Confira que o prato ou item já liberou no nível dos jogadores.
+      Evento real (Copa, festa) entra só como tema: sem nome, logo ou mascote oficial.
 - [ ] Ampliação: `tier` sequencial, `size` crescente e par, preço crescente.
 - [ ] Personagem ou fala: leia antes [docs/characters.md](../../../docs/characters.md)
       (voz, relações, cuidados) e atualize lá o que mudar.

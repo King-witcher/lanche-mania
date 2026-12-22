@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DAY, HOUR, MINUTE } from "@/shared/kernel";
+import { ALWAYS_OPEN, WARM_UP_MS } from "./opening";
 import { reputationStars } from "./reputation";
 import { simulateDining, type DiningSimulationInput } from "./simulate";
 
@@ -13,6 +14,7 @@ const base: DiningSimulationInput = {
   seats: 2,
   decorScore: 0,
   waiters: 1,
+  opening: ALWAYS_OPEN,
   counters: [],
 };
 
@@ -23,7 +25,7 @@ describe("simulateDining", () => {
     expect(result.customersServed).toBe(0);
     expect(result.customersMissed).toBeGreaterThan(0);
     expect(result.reputation).toBeCloseTo(50 * 0.996 ** result.customersMissed);
-    expect(result.reputationChange).toBeCloseTo(result.reputation - 50);
+    expect(result.starsChange).toBeCloseTo(reputationStars(result.reputation) - 3);
     expect(result.coinsEarned).toBe(0);
   });
 
@@ -126,5 +128,35 @@ describe("simulateDining", () => {
     });
 
     expect(result.customersServed).toBe(42);
+  });
+
+  it("brings nobody while closed: food, reputation and its limit stay as they were", () => {
+    const counters = [{ counterId: "c", servings: 100, pricePerServing: 1 }];
+    const opening = { isOpen: false, reopenedAtMs: null };
+    const result = simulateDining({ ...base, toMs: 2 * DAY, reputationFloor: 40, arrivalCarry: 0.4, opening, counters });
+
+    expect(result).toMatchObject({ consumption: [], customersServed: 0, customersMissed: 0, reputation: 50, reputationFloor: 40 });
+    // The closed hours are over: opening again does not bring who would have come in them.
+    expect(result.simulatedUntilMs).toBe(2 * DAY);
+  });
+
+  it("brings customers back little by little after reopening, in one call or in many", () => {
+    const fromMs = 12_345;
+    const hall = { ...base, seats: 14, waiters: 2, counters: [{ counterId: "c", servings: 1_000, pricePerServing: 1 }] };
+    const reopened = { ...hall, fromMs, opening: { isOpen: true, reopenedAtMs: fromMs } };
+    const whole = simulateDining({ ...reopened, toMs: fromMs + WARM_UP_MS });
+
+    let input = reopened;
+    let served = 0;
+    for (let toMs = fromMs + 15_000; toMs <= fromMs + WARM_UP_MS; toMs += 15_000) {
+      const { reputation, reputationFloor, arrivalCarry, simulatedUntilMs, customersServed } = simulateDining({ ...input, toMs });
+      input = { ...input, fromMs: simulatedUntilMs, reputation, reputationFloor, arrivalCarry };
+      served += customersServed;
+    }
+    expect(served).toBe(whole.customersServed);
+
+    // From 25% to 100%: about 62% of who comes to a hall that was already open.
+    const usual = simulateDining({ ...hall, fromMs, toMs: fromMs + WARM_UP_MS });
+    expect(whole.customersServed / usual.customersServed).toBeCloseTo(0.62, 1);
   });
 });

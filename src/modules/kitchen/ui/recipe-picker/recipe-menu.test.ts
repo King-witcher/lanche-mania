@@ -6,6 +6,7 @@ const dish = (key: string, unlockLevel: number, style: RecipeStyle): Recipe => (
   key,
   name: key,
   style,
+  course: "savory",
   unlockLevel,
   cost: 10,
   prepSteps: ["Preparar"],

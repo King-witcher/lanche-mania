@@ -11,7 +11,7 @@ export {
   type HallBreakdown,
   type HallCapacity,
 } from "./domain/rules";
-export { REPUTATION_PER_STAR } from "./domain/reputation";
+export { FIRST_MOVEMENT, movementAt, WARM_UP_MS, type Opening } from "./domain/opening";
 export { formatStars } from "./ui/format-stars";
 export { messages } from "./ui/messages";
-export { ReputationBadge } from "./ui/ReputationBadge";
+export { ReputationBadge } from "./ui/reputation-badge";

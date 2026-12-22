@@ -14,10 +14,11 @@ export type Setup = {
   /** Chairs next to the two tables of a new café. */
   chairs?: number;
   missions?: MissionSetup[];
+  isOpen?: boolean;
 };
 
 /** A new café with only what the test cares about changed. */
-export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, level = 1, chairs = 4, missions = [] }: Setup): GameSnapshot {
+export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, level = 1, chairs = 4, missions = [], isOpen = true }: Setup): GameSnapshot {
   const furniture = (kind: FurnitureKind, furnitureKey: string, count: number) =>
     Array.from({ length: count }, (_, i) => ({ id: `${kind}-${i}`, furnitureKey, kind, x: i, y: 0, rotation: 0 as const }));
   return {
@@ -30,8 +31,10 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
       xpForCurrentLevel: xpToReachLevel(level),
       xpForNextLevel: xpToReachLevel(level + 1),
       missions: missions.map((m) => ({ completed: false, claimed: false, ...m })),
+      learning: true,
       servedRecipeKeys: [],
     },
+    challenges: [],
     loyalty: { stamps: 0, canStamp: true },
     cafe: {
       tier: 0,
@@ -65,6 +68,7 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
       })),
     },
     dining: {
+      opening: { isOpen, reopenedAtMs: null },
       reputation: 50,
       waiters: [{ id: "w", name: "W" }],
       customersServedTotal: 0,
@@ -72,7 +76,7 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
       lastSimulatedAt: NOW,
       customersPerHour: 20,
     },
-    lastSync: { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, reputationChange: 0, sales: [] },
+    lastSync: { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, starsChange: 0, sales: [] },
     notices: [],
     neighbors: [],
   };

@@ -1,6 +1,6 @@
 import { findFurniture } from "@/modules/catalog";
 import { occupiedCells, seating, type PlacedItemView } from "@/modules/cafe/client";
-import { cellKey, depthOf, isInsideGrid, tileToWorld, type Cell, type Point } from "../iso";
+import { cellKey, isInsideGrid, tileToWorld, zIndexAt, type Cell, type Point } from "../iso";
 import { orthogonalNeighbors } from "./pathfinding";
 
 /**
@@ -24,7 +24,7 @@ const PLATE_REACH = 0.32;
 export function plateSpot({ chair, table, tableHeight }: Pick<Seat, "chair" | "table" | "tableHeight">): Point & { zIndex: number } {
   const side = { x: chair.x - table.x, y: chair.y - table.y };
   const { x, y } = tileToWorld(table.x + 0.5 + side.x * PLATE_REACH, table.y + 0.5 + side.y * PLATE_REACH);
-  return { x, y: y - tableHeight, zIndex: depthOf(table.x, table.y) * 10 + 6 + (side.x + side.y) * 0.1 };
+  return { x, y: y - tableHeight, zIndex: zIndexAt(table.x, table.y) + 6 + (side.x + side.y) * 0.1 };
 }
 
 /** Derives where actors can walk, sit and wait from the placed furniture. */

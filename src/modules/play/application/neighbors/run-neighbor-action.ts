@@ -1,16 +1,19 @@
 import type { CurrentUser } from "@/modules/identity";
 import { SocialError } from "@/modules/social";
 import { withRollback, withTransaction, type Db } from "@/shared/db";
-import { ensure, isDomainError } from "@/shared/kernel";
+import { ensure } from "@/shared/kernel";
 import { createPlayContext } from "../context";
 import { ensurePlayerInitialized } from "../ensure-player-initialized";
-import { messageFor, PlayError } from "../messages";
+import { failure } from "../failure";
 import { syncWorld } from "../sync-world";
 import type { VisitActionResult, VisitSnapshot } from "../visit-snapshot";
 import { buildVisitSnapshot } from "./build-visit-snapshot";
 import type { NeighborWork } from "./neighbor-context";
 
 export type { NeighborWork } from "./neighbor-context";
+
+/** Where an unexpected error happened, for the log. */
+export const AT_NEIGHBOR = "at a neighbor's café";
 
 const noAction: NeighborWork = async () => {};
 
@@ -63,7 +66,7 @@ export async function readVisit(user: CurrentUser, hostUsername: string, now: Da
   try {
     return { ok: true, snapshot: await withRollback((tx) => visitInTransaction(tx, user, hostUsername, now)) };
   } catch (error) {
-    return failure(error);
+    return failure(error, AT_NEIGHBOR);
   }
 }
 
@@ -78,15 +81,8 @@ export async function runNeighborAction(
     const snapshot = await withTransaction((tx) => visitInTransaction(tx, user, hostUsername, now, work));
     return { ok: true, snapshot };
   } catch (error) {
-    const result = failure(error);
+    const result = failure(error, AT_NEIGHBOR);
     const fresh = await readVisit(user, hostUsername, now);
     return fresh.ok ? { ...result, snapshot: fresh.snapshot } : result;
   }
-}
-
-/** Same translation as runPlayerAction: DomainError → pt-BR, anything else is logged. */
-export function failure(error: unknown): { ok: false; code: string; error: string } {
-  const code = isDomainError(error) ? error.code : PlayError.unexpected;
-  if (!isDomainError(error)) console.error("[play] unexpected error at a neighbor's café", error);
-  return { ok: false, code, error: messageFor(code) };
 }

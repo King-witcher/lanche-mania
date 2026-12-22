@@ -18,21 +18,31 @@ application/
   record-progress.ts        # eventos + WorldFacts → missões (avisos "Missão concluída")
   level-unlocks.ts          # o que cada nível libera (puro: usado nos parabéns e no card de XP)
   release-item.ts           # tira um móvel da sala (vender ou guardar): fogão/balcão precisa estar vazio
+  register-if-appliance.ts  # o inverso: fogão/balcão que entra na sala entra na cozinha
+  hall-capacity.ts, servings.ts  # contas puras que servidor e tela dividem
+  failure.ts                # erro → código e texto pt-BR (as duas pipelines usam)
   pay-reward.ts, player-level.ts, build-snapshot.ts, messages.ts
   use-cases/<verbo-objeto>.ts   # uma ação do jogador por arquivo: (ctx, args) => Promise<void>
   visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
   neighbors/                # visita (GDD §12): run-neighbor-action (pipeline com 2 lanchonetes),
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
                             # favorite-during-visit, neighbor-notices
+  bot/                      # o vizinho Claude: next-action (o que fazer agora, puro), cook-next + menu (fogões),
+                            # invest (compras), floor-plan + arrange (sala), bot-action (ação → caso de uso), play-turn
+bot-player.ts               # borda do bot: relógio e timer, ligado por src/instrumentation.ts
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, favoriteFromVisit
 ui/visit/                   # tela de visita (cena só leitura, pedido, ajuda)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
+ui/game-screen.tsx          # monta a tela: cena, HUD e, por cima, o que estiver aberto
+ui/overlays/                # o que cada overlay aberto mostra: open-overlay (diálogos e cards), open-panel (painéis da barra)
 ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otimista do layout, atalhos
 ui/edit/                    # barras do editor e ações junto do móvel selecionado
 ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
 ui/level-up/                # parabéns ao subir de nível: o que ganhou e o que liberou
+ui/state/use-rewards.ts     # resgatar missões e carimbar o cartão, um clique por vez
 ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # cartão fidelidade: abre sozinho quando há carimbo do dia, depois dos parabéns
-ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo
+ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo, item-layer.ts desenha os móveis
+ui/scene/actors/            # actor-layer (coordena), customers + customer (visita), arrivals (quem entra), waiter-crew (pedidos)
 ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook
 index.ts                    # server: loadGame(user) para /play, loadVisit(user, username) para /play/visit/[username]
@@ -50,7 +60,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
       ctx.cafe.lockCafe(playerId)    # select ... for update: serializa as ações do jogador
       syncWorld(ctx)                 # dining.simulate → kitchen.consumeServings → economy.credit → XP + missões
       recordProgress(ctx)            # a missão aberta pode já estar cumprida (acabou de abrir, ou a meta mudou no catálogo)
+      openChallenges(ctx)            # vence os desafios antigos e sorteia os novos
       work(ctx)                      # o caso de uso
+      openChallenges(ctx)            # de novo: a ação pode ter terminado as lições
       announceNeighborActions(ctx)   # o que vizinhos fizeram aqui → ctx.notices (marca como visto)
       buildSnapshot(ctx, user, lastSync)
   ← { ok: true, snapshot }
@@ -91,7 +103,10 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   `ensurePlayerInitialized` roda antes dos locks, então só pode inserir linhas
   que faltam (nunca travar/atualizar linha existente), senão vira deadlock. Avisos do dono gerados na
   ação se perdem; ele vê o registro do `social` no próximo snapshot
-  (`neighborNotices`, que marca como visto).
+  (`announceNeighborActions`, que marca como visto).
+- **Bot** (`application/bot/`): só age por `runPlayerAction` com os casos de uso de todos; nada de
+  atalho no banco. A decisão é pura (snapshot → uma ação). Ação recusada não se repete no turno: ele tenta a próxima. Ação
+  ou móvel novo no jogo não muda o bot sozinho: ele só usa o que está em `BotAction`.
 - **Fila otimista** (`ui/interaction/use-layout-queue.ts`): só mover, comprar,
   vender, guardar e tirar móveis do baú aparecem antes da resposta. A tela de edição usa o `cafe` da
   fila, nunca o `snapshot.cafe`; `unsaved-*` é compra (ou peça do baú) ainda sem id real, não
@@ -103,7 +118,16 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   por cliente (comeu, perdeu a cadeira ou a edição abriu); sem isso o saldo da
   tela fica baixo até `MAX_HOLD_MS`. Na visita os clientes não mostram
   pagamento: o dinheiro é do dono.
-- **Guia da missão** (`ui/guide/`): `currentGuide` segue uma missão só, a
+- **Fechar a lanchonete** (`use-cases/set-cafe-open.ts`): clicar na porta (`onDoorClick`, só com
+  `SceneView.doorIsButton`) abre o `DoorTooltip`. A porta não é móvel: na cena ela atende por `DOOR_ID`. A cena só encena. `ActorLayer` acerta na
+  hora o dinheiro de quem não chegou a entrar, `actors/shift.ts` leva os garçons para casa e de
+  volta (pode mudar de ideia no meio), e `room-lights.ts` escurece a sala quando `needsLight` é
+  falso. O fluxo do snapshot já vem com o movimento da reabertura; "a comida dura X" usa o fluxo normal.
+- **Desafios** (`application/open-challenges.ts`): conferidos a cada ação do jogador, depois da sync e de
+  `recordProgress`, e de novo depois do caso de uso. Ação nova que um desafio deva contar → mande o evento por `recordProgress`.
+- **Painel de Missões** (`ui/state/goal-sections.ts`): diz o que vai em "Hoje" e em "Mais", o que há para resgatar e o que é
+  novidade (vista por navegador, em `use-seen-goals.ts`). Durante as lições (`progress.learning`) não há seções.
+- **Guia da missão** (`ui/guide/`, só durante as lições): `currentGuide` segue uma missão só, a
   primeira em andamento cujo passo tem alvo; o destaque de receita e de seção da
   loja vale para qualquer uma em andamento. `nextStep(mission, snapshot, nowMs)` é pura
   e devolve uma frase e um alvo (fogão, seção da loja, painel); sem alvo, é

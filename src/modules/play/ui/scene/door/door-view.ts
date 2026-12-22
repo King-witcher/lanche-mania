@@ -1,8 +1,8 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { DoorStyle } from "@/modules/catalog";
 import { SCENE_COLORS, shade } from "../colors";
-import { areaPolygon, depthOf, tileToWorld, type Cell, type Point } from "../iso";
-import { spriteTexture } from "../sprites";
+import { areaPolygon, tileToWorld, zIndexAt, type Cell, type Point } from "../iso";
+import { outlineSprite, spriteTexture } from "../sprites";
 import { IN_SHADE, layOnWall } from "../wall-plane";
 import { FRAME, leafAt, OPENING_HEIGHT, OPENING_WIDTH, openingEnds } from "./door-shape";
 
@@ -21,6 +21,7 @@ export class DoorView {
   private door: Cell | null = null;
   private colors: DoorStyle["visual"] | null = null;
   private openness = -1;
+  private outline: Sprite | null = null;
 
   constructor(objects: Container) {
     this.casing.tint = IN_SHADE;
@@ -36,10 +37,19 @@ export class DoorView {
     showArt(this.casing, visual.sprite.frame);
     showArt(this.face, visual.sprite.leaf);
     // Behind everything on the door's tile, in front of the tile next to it.
-    this.leaf.zIndex = depthOf(door.x, door.y) * 10 - 1;
+    this.leaf.zIndex = zIndexAt(door.x, door.y) - 1;
     this.drawFrame(door, visual);
+    this.setHovered(false);
     this.openness = -1;
     this.setOpenness(0);
+  }
+
+  /** The same outline as the furniture under the mouse, around the frame. */
+  setHovered(hovered: boolean): void {
+    if (hovered === (this.outline !== null)) return;
+    this.outline?.destroy();
+    this.outline = hovered && this.casing.visible ? outlineSprite(this.casing, SCENE_COLORS.hover) : null;
+    if (this.outline) this.frame.addChildAt(this.outline, this.frame.getChildIndex(this.casing));
   }
 
   setOpenness(openness: number): void {

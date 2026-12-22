@@ -16,8 +16,9 @@ export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
         cai no máximo 1 estrela a cada vez que o balcão fica vazio. Quanto melhor a reputação, maior o movimento.
       </ExplainText>
       <ExplainTip>
-        Deixe porções no balcão antes de sair do jogo, para durar até você voltar.
-        {facts.servingsOnCounters === 0
+        Deixe porções no balcão antes de sair do jogo, para durar até você voltar. Se não der, toque na porta e
+        feche a lanchonete: a nota não muda enquanto ela estiver fechada.
+        {facts.isOpen && facts.servingsOnCounters === 0
           ? " Agora o balcão está vazio."
           : facts.foodLastsMs !== null && ` O que está lá agora dura cerca de ${formatDuration(facts.foodLastsMs)}.`}
       </ExplainTip>

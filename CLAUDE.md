@@ -10,7 +10,7 @@ PixiJS), para jogar em casa na rede local.
 - O quê: [docs/GDD.md](docs/GDD.md), as regras do jogo
 - Quem: [docs/characters.md](docs/characters.md), os personagens: voz, relações, visual e como escrever falas
 - Como: [docs/architecture.md](docs/architecture.md), as camadas, fronteiras e o fluxo de uma ação
-- Por quê: [docs/decisions.md](docs/decisions.md), as decisões tomadas
+- Por quê: [docs/decisions.md](docs/decisions.md), o índice das decisões (um arquivo por tema em `docs/decisions/`)
 - Cada módulo tem um `CLAUDE.md` com suas invariantes: leia o do módulo que for tocar.
 
 ## Comandos
@@ -58,5 +58,5 @@ Banco de dev: `mania_de_cafe` local (veja `.env.local` / `.env.example`).
   catálogo, caso de uso entre módulos, balanceamento, registrar decisão, gerar arte.
 - Subagentes em `.claude/agents/`: `architecture-reviewer`,
   `game-design-keeper`, `sql-reviewer`, `domain-test-writer`.
-- Mudou regra de jogo: atualize o GDD e registre em `docs/decisions.md`.
+- Mudou regra de jogo: atualize o GDD e registre a decisão (skill `record-decision`).
 - Antes de concluir uma tarefa: `npm run typecheck && npm run lint && npm test`.

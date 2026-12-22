@@ -4,4 +4,7 @@ export type ProgressionErrorCode =
   | "progression.unknown_mission"
   | "progression.mission_not_completed"
   | "progression.mission_already_claimed"
-  | "progression.already_stamped_today";
+  | "progression.already_stamped_today"
+  | "progression.unknown_challenge"
+  | "progression.challenge_not_completed"
+  | "progression.challenge_already_claimed";

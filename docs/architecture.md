@@ -15,14 +15,14 @@ src/
     kitchen/           # fogões (preparo, cozimento, estragar) e balcões (porções)
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
-    progression/       # XP, níveis, missões
+    progression/       # XP, níveis, missões, desafios
     social/            # vizinhos: registro de pedidos/ajudas, limites de 24 h e favoritos
     play/              # orquestração entre módulos + tela de jogo (cena Pixi, HUD)
   shared/
     kernel/            # DomainError, ensure, constantes de tempo
     db/                # pool postgres.js, Db, withTransaction
     config/            # nome do jogo etc.
-    theme/             # game-ui.css: classes gm-* do visual da interface
+    theme/             # game-ui.css + game-ui/<peça>.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
 art/                   # fonte em SVG de parte dos PNGs de public/sprites (ver art/README.md)
 ```
@@ -89,7 +89,8 @@ clique no navegador
     → runPlayerAction(user, now, work) → withTransaction(tx) → PlayContext
         ensurePlayerInitialized(ctx)   # cria café/carteira/progresso/salão no 1º acesso (idempotente)
         ctx.cafe.lockCafe(playerId)    # select ... for update: serializa ações do jogador
-        syncWorld(ctx)                 # dining simula até now → consome porções → credita moedas → missões
+        syncWorld(ctx)                 # dining simula até now → consome porções → credita moedas → missões e desafios
+        openChallenges(ctx)            # vence os desafios antigos e sorteia os novos
         work(ctx)                      # use case do play (application/use-cases/*) compondo módulos
         buildSnapshot(ctx, ...)        # GameSnapshot com as views
   ← ActionResult { ok, snapshot } | { ok:false, code, error (pt-BR), snapshot }
@@ -106,10 +107,16 @@ O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
 
+**O vizinho Claude** (GDD §12) é a única coisa que roda sem um pedido do navegador:
+`src/instrumentation.ts` → `play/bot-player.ts` (relógio, um turno a cada 30 s) →
+`application/bot/play-turn.ts`, que chama `runPlayerAction` até `nextAction(snapshot)` não ter mais
+nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga.
+
 ## Banco de dados
 
 - Um **schema Postgres por módulo**: `identity.users`, `kitchen.stoves`...
-- IDs: `uuid` com default `uuidv7()` (Postgres 18).
+- IDs: `uuid` com default `uuidv7()`: nativo no Postgres 18; no 17 (Supabase), a migração
+  `identity__ensure_uuidv7` cria uma equivalente em `public`.
 - Colunas `snake_case`; o driver converte para `camelCase` no TS.
 - Tempo: `timestamptz`. Dinheiro/contadores: `integer`/`bigint`.
 - Migrações: `src/modules/<m>/infrastructure/migrations/<YYYYMMDDHHMM>__<m>__<o_que>.sql`,
@@ -133,13 +140,16 @@ plugar Discord/Google/OIDC depois.
   `visual.sprite` no catálogo (móveis e pratos) e pela chave do personagem
   (`actors/<chave>/<chave>_<pose>.png`, montado em `play/ui/scene/actor-art.ts`). A cena carrega tudo antes de
   desenhar; sem sprite, desenha o placeholder com `Graphics` a partir de
-  `visual`. Como produzir arte nova: `docs/decisions.md` (2026-12-22, Arte).
+  `visual`. Como produzir arte nova: [decisions/arte.md](decisions/arte.md).
   Parte dos PNGs é gerada dos SVGs de `art/`: mude lá, nunca o PNG.
 - O fundo (`play/ui/scene/backdrop/`) é uma cidade finita e determinística:
   `city-plan` (ruas e quarteirões), `city-props` (prédios, árvores), `lanes` +
   `traffic` (carros; lógica pura e testada) e os arquivos que desenham.
   `neighbor-lots` + `neighbor-cafes` põem os cafés dos vizinhos (`snapshot.city`,
   montado em `ui/state/city-neighbors.ts`), a única parte clicável.
+  As pessoas ficam em `scene/actors/`: `actor-layer.ts` coordena `customers.ts` (a visita de cada
+  cliente, com quem entra e quando em `arrivals.ts`) e `waiter-crew.ts` (pedidos dos garçons).
+  `actors/shift.ts` leva os garçons para casa quando a lanchonete fecha, e `room-lights.ts` apaga a sala.
   `actors/trip.ts` leva os clientes entre o carro e a porta (`scene/door/`:
   `door.ts` decide quem passa, `door-view.ts` desenha). Quem está fora fica na
   camada da rua, atrás da parede, e só aparece pelo vão. Sprites já
@@ -150,7 +160,7 @@ plugar Discord/Google/OIDC depois.
   `catalog/content/{characters,dialogues}.ts`. `actors/cast.ts` decide qual
   personagem é o próximo cliente; `actors/bike-trip.ts` é a ida e volta de bicicleta.
 - HUD, lojas e painéis em React por cima do canvas. O visual vem das classes
-  `gm-*` (`shared/theme/game-ui.css`) e da arte em `public/ui/`; qualquer
+  `gm-*` (`shared/theme/game-ui/`, um arquivo por peça) e da arte em `public/ui/`; qualquer
   módulo pode usá-las. Tailwind fica para layout.
 - Música de fundo sintetizada com Web Audio em `play/ui/audio/` (sem
   arquivos): a partitura é dado puro, agendada com antecedência no relógio

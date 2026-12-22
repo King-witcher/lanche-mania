@@ -25,7 +25,8 @@ type ShopCardProps = {
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
 export function ShopCard({ name, line, detail, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
-  const locked = unlockLevel > playerLevel;
+  // What was bought before its level went up can still be used.
+  const locked = !owned && unlockLevel > playerLevel;
   const missionTag = wanted && !locked;
   return (
     <li className={cx("gm-board-card relative flex flex-col items-center p-3 text-center", wanted && !locked && "border-[#f8c945]!")}>

@@ -8,7 +8,8 @@ export const MAX_REPUTATION = 100;
 
 const MIN_STARS = 1;
 export const MAX_STARS = 5;
-export const REPUTATION_PER_STAR = (MAX_REPUTATION - MIN_REPUTATION) / (MAX_STARS - MIN_STARS);
+const REPUTATION_PER_STAR = (MAX_REPUTATION - MIN_REPUTATION) / (MAX_STARS - MIN_STARS);
+const REPUTATION_PER_TENTH = REPUTATION_PER_STAR / 10;
 
 /**
  * How far one review pulls the average. The pull grows with the distance, so a
@@ -16,6 +17,12 @@ export const REPUTATION_PER_STAR = (MAX_REPUTATION - MIN_REPUTATION) / (MAX_STAR
  * a high one drops fast. Both pulls are equal at 3 stars.
  */
 const REVIEW_WEIGHT = 1 / 250;
+
+/**
+ * The least a good review adds: what it adds at 4.9 stars. An average only gets
+ * closer and closer to 5; without this the full 5 stars would never come.
+ */
+const MIN_GAIN = REPUTATION_PER_TENTH * REVIEW_WEIGHT;
 
 /** What one stretch without food may take, however long it lasts: 1 star. */
 const MAX_LOSS_WITHOUT_FOOD = REPUTATION_PER_STAR;
@@ -29,9 +36,13 @@ export function clampReputation(reputation: number): number {
   return Math.min(MAX_REPUTATION, Math.max(MIN_REPUTATION, reputation));
 }
 
-/** 1..5, not rounded. */
+/**
+ * 1..5 in tenths, cut and never rounded up: 4.999 is still 4.9. Every rule and
+ * every screen uses this number, so each tenth is a step the player can feel.
+ */
 export function reputationStars(reputation: number): number {
-  return MIN_STARS + (clampReputation(reputation) - MIN_REPUTATION) / REPUTATION_PER_STAR;
+  const tenths = Math.floor((clampReputation(reputation) - MIN_REPUTATION) / REPUTATION_PER_TENTH);
+  return (MIN_STARS * 10 + tenths) / 10;
 }
 
 /** 0.4..1.2: how much the reputation multiplies the demand. */
@@ -47,7 +58,8 @@ export type ReputationState = {
 
 /** Whoever eats ends the stretch without food, so the next one has its own limit. */
 export function afterServed({ reputation }: ReputationState): ReputationState {
-  return { reputation: pull(reputation, MAX_REPUTATION), floor: null };
+  const raised = Math.max(pull(reputation, MAX_REPUTATION), reputation + MIN_GAIN);
+  return { reputation: clampReputation(raised), floor: null };
 }
 
 export function afterMissed({ reputation, floor }: ReputationState): ReputationState {

@@ -3,7 +3,7 @@
  * import from scene-canvas.tsx). It renders a snapshot; it never decides
  * anything about the game.
  */
-import { Application, Container, Graphics, Sprite } from "pixi.js";
+import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
 import { MAX_CAFE_SIZE } from "@/modules/catalog";
 import { ActorLayer } from "./actors/actor-layer";
@@ -14,20 +14,21 @@ import { doorStyleOf, paintOf } from "./cafe-styles";
 import { Camera } from "./camera";
 import { SpeechLayer } from "./chat/speech-layer";
 import { SCENE_COLORS } from "./colors";
-import { CounterIndicator } from "./counter-indicator";
 import { Door } from "./door/door";
+import { FRAME, isOnDoor } from "./door/door-shape";
+import { DoorSign } from "./door/door-sign";
 import { DoorView } from "./door/door-view";
 import { drawRoom, WALL_HEIGHT } from "./draw-room";
 import { FloatingTexts } from "./floating-texts";
 import { drawFloorMarks } from "./floor-marks";
 import { GhostView } from "./ghost-view";
-import { TILE_WIDTH } from "./iso";
-import { buildItemViews, type ItemView } from "./item-views";
+import { TILE_WIDTH, tileToWorld } from "./iso";
+import { ItemLayer } from "./item-layer";
 import { RoomArt } from "./room-art";
+import { RoomLights } from "./room-lights";
 import { SceneInput } from "./scene-input";
-import { loadSprites, outlineSprite } from "./sprites";
-import { StoveIndicator } from "./stove-indicator";
-import type { FloatTone, ItemScreenBox, SceneCallbacks, SceneHandle, SceneSnapshot, SceneView } from "./types";
+import { loadSprites } from "./sprites";
+import { DOOR_ID, type FloatTone, type ItemScreenBox, type SceneCallbacks, type SceneHandle, type SceneSnapshot, type SceneView } from "./types";
 
 const TONE_COLORS: Record<FloatTone, number> = {
   good: SCENE_COLORS.ready,
@@ -48,28 +49,23 @@ export class CafeScene implements SceneHandle {
   private readonly highlight = new Graphics();
   private readonly objects = new Container({ sortableChildren: true });
   private readonly overlay = new Container();
+  private readonly items = new ItemLayer(this.objects, this.overlay);
   private readonly ghost = new GhostView();
   private readonly door = new Door();
   private readonly doorView = new DoorView(this.objects);
+  private readonly doorSign = new DoorSign();
+  private readonly lights = new RoomLights([this.room, this.roomArt.container, this.doorView.frame, this.objects]);
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
   private readonly speech = new SpeechLayer();
   private readonly actors: ActorLayer;
   private readonly camera: Camera;
 
-  private items: ItemView[] = [];
-  private stoves = new Map<string, StoveIndicator>();
-  private counters = new Map<string, CounterIndicator>();
   private hall: HallLayout | null = null;
   private size = 0;
   private view: SceneView | null = null;
-  private hoveredId: string | null = null;
   private roomKey = "";
-  private layoutKey = "";
   private highlightKey = "";
-  private outlineKey = "";
-  private outlines: Sprite[] = [];
-  private elapsedMs = 0;
   private destroyed = false;
 
   /** `missedShown`: the `missed` total an earlier scene of this screen already acted out. */
@@ -93,6 +89,7 @@ export class CafeScene implements SceneHandle {
     missedShown: number,
   ) {
     this.objects.addChild(this.ghost.container);
+    this.overlay.addChild(this.doorSign.container);
     this.world.addChild(this.backdrop.container, this.room, this.roomArt.container, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
     app.stage.addChild(this.world);
     this.actors = new ActorLayer(this.objects, this.backdrop, this.door, this.speech, {
@@ -104,12 +101,14 @@ export class CafeScene implements SceneHandle {
       {
         view: () => this.view,
         size: () => this.size,
-        items: () => this.items,
+        items: () => this.items.all,
         isOnGhost: (point) => this.ghost.contains(point),
         neighborAt: this.backdrop.neighborAt,
-        setHovered: this.setHovered,
+        isOnDoor: (point) => isOnDoor(point, doorCell(this.size)) || this.doorSign.contains(point),
+        setHovered: (itemId) => this.items.setHovered(itemId),
         setPointer: (point) => this.actors.setPointer(point),
         setHoveredNeighbor: this.backdrop.setHoveredNeighbor,
+        setDoorHovered: (hovered) => this.doorView.setHovered(hovered),
         setCursor: (cursor) => {
           app.canvas.style.cursor = cursor;
         },
@@ -126,28 +125,36 @@ export class CafeScene implements SceneHandle {
     this.view = view;
     this.backdrop.setNeighbors(snapshot.city);
     this.updateRoom(snapshot);
-    this.updateItems(snapshot, view);
-    this.updateIndicators(snapshot, nowMs);
+    if (this.items.draw(snapshot.cafe, view.hiddenItemId)) this.hall = hallLayout(snapshot.cafe.size, snapshot.cafe.items);
+    this.updateOverlay(snapshot, nowMs, view);
     this.updateFloorMarks(view);
     this.ghost.draw(view.ghost);
     this.updateActors(snapshot);
     this.input.refresh();
-    this.updateOutlines();
+    this.items.setSelected(view.selectedItemId);
   }
 
   floatAtItem = (itemId: string, text: string, tone: FloatTone = "good"): void => {
-    const view = this.items.find((v) => v.item.id === itemId);
+    const view = this.items.find(itemId);
     if (!view || this.destroyed) return;
     this.floaters.spawn({ x: view.anchor.x, y: view.anchor.y - 34 }, text, TONE_COLORS[tone]);
   };
 
   itemScreenBox = (itemId: string): ItemScreenBox | null => {
-    const view = this.items.find((v) => v.item.id === itemId);
+    if (itemId === DOOR_ID) return this.doorScreenBox();
+    const view = this.items.find(itemId);
     if (!view || this.destroyed) return null;
     const { x, y } = this.camera.toScreen(view.anchor);
     const bounds = view.hitArea.getBounds();
     return { x, top: y, bottom: this.camera.toScreen({ x: 0, y: bounds.y + bounds.height }).y };
   };
+
+  private doorScreenBox(): ItemScreenBox | null {
+    if (this.destroyed || this.size === 0) return null;
+    const foot = tileToWorld(0, doorCell(this.size).y + 0.5);
+    const { x, y } = this.camera.toScreen(foot);
+    return { x, top: this.camera.toScreen({ x: foot.x, y: foot.y - FRAME.height }).y, bottom: y };
+  }
 
   fitToScreen = (): void => {
     if (this.destroyed || this.size === 0) return;
@@ -163,7 +170,7 @@ export class CafeScene implements SceneHandle {
     this.app.renderer.off("resize", this.fitToScreen);
     this.camera.destroy();
     this.actors.destroy();
-    this.clearItems();
+    this.items.clear();
     this.floaters.destroy();
     this.app.destroy({ removeView: true }, { children: true });
   }
@@ -181,6 +188,7 @@ export class CafeScene implements SceneHandle {
     }
     const door = doorCell(cafe.size);
     this.doorView.place(door, doorStyleOf(cafe.doorKey));
+    this.doorSign.place(door);
     const resized = cafe.size !== this.size;
     this.size = cafe.size;
     if (!resized) return;
@@ -188,77 +196,18 @@ export class CafeScene implements SceneHandle {
     this.fitToScreen();
   }
 
-  private updateItems({ cafe }: SceneSnapshot, view: SceneView): void {
-    const key = JSON.stringify([cafe.size, cafe.items, view.hiddenItemId]);
-    if (key === this.layoutKey) return;
-    this.layoutKey = key;
-    this.clearItems();
-    this.items = buildItemViews(this.objects, cafe.items, view.hiddenItemId);
-    for (const item of this.items) {
-      if (item.item.kind === "stove") this.addIndicator(this.stoves, item, new StoveIndicator(item.anchor));
-      if (item.item.kind === "counter") this.addIndicator(this.counters, item, new CounterIndicator(item.anchor));
-    }
-    this.hall = hallLayout(cafe.size, cafe.items);
-  }
-
-  private addIndicator<T extends { container: Container }>(map: Map<string, T>, item: ItemView, indicator: T): void {
-    map.set(item.item.id, indicator);
-    this.overlay.addChild(indicator.container);
-  }
-
-  private clearItems(): void {
-    this.clearOutlines();
-    for (const view of this.items) view.display.destroy();
-    for (const indicator of [...this.stoves.values(), ...this.counters.values()]) indicator.destroy();
-    this.items = [];
-    this.stoves.clear();
-    this.counters.clear();
-  }
-
-  private updateIndicators({ kitchen }: SceneSnapshot, nowMs: number): void {
-    // Bubbles would cover the furniture being edited.
-    this.overlay.visible = this.view?.mode === "play";
-    for (const stove of kitchen.stoves) {
-      this.stoves.get(stove.id)?.update(stove, nowMs, this.view?.stoveCalls?.[stove.id]);
-    }
-    for (const counter of kitchen.counters) this.counters.get(counter.id)?.update(counter);
+  /** Bubbles and the door's sign: they would cover the furniture being edited. */
+  private updateOverlay({ kitchen, dining }: SceneSnapshot, nowMs: number, view: SceneView): void {
+    this.overlay.visible = view.mode === "play";
+    this.doorSign.container.visible = !dining.opening.isOpen;
+    this.items.updateBubbles(kitchen, nowMs, view.stoveCalls);
   }
 
   private updateFloorMarks(view: SceneView): void {
-    const key = JSON.stringify([this.layoutKey, view.mode, view.selectedItemId, view.ghost, view.seatMarks]);
+    const key = JSON.stringify([this.items.layoutKey, view.mode, view.selectedItemId, view.ghost, view.seatMarks]);
     if (key === this.highlightKey) return;
     this.highlightKey = key;
-    const selected = this.items.find((v) => v.item.id === view.selectedItemId);
-    drawFloorMarks(this.highlight, this.size, view, selected?.item ?? null);
-  }
-
-  private setHovered = (itemId: string | null): void => {
-    if (itemId === this.hoveredId) return;
-    this.hoveredId = itemId;
-    this.updateOutlines();
-  };
-
-  /** Outlines the item under the mouse and the selected one, right behind their art. */
-  private updateOutlines(): void {
-    const selectedId = this.view?.selectedItemId ?? null;
-    const key = JSON.stringify([this.layoutKey, this.hoveredId, selectedId]);
-    if (key === this.outlineKey) return;
-    this.clearOutlines();
-    this.outlineKey = key;
-    for (const { item, display } of this.items) {
-      if (!(display instanceof Sprite) || (item.id !== selectedId && item.id !== this.hoveredId)) continue;
-      const outline = outlineSprite(display, item.id === selectedId ? SCENE_COLORS.selection : SCENE_COLORS.hover);
-      if (!outline) continue;
-      outline.zIndex = display.zIndex - 0.5;
-      this.objects.addChild(outline);
-      this.outlines.push(outline);
-    }
-  }
-
-  private clearOutlines(): void {
-    for (const outline of this.outlines) outline.destroy();
-    this.outlines = [];
-    this.outlineKey = "";
+    drawFloorMarks(this.highlight, this.size, view, this.items.find(view.selectedItemId)?.item ?? null);
   }
 
   private updateActors(snapshot: SceneSnapshot): void {
@@ -269,6 +218,7 @@ export class CafeScene implements SceneHandle {
     this.actors.setMood({
       layout: this.hall,
       door: doorCell(cafe.size),
+      isOpen: dining.opening.isOpen,
       waiters: dining.waiters,
       dishKeys: filled.flatMap((c) => (c.recipeKey ? [c.recipeKey] : [])),
     });
@@ -278,11 +228,12 @@ export class CafeScene implements SceneHandle {
 
   private tick = (ticker: { deltaMS: number }): void => {
     const delta = Math.min(ticker.deltaMS, 100);
-    this.elapsedMs += delta;
-    for (const stove of this.stoves.values()) stove.tick(this.elapsedMs);
+    this.items.tick(delta);
     this.floaters.tick(delta);
     this.backdrop.tick(delta, this.world.scale.x);
     this.actors.tick(delta);
+    // Editing needs to show the real colors.
+    if (this.view) this.lights.step(this.view.mode !== "play" || this.actors.needsLight, delta);
     this.speech.tick(this.world.scale.x);
     // While editing, the people are away and the leaf would cover the floor.
     this.doorView.setOpenness(this.view?.mode === "play" ? this.door.openness : 0);

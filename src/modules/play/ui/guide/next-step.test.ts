@@ -114,3 +114,11 @@ it("has something to say for every mission, and leads to the reward when it is d
     expect(done.target).toEqual({ kind: "panel", panel: "missions" });
   }
 });
+
+describe("nextStep: with the café closed", () => {
+  it("asks to open when there is food to sell, and to cook first when there is none", () => {
+    const counters = [{ recipeKey: "pao_de_queijo", servings: 20 }];
+    expect(step("primeiros_clientes", { isOpen: false, counters }).target).toEqual({ kind: "door" });
+    expect(step("primeiros_clientes", { isOpen: false }).target).toEqual(onStove("stove-0"));
+  });
+});

@@ -1,4 +1,4 @@
-/** What levels unlock, read from the catalog. Pure: used by the level-up dialog and the XP card. */
+/** What levels unlock, read from the catalog. Pure: used by the level-up dialog and the shop. */
 import {
   EXPANSIONS,
   FURNITURE,
@@ -48,16 +48,4 @@ export function unlocksBetween(from: number, to: number): LevelUnlocks {
     expansions: unlocked(EXPANSIONS),
     waiterSlots: maxWaitersForLevel(to) - maxWaitersForLevel(from),
   };
-}
-
-/** Everything reaching `level` unlocks, as names. */
-export function levelUnlockNames(level: number): string[] {
-  const { recipes, lines, items, expansions, waiterSlots } = unlocksBetween(level - 1, level);
-  return [
-    ...recipes.map((recipe) => recipe.name),
-    ...lines.map(({ line, items: set }) => `${line.name} (${set.length} peças)`),
-    ...items.map((item) => item.name),
-    ...(waiterSlots > 0 ? ["+1 vaga de garçom"] : []),
-    ...(expansions.length > 0 ? ["uma ampliação"] : []),
-  ];
 }

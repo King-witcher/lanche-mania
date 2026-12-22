@@ -45,7 +45,7 @@ const SECTIONS: Section[] = [
     label: "Portas",
     hint: `É a primeira coisa que o cliente vê: uma porta bonita atrai bem mais gente. Só conta a que está em uso. ${SURFACE_HINT}`,
   },
-  { type: "lines", key: "lines", label: "Linhas", hint: "Peças que combinam, do fogão à porta." },
+  { type: "lines", key: "lines", label: "Linhas", hint: "Peças que combinam, do fogão à porta. Aqui aparecem todas, até as dos últimos níveis." },
   { type: "expansion", key: "expansion", label: "Ampliação", hint: "Mais espaço para mesas, fogões e decoração." },
   { type: "chest", key: "chest", label: "Baú", hint: "O que você guardou. Colocar de volta na sala é grátis." },
 ];

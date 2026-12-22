@@ -1,0 +1,32 @@
+/* Colors shared by the whole kit, display text and the entrance of dialogs. */
+:root {
+  --gm-ink: #3b2414;
+  --gm-text: #4a2e1b;
+  --gm-paper: #fdf3e0;
+  --gm-paper-dark: #f3dfba;
+  --gm-chalk: #fff6e3;
+}
+
+@layer components {
+  .gm-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .gm-pop {
+    animation: gm-pop 180ms ease-out;
+  }
+}
+
+@keyframes gm-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-pop {
+    animation: none;
+  }
+}

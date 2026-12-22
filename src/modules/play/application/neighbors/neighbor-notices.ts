@@ -2,7 +2,7 @@ import { findRecipe } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { NeighborActionView } from "@/modules/social";
 import type { PlayContext } from "../context";
-import { servingsText } from "../servings-text";
+import { servingsText } from "../servings";
 
 /**
  * Adds to `ctx.notices` what neighbors did at this player's café since they

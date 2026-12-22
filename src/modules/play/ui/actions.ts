@@ -9,12 +9,12 @@ import type { Rotation } from "@/modules/catalog";
 import { requireUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
 import type { PlayWork } from "../application/context";
-import { messageFor, PlayError } from "../application/messages";
 import { runPlayerAction } from "../application/run-player-action";
 import type { ActionResult } from "../application/snapshot";
 import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
 import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/choose-recipe";
 import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-cases/claim-all-missions";
+import { claimChallenge as claimChallengeUseCase } from "../application/use-cases/claim-challenge";
 import { claimMission as claimMissionUseCase } from "../application/use-cases/claim-mission";
 import { cleanStove as cleanStoveUseCase } from "../application/use-cases/clean-stove";
 import { completePrepStep as completePrepStepUseCase } from "../application/use-cases/complete-prep-step";
@@ -28,12 +28,12 @@ import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
+import { setCafeOpen as setCafeOpenUseCase } from "../application/use-cases/set-cafe-open";
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
+import { id, invalidInput } from "./action-input";
 
-// Lowercase like the database writes them: ids are also compared as text.
-const id = z.uuid().toLowerCase();
 const key = z.string().min(1).max(64);
 const tile = z.number().int().min(0).max(100);
 const rotation = z.literal([0, 90, 180, 270]);
@@ -50,9 +50,7 @@ async function perform<T>(
 ): Promise<ActionResult> {
   const user = await requireUser(); // redirects to /login without a session
   const parsed = schema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, code: PlayError.invalidInput, error: messageFor(PlayError.invalidInput) };
-  }
+  if (!parsed.success) return invalidInput();
   return runPlayerAction(user, systemNow(), toWork(parsed.data));
 }
 
@@ -150,6 +148,11 @@ export async function applySurface(surfaceKey: string): Promise<ActionResult> {
   return perform(z.object({ surfaceKey: key }), { surfaceKey }, (args) => (ctx) => applySurfaceStyle(ctx, args));
 }
 
+/** Opens or closes the café: closed, nobody comes in. */
+export async function setCafeOpen(isOpen: boolean): Promise<ActionResult> {
+  return perform(z.object({ isOpen: z.boolean() }), { isOpen }, (args) => (ctx) => setCafeOpenUseCase(ctx, args));
+}
+
 // neighbors
 export async function setFavoriteNeighbor(neighborId: string, favorite: boolean): Promise<ActionResult> {
   return perform(z.object({ neighborId: id, favorite: z.boolean() }), { neighborId, favorite }, (args) => (ctx) =>
@@ -166,6 +169,11 @@ export async function claimMission(missionKey: string): Promise<ActionResult> {
   return perform(z.object({ missionKey: key }), { missionKey }, (args) => (ctx) => claimMissionUseCase(ctx, args));
 }
 
+export async function claimChallenge(challengeId: string): Promise<ActionResult> {
+  return perform(z.object({ challengeId: id }), { challengeId }, (args) => (ctx) => claimChallengeUseCase(ctx, args));
+}
+
+/** Missions and challenges. */
 export async function claimAllMissions(): Promise<ActionResult> {
   return perform(noArgs, {}, () => (ctx) => claimAllMissionsUseCase(ctx));
 }

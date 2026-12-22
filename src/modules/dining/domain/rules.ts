@@ -29,6 +29,8 @@ export type HallCapacity = {
   reputation: number;
   decorScore: number;
   waiters: number;
+  /** 0..1, from `movementAt`: 0 while closed, under 1 right after reopening. */
+  movement: number;
 };
 
 export function decorBonus(decorScore: number): number {
@@ -52,6 +54,7 @@ export type HallBreakdown = {
   /** 0.4..1.2; 1 at 4 stars. */
   reputationFactor: number;
   decorBonus: number;
+  movement: number;
   flow: number;
 };
 
@@ -69,7 +72,8 @@ export function hallBreakdown(hall: HallCapacity): HallBreakdown {
     baseFlow,
     reputationFactor: reputation,
     decorBonus: decor,
-    flow: baseFlow * reputation * (1 + decor),
+    movement: hall.movement,
+    flow: baseFlow * reputation * (1 + decor) * hall.movement,
   };
 }
 

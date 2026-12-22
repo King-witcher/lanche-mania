@@ -1,7 +1,7 @@
 import type { RecipeStyle } from "@/modules/catalog";
 import type { StyleFilter } from "./recipe-menu";
 
-/** Name of the style on a card's badge; its color is in game-ui.css, by the same key. */
+/** Name of the style on a card's badge; its color is in game-ui/recipe-board.css, by the same key. */
 export const STYLE_BADGE: Record<RecipeStyle, string> = {
   quick: "Rápido",
   special: "Especial",

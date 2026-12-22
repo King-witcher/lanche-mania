@@ -12,7 +12,7 @@ import { cx, ui } from "../theme";
 import { CurrencyIcon } from "./currency";
 import { CurrencyExplainer } from "./explain/currency-explainer";
 import { CustomersExplainer } from "./explain/customers-explainer";
-import { ProgressExplainer } from "./explain/progress-explainer";
+import { NextLevelExplainer } from "./explain/next-level-explainer";
 import { ReputationExplainer } from "./explain/reputation-explainer";
 import { InfoPopover } from "./info-popover";
 import { MusicToggle } from "./music-toggle";
@@ -37,8 +37,8 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
           </h1>
         </div>
         <InfoPopover
-          label="Como funcionam XP e nível"
-          triggerClassName="rounded-xl text-left hover:brightness-105"
+          label={xpLabel(progress)}
+          triggerClassName="rounded-xl text-left hover:brightness-95"
           trigger={
             <XpBar
               level={progress.level}
@@ -48,7 +48,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
             />
           }
         >
-          <ProgressExplainer progress={progress} />
+          <NextLevelExplainer progress={progress} />
         </InfoPopover>
       </div>
 
@@ -107,4 +107,10 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
       </div>
     </header>
   );
+}
+
+/** The button's name replaces what the bar shows, so it carries the numbers too. */
+function xpLabel({ level, xp, xpForNextLevel }: GameSnapshot["progress"]): string {
+  if (xpForNextLevel === null) return `Nível ${level}, o máximo`;
+  return `Nível ${level}: ${formatCoins(xp)} de ${formatCoins(xpForNextLevel)} XP. O que o próximo nível libera`;
 }

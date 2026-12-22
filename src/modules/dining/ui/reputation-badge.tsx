@@ -15,7 +15,7 @@ export function ReputationBadge({ reputation }: ReputationBadgeProps) {
     <span className="gm-chip h-9 px-2 text-sm sm:h-10 sm:px-3 sm:text-base" aria-label={`Reputação: ${stars} de ${MAX_STARS} estrelas`}>
       <span aria-hidden className="relative flex">
         <Stars className="opacity-60 grayscale" />
-        {/* Same row on top, cut at the exact rating. */}
+        {/* Same row on top, cut at the rating. */}
         <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${(reputationStars(reputation) / MAX_STARS) * 100}%` }}>
           <Stars />
         </span>

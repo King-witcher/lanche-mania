@@ -1,7 +1,7 @@
 import { Container, Sprite } from "pixi.js";
 import { SCENE_COLORS } from "./colors";
 import { furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
-import { tileToWorld, type Point } from "./iso";
+import { tileToWorld, zIndexOf, type Point } from "./iso";
 import { outlineSprite } from "./sprites";
 import type { SceneGhost } from "./types";
 
@@ -39,7 +39,7 @@ export class GhostView {
     }
     this.container.addChild(view);
     this.container.alpha = ghost.valid ? 0.95 : 0.8;
-    this.container.zIndex = this.shape.depth * 10 + 8;
+    this.container.zIndex = zIndexOf(this.shape.depth) + 8;
     this.glideTo(tileToWorld(ghost.x, ghost.y));
   }
 

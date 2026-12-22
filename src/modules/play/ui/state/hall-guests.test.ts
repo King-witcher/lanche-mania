@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameSnapshot } from "../../application/snapshot";
 import { addGuests, guestsFromSync, MAX_GUESTS_PER_SYNC, MAX_HOLD_MS, withoutHeld } from "./hall-guests";
 
-const quiet = { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, reputationChange: 0, sales: [] };
+const quiet = { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, starsChange: 0, sales: [] };
 const sync = {
   ...quiet,
   sales: [

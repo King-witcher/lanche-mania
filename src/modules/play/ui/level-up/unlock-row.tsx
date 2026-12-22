@@ -3,7 +3,7 @@ import type { UnlockTile } from "./unlock-tiles";
 /** One row, however much was unlocked: the rest becomes a "+N" and waits in the menu or the shop. */
 const MAX_TILES = 3;
 
-type UnlockRowProps = { title: string; tiles: UnlockTile[]; linkLabel: string; onLink?: () => void };
+type UnlockRowProps = { title: string; tiles: UnlockTile[]; linkLabel?: string; onLink?: () => void };
 
 export function UnlockRow({ title, tiles, linkLabel, onLink }: UnlockRowProps) {
   if (tiles.length === 0) return null;

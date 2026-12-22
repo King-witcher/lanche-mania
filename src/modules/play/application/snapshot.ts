@@ -6,7 +6,7 @@ import type { CafeView } from "@/modules/cafe/client";
 import type { DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView } from "@/modules/kitchen/client";
-import type { LoyaltyView, ProgressView } from "@/modules/progression/client";
+import type { ChallengeView, LoyaltyView, ProgressView } from "@/modules/progression/client";
 
 export type PlayerView = { id: string; username: string; displayName: string };
 
@@ -28,8 +28,8 @@ export type SyncSummary = {
   customersMissed: number;
   coinsEarned: number;
   xpEarned: number;
-  /** Net reputation change (0..100 scale) over the simulated interval. */
-  reputationChange: number;
+  /** How many stars the player sees the rating move over the simulated interval. */
+  starsChange: number;
   /** What the served customers ate, by counter: adds up to `customersServed`, `coinsEarned` and `xpEarned`. */
   sales: SaleSummary[];
 };
@@ -40,13 +40,14 @@ export type GameSnapshot = {
   player: PlayerView;
   wallet: WalletView;
   progress: ProgressView;
+  challenges: ChallengeView[];
   loyalty: LoyaltyView;
   cafe: CafeView;
   kitchen: KitchenView;
   dining: DiningView & { customersPerHour: number };
   lastSync: SyncSummary;
   /**
-   * Completed missions produced by the action, plus what
+   * Completed missions and challenges produced by the action, plus what
    * neighbors did here since the player last looked, for celebration toasts.
    */
   notices: string[];

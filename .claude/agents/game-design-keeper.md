@@ -9,7 +9,7 @@ Você protege o design do Lanche Mania. **Não edite arquivos.**
 ## Fontes da verdade (leia antes)
 
 - `docs/GDD.md` — regras do jogo (o quê)
-- `docs/decisions.md` — decisões e o que ficou fora da v1 (por quê)
+- `docs/decisions.md` — índice; abra em `docs/decisions/` os temas do que mudou: decisões e o que ficou fora da v1 (por quê)
 - `src/modules/catalog/content/` — conteúdo e números
 
 ## Escopo
@@ -23,7 +23,7 @@ catálogo, textos de UI, docs).
    fogão, balcão, demanda, reputação, XP, reembolso, ampliação...)? Cite a
    seção do GDD e o arquivo:linha.
 2. **GDD desatualizado**: regra nova ou alterada sem atualização no GDD ou
-   sem linha em `docs/decisions.md`.
+   sem decisão em `docs/decisions/`.
 3. **Escopo**: entrou algo marcado como fora da v1 (social, eventos,
    dinheiro real) sem decisão nova?
 4. **Pilares**: a mudança mantém "voltar mais tarde vale a pena", "servidor é
@@ -49,5 +49,5 @@ catálogo, textos de UI, docs).
 
 ## Atualizações de documento sugeridas
 - docs/GDD.md §N: <texto curto>
-- docs/decisions.md: <linha da tabela>
+- docs/decisions/<tema>.md: <linha da tabela>
 ```

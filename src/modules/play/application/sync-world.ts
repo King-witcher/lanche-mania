@@ -1,6 +1,7 @@
 import { findRecipe, xpPerServing } from "@/modules/catalog";
 import type { CounterConsumption, CounterSupply } from "@/modules/dining";
 import type { KitchenView } from "@/modules/kitchen";
+import type { ProgressEvent } from "@/modules/progression";
 import type { PlayContext } from "./context";
 import { grantXpWithRewards } from "./grant-xp-with-rewards";
 import type { SaleSummary, SyncSummary } from "./snapshot";
@@ -32,18 +33,37 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   }
   const sales = salesOf(result.consumption, kitchenView);
   const xpEarned = sales.reduce((sum, sale) => sum + sale.servings * sale.xpPerServing, 0);
-  if (result.customersServed > 0) {
-    await grantXpWithRewards(ctx, xpEarned, [{ type: "customers_served", count: result.customersServed }]);
-  }
+  const events = hallEvents(result, sales);
+  if (events.length > 0) await grantXpWithRewards(ctx, xpEarned, events);
 
   return {
     customersServed: result.customersServed,
     customersMissed: result.customersMissed,
     coinsEarned: result.coinsEarned,
     xpEarned,
-    reputationChange: result.reputationChange,
+    starsChange: result.starsChange,
     sales,
   };
+}
+
+/**
+ * What the hall did, in order: food only runs out during an interval, so
+ * everybody who ate came before whoever found nothing.
+ */
+function hallEvents(
+  { customersServed, customersMissed }: { customersServed: number; customersMissed: number },
+  sales: readonly SaleSummary[],
+): ProgressEvent[] {
+  return [
+    ...(customersServed > 0 ? [{ type: "customers_served" as const, count: customersServed }] : []),
+    ...sales.map(({ recipeKey, servings, pricePerServing }) => ({
+      type: "dish_sold" as const,
+      recipeKey,
+      count: servings,
+      coins: servings * pricePerServing,
+    })),
+    ...(customersMissed > 0 ? [{ type: "customers_missed" as const, count: customersMissed }] : []),
+  ];
 }
 
 /** `kitchen` as it was before the servings were taken: an emptied counter forgets its dish. */

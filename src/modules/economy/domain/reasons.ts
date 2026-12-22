@@ -13,6 +13,7 @@
  * - rush               premium spent to finish a dish instantly (debit)
  * - level_reward       reward for reaching a level (credit)
  * - mission_reward     reward for claiming a mission (credit)
+ * - challenge_reward   reward for claiming a challenge: daily, with a deadline or special (credit)
  * - daily_stamp        reward for the daily stamp on the loyalty card (credit)
  * - neighbor_order     visitor paying for servings eaten at a neighbor's café (debit)
  * - neighbor_sale      host receiving what a visiting neighbor paid (credit)
@@ -30,6 +31,7 @@ export type LedgerReason =
   | "rush"
   | "level_reward"
   | "mission_reward"
+  | "challenge_reward"
   | "daily_stamp"
   | "neighbor_order"
   | "neighbor_sale"

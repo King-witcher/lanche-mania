@@ -1,4 +1,4 @@
-import type { Furniture } from "../types";
+import type { Furniture, Price } from "../types";
 import { CHAIRS } from "./furniture/chairs";
 import { COUNTERS } from "./furniture/counters";
 import { DECOR } from "./furniture/decor";
@@ -16,3 +16,8 @@ import { WALL_DECOR } from "./furniture/wall-decor";
  * Where a kind has a piece paid in Diamonds, that one decorates the most.
  */
 export const FURNITURE: readonly Furniture[] = [...STOVES, ...COUNTERS, ...TABLES, ...CHAIRS, ...DECOR, ...WALL_DECOR];
+
+/** Selling a piece gives back half its price, rounded down, in the same currency (GDD §3). */
+export function furnitureRefund({ currency, amount }: Price): Price {
+  return { currency, amount: Math.floor(amount / 2) };
+}

@@ -1,5 +1,8 @@
+import type { Opening } from "../domain/opening";
+
 export type DiningState = {
   playerId: string;
+  opening: Opening;
   reputation: number;
   /** Lowest reputation while the food is out; null when the last customer ate. */
   reputationFloor: number | null;

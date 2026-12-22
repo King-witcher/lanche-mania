@@ -3,6 +3,7 @@ import type { LastActive } from "@/modules/dining";
 import { customersPerHour } from "@/modules/dining/client";
 import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
+import { hallCapacityOf } from "../hall-capacity";
 import { playerLevel } from "../player-level";
 import type { SyncSummary } from "../snapshot";
 import type { VisitSnapshot } from "../visit-snapshot";
@@ -36,12 +37,7 @@ export async function buildVisitSnapshot(
     kitchen: await host.kitchen.getKitchenView(host.playerId),
     dining: {
       ...diningView,
-      customersPerHour: customersPerHour({
-        seats: cafeView.seats,
-        reputation: diningView.reputation,
-        decorScore: cafeView.decorScore,
-        waiters: diningView.waiters.length,
-      }),
+      customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView, host.now.getTime())),
     },
     lastSync: hostSync,
     allowance: await visitor.social.getAllowance({

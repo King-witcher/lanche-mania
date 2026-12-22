@@ -15,10 +15,6 @@ export function tileToWorld(x: number, y: number): Point {
   return { x: (x - y) * HALF_W, y: (x + y) * HALF_H };
 }
 
-export function tileCenter(cell: Cell): Point {
-  return tileToWorld(cell.x + 0.5, cell.y + 0.5);
-}
-
 /** The point of the floor under a world point, in fractional tiles. */
 export function worldToFloor(point: Point): Point {
   return {
@@ -36,6 +32,10 @@ export function worldToTile(point: Point): Cell {
 export function depthOf(x: number, y: number): number {
   return x + y;
 }
+
+/** Between one tile and the next there are 10 steps, to layer what shares a tile (a plate on its table). */
+export const zIndexOf = (depth: number) => depth * 10;
+export const zIndexAt = (x: number, y: number) => zIndexOf(depthOf(x, y));
 
 export const cellKey = (cell: Cell) => `${cell.x},${cell.y}`;
 

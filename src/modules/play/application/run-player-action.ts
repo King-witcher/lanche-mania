@@ -1,11 +1,11 @@
 import type { CurrentUser } from "@/modules/identity";
 import { withTransaction, type Db } from "@/shared/db";
-import { isDomainError } from "@/shared/kernel";
 import { buildSnapshot } from "./build-snapshot";
 import { createPlayContext, type PlayWork } from "./context";
 import { ensurePlayerInitialized } from "./ensure-player-initialized";
-import { messageFor, PlayError } from "./messages";
+import { failure } from "./failure";
 import { announceNeighborActions } from "./neighbors/neighbor-notices";
+import { openChallenges } from "./open-challenges";
 import { recordProgress } from "./record-progress";
 import type { ActionResult, GameSnapshot } from "./snapshot";
 import { syncWorld } from "./sync-world";
@@ -14,7 +14,7 @@ const noAction: PlayWork = async () => {};
 
 /**
  * The action pipeline inside an open transaction:
- * init (idempotent) → lock the café → sync the world → work → neighbors' notices → snapshot.
+ * init (idempotent) → lock the café → sync the world → missions and challenges → work → neighbors' notices → snapshot.
  * Exported separately so it can run in any transaction (e.g. a test one).
  */
 export async function playInTransaction(
@@ -29,7 +29,10 @@ export async function playInTransaction(
   const lastSync = await syncWorld(ctx);
   // A mission may have opened, or changed in the catalog, since the last event.
   await recordProgress(ctx);
+  await openChallenges(ctx);
   await work(ctx);
+  // The action may have finished the last lesson.
+  await openChallenges(ctx);
   // Marks them seen: committed with the action, rolled back with it.
   await announceNeighborActions(ctx);
   return buildSnapshot(ctx, user, lastSync);
@@ -49,9 +52,7 @@ export async function runPlayerAction(
     const snapshot = await withTransaction((tx) => playInTransaction(tx, user, now, work));
     return { ok: true, snapshot };
   } catch (error) {
-    const code = isDomainError(error) ? error.code : PlayError.unexpected;
-    if (!isDomainError(error)) console.error("[play] unexpected error in player action", error);
-    return { ok: false, code, error: messageFor(code), snapshot: await snapshotAfterFailure(user, now) };
+    return { ...failure(error, "in player action"), snapshot: await snapshotAfterFailure(user, now) };
   }
 }
 

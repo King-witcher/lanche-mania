@@ -83,6 +83,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       else if (mode.kind === "edit") modeApi.select(null);
     },
     onNeighborClick: visit,
+    onDoorClick: () => setOverlay({ kind: "door" }),
     onEdit: editLayout,
   };
 }

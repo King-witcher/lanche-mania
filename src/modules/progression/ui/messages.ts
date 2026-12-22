@@ -8,4 +8,7 @@ export const messages: Record<ProgressionErrorCode, string> = {
   "progression.mission_not_completed": "Complete a missão antes de resgatar a recompensa.",
   "progression.mission_already_claimed": "Esta recompensa já foi resgatada.",
   "progression.already_stamped_today": "O carimbo de hoje já está no cartão. O próximo libera às 4 h da manhã.",
+  "progression.unknown_challenge": "Desafio desconhecido.",
+  "progression.challenge_not_completed": "Complete o desafio antes de resgatar a recompensa.",
+  "progression.challenge_already_claimed": "Esta recompensa já foi resgatada.",
 };

@@ -82,4 +82,4 @@ de nível, compra de móveis e o fato de porções sobrando ficarem no balcão
 ## Entregável
 
 Tabela atual, diagnóstico em 3–5 bullets, proposta com antes → depois, e o
-trecho para `docs/decisions.md`.
+trecho para `docs/decisions/economia.md`.

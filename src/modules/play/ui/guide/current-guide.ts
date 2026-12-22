@@ -26,11 +26,12 @@ export type Guide = {
 type Candidate = { mission: Mission; view: MissionView; step: NextStep };
 
 /**
- * What the player should do now; null when the path is over. With several
+ * What the player should do now; null once the lessons are over, when the missions panel takes over. With several
  * missions in progress it follows the first one that has something to do: the
  * one that only waits for customers must not hide the next lesson.
  */
 export function currentGuide(snapshot: GameSnapshot, nowMs: number): Guide | null {
+  if (!snapshot.progress.learning) return null;
   const candidates = snapshot.progress.missions.flatMap((view): Candidate[] => {
     const mission = findMission(view.key);
     return mission ? [{ mission, view, step: nextStep(mission, snapshot, nowMs) }] : [];

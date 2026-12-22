@@ -22,10 +22,14 @@ export type RecipeKey = string;
  */
 export type RecipeStyle = "quick" | "special" | "batch";
 
+/** Which part of a meal it is; no rule but the daily challenges looks at it. */
+export type Course = "savory" | "sweet" | "drink";
+
 export type Recipe = {
   key: RecipeKey;
   name: string;
   style: RecipeStyle;
+  course: Course;
   unlockLevel: number;
   /** Paid in coins when the player chooses the recipe at a stove. */
   cost: number;

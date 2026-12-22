@@ -1,7 +1,7 @@
-# Módulo `progression`: XP, níveis, missões e cartão fidelidade
+# Módulo `progression`: XP, níveis, missões, desafios e cartão fidelidade
 
 Dono do **XP/nível** do jogador e do **progresso das missões** (caminho guiado do
-catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia). Regras do jogo: GDD seção 7.
+catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desafios** (do dia, com prazo e especiais). Regras do jogo: GDD seção 7.
 
 ## Invariantes
 
@@ -40,21 +40,36 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia). Regras do jo
   carimbo. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
   lanchonete.
 
+- **Desafios** (`domain/challenges/`, tabela `progression.challenges`): `challenge-goals.ts` lista o que o jogador
+  pode receber, `draw-challenges.ts` sorteia (semente = jogador + dia, então o sorteio é repetível) e
+  `challenge-progress.ts` conta. Meta e prêmio são gravados prontos no sorteio; do catálogo só vêm os textos (`challenge_key`).
+- Diferente das missões, desafio **não lê `event_tallies`**: só conta os eventos que chegam com ele aberto. Os
+  eventos que só interessam a eles (`dish_sold`, `customers_missed`...) não viram total. A ordem dos eventos
+  importa: em "clientes seguidos", quem comeu vem antes de quem não achou comida.
+- `openChallenges` vence os antigos e sorteia os novos. Roda **depois** da sync e do `recordEvents`, e só na ação do próprio
+  jogador (nunca na visita de um vizinho): o que o salão vendeu na ausência conta para os desafios que ele deixou abertos.
+  Vencido, só recebe os `lateEvents` (o que o salão fez).
+  Concluído nunca vence. Nada abre antes de `finishedLessons`.
+- Tipo de meta novo: `ChallengeGoal` + `ChallengeAsk` (catálogo) → casos em `goalsFor` e `afterEvent`. O `goal` fica no banco: não renomeie.
+
 ## API pública
 
 Server (`@/modules/progression`): `progression(db)` →
 - `initProgress({ playerId, now }): Promise<void>`
 - `grantXp({ playerId, amount, now }): Promise<{ xp, level, levelsGained: { level, reward: { coins, premium } }[] }>`
-- `recordEvents({ playerId, events: ProgressEvent[], facts: WorldFacts, now }): Promise<{ completedMissionKeys }>`
+- `recordEvents({ playerId, events: ProgressEvent[], facts: WorldFacts, now }): Promise<{ completedMissionKeys, completedChallenges }>` (títulos, no caso dos desafios)
 - `claimMission({ playerId, missionKey, now }): Promise<{ reward: { coins, premium, xp } }>`
-- `getProgressView(playerId): Promise<ProgressView>`
+- `openChallenges({ playerId, describePlayer, now }): Promise<void>`
+- `claimChallenge({ playerId, challengeId, now }): Promise<{ key, reward: { coins, premium } }>`
+- `getChallengesView(playerId): Promise<ChallengeView[]>`
+- `getProgressView(playerId): Promise<ProgressView>` (`learning`: ainda nas missões que ensinam)
 - `stampLoyaltyCard({ playerId, playerLevel, now }): Promise<{ card, stamp, reward: { coins, premium } }>`
 - `getLoyaltyView(playerId, now): Promise<LoyaltyView>`
 - `listLevels(playerIds): Promise<PlayerLevel[]>` (só quem tem progresso; usado na lista de vizinhos)
 
 Client (`@/modules/progression/client`): tipos (`ProgressView`, `LoyaltyView`,
 `MissionView`, `ProgressEvent`, `WorldFacts`, `XpGain`), `levelForXp`, `missionUnlockLevel`,
-`messages`, componentes `XpBar`, `MissionsPanel`, `LoyaltyCard` e `MissionReward` (apresentacionais, sem
+`messages`, componentes `XpBar`, `MissionsPanel`, `ChallengeList`, `LoyaltyCard` e `MissionReward` (apresentacionais, sem
 fetch: ações chegam por props).
 
 ## Erros (`DomainError`)
@@ -62,13 +77,14 @@ fetch: ações chegam por props).
 `progression.invalid_xp`, `progression.not_initialized`,
 `progression.unknown_mission`, `progression.mission_not_completed`,
 `progression.mission_already_claimed`,
-`progression.already_stamped_today`. Código novo → `domain/errors.ts` e
+`progression.already_stamped_today`, `progression.unknown_challenge`,
+`progression.challenge_not_completed`, `progression.challenge_already_claimed`. Código novo → `domain/errors.ts` e
 `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
 - Não paga recompensas: `grantXp` só informa `levelsGained` e
-  `claimMission` e `stampLoyaltyCard` só devolvem `reward`. O `play` credita moedas/premium no
+  `claimMission`, `claimChallenge` e `stampLoyaltyCard` só devolvem `reward`. O `play` credita moedas/premium no
   `economy`, chama `grantXp(reward.xp)` e depois `recordEvents` (eventos
   vazios + fatos atuais) para avaliar metas de nível e abrir as próximas missões.
 - Não descobre fatos do mundo: o `play` monta `WorldFacts` (nível, tier de

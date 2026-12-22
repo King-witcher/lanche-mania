@@ -3,7 +3,8 @@ import { MAX_MISSED_PER_SYNC } from "../../state/sync-summary";
 /**
  * Customers who found no food and still have to walk in. The server reports
  * them after the fact: once there is food on a counter, a complaint would
- * contradict what the player sees, so the late ones are dropped.
+ * contradict what the player sees, so the late ones are dropped. So are those
+ * who would walk into a café that has just closed.
  */
 export class MissedQueue {
   private pending = 0;
@@ -12,10 +13,10 @@ export class MissedQueue {
   constructor(private total: number) {}
 
   /** `total` keeps counting since the screen opened: only its growth walks in. */
-  update(total: number, hasFood: boolean): void {
+  update(total: number, tooLate: boolean): void {
     const growth = Math.max(0, total - this.total);
     this.total = total;
-    this.pending = hasFood ? 0 : Math.min(MAX_MISSED_PER_SYNC, this.pending + growth);
+    this.pending = tooLate ? 0 : Math.min(MAX_MISSED_PER_SYNC, this.pending + growth);
   }
 
   /** True when someone should walk in now; they leave the queue. */

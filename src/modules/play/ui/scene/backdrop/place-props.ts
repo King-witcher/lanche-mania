@@ -1,5 +1,5 @@
 import { Sprite, type Container, type Graphics } from "pixi.js";
-import { areaPolygon, tileToWorld } from "../iso";
+import { areaPolygon, tileToWorld, zIndexAt } from "../iso";
 import { spriteTexture } from "../sprites";
 import { BACKDROP_ART, BACKDROP_SPRITE_SCALE, type PropKind } from "./backdrop-art";
 import { footprintOf, type Prop } from "./city-props";
@@ -12,9 +12,6 @@ export type PropLayers = { flat: Container; standing: Container; shadows: Graphi
 const SHADOW: Partial<Record<PropKind, number>> = { tree: 30, bush: 24, lamp: 9 };
 /** How far below its center the art of a wide, low piece reaches, in world px. */
 const BASE_DROP: Partial<Record<PropKind, number>> = { fountain: 34, bench: 16 };
-
-/** Same scale as the actors: depth in tiles × 10. */
-export const zIndexAt = (x: number, y: number) => (x + y) * 10;
 
 /** Puts the props on the ground. One whose art failed to load is left out: it is only scenery. */
 export function placeProps({ flat, standing, shadows }: PropLayers, props: readonly Prop[]): Sprite[] {

@@ -55,14 +55,14 @@ view e `messages` (pt-BR por código de erro).
 `cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
 `cafe.last_counter`, `cafe.not_in_chest`. Ao criar um código novo,
-adicione a mensagem em `client.ts`.
+adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
 - Não cobra nem reembolsa: `expand` e `acquireSurface` devolvem o `price`;
   `placeItem` não sabe o preço; o reembolso de 50% na venda é do `play`.
-- Não conhece fogões/balcões em uso: o `play` pergunta ao `kitchen` se o
-  móvel está vazio antes de chamar `removeItem`/`storeItem`, e registra fogões/balcões
+- Não conhece fogões/balcões em uso: antes de `removeItem`/`storeItem`, o `play`
+  tira o móvel do `kitchen` (que recusa um com comida), e registra fogões/balcões
   no `kitchen` com os itens devolvidos por `createCafe`/`placeItem`/`placeStoredItem`.
 - Não lê nível/XP: recebe `playerLevel` no input.
 - Não abre transação: `lockCafe` (`select ... for update`) é chamado pelo

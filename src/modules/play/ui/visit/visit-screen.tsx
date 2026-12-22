@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { ToastStack } from "../hud/toast-stack";
+import { useOverlayDismiss } from "../interaction/use-overlay-dismiss";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
 import { useLevelUp } from "../level-up/use-level-up";
 import { NeighborsPanel } from "../panels/neighbors-panel";
@@ -15,7 +16,6 @@ import { cx } from "../theme";
 import { visitHref } from "../visit-href";
 import { OrderDialog } from "./order-dialog";
 import { stoveCallsAt } from "./stove-help";
-import { useOverlayDismiss } from "./use-overlay-dismiss";
 import { useVisit } from "./use-visit";
 import { useVisitActions } from "./use-visit-actions";
 import { useVisitHandlers } from "./use-visit-handlers";
@@ -23,6 +23,8 @@ import { VisitBottomBar } from "./visit-bottom-bar";
 import { VisitItemTip } from "./visit-item-tip";
 import type { VisitOverlay } from "./visit-overlay";
 import { VisitTopBar } from "./visit-top-bar";
+
+const TOOLTIP_MS = 4_000;
 
 /** Read-only: no editing, no ghost, nothing selected. Module-level so its identity never changes. */
 const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [] };
@@ -49,7 +51,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   const onSceneReady = useCallback((handle: SceneHandle | null) => {
     sceneRef.current = handle;
   }, []);
-  useOverlayDismiss(overlay, closeOverlay);
+  useOverlayDismiss(overlay, closeOverlay, TOOLTIP_MS);
   const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.visitor.player.id, snapshot.visitor.level);
 
   const { helpsLeft } = snapshot.allowance;
@@ -94,6 +96,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           hostName={snapshot.host.displayName}
           allowance={snapshot.allowance}
           coins={snapshot.visitor.wallet.coins}
+          isOpen={snapshot.dining.opening.isOpen}
           nowMs={nowMs}
           pending={pending}
           onOrder={(servings) => void order(orderCounter.id, servings)}

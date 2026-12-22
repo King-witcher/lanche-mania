@@ -1,5 +1,6 @@
 import type { Rotation } from "@/modules/catalog";
 import type { PlayContext } from "../context";
+import { registerIfAppliance } from "../register-if-appliance";
 
 export type PlaceStoredFurnitureArgs = { furnitureKey: string; x: number; y: number; rotation: Rotation };
 
@@ -10,7 +11,5 @@ export type PlaceStoredFurnitureArgs = { furnitureKey: string; x: number; y: num
 export async function placeStoredFurniture(ctx: PlayContext, args: PlaceStoredFurnitureArgs): Promise<void> {
   const { playerId, now } = ctx;
   const placed = await ctx.cafe.placeStoredItem({ playerId, ...args, now });
-  if (placed.kind === "stove" || placed.kind === "counter") {
-    await ctx.kitchen.registerAppliance({ playerId, placedItemId: placed.id, kind: placed.kind });
-  }
+  await registerIfAppliance(ctx, placed);
 }

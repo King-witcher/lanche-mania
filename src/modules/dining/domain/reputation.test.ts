@@ -9,6 +9,22 @@ describe("reputation", () => {
     expect([0, 50, 75, 100].map(reputationStars)).toEqual([1, 3, 4, 5]);
   });
 
+  it("cuts the stars to tenths instead of rounding, and the demand follows", () => {
+    expect([52.4, 52.5, 99.99].map(reputationStars)).toEqual([3, 3.1, 4.9]);
+    expect(reputationFactor(99.99)).toBe(reputationFactor(97.5));
+    expect(reputationFactor(100)).toBeGreaterThan(reputationFactor(99.99));
+  });
+
+  it("gets to the full 5 stars, about 250 customers after 4.9", () => {
+    let state: ReputationState = { reputation: 97.5, floor: null };
+    let served = 0;
+    while (reputationStars(state.reputation) < 5 && served < 1_000) {
+      state = afterServed(state);
+      served += 1;
+    }
+    expect(Math.abs(served - 250)).toBeLessThanOrEqual(1);
+  });
+
   it("is neutral at 4 stars and a bonus above", () => {
     expect(reputationFactor(75)).toBeCloseTo(1);
     expect(reputationFactor(100)).toBeCloseTo(1.2);

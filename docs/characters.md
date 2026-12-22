@@ -7,7 +7,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
   pessoa diz sozinha) e [dialogues.ts](../src/modules/catalog/content/dialogues.ts)
   (conversas). Este documento não repete as falas, só explica quem fala.
 - **Arte**: `public/sprites/actors/<chave>/<chave>_<pose>.png`.
-- **Regras de quando falam**: [GDD §6](GDD.md). Motivos: [decisions.md](decisions.md)
+- **Regras de quando falam**: [GDD §6](GDD.md). Motivos: [decisions/personagens.md](decisions/personagens.md)
   (2026-12-22, Personagens).
 
 ## Cuidados com o elenco
@@ -29,7 +29,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 ## Clientes
 
 Da Bianca ao Otávio, os 8 últimos clientes têm **arte provisória** em SVG, a refazer no Codex a partir do
-**Visual** de cada um ([decisions.md](decisions.md), 2026-12-22). Para mudar um deles: [art/](../art/README.md).
+**Visual** de cada um ([decisions/personagens.md](decisions/personagens.md)). Para mudar um deles: [art/](../art/README.md).
 
 ### Téo (`teo`)
 - **Quem é**: estudante sonolento que escreve poemas em guardanapos.

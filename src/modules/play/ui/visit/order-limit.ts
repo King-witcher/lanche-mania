@@ -2,7 +2,7 @@ import { neighborOrderLimit } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
 import type { NeighborAllowanceView } from "../../application/visit-snapshot";
 
-export type OrderBlock = "appetite" | "empty" | "coins" | null;
+export type OrderBlock = "closed" | "appetite" | "empty" | "coins" | null;
 
 /**
  * Display-only preview of how many servings the order dialog offers; the
@@ -16,7 +16,8 @@ export function maxOrderable(counter: CounterView, allowance: NeighborAllowanceV
 }
 
 /** Why nothing can be ordered (first reason wins), or null when something can. */
-export function orderBlock(counter: CounterView, allowance: NeighborAllowanceView, coins: number): OrderBlock {
+export function orderBlock(counter: CounterView, allowance: NeighborAllowanceView, coins: number, isOpen: boolean): OrderBlock {
+  if (!isOpen) return "closed";
   if (allowance.appetiteLeft <= 0) return "appetite";
   if (neighborOrderLimit(counter.servings) <= 0) return "empty";
   if (maxOrderable(counter, allowance, coins) <= 0) return "coins";

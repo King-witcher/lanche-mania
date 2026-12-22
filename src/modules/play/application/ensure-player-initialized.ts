@@ -1,5 +1,6 @@
 import { STARTING_STATE } from "@/modules/catalog";
 import type { PlayContext } from "./context";
+import { registerIfAppliance } from "./register-if-appliance";
 
 /**
  * Creates the player's game state on first access (GDD §9). Every step is
@@ -16,11 +17,7 @@ export async function ensurePlayerInitialized(ctx: PlayContext): Promise<void> {
   const { created, items } = await ctx.cafe.createCafe({ playerId, now });
 
   if (created) {
-    for (const item of items) {
-      if (item.kind === "stove" || item.kind === "counter") {
-        await ctx.kitchen.registerAppliance({ playerId, placedItemId: item.id, kind: item.kind });
-      }
-    }
+    for (const item of items) await registerIfAppliance(ctx, item);
   }
 
   await ctx.economy.openWallet({

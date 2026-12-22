@@ -1,0 +1,58 @@
+/*
+ * --- Guided missions: the balloon over the scene and the blinking toolbar button.
+ * The balloon goes inside a FollowItem (play), which sets `data-side` and `--follow-x`.
+ */
+@layer components {
+  .gm-balloon {
+    position: relative;
+    border: 2.5px solid var(--gm-ink);
+    border-radius: 14px;
+    background: var(--gm-paper);
+    box-shadow: 0 3px 0 rgb(59 36 20 / 0.22);
+    padding: 0.4rem 0.75rem;
+    color: var(--gm-text);
+    animation: gm-balloon-bob 1.4s ease-in-out infinite;
+  }
+  .gm-balloon::after {
+    content: "";
+    position: absolute;
+    left: var(--follow-x, 50%);
+    bottom: -8px;
+    width: 12px;
+    height: 12px;
+    border: solid var(--gm-ink);
+    border-width: 0 2.5px 2.5px 0;
+    background: var(--gm-paper);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  [data-side="below"] > .gm-balloon::after {
+    top: -8px;
+    bottom: auto;
+    border-width: 2.5px 0 0 2.5px;
+  }
+  .gm-guide-pulse {
+    animation: gm-guide-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes gm-balloon-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes gm-guide-pulse {
+  50% {
+    background: #f8c945;
+    box-shadow: 0 0 0 4px rgb(248 201 69 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-balloon {
+    animation: none;
+  }
+  .gm-guide-pulse {
+    animation: none;
+    background: #f8c945;
+  }
+}

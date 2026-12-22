@@ -1,10 +1,9 @@
 import { Container, Graphics, Sprite } from "pixi.js";
-import { areaPolygon, tileToWorld } from "../iso";
+import { areaPolygon, tileToWorld, zIndexAt } from "../iso";
 import { spriteTexture } from "../sprites";
 import { BACKDROP_SPRITE_SCALE, CAR_ART } from "./backdrop-art";
 import { BACKDROP_COLORS as C } from "./colors";
 import { CAR_LENGTH, CAR_WIDTH, positionOn, type Lane } from "./lanes";
-import { zIndexAt } from "./place-props";
 import type { Car, Traffic } from "./traffic";
 
 const FADE_IN_MS = 500;

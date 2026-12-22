@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isComplete, missionProgress, type WorldFacts } from "./missions";
 import { tallyEvents } from "./tallies";
 
-const facts: WorldFacts = { level: 1, expansionTier: 0 };
+const facts: WorldFacts = { level: 1, expansionTier: 0, furnitureKeys: [] };
 
 function mission(goal: Mission["goal"]): Mission {
   return { key: "test", title: "", description: "", tip: "", goal, reward: { coins: 0, premium: 0, xp: 0 } };
@@ -60,10 +60,10 @@ describe("missionProgress", () => {
 
   it("uses world facts for level and expansion goals", () => {
     const level = findMission("nivel_tres")!;
-    expect(missionProgress(level, 0, [], { level: 2, expansionTier: 0 })).toBe(2);
-    expect(isComplete(level, missionProgress(level, 2, [], { level: 4, expansionTier: 0 }))).toBe(true);
+    expect(missionProgress(level, 0, [], { level: 2, expansionTier: 0, furnitureKeys: [] })).toBe(2);
+    expect(isComplete(level, missionProgress(level, 2, [], { level: 4, expansionTier: 0, furnitureKeys: [] }))).toBe(true);
 
     const expand = mission({ type: "expand_cafe", tier: 1 });
-    expect(missionProgress(expand, 0, [], { level: 1, expansionTier: 1 })).toBe(1);
+    expect(missionProgress(expand, 0, [], { level: 1, expansionTier: 1, furnitureKeys: [] })).toBe(1);
   });
 });

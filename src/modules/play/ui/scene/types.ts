@@ -30,6 +30,9 @@ export type SceneNeighbor = {
   home?: boolean;
 };
 
+/** Stands for the door where the screen names an item of the scene: it is not furniture, so it has no id of its own. */
+export const DOOR_ID = "door";
+
 export type SceneMode = "play" | "edit" | "place";
 
 export type SceneCell = { x: number; y: number };
@@ -48,6 +51,8 @@ export type SceneView = {
   /** Item drawn faded because its ghost is being moved around. */
   hiddenItemId: string | null;
   seatMarks: readonly SceneSeatMark[];
+  /** The door can be clicked: only in the player's own café, while playing. */
+  doorIsButton?: boolean;
   /** Button-like text over stoves that ask for a click, by stove id (a visit: "Ajudar"). */
   stoveCalls?: Readonly<Record<string, string>>;
 };
@@ -68,6 +73,7 @@ export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
   onNeighborClick?: (neighborId: string) => void;
+  onDoorClick?: () => void;
   /** The guest paid (or never will on screen): their money now counts. */
   onGuestSettled?: (guestId: string) => void;
   /** Absent in read-only scenes (a visit). */
@@ -83,6 +89,6 @@ export type FloatTone = "good" | "info" | "bad";
 export type SceneHandle = {
   floatAtItem: (itemId: string, text: string, tone?: FloatTone) => void;
   fitToScreen: () => void;
-  /** Changes with the camera: read it every frame to keep something next to the item. */
+  /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`). */
   itemScreenBox: (itemId: string) => ItemScreenBox | null;
 };

@@ -31,6 +31,7 @@ export async function simulateDiningUntil(
     seats,
     decorScore,
     waiters,
+    opening: state.opening,
     counters,
   });
 

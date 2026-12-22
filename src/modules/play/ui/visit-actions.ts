@@ -7,16 +7,14 @@
 import { z } from "zod";
 import { requireUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
-import { messageFor, PlayError } from "../application/messages";
 import { favoriteDuringVisit } from "../application/neighbors/favorite-during-visit";
 import { readVisit, runNeighborAction, type NeighborWork } from "../application/neighbors/run-neighbor-action";
 import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
 import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
 import type { VisitActionResult } from "../application/visit-snapshot";
+import { id, invalidInput } from "./action-input";
 
 const username = z.string().min(1).max(32);
-// Lowercase like the database writes them: ids are also compared as text.
-const id = z.uuid().toLowerCase();
 
 async function perform<T extends { hostUsername: string }>(
   schema: z.ZodType<T>,
@@ -25,9 +23,7 @@ async function perform<T extends { hostUsername: string }>(
 ): Promise<VisitActionResult> {
   const user = await requireUser(); // redirects to /login without a session
   const parsed = schema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, code: PlayError.invalidInput, error: messageFor(PlayError.invalidInput) };
-  }
+  if (!parsed.success) return invalidInput();
   const now = systemNow();
   const { hostUsername } = parsed.data;
   if (!toWork) return readVisit(user, hostUsername, now);
@@ -69,9 +65,7 @@ export async function favoriteFromVisit(
   const parsed = z
     .object({ hostUsername: username, neighborId: id, favorite: z.boolean() })
     .safeParse({ hostUsername, neighborId, favorite });
-  if (!parsed.success) {
-    return { ok: false, code: PlayError.invalidInput, error: messageFor(PlayError.invalidInput) };
-  }
+  if (!parsed.success) return invalidInput();
   const { hostUsername: host, ...args } = parsed.data;
   return favoriteDuringVisit(user, host, systemNow(), args);
 }

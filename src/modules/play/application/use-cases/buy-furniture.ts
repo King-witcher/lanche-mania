@@ -4,6 +4,7 @@ import { ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
 import { playerLevel } from "../player-level";
 import { recordProgress } from "../record-progress";
+import { registerIfAppliance } from "../register-if-appliance";
 
 export type BuyFurnitureArgs = { furnitureKey: string; x: number; y: number; rotation: Rotation };
 
@@ -23,11 +24,12 @@ export async function buyFurniture(ctx: PlayContext, args: BuyFurnitureArgs): Pr
     now,
   });
   const placed = await ctx.cafe.placeItem({ playerId, ...args, playerLevel: level, now });
-  if (placed.kind === "stove" || placed.kind === "counter") {
-    await ctx.kitchen.registerAppliance({ playerId, placedItemId: placed.id, kind: placed.kind });
-  }
+  await registerIfAppliance(ctx, placed);
 
-  const events: ProgressEvent[] = [{ type: "furniture_bought", kind: furniture.kind, count: 1 }];
+  const events: ProgressEvent[] = [
+    { type: "furniture_bought", kind: furniture.kind, count: 1 },
+    { type: "item_bought", itemKey: furniture.key },
+  ];
   if (furniture.kind === "decor" || furniture.kind === "wall_decor") events.push({ type: "decor_placed", count: 1 });
   await recordProgress(ctx, events);
 }

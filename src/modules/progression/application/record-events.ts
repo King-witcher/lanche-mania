@@ -2,6 +2,7 @@ import { findMission } from "@/modules/catalog";
 import { missionsToOpen } from "../domain/mission-path";
 import { isComplete, missionProgress, type ProgressEvent, type WorldFacts } from "../domain/missions";
 import { tallyEvents, type EventTally } from "../domain/tallies";
+import { advanceChallenges } from "./advance-challenges";
 import type { MissionRecord, ProgressionDeps } from "./ports";
 
 export type RecordEventsInput = {
@@ -11,12 +12,17 @@ export type RecordEventsInput = {
   now: Date;
 };
 
-export type RecordEventsResult = { completedMissionKeys: string[] };
+export type RecordEventsResult = {
+  completedMissionKeys: string[];
+  /** Titles, already with the blanks filled in. */
+  completedChallenges: string[];
+};
 
 /**
  * Adds the events to the player's totals, re-evaluates the missions in
  * progress and opens the next ones of the path. A mission may open already
  * done, which opens another, until the slots hold only unfinished ones.
+ * The open challenges move forward with the same events.
  * Call it with an empty `events` list after a level up, an expansion or a
  * mission claim. Needs the café lock: it reads the path before writing to it.
  */
@@ -45,7 +51,7 @@ export async function recordEvents(
     path = [...path, ...toEvaluate];
   } while (toEvaluate.length > 0);
 
-  return { completedMissionKeys };
+  return { completedMissionKeys, completedChallenges: await advanceChallenges(deps, input) };
 }
 
 /** Saves the new progress of a mission; returns the same record when nothing changed. */

@@ -1,11 +1,7 @@
-import { WAITERS, maxWaitersForLevel, waiterHirePrice } from "@/modules/catalog";
+import { WAITERS, maxWaitersForLevel } from "@/modules/catalog";
 
 export function canHireWaiter(currentCount: number, playerLevel: number): boolean {
   return currentCount < maxWaitersForLevel(playerLevel);
-}
-
-export function waiterHirePriceFor(currentCount: number): number {
-  return waiterHirePrice(currentCount);
 }
 
 /** Picked in order by how many waiters the player already has, so names are deterministic. */

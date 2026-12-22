@@ -39,7 +39,7 @@ export async function helpNeighbor(
     ref: kind,
     now,
   });
-  await grantXpWithRewards(visitor, reward.xp);
+  await grantXpWithRewards(visitor, reward.xp, [{ type: "neighbor_helped" }]);
   const what = kind === "help_prep" ? "adiantou um preparo" : "limpou um fogão";
   visitor.notices.push(
     `Você ${what} para ${hostUser.displayName}: +${formatCoins(reward.coins)} moedas, +${reward.xp} XP`,

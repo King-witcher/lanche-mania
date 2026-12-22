@@ -1,0 +1,60 @@
+@layer components {
+  /*
+   * --- Frames: 9-slice art. `--gm-frame` is the wood width; the slice is twice
+   * as wide because the corner ornament overlaps the center.
+   */
+  .gm-frame-wood,
+  .gm-frame-chalk {
+    --gm-frame: 19px;
+    border: var(--gm-frame) solid transparent;
+    border-image-slice: 93 fill;
+    border-image-width: calc(var(--gm-frame) * 2);
+    border-image-repeat: stretch;
+    color: var(--gm-text);
+    filter: drop-shadow(0 5px 0 rgb(59 36 20 / 0.22));
+  }
+  .gm-frame-wood {
+    border-image-source: url("/ui/frame_wood.png");
+  }
+  .gm-frame-chalk {
+    border-image-source: url("/ui/frame_chalk.png");
+    color: var(--gm-chalk);
+  }
+  .gm-frame-thin {
+    --gm-frame: 13px;
+  }
+
+  /* Title ribbon: the folded tails keep their shape, the band stretches. */
+  .gm-ribbon {
+    border: solid transparent;
+    border-width: 0 40px;
+    border-image: url("/ui/ribbon.png") 0 127 fill / 0 60px stretch;
+    height: 50px;
+    padding-bottom: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff6e3;
+    text-shadow: 0 2px 0 var(--gm-ink);
+  }
+
+  /* Ribbon and close button hanging over the top edge of a frame. */
+  .gm-sign-title {
+    position: absolute;
+    top: -42px;
+    left: 50%;
+    z-index: 10;
+    min-width: 13rem;
+    translate: -50% 0;
+  }
+  .gm-sign-close {
+    position: absolute;
+    top: -30px;
+    right: -24px;
+    z-index: 10;
+  }
+}

@@ -1,6 +1,7 @@
 import type { XpState } from "../domain/levels";
 import type { LoyaltyState } from "../domain/loyalty";
 import type { EventTally } from "../domain/tallies";
+import type { ChallengeRepository } from "./challenge-ports";
 
 export type PlayerLevel = { playerId: string; level: number };
 
@@ -43,4 +44,4 @@ export interface ProgressRepository {
   saveLoyalty(playerId: string, state: { stamps: number; lastStampedAt: Date }): Promise<void>;
 }
 
-export type ProgressionDeps = { progress: ProgressRepository };
+export type ProgressionDeps = { progress: ProgressRepository; challenges: ChallengeRepository };

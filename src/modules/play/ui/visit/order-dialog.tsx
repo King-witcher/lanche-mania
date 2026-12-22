@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { findRecipe, XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
-import { servingsText } from "../../application/servings-text";
+import { servingsText } from "../../application/servings";
 import type { NeighborAllowanceView } from "../../application/visit-snapshot";
 import { PriceTag } from "../hud/currency";
 import { DialogCard, Modal } from "../panels/panel-shell";
@@ -18,6 +18,7 @@ type OrderDialogProps = {
   hostName: string;
   allowance: NeighborAllowanceView;
   coins: number;
+  isOpen: boolean;
   nowMs: number;
   pending: boolean;
   onOrder: (servings: number) => void;
@@ -25,11 +26,11 @@ type OrderDialogProps = {
 };
 
 /** Choose how many servings to eat at a neighbor's counter: the visitor pays, both earn XP. */
-export function OrderDialog({ counter, hostName, allowance, coins, nowMs, pending, onOrder, onClose }: OrderDialogProps) {
+export function OrderDialog({ counter, hostName, allowance, coins, isOpen, nowMs, pending, onOrder, onClose }: OrderDialogProps) {
   const [wanted, setWanted] = useState(1);
   const dish = counter.recipeKey ? findRecipe(counter.recipeKey) : undefined;
   const max = maxOrderable(counter, allowance, coins);
-  const block = orderBlock(counter, allowance, coins);
+  const block = orderBlock(counter, allowance, coins, isOpen);
   const chosen = Math.max(1, Math.min(wanted, max));
 
   return (
@@ -45,7 +46,7 @@ export function OrderDialog({ counter, hostName, allowance, coins, nowMs, pendin
         </p>
 
         {block ? (
-          <p className="mt-4 gm-note p-3 text-sm">{blockText(block, allowance, nowMs)}</p>
+          <p className="mt-4 gm-note p-3 text-sm">{blockText(block, hostName, allowance, nowMs)}</p>
         ) : (
           <>
             <div className="mt-4 flex items-center justify-center gap-3">
@@ -101,8 +102,10 @@ export function OrderDialog({ counter, hostName, allowance, coins, nowMs, pendin
   );
 }
 
-function blockText(block: NonNullable<OrderBlock>, allowance: NeighborAllowanceView, nowMs: number): string {
+function blockText(block: NonNullable<OrderBlock>, hostName: string, allowance: NeighborAllowanceView, nowMs: number): string {
   switch (block) {
+    case "closed":
+      return `A lanchonete de ${hostName} está fechada. Volte quando ela abrir.`;
     case "appetite":
       return `Barriga cheia! Seu apetite volta ${refillText(allowance.appetiteRefillAt, nowMs)}.`;
     case "empty":

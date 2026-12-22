@@ -1,4 +1,4 @@
-import type { RecipeKey } from "@/modules/catalog";
+import type { ChallengeSize, ChallengeTrack, RecipeKey } from "@/modules/catalog";
 
 export type MissionView = {
   key: string;
@@ -6,6 +6,22 @@ export type MissionView = {
   target: number;
   completed: boolean;
   claimed: boolean;
+};
+
+/** A daily challenge, a goal with a deadline or one launched by hand (GDD §7). */
+export type ChallengeView = {
+  id: string;
+  track: ChallengeTrack;
+  size: ChallengeSize;
+  /** pt-BR, ready to show. */
+  title: string;
+  description: string;
+  progress: number;
+  target: number;
+  completed: boolean;
+  /** ms epoch */
+  endsAt: number;
+  reward: { coins: number; premium: number };
 };
 
 /** The loyalty card (GDD §7). */
@@ -25,6 +41,8 @@ export type ProgressView = {
   xpForNextLevel: number | null;
   /** Active missions and completed-but-unclaimed ones, in catalog order. */
   missions: MissionView[];
+  /** Still doing the missions that teach: no challenges yet. */
+  learning: boolean;
   /** Recipes served at least once. */
   servedRecipeKeys: RecipeKey[];
 };

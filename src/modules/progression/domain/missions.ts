@@ -1,16 +1,32 @@
 import type { FurnitureKind, Mission, MissionGoal, RecipeKey } from "@/modules/catalog";
 import { subjectsOf, totalOf, type EventTally } from "./tallies";
 
-/** Something the player did, reported by other modules (via `play`). */
-export type ProgressEvent =
+/** What missions count, in totals since the start. */
+export type MissionEvent =
   | { type: "recipe_cooked"; recipeKey: RecipeKey; count: number }
   | { type: "customers_served"; count: number }
   | { type: "furniture_bought"; kind: FurnitureKind; count: number }
   | { type: "decor_placed"; count: number }
   | { type: "waiter_hired"; count: number };
 
+/** Something the player did, reported by other modules (via `play`) in the order it happened. */
+export type ProgressEvent =
+  | MissionEvent
+  | { type: "customers_missed"; count: number }
+  /** Servings of a dish eaten in the hall. */
+  | { type: "dish_sold"; recipeKey: RecipeKey; count: number; coins: number }
+  /** Furniture, floor, wall or door. */
+  | { type: "item_bought"; itemKey: string }
+  | { type: "neighbor_helped" }
+  | { type: "ate_at_neighbor"; servings: number };
+
 /** Current world state, for goals that look at state instead of events. */
-export type WorldFacts = { level: number; expansionTier: number };
+export type WorldFacts = {
+  level: number;
+  expansionTier: number;
+  /** What stands in the room; the chest is out. */
+  furnitureKeys: readonly string[];
+};
 
 export function missionTarget(goal: MissionGoal): number {
   switch (goal.type) {

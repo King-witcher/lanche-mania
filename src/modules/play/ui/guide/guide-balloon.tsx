@@ -2,17 +2,24 @@
 
 import type { RefObject } from "react";
 import { FollowItem } from "../scene/follow-item";
-import type { SceneHandle } from "../scene/types";
+import { DOOR_ID, type SceneHandle } from "../scene/types";
 
-/** The status bubble of a stove floats above it: the balloon starts higher. */
+/** The status bubble of a stove, or the sign of a closed door, floats above it: the balloon starts higher. */
 const STOVE_BUBBLE_CLEARANCE = 0.6;
+export const DOOR_SIGN_CLEARANCE = 0.3;
 
-type GuideBalloonProps = { scene: RefObject<SceneHandle | null>; stoveId: string; text: string };
+type GuideBalloonProps = { scene: RefObject<SceneHandle | null>; itemId: string; text: string };
 
-/** Speech balloon pointing at the stove to touch. Clicks go through it to the scene. */
-export function GuideBalloon({ scene, stoveId, text }: GuideBalloonProps) {
+/** Speech balloon pointing at the stove or door to touch. Clicks go through it to the scene. */
+export function GuideBalloon({ scene, itemId, text }: GuideBalloonProps) {
   return (
-    <FollowItem key={stoveId} scene={scene} itemId={stoveId} clearance={STOVE_BUBBLE_CLEARANCE} avoidHud>
+    <FollowItem
+      key={itemId}
+      scene={scene}
+      itemId={itemId}
+      clearance={itemId === DOOR_ID ? DOOR_SIGN_CLEARANCE : STOVE_BUBBLE_CLEARANCE}
+      avoidHud
+    >
       <p className="gm-balloon gm-title max-w-52 text-center text-sm leading-tight">{text}</p>
     </FollowItem>
   );

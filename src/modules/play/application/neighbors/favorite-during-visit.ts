@@ -4,7 +4,8 @@ import { createPlayContext } from "../context";
 import { ensurePlayerInitialized } from "../ensure-player-initialized";
 import { setFavoriteNeighbor, type SetFavoriteNeighborArgs } from "../use-cases/set-favorite-neighbor";
 import type { VisitActionResult } from "../visit-snapshot";
-import { failure, readVisit } from "./run-neighbor-action";
+import { failure } from "../failure";
+import { AT_NEIGHBOR, readVisit } from "./run-neighbor-action";
 
 /**
  * Stars a neighbor while visiting. It concerns only the visitor, so unlike an
@@ -25,7 +26,7 @@ export async function favoriteDuringVisit(
     });
   } catch (error) {
     const fresh = await readVisit(user, hostUsername, now);
-    return { ...failure(error), snapshot: fresh.snapshot };
+    return { ...failure(error, AT_NEIGHBOR), snapshot: fresh.snapshot };
   }
   return readVisit(user, hostUsername, now);
 }

@@ -98,6 +98,7 @@ export function useScreenMode(cafe: CafeView) {
       selectedItemId: mode.kind === "edit" ? mode.selectedId : null,
       hiddenItemId: null,
       seatMarks: mode.kind === "edit" ? seatMarks(cafe, null) : [],
+      doorIsButton: mode.kind === "play",
     };
   }, [cafe, mode, placementValid]);
 

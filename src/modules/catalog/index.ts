@@ -2,27 +2,42 @@
  * Public API of the catalog module. Pure data + lookups: safe to import
  * from any module, on server or client.
  */
-import { WAITERS } from "./content/characters";
+import { CUSTOMERS, WAITERS } from "./content/characters";
+import { CHALLENGES } from "./content/challenges";
 import { DOORS } from "./content/doors";
 import { FURNITURE } from "./content/furniture";
+import { MISSIONS } from "./content/missions";
 import { PAINTS } from "./content/paints";
-import { EXPANSIONS, MISSIONS } from "./content/progression";
+import { EXPANSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
+import { SPECIAL_CHALLENGES } from "./content/special-challenges";
 import { STYLE_LINES } from "./content/style-lines";
+import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
 import type { Character, Expansion, Furniture, Mission, Recipe, StyleLine, StyleLineKey, Surface } from "./types";
 
+export type * from "./challenge-types";
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
 export { CUSTOMERS, WAITERS } from "./content/characters";
 export { DIALOGUES } from "./content/dialogues";
 export { DOORS } from "./content/doors";
-export { FURNITURE } from "./content/furniture";
+export { FURNITURE, furnitureRefund } from "./content/furniture";
+export {
+  CHALLENGE_EFFORT,
+  CHALLENGES,
+  DAILY_SIZES,
+  expectedCustomersPerHour,
+  LONG_DISH_MS,
+  LUXURY_COINS_PER_LEVEL,
+  PIECES_OF_A_LINE,
+  TIMED_BREAK_DAYS,
+} from "./content/challenges";
+export { LESSONS, MISSION_SLOTS, MISSIONS } from "./content/missions";
+export { SPECIAL_CHALLENGES } from "./content/special-challenges";
 export {
   EXPANSIONS,
   MAX_CAFE_SIZE,
   MAX_LEVEL,
-  MISSION_SLOTS,
-  MISSIONS,
   levelRewardFor,
   maxWaitersForLevel,
   waiterHirePrice,
@@ -53,6 +68,8 @@ const recipesByKey = indexBy(RECIPES);
 const furnitureByKey = indexBy(FURNITURE);
 const surfacesByKey = indexBy(SURFACES);
 const missionsByKey = indexBy(MISSIONS);
+const challengesByKey = indexBy<ChallengeTemplate | SpecialChallenge>([...CHALLENGES, ...SPECIAL_CHALLENGES]);
+const customersByKey = indexBy(CUSTOMERS);
 
 const linesByKey = Object.fromEntries(STYLE_LINES.map((line) => [line.key, line])) as Record<StyleLineKey, StyleLine>;
 export const styleLine = (key: StyleLineKey): StyleLine => linesByKey[key];
@@ -62,6 +79,9 @@ export const findRecipe = (key: string): Recipe | undefined => recipesByKey.get(
 export const findFurniture = (key: string): Furniture | undefined => furnitureByKey.get(key);
 export const findSurface = (key: string): Surface | undefined => surfacesByKey.get(key);
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);
+/** What a drawn or a launched challenge says. */
+export const findChallenge = (key: string): ChallengeTemplate | SpecialChallenge | undefined => challengesByKey.get(key);
+export const findCustomer = (key: string): Character | undefined => customersByKey.get(key);
 export const findExpansion = (tier: number): Expansion | undefined =>
   EXPANSIONS.find((e) => e.tier === tier);
 /** Hired waiters are stored by name. */

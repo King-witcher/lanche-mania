@@ -8,7 +8,7 @@ description: Gera imagens do jogo (sprites, texturas, cenário, ícones, moldura
 Imagem nova do jogo sai do **Codex CLI** (`codex exec`, ferramenta embutida
 `image_gen`). Desenhar objeto com círculos e polígonos em código fica pobre:
 código só para chão, faixas, sombras e placeholders. Histórico e motivos:
-[docs/decisions.md](../../../docs/decisions.md) (entradas de Arte, HUD e Fundo).
+[docs/decisions/](../../../docs/decisions/) (`arte.md`, `interface.md` e `cena.md`).
 
 ## Estilo
 
@@ -59,7 +59,7 @@ Personagem: parta do **Visual** e dos cuidados em
 | `public/sprites/door` | 6×, vista de frente (a cena inclina) | `visual.sprite` em `catalog/content/doors.ts`; medidas em `play/ui/scene/door/door-shape.ts`; exemplo em `jobs-portas.mjs` + `process-portas.mjs` |
 | `public/sprites/wall` | 6×, vista de frente (a cena inclina), cortada rente; 271 px por casa de parede, até 200 px (1 casa) ou 472 px (2 casas) de largura e 300 px de altura | `visual.sprite` em `catalog/content/furniture/wall-decor.ts`; `play/ui/scene/wall-plane.ts`; exemplo em `jobs-linhas.mjs` + `process-linhas.mjs` |
 | `public/sprites/surfaces` | 512×512, vista reta, repete sem emenda | `visual.texture` em `PAINTS`; peça gerada e repetição montada em `jobs-luxo.mjs` + `process-luxo.mjs` |
-| `public/ui` | conforme o uso | classes `gm-*` em `shared/theme/game-ui.css` |
+| `public/ui` | conforme o uso | classes `gm-*` em `shared/theme/game-ui/` (ícones em `icons.css`) |
 
 Os rascunhos em resolução cheia ficam em `asset-drafts/` (fora do git), com
 os jobs e scripts de preparo de cada lote em `_ferramentas/`: copie o mais

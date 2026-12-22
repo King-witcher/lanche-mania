@@ -41,11 +41,10 @@ export function startArrival({ sprite, walker }: Traveler, door: Cell, street: S
   let waitedMs = 0;
   let outMs = 0;
 
-  const start = (from: Cell, path: Cell[]) => {
-    walker.pos = { x: from.x + 0.5, y: from.y + 0.5 };
-    walker.walk(path);
+  const walkFromCorner = () => {
+    placeAroundTheCorner(walker, door);
+    walker.walk([{ x: SIDEWALK_CELL_X, y: door.y }, doorstep]);
   };
-  const walkFromCorner = () => start({ x: SIDEWALK_CELL_X, y: door.y + AROUND_THE_CORNER }, [{ x: SIDEWALK_CELL_X, y: door.y }, doorstep]);
   if (!ride) walkFromCorner();
 
   return {
@@ -62,7 +61,10 @@ export function startArrival({ sprite, walker }: Traveler, door: Cell, street: S
         ride = null;
         walkFromCorner();
       }
-      if (ride && outMs === 0) start(toCell({ x: CURBSIDE_X, y: door.y + GET_OUT_Y }), [doorstep]);
+      if (ride && outMs === 0) {
+        walker.pos = { x: CURBSIDE_X, y: door.y + GET_OUT_Y };
+        walker.walk([doorstep]);
+      }
       outMs += deltaMs;
       sprite.alpha = Math.min(1, outMs / FADE_MS);
       if (outMs > GET_OUT_MS) ride?.release();
@@ -115,10 +117,15 @@ export function startDeparture({ sprite, walker }: Traveler, door: Cell, street:
 }
 
 /** Along the sidewalk, from the door to where people on foot disappear. */
-const awayPath = (door: Cell): Cell[] => [
+export const awayPath = (door: Cell): Cell[] => [
   { x: SIDEWALK_CELL_X, y: door.y },
   { x: SIDEWALK_CELL_X, y: door.y + AROUND_THE_CORNER },
 ];
+
+/** Where people on foot come from: the end of `awayPath`. */
+export function placeAroundTheCorner(walker: Walker, door: Cell): void {
+  walker.pos = { x: SIDEWALK_CELL_X + 0.5, y: door.y + AROUND_THE_CORNER + 0.5 };
+}
 
 /** Walkers aim at tile centers, half a tile past the cell they are given. */
 export const toCell = ({ x, y }: Point): Cell => ({ x: x - 0.5, y: y - 0.5 });

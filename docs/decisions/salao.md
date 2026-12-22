@@ -1,0 +1,222 @@
+# Decisões: Salão, cozinha e reputação
+
+[Índice de decisões](../decisions.md). Mais recente no topo.
+
+## 2026-12-22 — Nota de estrelas truncada em décimos
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Nota | Truncada em décimos na conta e na tela (4,999 = 4,9). Antes a conta usava a nota exata e a tela arredondava, então 4,95 já aparecia como 5,0 | Pedido do usuário: cada décimo vira um degrau, e o 5 é uma conquista |
+| Chegar a 5 | Cada avaliação boa soma no mínimo o que soma em 4,9 (`MIN_GAIN`) | A média só se aproxima de 5: truncada, a tela pararia em 4,9 para sempre. Descartado: saltar para 5 a partir de 4,97, por exemplo, que é arredondar com outro nome |
+| Banco | Segue exato, 0..100 | Truncar o valor guardado apagaria o progresso dentro do décimo |
+| Aviso de ausência | Mostra a diferença entre as notas truncadas | Bate com o que o jogador vê no topo da tela |
+
+**Efeito**: de 4 a 5 estrelas são 825 clientes atendidos (o 5,0 arredondado aparecia com 748),
+250 deles entre 4,9 e 5. Com 5 estrelas, um cliente sem comida já leva a 4,9, e 40 atendidos
+recuperam. O movimento cai no máximo 0,02 no multiplicador, dentro de cada décimo.
+
+## 2026-12-22 — Fechar a lanchonete; ao reabrir, o movimento volta em 30 min
+
+**Problema** (levantado pelo usuário): quem precisa sair e não tem tempo de encher o
+balcão volta com avaliações ruins. Já dava para evitar guardando as mesas no baú, um
+truque trabalhoso e escondido.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quando fecha | Na hora do clique | Escolha do usuário. Descartado: "fechar quando a comida acabar" |
+| Fechada | Ninguém chega e a nota congela; os fogões seguem o relógio | Sem cliente não há avaliação. O custo de ficar fora continua sendo não vender |
+| Custo | O movimento volta de 25% a 100% em 30 min (`WARM_UP_MS`, `FIRST_MOVEMENT`) | Pedido do usuário: não valer a pena fechar a qualquer momento |
+| Por que 30 min | Ver a tabela abaixo | Com 45 min ou mais, fechar à noite já fica pior que deixar aberto em um salão de 28 lugares |
+| Por que começar em 25% | De 0%, o primeiro cliente levaria 8 min em 14 lugares; de 25%, 3 min | Reabrir e não ver ninguém parece defeito |
+| Onde | Clicando na porta, que abre um cartão com o botão; fechada, ela mostra "Fechado" | Pedido do usuário: sem mais um botão na barra. O cartão evita fechar sem querer, já que reabrir custa 30 min de movimento |
+| Reabrir | Só pelo jogador | Servir um prato não abre: dá para encher os balcões antes |
+| Tempo fechada | Não muda o custo | Se fechar por pouco tempo custasse pouco, valeria fechar a cada balcão vazio |
+| Vizinhos | Não pedem comida em lanchonete fechada, mas ajudam no fogão | Sem garçom e no escuro, vender seria estranho; a cozinha não para |
+
+**Simulado** (comida de sobra por 24 h depois de reabrir, 4 estrelas): a partir de quanto
+tempo sem comida fechar vende mais que deixar aberto e, entre parênteses, o saldo de clientes
+de uma noite de 8 h.
+
+| Salão | 15 min | **30 min** | 45 min | 60 min |
+|---|---|---|---|---|
+| 4 lugares | 15 min (+46) | **30 min (+43)** | 45 min (+41) | 50 min (+39) |
+| 14 lugares | 15 min (+46) | **30 min (+36)** | 40 min (+27) | 55 min (+18) |
+| 28 lugares | 15 min (+33) | **30 min (+12)** | nunca (−9) | nunca (−31) |
+| 56 lugares | 15 min (+5) | **nunca (−42)** | nunca (−90) | nunca (−137) |
+
+Para quem vende tudo o que cozinha (1×/dia, a cada 4 h), nenhuma dessas durações muda as vendas.
+
+**Custo aceito:** em 56 lugares (fim do jogo) com comida de sobra, fechar à noite protege a
+nota, mas perde uns 42 clientes de cerca de 10 mil por dia. E quem fecha toda noite tende a
+ficar perto de 5 estrelas, então a nota separa menos os jogadores.
+
+**Como:** regra em `dining/domain/opening.ts`; estado em `dining.dining_state` (`is_open`,
+`reopened_at`). Na cena, `actors/shift.ts` (garçons) e `room-lights.ts` (luzes).
+
+## 2026-12-22 — Garçom cuida de 7 lugares, e cada prato fica do lado de quem come
+
+**Problema** (levantado pelo usuário): 6 lugares por garçom deixava usar poucas mesas e
+cadeiras. E, com duas pessoas na mesma mesa, os pratos eram desenhados um em cima do outro.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Lugares por garçom | 6 → **7** (`SEATS_PER_WAITER`): de 7 lugares com 1 garçom a 42 com 6 | Pedido do usuário. O limite continua: encher a sala de cadeiras não traz mais gente. Substitui o 6 da decisão abaixo |
+| Duas mesas encostadas, 6 cadeiras em volta | Aceito, sem regra nova (já contava como 6 lugares) | Arranjo que o usuário acha bonito. Limitar cadeiras por mesa não é preciso |
+| Missões | Metas iguais; só as dicas mudam de número | "Salão cheio" fica em 18 lugares, abaixo dos 21 de três garçons: sobra folga para decorar |
+| Pratos na mesa | Cada um a 0,32 casa do centro, para o lado da cadeira, com 16 px (eram 18) | Cabem quatro na mesa. É só desenho |
+
+**Efeito** (script de ritmo: 1 tipo de prato por vez, sem missões nem compras): entrando a cada 4 h ou 10 h,
+o nível 30 chega no máximo 0,2 dia antes. De hora em hora, a sala sem decoração em 4 estrelas
+vai de 14,7 para 12,7 dias, e a bonita em 5 estrelas, de 9,1 para 8,9. O fluxo máximo sobe de
+324 para 378 clientes/h. Mesas e cadeiras úteis ocupam no máximo 18% do piso (eram 16%).
+
+## 2026-12-22 — Garçom cuida de lugares, não de clientes; e o baú
+
+**Problema** (levantado pelo usuário): com muita cadeira, reputação e decoração não
+serviam para nada. As três só aumentavam a procura, que batia no teto de 40 clientes/h
+por garçom. No nível 8, com 26 lugares, 3 garçons e 23 pontos de decoração, a procura era
+de 144/h para um teto de 120: tirar toda a decoração custava 3 clientes/h, e ir a 5
+estrelas não trazia ninguém. O melhor era uma sala lotada e feia.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite do garçom | 40 clientes/h → **6 lugares** (`SEATS_PER_WAITER`). Fluxo = `min(lugares, garçons × 6) × 5 × reputação × (1 + decoração)`. Substitui `min(demanda, garçons × 40)` | Reputação e decoração multiplicam sempre. No nível 8 bastam 18 cadeiras, e a sala 12×12 comporta 24 em mesas de 4 com corredor |
+| 7 ou 8 lugares | Descartado | 6 deixa mais espaço para decorar |
+| Gorjeta (decoração aumenta o preço) | Descartada | A sala bonita precisaria de mais cadeiras (nível 15 em 7,2 dias, contra 5,4) e ganharia ~50% mais moedas em 45 dias. Em pratos de 2 moedas, 20% viraria zero |
+| Preço da cadeira | Continua 25 | Com 40 ou 60, quem segue as missões chega ao mesmo nível no mesmo dia; quem gasta tudo no começo e entra 2×/dia empaca entre os níveis 1 e 3. O freio agora é o garçom |
+| Missões | "Reforço na equipe" vem antes de "Mesas completas" e "Mesa nova"; "Equipe afinada", antes de "Salão cheio". "Mesa nova" pede 8 cadeiras (eram 6) | O garçom vem antes das cadeiras de que vai cuidar. Com um só, "Mesas completas" (8 lugares) deixaria 2 cadeiras sem uso; com dois, "Salão cheio" (18) deixaria 6. Com 8 compradas são 12 lugares, na medida para dois |
+| Baú | Seção da loja e botão na edição: grátis, sem limite, sem ocupar piso | Pedido do usuário: tirar da sala sem vender pela metade. Como móvel, ocuparia piso e exigiria regras para vender o baú cheio |
+| Tirar do baú | Não conta para missões nem exige nível | O jogador já comprou |
+
+**Efeito** (robô, entrando a cada 4 h, dias até o nível 10 / 15 / 30):
+
+| Sala | antes | depois |
+|---|---|---|
+| Lotada, sem decoração | 1,5 / 4,7 / 22,0 | 2,1 / 6,1 / 25,2 |
+| Bonita, com menos cadeiras | 2,2 / 5,4 / 22,7 | 2,1 / 5,5 / 22,0 |
+
+**Custo aceito:** quem já lotou a sala perde movimento no começo (o salão do exemplo
+cai de 120 para 100/h, e com 5 estrelas vai a 133). O fluxo máximo sobe de 240 para
+324/h, com 6 garçons, 5 estrelas e decoração no teto: de hora em hora, a sala bonita
+ganha ~19% mais moedas em 30 dias; a cada 4 h, ~5%.
+
+## 2026-12-22 — Balcão vazio tira no máximo 1 estrela
+
+**Problema** (levantado pelo usuário): quem faltava um dia ou esquecia de deixar comida
+voltava com cerca de 1 estrela. Em um salão grande, 4 h de balcão vazio já levavam
+de 4,5 a 1,4: quanto maior a lanchonete, mais rápida a queda.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite | 1 estrela por período sem comida, renovado quando um cliente volta a comer. Substitui "Limite de queda por ausência: fora, por ora" | Esquecer por 4 h ou por 2 dias pesa igual, em qualquer tamanho de salão |
+| Onde fica | `dining.dining_state.reputation_floor`, o piso do período atual | A simulação roda em janelas curtas: sem guardar o piso, cada sincronização renovaria o limite |
+
+**Efeito** (robô, 30 dias): quem entra 1×/dia volta com 4,0 estrelas (era 1,0) e vende o
+mesmo; 2×/dia com 6 fogões, +25% de vendas; a cada 4 h, +15%; de hora em hora, igual.
+
+**Custo aceito:** com a nota alta chegam mais clientes, então a comida acaba antes (1×/dia,
+6 fogões: 13 h → 9 h por dia) e mais gente vai embora sem comer. A reputação também
+separa menos os jogadores: a vantagem de quem joga sempre passa a ser vender o dia todo.
+
+## 2026-12-22 — O prato atrai seus fãs, e os balcões esvaziam um de cada vez
+
+**Problema** (levantado pelo usuário): todo cliente comia do balcão mais cheio, então
+os balcões se igualavam e acabavam quase juntos. Nenhum ficava livre para o próximo prato,
+e o que cada personagem pedia não tinha relação com quem ele é.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Qual prato sai | Qualquer balcão com comida, com a mesma chance. Substitui "balcão com mais porções" | O balcão com poucas porções acaba antes. Peso pelo número de porções descartado: voltaria a segurar os pequenos |
+| Sorteio | Conta feita a partir do minuto da chegada, sem `Math.random` | A simulação segue igual em uma ou em várias sincronizações, sem migração |
+| Favoritos | 3 por cliente, no catálogo: um até o nível 8, um do 9 ao 19, um do 20 em diante. Cada prato tem 1 ou 2 fãs | Sempre há favoritos liberados |
+| Efeito do favorito | O prato vendido dá 3× mais chance de aparecer a quem gosta dele. Só na cena, não nas vendas | Pedido do usuário: leve, mas notável. Descartado: o cliente sempre pedir o favorito que está no balcão, que pesava demais e mexia nas vendas |
+| Vez de cada um | Só os 4 últimos que vieram esperam. Substitui "todos têm sua vez antes de alguém repetir" | Com a regra antiga, todos apareceriam o mesmo tanto e a atração sumiria |
+| Feijoada | Favorita da Dalva, porque a couve vem da horta dela | O gosto vem da pessoa, não da origem nem da fé |
+
+**Efeito nos balcões**: clientes até o primeiro esvaziar (mediana de 300 sorteios): café 10 + pão
+de queijo 30, 39 → 19; X-salada 26 + bolo de cenoura 70 + caldo verde 120, 214 → 76; quatro
+balcões (26 a 260 porções), 483 → 101. O total de clientes, moedas e XP para vender tudo
+não muda, só a ordem.
+
+**Efeito na cena** (3 pratos, um deles feijoada, 3 pessoas no salão): a Dalva é 1 em 11
+clientes, contra 1 em 13 sem feijoada, e pede feijoada em cerca de metade das vezes.
+
+## 2026-12-22 — Reputação em estrelas e jogo viável uma vez por dia
+
+**Problema** (levantado pelo usuário): quem entra uma vez por dia perdia os pratos
+deixados no fogão até o nível 6. E a reputação, em %, parecia sempre um
+desconto: o multiplicador só chegava a ×1 com 100%.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pratos para render | Todos levam ≥ 30 h entre o fim do preparo e estragar (eram 10 a 24 h em sete deles). Teste em `recipes.test.ts` | Um dia mais folga para o horário variar. Rápidos e especiais não mudam: continuam para quem está por perto |
+| Missão | "Cozinha abastecida": 4 fogões comprados (6 no total), depois do terceiro garçom | De 3 para 6 fogões, quem entra 1×/dia quase dobra as vendas, e nada no jogo sugeria isso |
+| Escala | 1 a 5 estrelas na tela; no banco segue 0..100, sem migração (50 = 3 estrelas) | Estrela é a linguagem de avaliação; ninguém muda de posição |
+| Multiplicador | `6 × (0,3 + 0,7 × rep/100)` → `5 × (1 + 0,2 × (estrelas − 4))`: 4 estrelas = ×1, 5 = ×1,2 | Acima de 4 vira bônus. Clientes por lugar/h com 1, 2, 3, 4 e 5 estrelas: 1,8 / 2,85 / 3,9 / 4,95 / 6 → 2 / 3 / 4 / 5 / 6. Curva não linear descartada: mudaria as visitas |
+| Subir e cair | ±0,2 fixo → média móvel (peso 1/250). Substitui "Cliente sem comida tira 0,2" | Baixa recupera rápido (com 1 estrela o ganho dobra e compensa a metade dos clientes de 3 estrelas); alta cai rápido |
+| Equilíbrio | Ganho = perda em **3 estrelas** | A nota é a média real entre 5 (comeu) e 1 (não comeu). Em 4 estrelas, atender só metade já garantiria o movimento normal, e na simulação as visitas subiam mais |
+| Limite de queda por ausência | Fora, por ora | Não foi pedido; a recuperação mais rápida já alivia |
+| Textos | Cards sem fórmulas: o que é, como subir e uma dica | Parágrafos longos ninguém lê (pedido do usuário) |
+
+**Efeito**: de 1 a 3 estrelas são 173 clientes atendidos (eram 250); de 5 a 4, 72
+perdidos (eram 125); de 3 a 4, 173 atendidos (eram 125). No robô, por 30 dias, as
+vendas de quem entra 1×/dia mudam menos de 3% e as de hora em hora, +3%. Quem
+ganha é o meio-termo com 6 fogões: a cada 4 h, +13%; 2×/dia, +24%.
+
+**Custo aceito:** chegam mais clientes por dia, porque a nota se recupera antes
+(+1% de hora em hora, até +20% em quem entra 1×/dia, e a maioria desses extras não acha
+comida). Quem fica com o balcão vazio por muitas horas ainda volta perto de 1
+estrela.
+
+## 2026-12-22 — Jogar comida fora
+
+**Problema:** um prato pronto sem balcão livre prendia o fogão até estragar
+(até 2 dias, na feijoada), e um balcão com o prato errado só esvaziava
+vendendo. Clicar no fogão só mostrava o erro "Nenhum balcão livre".
+
+**Decisão** (pedida pelo usuário): dá para jogar fora o prato que está
+cozinhando ou pronto no fogão e todas as porções de um balcão, sempre com
+confirmação. Sem reembolso: o custo da receita e o tempo já são o preço do
+erro, e assim não há o que explorar. Descartar no fogão não conta para
+missões de cozinhar. O fogão pronto sem balcão passa a abrir o painel, que
+explica o motivo.
+
+**Fora:** descartar durante o preparo (o clique no fogão faz a etapa; dá para
+descartar assim que começa a cozinhar) e descartar só parte de um balcão.
+
+**Alternativa descartada:** reembolso parcial, que tiraria o peso da escolha
+da receita.
+
+## 2026-12-22 — Cliente sem comida tira 0,2 de reputação (era 0,5)
+
+**Problema:** com −0,5 por cliente perdido contra +0,2 por atendido, uma
+hora de balcão vazio desfazia 2,5 horas de serviço. Com 5 lugares e
+1 garçom, uma noite (8 h) de balcão vazio levava a reputação de 55% a 0%, e
+voltar a 55% levava ~19 h. A reputação virava um medidor de "esqueceu de
+abastecer", contra o "voltar mais tarde vale a pena" do jogo casual.
+
+**Decisão** (escolhida pelo usuário): `REPUTATION_LOSS_MISSED = 0,2`, igual
+ao ganho. No mesmo cenário, 1 h vazio custa ~4 pontos e uma noite leva de
+55% a ~27%, com ~8 h para recuperar. Esquecer de abastecer continua
+custando moedas, XP e reputação. Os textos da tela leem a constante.
+
+**Alternativas descartadas:** −0,25 (quase o mesmo efeito, conta menos
+redonda); teto de perda por hora de balcão vazio (mais fiel, mas mais
+complexo de manter determinístico entre sincronizações).
+
+## 2026-12-22 — Lugar exige cadeira virada para a mesa e passagem do garçom
+
+**Problema:** bastava a cadeira encostar numa mesa. Dava para encher o salão
+sem corredor (cruzes mesa + 4 cadeiras encaixadas, ~0,8 lugar por casa,
+50+ lugares numa 10×10) e a rotação da cadeira não fazia diferença.
+
+**Decisão** (escolhida pelo usuário): a cadeira conta como lugar só se
+estiver virada para a mesa que toca **e** se o garçom chega do balcão, por
+casas livres, até o lado da cadeira ou da mesa. A passagem vale pela
+cadeira, não só pela mesa: exigir uma casa livre ao lado da mesa impediria
+a mesa de 4 lugares. Sem balcão, não há lugares. Layouts existentes não
+precisam de migração (o lugar é derivado); a cena usa a mesma função
+(`seating`) para sentar clientes e posicionar o garçom.
+
+**Alternativas descartadas:** limitar cadeiras por mesa (a mesa de 4 é
+natural); exigir só a rotação (não resolve o salão sem corredor).

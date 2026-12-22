@@ -7,7 +7,8 @@
  */
 import { HOUR } from "@/shared/kernel";
 import { chooseCounter } from "./choose-counter";
-import { afterMissed, afterServed, clampReputation, type ReputationState } from "./reputation";
+import { movementAt, type Opening } from "./opening";
+import { afterMissed, afterServed, clampReputation, reputationStars, type ReputationState } from "./reputation";
 import { customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
 
 export type CounterSupply = {
@@ -26,6 +27,8 @@ export type DiningSimulationInput = {
   seats: number;
   decorScore: number;
   waiters: number;
+  /** The same for the whole window: opening and closing sync the hall first. */
+  opening: Opening;
   counters: readonly CounterSupply[];
 };
 
@@ -39,8 +42,8 @@ export type DiningSimulationResult = {
   coinsEarned: number;
   reputation: number;
   reputationFloor: number | null;
-  /** reputation − the (clamped) input reputation, for the "why did it change" toast. */
-  reputationChange: number;
+  /** How many stars the player sees the rating move, for the "why did it change" toast. */
+  starsChange: number;
   arrivalCarry: number;
   /** Only whole steps are simulated; the remainder is left for the next call. */
   simulatedUntilMs: number;
@@ -64,9 +67,9 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
 
   for (let step = 0; step < steps; step++) {
     const { seats, decorScore, waiters } = input;
-    const hall = { seats, reputation: standing.reputation, decorScore, waiters };
-    const rate = customersPerHour(hall);
-    // Even 1 star keeps the rate above 0 unless there are no seats or
+    const movement = movementAt(input.opening, startMs + step * SIMULATION_STEP_MS);
+    const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, waiters, movement });
+    // Even 1 star keeps the rate above 0 unless it is closed or has no seats or
     // no waiters, which no later step can change: skip the rest of the window.
     if (rate === 0) break;
 
@@ -99,7 +102,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     coinsEarned,
     reputation: standing.reputation,
     reputationFloor: standing.floor,
-    reputationChange: standing.reputation - startReputation,
+    starsChange: reputationStars(standing.reputation) - reputationStars(startReputation),
     arrivalCarry: carry,
     simulatedUntilMs: startMs + steps * SIMULATION_STEP_MS,
   };

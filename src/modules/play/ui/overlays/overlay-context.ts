@@ -1,0 +1,31 @@
+import type { RefObject } from "react";
+import type { CafeView } from "@/modules/cafe/client";
+import type { GameSnapshot } from "../../application/snapshot";
+import type { Guide } from "../guide/current-guide";
+import type { Overlay } from "../interaction/overlay";
+import type { KitchenActions } from "../interaction/use-kitchen-actions";
+import type { LayoutActions } from "../interaction/use-layout-actions";
+import type { ScreenModeApi } from "../interaction/use-screen-mode";
+import type { SceneHandle } from "../scene/types";
+import type { RunAction } from "../state/use-game";
+import type { Rewards } from "../state/use-rewards";
+import type { SeenGoals } from "../state/use-seen-goals";
+
+/** What the game screen hands to whatever is open on top of it. */
+export type OverlayContext = {
+  snapshot: GameSnapshot;
+  /** The layout with the changes still on their way to the server. */
+  cafe: CafeView;
+  nowMs: number;
+  pending: boolean;
+  scene: RefObject<SceneHandle | null>;
+  guide: Guide | null;
+  run: RunAction;
+  modeApi: ScreenModeApi;
+  kitchen: KitchenActions;
+  layout: LayoutActions;
+  rewards: Rewards;
+  seenGoals: SeenGoals;
+  setOverlay: (overlay: Overlay) => void;
+  close: () => void;
+};

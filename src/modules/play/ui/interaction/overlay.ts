@@ -11,6 +11,8 @@ export type Overlay =
   | { kind: "recipes"; stoveId: string }
   | { kind: "stove"; stoveId: string }
   | { kind: "item-tip"; itemId: string }
+  /** Closing or opening the café. */
+  | { kind: "door" }
   | { kind: "sell"; itemId: string }
   /** Confirms throwing away the food on a stove or counter. */
   | { kind: "discard"; itemId: string }

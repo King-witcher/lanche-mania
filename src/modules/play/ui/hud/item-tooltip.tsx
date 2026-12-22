@@ -59,9 +59,9 @@ function CounterLines({ snapshot, counterId }: { snapshot: GameSnapshot; counter
     return (
       <>
         <p className={ui.muted}>Vazio. Sirva um prato pronto do fogão.</p>
-        {facts.servingsOnCounters === 0 && (
+        {facts.isOpen && facts.servingsOnCounters === 0 && (
           <p className="mt-1 text-xs text-[#8a2a24]">
-            Sem comida, os clientes vão embora e avaliam mal a lanchonete.
+            Sem comida, os clientes vão embora e avaliam mal a lanchonete. Vai sair? Toque na porta para fechar.
           </p>
         )}
       </>
@@ -75,7 +75,7 @@ function CounterLines({ snapshot, counterId }: { snapshot: GameSnapshot; counter
       </p>
       <p className={ui.muted}>Porções no balcão não estragam. Os clientes pedem de qualquer balcão, e cada prato atrai mais quem gosta dele.</p>
       {facts.foodLastsMs !== null && (
-        <p className={ui.muted}>Todos os balcões juntos duram cerca de {formatDuration(facts.foodLastsMs)} neste ritmo.</p>
+        <p className={ui.muted}>Todos os balcões juntos duram cerca de {formatDuration(facts.foodLastsMs)} no movimento normal.</p>
       )}
     </>
   );

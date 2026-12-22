@@ -1,4 +1,4 @@
-import { MISSION_SLOTS, MISSIONS, type Mission } from "@/modules/catalog";
+import { LESSONS, MISSION_SLOTS, MISSIONS, type Mission } from "@/modules/catalog";
 import { missionUnlockLevel } from "./mission-requirements";
 
 /** A mission the player already received. */
@@ -31,4 +31,10 @@ export function missionsToOpen(received: readonly PathRecord[], level: number): 
 function reachable(missions: readonly Mission[], level: number): readonly Mission[] {
   const locked = missions.findIndex((mission) => missionUnlockLevel(mission.goal) > level);
   return locked === -1 ? missions : missions.slice(0, Math.max(1, locked));
+}
+
+/** The missions that teach are all done: from here on, challenges (GDD §7). */
+export function finishedLessons(received: readonly PathRecord[]): boolean {
+  const done = new Set(received.filter(({ completedAt }) => completedAt).map(({ missionKey }) => missionKey));
+  return LESSONS.every(({ key }) => done.has(key));
 }

@@ -1,7 +1,7 @@
 import { Sprite, type Container } from "pixi.js";
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
-import type { Point } from "./iso";
+import { zIndexOf, type Point } from "./iso";
 import { isOnSprite } from "./sprites";
 
 export type ItemView = {
@@ -21,7 +21,7 @@ export function buildItemViews(
     const shape = furnitureShape(item);
     if (!shape) continue;
     const display = furnitureView(item, shape);
-    display.zIndex = shape.depth * 10;
+    display.zIndex = zIndexOf(shape.depth);
     display.alpha = item.id === fadedItemId ? 0.25 : 1;
     display.eventMode = "none";
     parent.addChild(display);

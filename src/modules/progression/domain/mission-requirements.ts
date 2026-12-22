@@ -1,5 +1,5 @@
 import {
-  EXPANSIONS,
+  findExpansion,
   FURNITURE,
   MAX_LEVEL,
   maxWaitersForLevel,
@@ -24,7 +24,7 @@ export function missionUnlockLevel(goal: MissionGoal): number {
     case "place_decor":
       return furnitureUnlockLevel("decor");
     case "expand_cafe":
-      return EXPANSIONS.find((expansion) => expansion.tier === goal.tier)?.unlockLevel ?? 1;
+      return findExpansion(goal.tier)?.unlockLevel ?? 1;
     case "hire_waiter":
       return levelWithWaiters(STARTING_STATE.waiters + goal.count);
     case "serve_customers":

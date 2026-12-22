@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { SCENE_COLORS } from "../colors";
 import { dishView } from "../dish-art";
-import { depthOf, tileToWorld, type Point } from "../iso";
+import { tileToWorld, zIndexAt, type Point } from "../iso";
 import type { ActorArt, ActorPoses } from "../actor-art";
 import { isOnSprite, SPRITE_SCALE, spriteTexture } from "../sprites";
 
@@ -57,11 +57,11 @@ export class ActorSprite {
   place(pos: Point, { lift = 0, behind = false, outdoors = false } = {}): void {
     const world = tileToWorld(pos.x, pos.y);
     this.container.position.set(world.x, world.y - lift);
-    // Furniture of a tile is at depth * 10: +5 draws the person over it, −1 under it.
+    // Furniture is right at the z-index of its tile: +5 draws the person over it, −1 under it.
     // Two people on the same tile: the fraction (under 1) puts the closer one in front.
     const cell = { x: Math.floor(pos.x), y: Math.floor(pos.y) };
     const within = (pos.x - cell.x + pos.y - cell.y) * 0.45;
-    this.container.zIndex = outdoors ? depthOf(pos.x, pos.y) * 10 : depthOf(cell.x, cell.y) * 10 + (behind ? -1 : 5 + within);
+    this.container.zIndex = outdoors ? zIndexAt(pos.x, pos.y) : zIndexAt(cell.x, cell.y) + (behind ? -1 : 5 + within);
   }
 
   /**

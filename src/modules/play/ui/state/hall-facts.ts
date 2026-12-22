@@ -1,6 +1,8 @@
-import { seating, type CafeView, type SeatProblem } from "@/modules/cafe/client";
-import { hallBreakdown, type DiningView, type HallBreakdown, type HallCapacity } from "@/modules/dining/client";
+import { seating, type SeatProblem } from "@/modules/cafe/client";
+import { customersPerHour, hallBreakdown, WARM_UP_MS, type HallBreakdown } from "@/modules/dining/client";
 import { HOUR } from "@/shared/kernel";
+import { hallCapacityOf } from "../../application/hall-capacity";
+import { servingsOnCounters } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
 
 export type HallFacts = HallBreakdown & {
@@ -8,27 +10,30 @@ export type HallFacts = HallBreakdown & {
   /** Chairs that are not seats, by reason. */
   chairProblems: Record<SeatProblem, number>;
   servingsOnCounters: number;
-  /** How long the counters last at the current flow; null when nobody comes. */
+  /** How long the counters last at the usual flow (reopening, the current one is still growing); null when nobody comes. */
   foodLastsMs: number | null;
+  isOpen: boolean;
+  /** Until the flow is back to the usual after reopening; 0 when it already is, or closed. */
+  warmUpLeftMs: number;
 };
 
-/** The hall inputs of the dining rules, read from the café and dining views. */
-export function hallCapacityOf(cafe: CafeView, dining: Pick<DiningView, "reputation" | "waiters">): HallCapacity {
-  return { seats: cafe.seats, reputation: dining.reputation, decorScore: cafe.decorScore, waiters: dining.waiters.length };
-}
-
 /** The numbers behind "clientes/h", from the snapshot (same pure rules the server uses). */
-export function hallFacts({ cafe, dining, kitchen }: GameSnapshot): HallFacts {
-  const breakdown = hallBreakdown(hallCapacityOf(cafe, dining));
+export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): HallFacts {
+  const capacity = hallCapacityOf(cafe, dining, serverNow);
+  const breakdown = hallBreakdown(capacity);
+  const { isOpen, reopenedAtMs } = dining.opening;
+  const usualFlow = isOpen ? customersPerHour({ ...capacity, movement: 1 }) : 0;
   const chairStatuses = [...seating(cafe).chairs.values()];
   const chairProblems: Record<SeatProblem, number> = { no_table: 0, not_facing: 0, no_access: 0 };
   for (const status of chairStatuses) if (!status.seat) chairProblems[status.problem] += 1;
-  const servingsOnCounters = kitchen.counters.reduce((sum, counter) => sum + counter.servings, 0);
+  const servings = servingsOnCounters(kitchen);
   return {
     ...breakdown,
     chairs: chairStatuses.length,
     chairProblems,
-    servingsOnCounters,
-    foodLastsMs: breakdown.flow > 0 ? (servingsOnCounters / breakdown.flow) * HOUR : null,
+    servingsOnCounters: servings,
+    foodLastsMs: usualFlow > 0 ? (servings / usualFlow) * HOUR : null,
+    isOpen,
+    warmUpLeftMs: isOpen && reopenedAtMs !== null ? Math.max(0, reopenedAtMs + WARM_UP_MS - serverNow) : 0,
   };
 }

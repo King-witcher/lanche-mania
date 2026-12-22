@@ -6,6 +6,7 @@ export async function getDiningView(deps: DiningDeps, playerId: string): Promise
   const state = await loadDiningState(deps.states, playerId);
   const waiters = await deps.waiters.listByPlayer(playerId);
   return {
+    opening: state.opening,
     reputation: state.reputation,
     waiters: waiters.map(({ id, name }) => ({ id, name })),
     customersServedTotal: state.customersServedTotal,

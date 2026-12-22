@@ -28,7 +28,8 @@ export function StaffPanel({ snapshot, pending, onClose, onHire }: StaffPanelPro
         Garçons levam as porções do balcão até as mesas. Cada um cuida de {SEATS_PER_WAITER} lugares.
       </p>
       <p className="gm-title mt-3 text-lg">
-        Garçons: {count}/{limit} · {formatCoins(Math.round(dining.customersPerHour))} clientes/h
+        Garçons: {count}/{limit} ·{" "}
+        {facts.isOpen ? `${formatCoins(Math.round(dining.customersPerHour))} clientes/h` : "lanchonete fechada"}
       </p>
       <p className="mt-1 text-sm">
         Os garçons cuidam de até {facts.waiterSeats} lugares e o salão tem {facts.seats}.{" "}

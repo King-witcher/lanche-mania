@@ -1,0 +1,105 @@
+# Decisões: Vizinhos
+
+[Índice de decisões](../decisions.md). Mais recente no topo.
+
+## 2026-12-22 — Claude, o vizinho que joga sozinho
+
+**Pedido do usuário:** um vizinho com lanchonete própria que jogue sozinho, da forma mais
+otimizada possível. Pode ser um algoritmo determinístico.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Como decide | Função pura do `GameSnapshot` para a próxima ação (`play/application/bot/`) | Testável e reproduzível. Descartado: um modelo de linguagem a cada jogada (custo e latência, sem jogar melhor) |
+| Regras | Usa os mesmos casos de uso e a mesma transação dos jogadores | Não tem como trapacear, e regra nova vale para ele também |
+| Quando joga | Um turno a cada 30 s, dentro do servidor (`src/instrumentation.ts`); `BOT_PLAYER=off` desliga | É o único relógio do servidor. Descartado: um processo à parte, mais uma coisa para lembrar de ligar |
+| Servidor desligado | Ele não joga, e a lanchonete segue como a de quem saiu | Mesma condição de todos. Descartado: refazer as jogadas perdidas ao ligar |
+| Cardápio | Mistura o prato que mais vale por cliente com o mais rápido que evita balcão vazio | É o ótimo com dois limites (fogões e clientes). 1 XP vale 8 moedas na conta |
+| Compras | A que se paga primeiro, pelo que acrescenta por hora | Lugares, garçons, decoração e fogões na mesma régua |
+| Visitar vizinhos | Não visita | Renderia até 35 XP por dia, contra milhares do salão, e tiraria comida e o resumo de ausência de quem joga |
+| Conta | `identity.users.is_bot`, sem senha | Ninguém entra como ele, e ele nunca assume a conta de uma pessoa com o mesmo nome |
+
+**Simulado** (jogo real em outro banco, um turno a cada 2 min, servidor sempre ligado): nível 10
+em 13 h, nível 20 em 2,7 dias e nível 30 em 6,0 dias. O mínimo teórico, com o salão máximo de cada
+nível sempre cheio, é 5,8 dias. Desligando 9 h por noite, chega ao nível 20 em 4 dias.
+
+**Custo aceito:** ele passa rápido de quem joga algumas vezes por dia, e a sala é eficiente, não
+bonita: dezenas de fogões e vasos iguais.
+
+## 2026-12-22 — Vizinhos na cidade, com favoritos e terreno reservado
+
+**Problema:** os vizinhos só existiam numa lista. Pôr os cafés deles na
+cidade levanta três perguntas: o que fica onde não há vizinho, o que fazer
+quando há vizinhos demais e o que acontece quando a lanchonete cresce.
+
+**Decisão** (proposta aprovada pelo usuário):
+- O café do vizinho **substitui um prédio comum** nos dois quarteirões cujas
+  fachadas olham para a lanchonete. Sem vizinho, fica o prédio de sempre.
+- **8 lotes** (`CITY_LOTS`), sem limite de vizinhos no jogo. O favorito tem
+  lote garantido, por isso há no máximo 8 favoritos; o resto vai para quem
+  jogou por último. "Jogou por último" é até quando o salão foi simulado
+  (`dining.last_simulated_at`): um pedido ou ajuda de vizinho também conta.
+- Entre os escolhidos, a ordem é favorito e depois conta mais antiga, para as
+  casas não trocarem de lugar a cada vez que alguém joga. Com mais de 8
+  vizinhos, quando um entra e outro sai, as casas entre os dois andam um lote:
+  aceitável, porque guardar o lote de cada um pediria mais uma tabela.
+- O **terreno de 20×20 é reservado desde o início** (`MAX_CAFE_SIZE`): ampliar
+  avança sobre o jardim, e ruas, prédios e vizinhos não saem do lugar.
+
+**Alternativas descartadas:** lotes vazios à espera de vizinhos (a cidade
+pareceria abandonada, ainda mais numa casa com poucos jogadores); mostrar
+todos os vizinhos (a cidade teria de crescer com eles); mostrar só favoritos
+(quem nunca favoritou não veria ninguém).
+
+## 2026-12-21 — Vizinhos: visitar, pedir comida e ajudar
+
+**Decisões do usuário:** todo jogador é vizinho automaticamente (sem
+convites); a visita usa uma transação **revertida** (vê o salão do vizinho
+simulado até agora sem gravar nada); escopo = visitar + ajudar, mais **pedir
+comida no vizinho** para participar do negócio dele, ganhando XP com limite.
+
+**Regras (GDD §12)** e o porquê dos números (`catalog/content/neighbors.ts`):
+
+- **Pedido = o visitante vira cliente.** Paga o preço do cardápio, o dinheiro
+  vai para o dono, e cada porção dá 1 XP aos dois (o dono ganha como de
+  qualquer cliente, §7). É uma troca de moedas por XP: 2–9 moedas por XP,
+  conforme o prato.
+- **Risco de farm:** dois jogadores combinados trocam moedas entre si (soma
+  zero) e geram XP dos dois lados; e o balcão não estraga, então o pedido
+  contornaria o gargalo de lugares (o truque do café coado que a decisão de
+  XP por cliente fechou). Por isso o limite fica no **pedido**, não só no XP
+  do visitante: sem apetite, não há pedido, e o XP do dono fica limitado
+  junto.
+- **Apetite = `5 + nível` porções por 24 h (janela móvel), somando todos os
+  vizinhos.** Nível 1: 6; nível 10: 15; nível 20: 25. Comparação com quem
+  entra a cada 4 h (~125 XP/dia em média até o nível 10, ~190 até o 20; o
+  ritmo *no* nível é maior, então as porcentagens são um teto): o visitante
+  ganha até ~10–13% a mais por dia e uma dupla que se visita todo dia, até
+  ~25% (visitante + dono). Com k jogadores visitando o mesmo dono, o XP
+  dele vindo de vizinhos é `(k − 1) × (5 + nível)`; aceito por ser jogo
+  caseiro com 2–3 pessoas. Ajuda sem dominar; os lugares continuam sendo a
+  alavanca principal. Janela móvel em vez de "virada do dia": sem fuso
+  horário e sem corrida à meia-noite; a barra da visita mostra o apetite e
+  quando ele volta.
+- **No máximo metade do balcão por pedido** (achado da revisão de design):
+  sem isso o visitante podia esvaziar o balcão e os clientes do dono iriam
+  embora (−0,5 de reputação cada), o que contradiz "visitante nunca
+  atrapalha".
+- **Pedido não mexe na reputação nem nas missões do dono**, para não virar
+  atalho de reputação (+0,2 por porção) nem de missão "sirva N clientes".
+- **Ajudar: 3 por vizinho a cada 24 h**, `10 + 2 × nível` moedas e 2 XP por
+  ajuda. Só ações que ajudam (etapa de preparo, limpar estragado): visitante
+  nunca atrapalha o dono. As moedas são novas, por isso pouco.
+
+**Arquitetura:** módulo novo `social` (registro `social.neighbor_actions` e
+os limites). O `play` trava as **duas** lanchonetes em ordem de `player_id`
+(sem deadlock), simula o salão do dono antes de mexer nos balcões dele e não
+simula o do visitante (preserva o resumo "enquanto você estava fora" dele).
+Custo aceito: quando o visitante pede ou ajuda, a sync do dono é gravada e o
+resumo de clientes daquele intervalo some dos avisos do dono; ele vê, em
+troca, o aviso do que o vizinho fez.
+
+**Alternativas descartadas:** convites/aceite (burocracia num jogo caseiro);
+gravar a sync do dono a cada visita (apaga o resumo dele); XP do visitante
+proporcional às moedas (mais opaco que "1 XP por porção"); permitir pedir
+sem XP depois do limite (o dono seguiria farmando XP); ampliar exigindo
+vizinhos (trava quem joga sozinho).

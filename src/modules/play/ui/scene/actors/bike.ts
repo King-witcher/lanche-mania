@@ -1,7 +1,7 @@
 import { Sprite, type Container } from "pixi.js";
 import { PARKED_BIKE } from "../actor-art";
 import { BIKE_LANE_X } from "../backdrop/city-plan";
-import { depthOf, tileToWorld, type Cell, type Point } from "../iso";
+import { zIndexAt, tileToWorld, type Cell, type Point } from "../iso";
 import { SPRITE_SCALE, spriteTexture } from "../sprites";
 
 /** Before the door, where neither the cars' passengers nor the taxi line walk. */
@@ -26,7 +26,7 @@ export class Bike {
     this.spot = { x: BIKE_LANE_X, y: door.y + 0.5 - BEFORE_DOOR };
     if (!this.parkedArt) return;
     this.parkedArt.position.copyFrom(tileToWorld(this.spot.x, this.spot.y));
-    this.parkedArt.zIndex = depthOf(this.spot.x, this.spot.y) * 10;
+    this.parkedArt.zIndex = zIndexAt(this.spot.x, this.spot.y);
   }
 
   set parked(value: boolean) {

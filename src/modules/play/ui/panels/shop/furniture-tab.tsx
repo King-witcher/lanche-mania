@@ -4,6 +4,7 @@ import { FURNITURE, styleLine, type Furniture, type FurnitureKind } from "@/modu
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
 import { FurnitureArt } from "./item-art";
+import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 
 type FurnitureTabProps = {
@@ -15,9 +16,10 @@ type FurnitureTabProps = {
 };
 
 export function FurnitureTab({ snapshot, kind, wanted, onBuy }: FurnitureTabProps) {
+  const shelf = shopShelf(FURNITURE.filter((f) => f.kind === kind), snapshot.progress.level);
   return (
     <ShopGrid>
-      {FURNITURE.filter((f) => f.kind === kind).map((furniture) => (
+      {shelf.map((furniture) => (
         <FurnitureCard key={furniture.key} snapshot={snapshot} furniture={furniture} wanted={wanted} onBuy={onBuy} />
       ))}
     </ShopGrid>

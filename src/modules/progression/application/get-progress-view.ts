@@ -1,5 +1,6 @@
 import { MISSIONS } from "@/modules/catalog";
 import { xpThresholds } from "../domain/levels";
+import { finishedLessons } from "../domain/mission-path";
 import { missionTarget } from "../domain/missions";
 import { subjectsOf } from "../domain/tallies";
 import type { MissionRecord, ProgressionDeps } from "./ports";
@@ -11,7 +12,8 @@ export async function getProgressView(
   playerId: string,
 ): Promise<ProgressView> {
   const state = requireProgress(await progress.find(playerId), playerId);
-  const unclaimed = (await progress.listMissions(playerId)).filter((r) => !r.claimedAt);
+  const path = await progress.listMissions(playerId);
+  const unclaimed = path.filter((r) => !r.claimedAt);
   const open = new Map(unclaimed.map((r) => [r.missionKey, r]));
   const thresholds = xpThresholds(state.level);
 
@@ -23,6 +25,7 @@ export async function getProgressView(
     missions: MISSIONS.filter((m) => open.has(m.key)).map((m) =>
       toMissionView(m.key, missionTarget(m.goal), open.get(m.key)!),
     ),
+    learning: !finishedLessons(path),
     servedRecipeKeys: subjectsOf(await progress.listTallies(playerId), "recipe_cooked"),
   };
 }

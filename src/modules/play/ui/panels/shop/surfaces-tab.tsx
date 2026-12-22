@@ -4,6 +4,7 @@ import { styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/c
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
 import { SurfaceArt } from "./item-art";
+import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 
 type SurfacesTabProps = {
@@ -14,9 +15,11 @@ type SurfacesTabProps = {
 };
 
 export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
+  const { progress, cafe } = card.snapshot;
+  const shelf = shopShelf(SURFACES.filter((s) => s.kind === kind), progress.level, cafe.ownedSurfaceKeys);
   return (
     <ShopGrid>
-      {SURFACES.filter((s) => s.kind === kind).map((surface) => (
+      {shelf.map((surface) => (
         <SurfaceCard key={surface.key} surface={surface} {...card} />
       ))}
     </ShopGrid>

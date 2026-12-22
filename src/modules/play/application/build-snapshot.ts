@@ -1,6 +1,7 @@
 import type { CurrentUser } from "@/modules/identity";
 import { customersPerHour } from "@/modules/dining/client";
 import type { PlayContext } from "./context";
+import { hallCapacityOf } from "./hall-capacity";
 import { listNeighbors } from "./neighbors/list-neighbors";
 import type { GameSnapshot, SyncSummary } from "./snapshot";
 
@@ -13,6 +14,7 @@ export async function buildSnapshot(
   const { playerId } = ctx;
   const wallet = await ctx.economy.getWalletView(playerId);
   const progress = await ctx.progression.getProgressView(playerId);
+  const challenges = await ctx.progression.getChallengesView(playerId);
   const loyalty = await ctx.progression.getLoyaltyView(playerId, ctx.now);
   const cafeView = await ctx.cafe.getCafeView(playerId);
   const kitchenView = await ctx.kitchen.getKitchenView(playerId);
@@ -24,17 +26,13 @@ export async function buildSnapshot(
     player: { id: user.id, username: user.username, displayName: user.displayName },
     wallet,
     progress,
+    challenges,
     loyalty,
     cafe: cafeView,
     kitchen: kitchenView,
     dining: {
       ...diningView,
-      customersPerHour: customersPerHour({
-        seats: cafeView.seats,
-        reputation: diningView.reputation,
-        decorScore: cafeView.decorScore,
-        waiters: diningView.waiters.length,
-      }),
+      customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView, ctx.now.getTime())),
     },
     lastSync,
     notices: [...ctx.notices],

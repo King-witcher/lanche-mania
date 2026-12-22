@@ -26,8 +26,6 @@ export type ChairSeat =
 export type Seating = {
   /** Every chair of the layout, by id. */
   chairs: ReadonlyMap<string, ChairSeat>;
-  /** Tables with at least one seat. */
-  servedTableIds: ReadonlySet<string>;
 };
 
 const cellId = (cell: Cell) => `${cell.x},${cell.y}`;
@@ -44,7 +42,6 @@ export function seating({ size, items }: Layout): Seating {
   const firstReachable = (cells: Cell[]) => cells.flatMap(neighbors).find((cell) => reachable.has(cellId(cell)));
 
   const chairs = new Map<string, ChairSeat>();
-  const servedTableIds = new Set<string>();
   for (const chair of items.filter((item) => kindOf(item) === "chair")) {
     const chairCells = occupiedCells(chair);
     const tableAt = (cell: Cell) => {
@@ -66,9 +63,8 @@ export function seating({ size, items }: Layout): Seating {
       continue;
     }
     chairs.set(chair.id, { chairId: chair.id, seat: true, tableId: table.id, tableCell, serviceCell });
-    servedTableIds.add(table.id);
   }
-  return { chairs, servedTableIds };
+  return { chairs };
 }
 
 export function countSeats(layout: Layout): number {

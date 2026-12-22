@@ -1,0 +1,42 @@
+# Decisões: Fundação e organização
+
+[Índice de decisões](../decisions.md). Mais recente no topo.
+
+## 2026-12-22 — Arquivos grandes divididos por assunto
+
+**Problema** (levantado pelo usuário): `decisions.md`, a tela de jogo e a camada de personagens
+da cena cresceram demais para ler e mudar com segurança.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Decisões | Um arquivo por tema em `docs/decisions/`; `decisions.md` vira o índice | Quem mexe em um assunto lê só ele, e as referências antigas a `decisions.md` seguem valendo. Um arquivo por decisão descartado: dezenas de arquivos curtos e nenhum lugar com o assunto inteiro |
+| Tela de jogo | `GameScreen` monta cena e HUD; o que abre por cima fica em `ui/overlays/` | Painel novo não mexe mais na tela |
+| Pessoas na cena | `Customers`, `WaiterCrew` e `Arrivals`, coordenados por `ActorLayer` | Clientes e garçons mudam por motivos diferentes |
+| O que fica inteiro | GDD, `characters.md`, `recipes.ts`, `characters.ts` | São longos, mas uniformes e com seções claras. O código cita o GDD por seção (§) |
+
+## 2026-12-21 — Rodada inicial
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Identidade | Jogo original "Lanche Mania", inspirado no gênero, sem nome, arte, personagens ou visual de jogos existentes | Mecânicas do gênero, casca própria |
+| Tempo | Tempo real, progresso offline calculado por timestamps | Ritmo de "voltar mais tarde"; tempo acelerado descartado |
+| Prato estragando | Sim: janela `freshMs` por receita, depois estraga e precisa limpar | Planejamento é parte do gênero |
+| Preparo | Etapas com cliques (1–4 por receita) antes de cozinhar | Mais fiel ao gênero que clique único |
+| Clientes | Animação cosmética no cliente, cálculo autoritativo e determinístico no servidor | Evita trapaça e permite progresso offline |
+| Social | Fora da v1, modelagem por `player_id` preparada (revista em 2026-12-21, "Vizinhos") | Chegar rápido ao jogável |
+| Economia | Moedas + premium (Grãos de Ouro) ganho só jogando | Sem dinheiro real |
+| Escopo v1 | Núcleo + editor de layout + ampliação + reputação + missões | — |
+| Render | PixiJS (cena) + React/Tailwind (UI) | Phaser impõe estrutura própria; DOM/CSS não escala |
+| Arte | Sprites PNG cartoon chapado em `public/sprites/` via `visual.sprite` (revista em 2026-12-22) | Placeholders por código como reserva |
+| Plataforma | Desktop primeiro, funcional no mobile | — |
+| Rede | Jogo acessível na rede local (`npm run dev:lan`) | Jogar em PCs diferentes |
+| Banco | postgres.js, SQL na mão, sem ORM | Controle fino de queries e desempenho |
+| Migrações | `.sql` por módulo + runner próprio com checksum | Zero dependência |
+| Auth | Implementação própria (scrypt + sessão no banco), porta para OAuth | Controle total; Discord/Google/OIDC depois |
+| Login v1 | Usuário + senha, cadastro aberto | — |
+| Pacotes | npm | — |
+| Idioma | Código em inglês; jogo e docs em pt-BR | — |
+| Arquitetura | Hexagonal pragmática por módulo; `play` orquestra módulos | Estrita gera cerimônia demais; slice simples estrutura de menos |
+| Testes | Mínimo: Vitest nas regras de domínio críticas | — |
+| Música | Loop sintetizado com Web Audio (`play/ui/audio/`), partitura em código; harmonia de café jazz comum (I–VI7–ii–V, iv emprestado na ponte), melodia original | Sem arquivos/licenças e tamanho zero; inspirado no clima do gênero sem copiar melodia de jogo existente. Arquivo de áudio gravado descartado por ora |
+| Fluxo com Claude | CLAUDE.md raiz + por módulo, skills, subagentes | Hooks e docs vivos não pedidos (GDD/decisões mantidos como referência leve) |

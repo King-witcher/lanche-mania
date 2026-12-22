@@ -11,6 +11,8 @@ auth), já com portas para Discord/Google/OIDC.
 - **Erro de login genérico**: toda falha é `identity.invalid_credentials` e
   custa uma verificação de hash (usuário inexistente verifica contra um hash
   falso), para não revelar quais usuários existem.
+- **Bot** (`is_bot`): conta criada por `ensureBotUser`, sem senha, então ninguém entra nela. Se uma
+  pessoa já tem o nome, dá `identity.username_taken`: o bot nunca joga a conta de alguém.
 - Usuário: 3–20 chars `a-z 0-9 _`, sempre normalizado para minúsculas.
   Senha: mínimo 6 (jogo caseiro). Sessão: 30 dias, renovada para +30 quando
   restam menos de 15.
@@ -23,7 +25,7 @@ auth), já com portas para Discord/Google/OIDC.
 ## API pública
 
 - `@/modules/identity` (server): `identity(db)` → `{ registerWithPassword,
-  loginWithPassword, logout, resolveSession, findUserByUsername, listUsers }`; `getCurrentUser()`,
+  loginWithPassword, logout, resolveSession, findUserByUsername, listUsers, ensureBotUser }`; `getCurrentUser()`,
   `requireUser()`; tipos `CurrentUser`, `OAuthProvider`, `ExternalProfile`.
 - `@/modules/identity/client`: `LoginForm`, `RegisterForm`, `LogoutButton`,
   `identityMessage(code)`, tipos.

@@ -6,7 +6,7 @@ import type { CafeDeps } from "./ports";
 export type ExpandCafeInput = { playerId: string; playerLevel: number; now: Date };
 
 /** `price` is returned so `play` can debit it in the same transaction. */
-export type ExpandCafeResult = { newTier: number; newSize: number; price: Price };
+export type ExpandCafeResult = { newTier: number; price: Price };
 
 export async function expandCafe(deps: CafeDeps, input: ExpandCafeInput): Promise<ExpandCafeResult> {
   const { playerId, playerLevel, now } = input;
@@ -15,5 +15,5 @@ export async function expandCafe(deps: CafeDeps, input: ExpandCafeInput): Promis
 
   // Furniture keeps its coordinates: the grid only grows to the right/bottom.
   await deps.cafes.updateTier(playerId, next.tier, now);
-  return { newTier: next.tier, newSize: next.size, price: next.price };
+  return { newTier: next.tier, price: next.price };
 }

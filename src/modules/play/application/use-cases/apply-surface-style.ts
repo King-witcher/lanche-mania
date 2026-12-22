@@ -1,5 +1,6 @@
 import type { PlayContext } from "../context";
 import { playerLevel } from "../player-level";
+import { recordProgress } from "../record-progress";
 
 export type ApplySurfaceStyleArgs = { surfaceKey: string };
 
@@ -19,6 +20,7 @@ export async function applySurfaceStyle(ctx: PlayContext, { surfaceKey }: ApplyS
       ref: surfaceKey,
       now,
     });
+    await recordProgress(ctx, [{ type: "item_bought", itemKey: surfaceKey }]);
   }
   await ctx.cafe.applySurface({ playerId, surfaceKey, now });
 }

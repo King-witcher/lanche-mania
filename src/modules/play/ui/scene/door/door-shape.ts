@@ -1,4 +1,4 @@
-import { tileToWorld, type Cell, type Point } from "../iso";
+import { TILE_WIDTH, tileToWorld, type Cell, type Point } from "../iso";
 
 /**
  * The hole in the wall, in tiles along the door's cell. The art in
@@ -13,6 +13,14 @@ export const FRAME = { height: OPENING_HEIGHT + 13, side: 0.19 };
 /** Ends of the opening on the wall line: `far` (top-right) has the hinges, `near` the handle. */
 export function openingEnds(door: Cell): { near: Cell; far: Cell } {
   return { near: { x: 0, y: door.y + OPENING.to }, far: { x: 0, y: door.y + OPENING.from } };
+}
+
+/** Whether a world point is over the door as it stands on the left wall, frame included. */
+export function isOnDoor(point: Point, door: Cell): boolean {
+  const along = -point.x / (TILE_WIDTH / 2);
+  const height = tileToWorld(0, along).y - point.y;
+  const { near, far } = openingEnds(door);
+  return along >= far.y - FRAME.side && along <= near.y + FRAME.side && height >= 0 && height <= FRAME.height;
 }
 
 /** Where someone inside stands to open it: right out of the leaf's reach. As a cell, walkers aim half a tile past it. */

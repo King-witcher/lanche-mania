@@ -30,8 +30,8 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 
 | Moeda | Como ganha | Usa para |
 |---|---|---|
-| **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível e missões; carimbo do dia (§7) | receitas, móveis, pisos, paredes e portas, ampliações, garçons, pedir comida no vizinho |
-| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, carimbo do dia (§7) | apressar um prato; móveis especiais |
+| **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; carimbo do dia (§7) | receitas, móveis, pisos, paredes e portas, ampliações, garçons, pedir comida no vizinho |
+| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, metas com prazo, missões especiais, carimbo do dia (§7) | apressar um prato; móveis especiais |
 
 - Nunca há dinheiro real. Toda alteração de saldo gera uma linha no
   **extrato** (ledger) com motivo, para auditoria e depuração.
@@ -101,7 +101,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   pronto ainda no fogão.
 - **Jogar fora**: o jogador pode descartar todas as porções de um balcão,
   sempre com confirmação e sem reembolso. Se era a única comida nos balcões,
-  a confirmação avisa que a reputação vai cair (§6).
+  a confirmação avisa que a reputação vai cair (§6), a não ser com a lanchonete fechada.
 - Um balcão com porções não pode ser vendido nem guardado no baú (§8), e o último
   balcão e o último fogão ficam sempre na sala.
 
@@ -125,7 +125,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
 - **Fluxo** (clientes/hora) = `lugares com garçom × 5 × multiplicador da
-  reputação × (1 + bônus de decoração)`, com `lugares com garçom =
+  reputação × (1 + bônus de decoração) × movimento` (movimento: veja **Fechar a
+  lanchonete**; é 1 no dia a dia), com `lugares com garçom =
   min(lugares, garçons × 7)`. O limite é de lugares, não de clientes: por isso
   reputação e decoração contam sempre, e uma sala bonita não precisa ser lotada.
 - Simulação em passos de 1 minuto, com acumulador fracionário persistido.
@@ -145,6 +146,22 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   comer.
 - **Multiplicador da reputação**: 4 estrelas é o normal (×1) e cada estrela vale
   0,2: de ×0,4 com 1 estrela a ×1,2 com 5.
+- **Nota truncada**: conta e tela usam a nota em décimos, sem arredondar para cima: 4,999
+  ainda é 4,9, e o movimento só sobe quando o décimo seguinte chega. De 4,9 a 5 a subida é
+  constante (uns 250 clientes atendidos), porque uma média sozinha nunca chegaria a 5.
+- **Fechar a lanchonete**: clicar na porta abre um cartão que explica e tem o botão de fechar
+  ou abrir. É de graça e quando o jogador quiser; não há botão na barra. Serve para sair sem ter como encher o balcão.
+  - **Fechada**, ninguém chega: nada vende, nada dá XP e a reputação não muda. A comida do
+    balcão fica guardada. Os fogões seguem o relógio: cozinham e o prato pronto pode estragar.
+  - **Reaberta**, o movimento volta aos poucos: começa em 25% e chega ao normal em **30 min**.
+    Fechar de novo recomeça a conta. É o custo de fechar: compensa em ausências de mais de
+    uns 30 min, não para cobrir cada balcão vazio com o jogador por perto.
+  - Só o jogador reabre; servir um prato não abre. Enquanto está fechada, a porta mostra
+    "Fechado", e com comida no balcão o guia da missão aponta para ela.
+  - Na cena: quem está comendo termina, os garçons saem pela porta e as luzes se apagam
+    quando o último sai. Quem vinha chegando dá meia-volta (se o servidor já contou a venda,
+    o dinheiro entra na hora). Ao reabrir, as luzes acendem e os garçons voltam a pé. No modo
+    de edição a sala aparece acesa.
 - Garçons são contratados com moedas: preço `200 × (garçons atuais)²`, limite
   `min(8, 1 + floor(nível / 3))`.
 - O navegador mostra clientes e garçons andando de forma **cosmética**: a
@@ -190,9 +207,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Só a ausência longa vira aviso**: quando a sincronização traz mais clientes
   do que a cena encena, um aviso curto resume as vendas dos demais, que entram
   no saldo na hora, e quantos foram embora sem comer.
-- A tela **explica cada número**: passar o mouse ou tocar em nível,
+- A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
   reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
-  uma dica. O de clientes/h mostra quanto pesam lugares, reputação e decoração (e
+  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração (e
   quantos lugares estão sem garçom); o de Moedas e Diamantes, de onde vêm; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
   vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
@@ -220,6 +237,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   de 3, mostra 2 e "+N". Vários níveis de uma vez (ex.: de volta depois da noite)
   viram uma janela só. Ela espera o jogador fechar o que estiver aberto. Na
   loja, o que o nível atual liberou leva o selo "Novo".
+- **No próximo nível**: clicar na barra de XP (ou passar o mouse) mostra quanto falta, a
+  recompensa e tudo o que o nível seguinte libera.
 - **Uma mecânica nova por nível** no começo, para o jogo ensinar aos poucos:
 
   | Nível | Novidade |
@@ -254,6 +273,46 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   lição. As outras aparecem só com nome e progresso. Até o segundo
   balcão, um balão também aponta o alvo na cena e o botão certo da barra
   pulsa; depois fica só o cartão.
+
+- **Depois das lições**: as missões até "Cozinha abastecida" (`LESSONS`) ensinam o jogo. Até
+  terminá-las, o painel de Missões mostra só elas e o cartão fidelidade. Daí em diante o guia sai da tela, as
+  missões restantes viram metas longas, sem prazo, e o painel ganha duas seções:
+
+  | Seção | O que tem |
+  |---|---|
+  | **Hoje** | cartão fidelidade e os 3 desafios do dia |
+  | **Mais** | missões especiais, a meta com prazo e as metas longas |
+
+  O número vermelho em cada seção (e no botão da barra) conta o que há para resgatar ou carimbar. Só um
+  ponto quer dizer novidade ainda não vista.
+- **Desafios do dia**: um fácil, um médio e um difícil, sorteados para cada jogador. Os três são de temas diferentes
+  (clientes, cardápio, capricho, vizinhança, movimento) e evitam os dos dois dias anteriores.
+
+  | Tamanho | Esforço | Prêmio |
+  |---|---|---|
+  | Fácil | ~1 h de salão cheio; prato pedido fica pronto em até 30 min, para caber em uma visita só | `10 × nível` moedas |
+  | Médio | ~4 h; pratos de até 4 h, então pode pedir uma volta no mesmo dia | `20 × nível` moedas |
+  | Difícil | ~10 h, com mais de uma visita; pratos de até 8 h | `30 × nível` moedas |
+
+- **Meta com prazo**: uma por vez, de 4 a 7 dias inteiros além do dia em que surge. Pede ~20 h de salão cheio, muitas
+  horas de fogão, visitar vizinhos em 4 dias diferentes, uma compra de luxo ou 5 peças de uma linha no salão. Paga `100 × nível` moedas e 5 Diamantes. A próxima surge 2 dias depois do prazo da
+  anterior, mesmo que esta tenha sido concluída antes.
+  - A compra só pede o que o jogador ainda não tem e já liberou, entre `200 × nível` e `1.500 × nível` moedas; o bônus em
+    moedas é no máximo 1/4 do preço, para não valer a pena comprar e revender.
+  - A linha sorteada é uma de que ainda faltam pelo menos 2 das 5 peças, contando sala e baú.
+- **Missões especiais**: lançadas à mão no catálogo (`content/special-challenges.ts`), com início e fim iguais para todos
+  e tamanho conforme o nível. Podem aparecer junto com a meta com prazo.
+- **Regras comuns aos desafios e metas**:
+  - O tamanho segue o nível, e não o salão real: tirar cadeiras não facilita. Meta e prêmio ficam fixos desde o sorteio.
+  - Só conta o que acontece depois que o desafio abre (as missões contam desde o começo). A exceção é "Sala com
+    estilo", que olha o que está no salão agora.
+  - "Pratos diferentes" no fogão só conta os de 1 h ou mais, e visitar vizinhos conta no máximo 1 vez por dia.
+  - Nada pede o impossível: só pratos liberados, e visitas só quando há vizinhos.
+  - O dia vira às 4 h, como no cartão, mas a troca só acontece quando o jogador entra: o que o salão vendeu
+    na ausência ainda conta para os antigos. Depois do prazo, só essas vendas contam, e não visitas a vizinhos.
+  - Perder o prazo não tira nada. Prêmio concluído espera o resgate para sempre.
+  - "Clientes seguidos" recomeça do zero quando alguém vai embora sem comer.
+  - Não dão XP: ele controla o ritmo dos níveis.
 
 - **Cartão fidelidade**: um carimbo por dia, 7 por cartão. Cada cartão completo
   faz o próximo pagar mais, até o 5º; daí em diante todos pagam como o 5º.
@@ -323,8 +382,10 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Linhas de estilo**: toda peça da loja, do fogão à porta, é de uma linha, e cada
   linha tem pelo menos uma peça de cada tipo (fogão, balcão, mesa, cadeira,
   decoração, enfeite de parede, piso, parede e porta), para montar a sala inteira no mesmo
-  estilo. A loja mostra as peças por tipo ou por linha. Combinar é só beleza: não
-  há bônus por completar uma linha, e misturar é livre.
+  estilo. A loja mostra as peças por tipo ou por linha. **Por tipo**, só o que já liberou, o que o
+  jogador já comprou e a próxima novidade daquele tipo, mesmo que falte mais de um nível (o cardápio
+  faz igual, com os pratos do próximo nível). **Por linha**, todas, para planejar. Combinar é só beleza: não
+  há bônus permanente por completar uma linha, e misturar é livre (uma meta com prazo pode pedir 5 peças, §7).
 
   | Linha | Estilo | A maior parte libera |
   |---|---|---|
@@ -386,10 +447,12 @@ jogo, não no cadastro.
   porções. Paga o preço do cardápio (`porções × pricePerServing`), que vai
   para o dono. Cada porção dá **1 XP ao visitante** e **1 XP ao dono**,
   seja qual for o prato. Não mexe na reputação nem conta para missões de evento
-  (o XP vale normalmente para "alcançar nível").
+  (o XP vale normalmente para "alcançar nível"), mas conta para os desafios de vizinhança do visitante (§7).
 - **Metade do balcão**: cada pedido leva no máximo metade das porções do
   balcão (arredondado para baixo), para sobrar comida aos clientes do dono
   (sem comida, cliente vai embora e a reputação cai, §6).
+- **Lanchonete fechada** (§6): o visitante vê a sala no escuro e não pode pedir comida, mas
+  pode ajudar nos fogões.
 - **Apetite** (limite do pedido): `5 + nível do visitante` porções por 24 h,
   somando todos os vizinhos. Janela móvel: cada pedido "volta" 24 h depois
   de feito. Sem apetite, não dá para pedir.
@@ -402,6 +465,10 @@ jogo, não no cadastro.
   Se o pedido fizer o dono subir de nível, a recompensa é paga, mas o aviso
   de "nível novo" não aparece; e o resumo de clientes do intervalo
   sincronizado pela ação do vizinho também não.
+- **Claude, o vizinho que joga sozinho**: uma lanchonete administrada por um algoritmo
+  determinístico (sem IA generativa), com as mesmas regras, preços e estado inicial de todos. Ele
+  joga enquanto o servidor está no ar, e aparece na cidade e no painel como qualquer vizinho: dá
+  para visitar, pedir comida e ajudar. Ele não visita ninguém, e não dá para entrar na conta dele.
 - Números em `catalog/content/neighbors.ts`; motivo do balanceamento em
   [decisions.md](decisions.md).
 
@@ -409,6 +476,6 @@ jogo, não no cadastro.
 
 - Social, próximos passos: presentes (o baú, §8, pode recebê-los),
   garçons com nome/avatar de vizinhos, recados.
-- Eventos sazonais e itens limitados.
+- Itens limitados de eventos sazonais (as missões especiais já existem, §7).
 - Presente por cartão fidelidade completo (um enfeite, entregue no baú).
-- Bônus por montar a sala inteira com uma linha de estilo.
+- Bônus permanente por montar a sala inteira com uma linha de estilo.

@@ -32,9 +32,15 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
           label={`Decoração: ${cafe.decorScore} ${cafe.decorScore === 1 ? "ponto" : "pontos"}`}
           value={`× ${formatFactor(1 + facts.decorBonus)}`}
         />
+        {facts.warmUpLeftMs > 0 && <ExplainRow label="Movimento voltando" value={`× ${formatFactor(facts.movement)}`} />}
+        {!facts.isOpen && <ExplainRow label="Lanchonete fechada" value="× 0" />}
         <ExplainRow label="Clientes por hora" value={`${formatCoins(Math.round(facts.flow))}/h`} strong />
       </div>
 
+      {!facts.isOpen && <ExplainTip tone="warning">Ninguém chega enquanto a lanchonete estiver fechada. Toque na porta para abrir.</ExplainTip>}
+      {facts.warmUpLeftMs > 0 && (
+        <ExplainTip>Você reabriu há pouco: o movimento fica normal em {formatDuration(facts.warmUpLeftMs)}.</ExplainTip>
+      )}
       <ChairProblemTips problems={facts.chairProblems} />
       {idleSeats > 0 && (
         <ExplainTip tone="warning">
@@ -54,7 +60,7 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
           facts.foodLastsMs !== null && (
             <ExplainTip>
               {plural(facts.servingsOnCounters, "porção", "porções")} no balcão: dá para cerca de{" "}
-              {formatDuration(facts.foodLastsMs)} neste ritmo.
+              {formatDuration(facts.foodLastsMs)} no movimento normal.
             </ExplainTip>
           )
         ))}

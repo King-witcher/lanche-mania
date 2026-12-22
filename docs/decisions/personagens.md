@@ -1,0 +1,76 @@
+# Decisões: Personagens
+
+[Índice de decisões](../decisions.md). Mais recente no topo.
+
+## 2026-12-22 — Até 8 garçons: entram Wesley e Ivo; Malu vira adulta
+
+**Problema** (levantado pelo usuário): depois do nível 15 não entrava mais
+garçom, e o salão parava de crescer com metade do jogo pela frente.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite | De 6 para 8: o 7º no nível 18, o 8º no 21 | Lugares úteis vão de 42 para 56. Simulado: entrando a cada 1 h, o nível 30 vem cerca de 1 dia antes (8,6 → 7,6); nos outros ritmos, quase igual. Com 10, quase nada muda |
+| 7º garçom | Wesley: joga futsal, é fã do Neymar | A primeira ideia, uma juíza de várzea, pareceu forçada ao usuário |
+| 8º garçom | Ivo: mágico amador, de pele clara levemente bronzeada | Tom de pele escolhido pelo usuário |
+| Malu | De criança cientista para bióloga e professora universitária, com roupa comum | Pedido do usuário: a criança destoava. As conversas dela foram reescritas; chave e pratos favoritos ficaram |
+| Arte | Os três em SVG provisório | O Codex segue sem cota (lista na decisão da [arte provisória](arte.md#2026-12-22--arte-provisória-em-svg-enquanto-o-codex-está-sem-cota)) |
+
+## 2026-12-22 — Mais 8 clientes no elenco
+
+**Problema** (levantado pelo usuário): com a lanchonete cheia, as mesmas pessoas voltam
+o tempo todo. No fluxo máximo (240 clientes/h), cada um dos 18 aparece cerca de 13 vezes por hora.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quantos | 8, de 18 para 26 clientes: cerca de 9 aparições por hora cada | Com 4 a diferença seria pequena. Com 8, os pratos do nível 1 ao 19 seguem com até 2 fãs; com mais gente, também passariam a 3 |
+| Quem | Bianca e Letícia (pedidas pelo usuário), Renata (a grávida pedida), Malu, Farid, Zuleide, Breno e Otávio | Ofícios que faltavam, e mais histórias para quem só tinha uma |
+| Fãs por prato | Até 3 (eram 2) | São 11 pratos do nível 20 em diante para 26 pessoas. Com o elenco maior, 3 fãs pesam quase o mesmo que 2 pesavam |
+| Variedade | Natural, sem vitrine (pedido do usuário): Farid é árabe e amigo do Samir, Malu é morena clara, Breno perdeu o aparelho auditivo | Uma característica só para representar um grupo soa forçada |
+| Renata | É quem sabe de toda fofoca do bairro, sempre sobre bobagens | Pedido do usuário. Fofoca que machuca fica fora |
+| Aurora | Menos formal: rica, viajada, humilde e respeitada por todos. A mania de chuva fica, mais leve | Pedido do usuário. O visual não muda |
+| Artistas reais | Só o nome e o carinho de fã | Sem letra, logotipo ou assunto da vida dos artistas |
+
+**Pendente:** a arte definitiva dos 8. Já estão no salão com a provisória (ver
+[Arte provisória em SVG](arte.md#2026-12-22--arte-provisória-em-svg-enquanto-o-codex-está-sem-cota)). Quem vier depois sem arte espera em `catalog/content/cast-awaiting-art.ts`, e um teste
+avisa quando os arquivos chegarem.
+
+## 2026-12-22 — Personagens com nome, conversas e a bicicleta
+
+**Problema:** todo garçom tinha a mesma arte, até a Joana, e os clientes eram
+figurantes sem nome.
+
+**Decisão** (pedida pelo usuário):
+- **Elenco fixo** no catálogo: 18 clientes e 6 garçons, com nome, personalidade
+  e falas. O garçom é reconhecido pelo nome já gravado em `dining.waiters`, então
+  não houve migração. O desenho antigo do garçom ficou com o Juninho.
+- **Conversas** gerais, de amigos e de rixa. São conteúdo (dados), não código.
+  Um balão por vez no salão, para dar tempo de ler; cada diálogo descansa 8 min.
+- **Fé com respeito**: Dona Teresa volta da missa e Dalva é da umbanda (o
+  culto é a *gira*, no *terreiro*). As duas são amigas e se interessam pela
+  fé uma da outra. A conversa volta no máximo uma vez a cada 25 min.
+  As rixas são sobre coisas do dia a dia (dominó, bolo, rádio, mesa); nunca
+  sobre origem ou fé.
+- **Fé também no dia a dia** (pedido do usuário): Teresa e Dalva abençoam e
+  saúdam os garçons, que respondem na mesma linguagem ("Amém", "Axé",
+  "Saravá"). As duas têm o mesmo número de falas desse tipo. Só termos da
+  umbanda para a Dalva, sem misturar saudações do candomblé.
+- **Origem sem caricatura**: Kenji é fotógrafo, Samir é livreiro, Oksana é
+  florista, Min-ji é ilustradora. O ofício define a pessoa e as falas.
+- **Equipe diversa, sem papel marcado**: a primeira versão concentrava as pessoas
+  negras entre os garçons e tinha uma senhora de lenço servindo mesa, o que soa
+  como estereótipo. Tião e Dona Cida foram redesenhados. Pessoas
+  negras aparecem em papéis variados (Nina conserta, Caíque é contador, Dalva é
+  enfermeira), nunca concentradas em quem serve.
+- **Quem chega prefere companhia**: em 40% das vezes, vem alguém que tem
+  história com quem já está no salão. Sem isso, com a mesa ocupada por poucos
+  segundos, as conversas específicas quase nunca aconteceriam.
+- **Teresa e Dalva se encontram mais** (pedido do usuário): com uma no salão, a
+  outra tem 25% de chance de ser a próxima a chegar. Só o encontro ficou mais
+  comum; o descanso de 25 min da conversa sobre fé continua.
+- **Bicicleta**: anda sempre no mesmo sentido da rua, então basta uma vista.
+
+**Custo aceito:** quem conversa segura a cadeira por mais alguns segundos na
+tela. O pagamento não espera a conversa e o servidor não é afetado.
+
+**Alternativas descartadas:** guardar no servidor quem visitou (é só
+cosmético); vários balões ao mesmo tempo (ninguém consegue ler).

@@ -1,0 +1,23 @@
+@layer components {
+  /* --- Icons: size with Tailwind (size-6, size-9...) --- */
+  .gm-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    background: center / contain no-repeat;
+  }
+  .gm-icon-coin { background-image: url("/ui/icon_coin.png"); }
+  .gm-icon-diamond { background-image: url("/ui/icon_diamond.png"); }
+  .gm-icon-star { background-image: url("/ui/icon_star.png"); }
+  .gm-icon-customers { background-image: url("/ui/icon_customers.png"); }
+  .gm-icon-menu { background-image: url("/ui/icon_menu.png"); }
+  .gm-icon-shop { background-image: url("/ui/icon_shop.png"); }
+  .gm-icon-missions { background-image: url("/ui/icon_missions.png"); }
+  .gm-icon-staff { background-image: url("/ui/icon_staff.png"); }
+  .gm-icon-neighbors { background-image: url("/ui/icon_neighbors.png"); }
+  .gm-icon-music { background-image: url("/ui/icon_music.png"); }
+  .gm-icon-logout { background-image: url("/ui/icon_logout.png"); }
+  .gm-icon-close { background-image: url("/ui/icon_close.png"); }
+  .gm-icon-clock { background-image: url("/ui/icon_clock.png"); }
+  .gm-icon-xp { background-image: url("/ui/icon_xp.png"); }
+  .gm-icon-level { background-image: url("/ui/icon_level.png"); }
+}

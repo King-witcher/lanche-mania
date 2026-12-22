@@ -3,11 +3,11 @@
 import { findRecipe } from "@/modules/catalog";
 import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import { servingsText } from "../../application/servings-text";
+import { servingsText } from "../../application/servings";
 import { cx, ui } from "../theme";
 import { DialogCard, Modal } from "./panel-shell";
 
-type Food = { from: "stove" | "counter"; dish: string; servings: number; lastOnCounters: boolean };
+type Food = { from: "stove" | "counter"; dish: string; servings: number; costsReputation: boolean };
 
 type DiscardDialogProps = {
   snapshot: GameSnapshot;
@@ -31,7 +31,7 @@ export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onC
             <p className="mt-1 text-sm">
               Você perde {servingsText(food.servings)} e não recebe nada de volta. Não dá para desfazer.
             </p>
-            {food.lastOnCounters && (
+            {food.costsReputation && (
               <p className="mt-1 text-sm text-[#8a2a24]">
                 É a única comida nos balcões: sem ela, os clientes vão embora e a reputação cai.
               </p>
@@ -61,16 +61,16 @@ export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onC
   );
 }
 
-function foodOn({ kitchen }: GameSnapshot, itemId: string, nowMs: number): Food | null {
+function foodOn({ kitchen, dining }: GameSnapshot, itemId: string, nowMs: number): Food | null {
   const stove = kitchen.stoves.find((s) => s.id === itemId);
   if (stove) {
     const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
     if (!recipe || !isDiscardable(stoveStatusAt(stove, nowMs))) return null;
-    return { from: "stove", dish: recipe.name, servings: recipe.servings, lastOnCounters: false };
+    return { from: "stove", dish: recipe.name, servings: recipe.servings, costsReputation: false };
   }
   const counter = kitchen.counters.find((c) => c.id === itemId);
   const recipe = counter?.recipeKey ? findRecipe(counter.recipeKey) : undefined;
   if (!counter || !recipe) return null;
   const lastOnCounters = kitchen.counters.every((c) => c.id === itemId || c.servings === 0);
-  return { from: "counter", dish: recipe.name, servings: counter.servings, lastOnCounters };
+  return { from: "counter", dish: recipe.name, servings: counter.servings, costsReputation: lastOnCounters && dining.opening.isOpen };
 }

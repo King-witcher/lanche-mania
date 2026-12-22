@@ -14,7 +14,6 @@ import type { Db } from "@/shared/db";
  * them inside a transaction that is rolled back).
  */
 export type PlayContext = {
-  tx: Db;
   playerId: string;
   /** Read once at the edge; every rule in the action sees the same instant. */
   now: Date;
@@ -32,7 +31,6 @@ export type PlayContext = {
 
 export function createPlayContext(tx: Db, playerId: string, now: Date): PlayContext {
   return {
-    tx,
     playerId,
     now,
     cafe: cafe(tx),

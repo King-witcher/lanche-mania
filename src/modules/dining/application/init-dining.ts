@@ -1,4 +1,5 @@
 import { STARTING_STATE } from "@/modules/catalog";
+import { ALWAYS_OPEN } from "../domain/opening";
 import { waiterNameFor } from "../domain/waiters";
 import type { DiningDeps } from "./ports";
 
@@ -9,6 +10,7 @@ export async function initDining(deps: DiningDeps, { playerId, now }: InitDining
   const created = await deps.states.insertIfAbsent(
     {
       playerId,
+      opening: ALWAYS_OPEN,
       reputation: STARTING_STATE.reputation,
       reputationFloor: null,
       arrivalCarry: 0,

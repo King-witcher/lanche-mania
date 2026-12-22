@@ -31,11 +31,27 @@ export class SqlUserRepository implements UserRepository {
     `;
   }
 
-  async insert({ username, displayName }: NewUser): Promise<CurrentUser> {
+  async findBotByUsername(username: string): Promise<CurrentUser | null> {
+    const [user] = await this.db<CurrentUser[]>`
+      select id, username, display_name from identity.users
+      where lower(username) = lower(${username}) and is_bot
+    `;
+    return user ?? null;
+  }
+
+  async insert(user: NewUser): Promise<CurrentUser> {
+    return this.insertUser(user, false);
+  }
+
+  async insertBot(user: NewUser): Promise<CurrentUser> {
+    return this.insertUser(user, true);
+  }
+
+  private async insertUser({ username, displayName }: NewUser, isBot: boolean): Promise<CurrentUser> {
     try {
       const [user] = await this.db<CurrentUser[]>`
-        insert into identity.users (username, display_name)
-        values (${username}, ${displayName})
+        insert into identity.users (username, display_name, is_bot)
+        values (${username}, ${displayName}, ${isBot})
         returning id, username, display_name
       `;
       return user;

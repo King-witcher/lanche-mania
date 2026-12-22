@@ -1,5 +1,5 @@
 import {
-  EXPANSIONS,
+  findExpansion,
   findFurniture,
   findRecipe,
   FURNITURE,
@@ -13,6 +13,7 @@ import {
 import type { CafeView } from "@/modules/cafe/client";
 import { stoveStatusAt } from "@/modules/kitchen/client";
 import { missionUnlockLevel } from "@/modules/progression/client";
+import { servingsOnCounters, servingsText } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ShopSection } from "../interaction/overlay";
 import { cookStep } from "./cook-step";
@@ -53,7 +54,7 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       return purchaseStep(snapshot, nowMs, { price, what: "mais um garçom", text, target: { kind: "panel", panel: "staff" } });
     }
     case "expand_cafe": {
-      const price = EXPANSIONS.find((expansion) => expansion.tier === snapshot.cafe.tier + 1)?.price;
+      const price = findExpansion(snapshot.cafe.tier + 1)?.price;
       const text = "Abra a Loja em Ampliação e amplie a sala.";
       return purchaseStep(snapshot, nowMs, { price, what: "ampliar", text, target: { kind: "shop", section: "expansion" } });
     }
@@ -105,21 +106,25 @@ function levelStep(snapshot: GameSnapshot, nowMs: number, level: number): NextSt
 
 /** Coins and XP both come from selling: with an empty counter, that starts in the kitchen. */
 function keepSelling(snapshot: GameSnapshot, nowMs: number, what: string): NextStep {
-  if (servingsOnCounters(snapshot) > 0) return { text: `${what}: continue servindo.`, target: null };
+  if (isClosedWithFood(snapshot)) return { text: `${what}. ${OPEN_UP}`, target: { kind: "door" } };
+  if (servingsOnCounters(snapshot.kitchen) > 0) return { text: `${what}: continue servindo.`, target: null };
   const { text, target } = cookStep(snapshot, nowMs, { choose: "Toque no fogão e escolha um prato." });
   return { text: `${what}. ${text}`, target };
 }
 
 function serveStep(snapshot: GameSnapshot, nowMs: number, remaining: number): NextStep {
-  const servings = servingsOnCounters(snapshot);
+  if (isClosedWithFood(snapshot)) return { text: OPEN_UP, target: { kind: "door" } };
+  const servings = servingsOnCounters(snapshot.kitchen);
   if (servings === 0) return cookStep(snapshot, nowMs, { choose: "O balcão está vazio: toque no fogão e escolha um prato." });
 
-  const text = `Os garçons estão servindo: ${servings} ${servings === 1 ? "porção" : "porções"} no balcão.`;
+  const text = `Os garçons estão servindo: ${servingsText(servings)} no balcão.`;
   const idleStove = snapshot.kitchen.stoves.some((stove) => stoveStatusAt(stove, nowMs) === "empty");
   return { text: servings < remaining && idleStove ? `${text} Já deixe outro prato no fogão.` : text, target: null };
 }
 
-const servingsOnCounters = ({ kitchen }: GameSnapshot) => kitchen.counters.reduce((sum, counter) => sum + counter.servings, 0);
+/** With nothing to sell, cooking comes first; opening is the next step. */
+const isClosedWithFood = (snapshot: GameSnapshot) => !snapshot.dining.opening.isOpen && servingsOnCounters(snapshot.kitchen) > 0;
+const OPEN_UP = "A lanchonete está fechada: toque na porta para abrir.";
 
 function cheapestPrice(kind: FurnitureKind, level: number): Price | undefined {
   return FURNITURE.filter((f) => f.kind === kind && f.unlockLevel <= level && f.price.currency === "coins")
