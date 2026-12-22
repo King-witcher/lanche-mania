@@ -3,14 +3,13 @@
 import { findFurniture, findRecipe } from "@/modules/catalog";
 import { formatDuration, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
-import type { ScreenPoint } from "../scene/types";
 import { cx, ui } from "../theme";
 import { stoveHelpAt } from "./stove-help";
 
-type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string; nowMs: number; at: ScreenPoint };
+type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string; nowMs: number };
 
 /** Small card next to a clicked item of the neighbor's café: what it is and what the host is doing with it. */
-export function VisitItemTip({ snapshot, itemId, nowMs, at }: VisitItemTipProps) {
+export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
   const item = snapshot.cafe.items.find((i) => i.id === itemId);
   const furniture = item && findFurniture(item.furnitureKey);
   if (!item || !furniture) return null;
@@ -20,8 +19,7 @@ export function VisitItemTip({ snapshot, itemId, nowMs, at }: VisitItemTipProps)
   return (
     <div
       role="status"
-      className={cx(ui.tip, "pointer-events-none absolute z-30 w-64 -translate-x-1/2 -translate-y-[calc(100%+12px)] p-1.5 text-sm")}
-      style={{ left: at.x, top: at.y }}
+      className={cx(ui.tip, "pointer-events-none w-64 p-1.5 text-sm")}
     >
       <p className="gm-title text-base">{furniture.name}</p>
       {stove && <p className={ui.muted}>{stoveLine(stove, nowMs)}</p>}

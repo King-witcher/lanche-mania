@@ -7,15 +7,15 @@ export function CurrencyExplainer({ currency, premiumPerLevel }: { currency: Cur
     <>
       <ExplainTitle>Moedas</ExplainTitle>
       <ExplainText>
-        Cada cliente (ou vizinho) paga o preço da porção que comeu. Subir de nível, missões e ajudar vizinhos também dão
-        moedas.
+        Cada cliente (ou vizinho) paga o preço da porção que comeu. Subir de nível, missões, o carimbo do dia e ajudar
+        vizinhos também dão moedas.
       </ExplainText>
     </>
   ) : (
     <>
       <ExplainTitle>Diamantes</ExplainTitle>
       <ExplainText>
-        Ganha {premiumPerLevel} a cada nível e em algumas missões. Não existe compra com dinheiro real.
+        Ganha {premiumPerLevel} a cada nível, em algumas missões e no carimbo do dia. Não existe compra com dinheiro real.
       </ExplainText>
     </>
   );

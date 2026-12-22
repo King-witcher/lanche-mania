@@ -17,6 +17,7 @@ application/
   grant-xp-with-rewards.ts  # XP → paga recompensas de nível → missões
   record-progress.ts        # eventos + WorldFacts → missões (avisos "Missão concluída")
   level-unlocks.ts          # o que cada nível libera (puro: usado nos parabéns e no card de XP)
+  release-item.ts           # tira um móvel da sala (vender ou guardar): fogão/balcão precisa estar vazio
   pay-reward.ts, player-level.ts, build-snapshot.ts, messages.ts
   use-cases/<verbo-objeto>.ts   # uma ação do jogador por arquivo: (ctx, args) => Promise<void>
   visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
@@ -30,6 +31,7 @@ ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otim
 ui/edit/                    # barras do editor e ações junto do móvel selecionado
 ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
 ui/level-up/                # parabéns ao subir de nível: o que ganhou e o que liberou
+ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # cartão fidelidade: abre sozinho quando há carimbo do dia, depois dos parabéns
 ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo
 ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook
@@ -90,10 +92,10 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   que faltam (nunca travar/atualizar linha existente), senão vira deadlock. Avisos do dono gerados na
   ação se perdem; ele vê o registro do `social` no próximo snapshot
   (`neighborNotices`, que marca como visto).
-- **Fila otimista** (`ui/interaction/use-layout-queue.ts`): só mover, comprar
-  e vender móveis aparecem antes da resposta. A tela de edição usa o `cafe` da
-  fila, nunca o `snapshot.cafe`; `unsaved-*` é compra ainda sem id real, não
-  pode ser movida nem vendida. Handlers de gesto leem o modo por `current()`:
+- **Fila otimista** (`ui/interaction/use-layout-queue.ts`): só mover, comprar,
+  vender, guardar e tirar móveis do baú aparecem antes da resposta. A tela de edição usa o `cafe` da
+  fila, nunca o `snapshot.cafe`; `unsaved-*` é compra (ou peça do baú) ainda sem id real, não
+  pode ser movida, guardada nem vendida. Handlers de gesto leem o modo por `current()`:
   um gesto rápido termina antes de o React renderizar.
 - **Dinheiro na mão dos clientes** (`ui/state/hall-guests.ts`): o servidor
   credita a venda na sync, mas o `snapshot` que `useGame` devolve já vem sem o
@@ -101,7 +103,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   por cliente (comeu, perdeu a cadeira ou a edição abriu); sem isso o saldo da
   tela fica baixo até `MAX_HOLD_MS`. Na visita os clientes não mostram
   pagamento: o dinheiro é do dono.
-- **Guia da missão** (`ui/guide/`): `nextStep(mission, snapshot, nowMs)` é pura
+- **Guia da missão** (`ui/guide/`): `currentGuide` segue uma missão só, a
+  primeira em andamento cujo passo tem alvo; o destaque de receita e de seção da
+  loja vale para qualquer uma em andamento. `nextStep(mission, snapshot, nowMs)` é pura
   e devolve uma frase e um alvo (fogão, seção da loja, painel); sem alvo, é
   esperar. Tipo de meta novo no catálogo → novo caso em `nextStep`. O balão e
   o botão pulsando só aparecem até `LAST_POINTING_MISSION`, no modo jogar e

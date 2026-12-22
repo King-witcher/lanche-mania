@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CafeView } from "@/modules/cafe/client";
 import type { ActionResult } from "../../application/snapshot";
-import { buyFurniture, moveFurniture, sellFurniture } from "../actions";
+import { buyFurniture, moveFurniture, placeStoredFurniture, sellFurniture, storeFurniture } from "../actions";
 import type { RunAction } from "../state/use-game";
 import { applyLayoutOps, enqueueOp, type LayoutChange, type LayoutOp } from "./layout-ops";
 
@@ -18,6 +18,10 @@ function send(op: LayoutOp): Promise<ActionResult> {
       return buyFurniture(op.furnitureKey, op.x, op.y, op.rotation);
     case "sell":
       return sellFurniture(op.itemId);
+    case "store":
+      return storeFurniture(op.itemId);
+    case "take-out":
+      return placeStoredFurniture(op.furnitureKey, op.x, op.y, op.rotation);
   }
 }
 
@@ -43,8 +47,9 @@ export function useLayoutQueue(run: RunAction, saved: CafeView) {
   /**
    * No answer (offline, or another action in progress) keeps the change and
    * tries again. That is safe even if the server had saved it and only the
-   * answer was lost: a repeated purchase finds its own spot taken, a repeated
-   * sale finds no item, and both are refused without touching the money.
+   * answer was lost: a repeated purchase (or piece from the chest) finds its
+   * own spot taken, a repeated sale (or piece to store) finds no item, and all
+   * are refused without changing anything.
    */
   const sendAll = useCallback(async () => {
     if (sending.current) return;

@@ -1,6 +1,7 @@
 import type { Db } from "@/shared/db";
 import type { MissionRecord, PlayerLevel, ProgressRepository } from "../application/ports";
 import type { XpState } from "../domain/levels";
+import type { LoyaltyState } from "../domain/loyalty";
 import type { EventTally } from "../domain/tallies";
 
 export class SqlProgressRepository implements ProgressRepository {
@@ -73,21 +74,12 @@ export class SqlProgressRepository implements ProgressRepository {
     `;
   }
 
-  async listOpenMissions(playerId: string): Promise<MissionRecord[]> {
+  async listMissions(playerId: string): Promise<MissionRecord[]> {
     return this.db<MissionRecord[]>`
       select mission_key, progress, completed_at, claimed_at
         from progression.mission_progress
-       where player_id = ${playerId} and claimed_at is null
+       where player_id = ${playerId}
     `;
-  }
-
-  async listClaimedMissionKeys(playerId: string): Promise<string[]> {
-    const rows = await this.db<{ missionKey: string }[]>`
-      select mission_key
-        from progression.mission_progress
-       where player_id = ${playerId} and claimed_at is not null
-    `;
-    return rows.map((row) => row.missionKey);
   }
 
   async findMission(playerId: string, missionKey: string): Promise<MissionRecord | null> {
@@ -117,6 +109,22 @@ export class SqlProgressRepository implements ProgressRepository {
       update progression.mission_progress
          set claimed_at = ${now}
        where player_id = ${playerId} and mission_key = ${missionKey}
+    `;
+  }
+
+  async findLoyalty(playerId: string): Promise<LoyaltyState> {
+    const [row] = await this.db<LoyaltyState[]>`
+      select stamps, last_stamped_at from progression.loyalty_cards where player_id = ${playerId}
+    `;
+    return row ?? { stamps: 0, lastStampedAt: null };
+  }
+
+  async saveLoyalty(playerId: string, { stamps, lastStampedAt }: { stamps: number; lastStampedAt: Date }): Promise<void> {
+    await this.db`
+      insert into progression.loyalty_cards (player_id, stamps, last_stamped_at)
+      values (${playerId}, ${stamps}, ${lastStampedAt})
+      on conflict (player_id) do update
+         set stamps = excluded.stamps, last_stamped_at = excluded.last_stamped_at
     `;
   }
 }

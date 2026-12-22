@@ -10,6 +10,7 @@ const cafe = (...items: PlacedItemView[]): CafeView => ({
   wallKey: "",
   doorKey: "",
   ownedSurfaceKeys: [],
+  stored: [],
   items,
   seats: 0,
   decorScore: 0,
@@ -25,6 +26,30 @@ describe("applyLayoutOps", () => {
 
   it("does not show a purchase twice when the server already returned it", () => {
     expect(applyLayoutOps(cafe(chair("real", 1, 0)), [buy(1, 1)]).items).toHaveLength(1);
+  });
+});
+
+describe("the chest", () => {
+  const store: LayoutOp = { opId: 1, type: "store", itemId: "a" };
+  const takeOut: LayoutOp = { opId: 2, type: "take-out", furnitureKey: "cadeira_madeira", x: 7, y: 0, rotation: 0 };
+
+  it("moves a piece in and back out", () => {
+    const stored = applyLayoutOps(cafe(chair("a", 0, 0)), [store]);
+    expect(stored.items).toEqual([]);
+    expect(stored.stored).toEqual([{ furnitureKey: "cadeira_madeira", quantity: 1 }]);
+
+    const back = applyLayoutOps(cafe(chair("a", 0, 0)), [store, takeOut]);
+    expect(back.items).toMatchObject([{ x: 7 }]);
+    expect(back.stored).toEqual([]);
+  });
+
+  it("does not count twice what the server already answered", () => {
+    const saved = { ...cafe(chair("real", 7, 0)), stored: [{ furnitureKey: "cadeira_madeira", quantity: 1 }] };
+    expect(applyLayoutOps(saved, [store, takeOut])).toEqual(saved);
+  });
+
+  it("costs nothing to take out", () => {
+    expect(unsavedCost([takeOut], "coins")).toBe(0);
   });
 });
 

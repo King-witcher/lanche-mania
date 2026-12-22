@@ -4,7 +4,7 @@ import type { PlacedItem } from "./types";
 
 /**
  * A café without any counter has no seats, and without any stove no food.
- * Extra ones unlock by level, so selling the last one could leave a
+ * Extra ones unlock by level, so selling (or storing) the last one could leave a
  * beginner stuck with no way to buy another.
  */
 export function ensureNotLastAppliance(items: readonly PlacedItem[], item: PlacedItem): void {

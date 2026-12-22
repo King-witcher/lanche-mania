@@ -1,6 +1,6 @@
 "use client";
 
-import { SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
 import { SurfaceArt } from "./item-art";
@@ -13,34 +13,37 @@ type SurfacesTabProps = {
   onUse: (surfaceKey: string) => void;
 };
 
-export function SurfacesTab({ snapshot, kind, pending, onUse }: SurfacesTabProps) {
-  const { cafe, wallet, progress } = snapshot;
-  const inUse = new Set([cafe.floorKey, cafe.wallKey, cafe.doorKey]);
-  const owned = new Set(cafe.ownedSurfaceKeys);
-
+export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
   return (
     <ShopGrid>
-      {SURFACES.filter((s) => s.kind === kind).map((surface) => {
-        const isOwned = owned.has(surface.key);
-        return (
-          <ShopCard
-            key={surface.key}
-            name={surface.name}
-            detail={detailOf(surface, isOwned && !inUse.has(surface.key))}
-            art={<SurfaceArt surface={surface} />}
-            price={surface.price}
-            unlockLevel={surface.unlockLevel}
-            playerLevel={progress.level}
-            affordable={isOwned || canAfford(wallet, surface.price)}
-            actionLabel={isOwned ? "Aplicar" : "Comprar"}
-            owned={isOwned}
-            inUse={inUse.has(surface.key)}
-            disabled={pending}
-            onAction={() => onUse(surface.key)}
-          />
-        );
-      })}
+      {SURFACES.filter((s) => s.kind === kind).map((surface) => (
+        <SurfaceCard key={surface.key} surface={surface} {...card} />
+      ))}
     </ShopGrid>
+  );
+}
+
+type SurfaceCardProps = Omit<SurfacesTabProps, "kind"> & { surface: Surface };
+
+export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pending, onUse }: SurfaceCardProps) {
+  const isOwned = cafe.ownedSurfaceKeys.includes(surface.key);
+  const inUse = [cafe.floorKey, cafe.wallKey, cafe.doorKey].includes(surface.key);
+  return (
+    <ShopCard
+      name={surface.name}
+      line={styleLine(surface.line).name}
+      detail={detailOf(surface, isOwned && !inUse)}
+      art={<SurfaceArt surface={surface} />}
+      price={surface.price}
+      unlockLevel={surface.unlockLevel}
+      playerLevel={progress.level}
+      affordable={isOwned || canAfford(wallet, surface.price)}
+      actionLabel={isOwned ? "Aplicar" : "Comprar"}
+      owned={isOwned}
+      inUse={inUse}
+      disabled={pending}
+      onAction={() => onUse(surface.key)}
+    />
   );
 }
 

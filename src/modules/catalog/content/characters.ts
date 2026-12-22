@@ -1,16 +1,18 @@
-import type { Character } from "../types";
+import type { Character, CustomerCharacter } from "../types";
 
 /**
  * The cast. Voices, relations and looks: docs/characters.md (keep it in step).
  * Who they are goes far beyond where they come from or what they believe in:
- * give everyone a job, a hobby or a quirk before writing a line.
+ * give everyone a job, a hobby or a quirk before writing a line. The same goes
+ * for favorites: they come from the person, never from their origin or faith.
  */
-export const CUSTOMERS: readonly Character[] = [
+export const CUSTOMERS: readonly CustomerCharacter[] = [
   {
     key: "teo",
     name: "Téo",
     role: "customer",
     personality: "Estudante sonolento que escreve poemas em guardanapos.",
+    favorites: ["cafe_coado", "bolo_de_chocolate", "petit_gateau"],
     lines: {
       arrive: ["Cinco minutinhos de cochilo e eu peço.", "Alguém tem uma caneta? Veio uma rima."],
       enjoy: ["Isso aqui merece um poema.", "Acordei. Agora sim, acordei."],
@@ -22,6 +24,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Nina",
     role: "customer",
     personality: "Conserta de tudo e não consegue ficar parada.",
+    favorites: ["misto_quente", "pizza", "churros"],
     lines: {
       arrive: ["Essa cadeira range? Eu conserto!", "Consertei três rádios hoje. Que fome!"],
       enjoy: ["Energia recarregada!", "Melhor que parafuso novo!"],
@@ -34,6 +37,7 @@ export const CUSTOMERS: readonly Character[] = [
     role: "customer",
     personality: "Carteiro aposentado. Não larga a Filomena, sua bicicleta.",
     travels: "bike",
+    favorites: ["pao_de_queijo", "bolinho_de_bacalhau", "costela_assada"],
     lines: {
       arrive: ["Estacionei a Filomena ali fora.", "Quarenta anos de pedal e o joelho nem reclama!"],
       enjoy: ["Com isso eu pedalo até a serra.", "No meu tempo de carteiro não tinha pausa assim."],
@@ -45,6 +49,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Bia",
     role: "customer",
     personality: "Devora livros de mistério e desconfia de todo mundo.",
+    favorites: ["coxinha", "milk_shake", "banana_split"],
     lines: {
       arrive: ["Mesa com vista para a porta. Perfeito.", "Faltam só dois capítulos. Ninguém me conte o final!"],
       enjoy: ["O culpado é o cozinheiro: está bom demais.", "Pista número um: ninguém deixa migalhas."],
@@ -56,6 +61,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Caíque",
     role: "customer",
     personality: "Contador que treina para a maratona e puxa conversa com todo mundo.",
+    favorites: ["acai_na_tigela", "panqueca", "salmao_ao_maracuja"],
     lines: {
       arrive: ["Dez quilômetros antes do lanche. Tá pago!", "E aí, pessoal! Que dia bonito, hein?"],
       enjoy: ["Carboidrato é treino também!", "Mais um desses e eu bato meu recorde."],
@@ -67,6 +73,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Dona Lourdes",
     role: "customer",
     personality: "Avó do Dudu e guardiã de um caderno de receitas secreto.",
+    favorites: ["bolo_de_cenoura", "quindim", "bacalhoada"],
     lines: {
       arrive: ["Que cheirinho bom! Quem está no fogão?", "Trouxe meu xale, vai que esfria."],
       enjoy: ["Hum... uma pitada a mais de canela, talvez.", "Está uma delícia, meu bem!"],
@@ -78,6 +85,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Rubens",
     role: "customer",
     personality: "Marceneiro de cara fechada e coração mole.",
+    favorites: ["lasanha", "baiao_de_dois", "costela_assada"],
     lines: {
       arrive: ["Mesa boa. Madeira de verdade.", "Hum. Oi. Digo... olá, pessoal."],
       enjoy: ["Hum. Bom. Muito bom.", "Não estou chorando. É o vapor do prato."],
@@ -88,11 +96,12 @@ export const CUSTOMERS: readonly Character[] = [
     key: "aurora",
     name: "Aurora",
     role: "customer",
-    personality: "Elegante até de galocha. Jura que sempre vai chover.",
+    personality: "Já rodou o mundo inteiro e conversa com todos como velha amiga.",
+    favorites: ["caldo_verde", "torta_de_limao", "camarao_na_moranga"],
     lines: {
-      arrive: ["Guardem o que digo: hoje chove.", "Galocha combina com tudo, meu bem."],
-      enjoy: ["Um lanche digno de um dia de chuva.", "Que capricho! Até o prato está elegante."],
-      noFood: ["Eu sentia no ar que algo ia faltar. Achei que era sol."],
+      arrive: ["Cheguei de viagem ontem. Que saudade daqui!", "Oi, gente! Vim de galocha. Vai que hoje eu acerto."],
+      enjoy: ["Comi em vinte países e continuo voltando para cá.", "Gente, que delícia! Quem fez merece um abraço."],
+      noFood: ["Acontece! Já jantei amendoim em cada aeroporto..."],
     },
   },
   {
@@ -100,6 +109,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Dudu",
     role: "customer",
     personality: "Neto da Dona Lourdes. Faz mil perguntas por minuto.",
+    favorites: ["brigadeiro", "milk_shake", "bolo_de_festa"],
     lines: {
       arrive: ["Tem brigadeiro? E hoje, tem? E agora?", "Por que a porta abre pra dentro?"],
       enjoy: ["Posso repetir? Por que não?", "Isso é a melhor coisa do universo inteiro!"],
@@ -111,6 +121,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Patrícia",
     role: "customer",
     personality: "Tem reunião em cinco minutos. Sempre.",
+    favorites: ["empadinha", "esfiha", "salmao_ao_maracuja"],
     lines: {
       arrive: ["Tenho exatamente cinco minutos!", "Sim, estou te ouvindo. Não, não é barulho de lanchonete."],
       enjoy: ["A reunião pode esperar. Isto aqui, não.", "Vou marcar este lanche na agenda. Todo dia."],
@@ -122,6 +133,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Alex",
     role: "customer",
     personality: "Toca baixo numa banda que muda de nome toda semana.",
+    favorites: ["pastel_de_queijo", "torta_de_frango", "churros"],
     lines: {
       arrive: ["Esta semana a banda se chama Pão na Chuva.", "Esse sininho da cozinha está em sol maior."],
       enjoy: ["Crocante. Isso aqui tem ritmo.", "Já sei o nome do disco novo: Segunda Porção."],
@@ -133,6 +145,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Seu Waldir",
     role: "customer",
     personality: "Rei do dominó da praça, segundo ele mesmo.",
+    favorites: ["x_salada", "torta_de_frango", "picanha_na_chapa"],
     lines: {
       arrive: ["Chegou o campeão! Podem aplaudir.", "Hoje ganhei seis partidas. Ou foram sete?"],
       enjoy: ["Lanche de campeão!", "Bati! Quer dizer, comi."],
@@ -144,6 +157,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Kenji",
     role: "customer",
     personality: "Fotógrafo de casamentos. Chora em todos, até nos ensaios.",
+    favorites: ["pudim", "estrogonofe", "bolo_de_festa"],
     lines: {
       arrive: ["A luz desta janela está perfeita agora.", "Casamento ontem. Chorei mais que a noiva."],
       enjoy: ["Tão bom que esqueci de fotografar.", "Este merece virar capa."],
@@ -155,6 +169,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Samir",
     role: "customer",
     personality: "Livreiro que transforma qualquer pedido em uma longa história.",
+    favorites: ["tapioca", "moqueca", "petit_gateau"],
     lines: {
       arrive: ["Essa mesa me lembra uma história...", "Boa mesa é a que tem lugar para mais um!"],
       enjoy: ["Minha avó aprovaria. E ela não aprovava ninguém.", "Isto merece uma história. Comprida."],
@@ -166,6 +181,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Oksana",
     role: "customer",
     personality: "Florista animada que dá nome a cada planta da loja.",
+    favorites: ["suco_de_laranja", "torta_de_limao", "bobo_de_camarao"],
     lines: {
       arrive: ["Os girassóis chegaram hoje. Que alegria!", "Este cantinho está pedindo um vaso de flores."],
       enjoy: ["Que delícia! Vou contar para as minhas violetas.", "Floresci!"],
@@ -177,6 +193,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Min-ji",
     role: "customer",
     personality: "Ilustradora que desenha os outros clientes escondido.",
+    favorites: ["pao_na_chapa", "quindim", "banana_split"],
     lines: {
       arrive: ["Hoje o prazo é às seis. Dá tempo de um lanche.", "Ninguém se mexa... brincadeira. Mais ou menos."],
       enjoy: ["Já sei a cor da próxima página: esta aqui.", "Lanche bom conta como inspiração."],
@@ -188,6 +205,7 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Dona Teresa",
     role: "customer",
     personality: "Professora aposentada, católica e a voz mais afinada do coral.",
+    favorites: ["bolo_de_fuba", "estrogonofe", "cuscuz_paulista"],
     lines: {
       arrive: ["Vim direto da missa. Olá, gente querida!", "O ensaio do coral abriu meu apetite."],
       enjoy: ["Que bênção de lanche!", "Nota dez, com estrelinha."],
@@ -199,10 +217,107 @@ export const CUSTOMERS: readonly Character[] = [
     name: "Dalva",
     role: "customer",
     personality: "Enfermeira, umbandista e dona da horta mais cheirosa do bairro.",
+    favorites: ["cafe_coado", "feijoada", "camarao_na_moranga"],
     lines: {
       arrive: ["Oi, minha gente! Muita paz para esta casa.", "Saí do plantão e vim direto para cá."],
       enjoy: ["Comida feita com carinho a gente sente.", "Isso alimenta até a alma."],
       noFood: ["Acontece. Um bom descanso para a cozinha!"],
+    },
+  },
+  {
+    key: "bianca",
+    name: "Bianca",
+    role: "customer",
+    personality: "Faz moda, costura tudo em preto e é apaixonada por One Direction.",
+    favorites: ["brigadeiro", "bolo_de_chocolate", "petit_gateau"],
+    lines: {
+      arrive: ["Costurei esta renda ouvindo One Direction.", "Só uso preto. O colorido fica no cabelo."],
+      enjoy: ["Sombrio por fora, doce por dentro. Como eu.", "Esse prato tem um caimento perfeito."],
+      noFood: ["Um balcão vazio. Que gótico."],
+    },
+  },
+  {
+    key: "leticia",
+    name: "Letícia",
+    role: "customer",
+    personality: "Faz pulseirinhas e tem uma música da Taylor Swift para cada situação.",
+    favorites: ["pao_de_queijo", "pizza", "banana_split"],
+    lines: {
+      arrive: ["Vim cantando Taylor Swift o caminho inteiro.", "Trouxe pulseirinhas! Quem quer trocar?"],
+      enjoy: ["Esse lanche merecia uma turnê mundial.", "Minha franja e este prato: tudo no lugar."],
+      noFood: ["Tenho uma playlist inteira para este momento."],
+    },
+  },
+  {
+    key: "renata",
+    name: "Renata",
+    role: "customer",
+    personality: "Arquiteta, grávida, e sabe de tudo o que acontece no bairro. Tudo.",
+    favorites: ["acai_na_tigela", "bolinho_de_bacalhau", "cuscuz_paulista"],
+    lines: {
+      arrive: ["Puxem a cadeira, que eu tenho novidade.", "Eu não faço fofoca. Faço cobertura completa."],
+      enjoy: ["Tão bom que até esqueci de quem eu estava falando.", "O bebê chutou. Também quer saber o resto."],
+      noFood: ["Acabou? Eu já sei até quem comeu."],
+    },
+  },
+  {
+    key: "malu",
+    name: "Malu",
+    role: "customer",
+    personality: "Bióloga e professora. Almoça entre uma aula e outra, com provas para corrigir.",
+    favorites: ["pudim", "esfiha", "bolo_de_festa"],
+    lines: {
+      arrive: ["Tenho quarenta minutos e trinta provas. Primeiro, o almoço.", "Uma mesa perto da janela? Tem um bem-te-vi no poste."],
+      enjoy: ["As provas podem esperar mais um pouco.", "Que delícia. Vou me atrasar para a aula."],
+      noFood: ["Acabou? Então volto depois da aula."],
+    },
+  },
+  {
+    key: "farid",
+    name: "Farid",
+    role: "customer",
+    personality: "Astrônomo do planetário. Vive no fuso horário das estrelas.",
+    favorites: ["pao_na_chapa", "panqueca", "picanha_na_chapa"],
+    lines: {
+      arrive: ["Passei a noite com Saturno. Preciso comer.", "Para mim, isto ainda é o café da manhã.", "Rigel quer dizer pé, em árabe. Os meus pedem cadeira."],
+      enjoy: ["De outro mundo. E eu conheço vários.", "Cinco estrelas. Contei duas vezes.", "Alnilam quer dizer fio de pérolas. Combina com o prato."],
+      noFood: ["O vácuo. Já estudei isso."],
+    },
+  },
+  {
+    key: "zuleide",
+    name: "Zuleide",
+    role: "customer",
+    personality: "Caminhoneira aposentada. Conhece um atalho para todo lugar.",
+    favorites: ["x_salada", "feijoada", "bobo_de_camarao"],
+    lines: {
+      arrive: ["Vim pelo atalho. Só demorou o dobro.", "Estacionei de primeira. Alguém viu?"],
+      enjoy: ["Parada boa é a que faz perder a hora.", "Por este prato eu desviava cem quilômetros."],
+      noFood: ["Tanque vazio. Sigo até o próximo posto."],
+    },
+  },
+  {
+    key: "breno",
+    name: "Breno",
+    role: "customer",
+    personality: "Professor de dança de salão. Atravessa a rua em passo de valsa.",
+    favorites: ["tapioca", "baiao_de_dois", "churros"],
+    lines: {
+      arrive: ["Dois pra lá, dois pra cá, e cheguei.", "Este piso é ótimo para um bolero."],
+      enjoy: ["Que harmonia! Este prato sabe conduzir.", "Meus pés estão aplaudindo."],
+      noFood: ["Perdi o passo... e o lanche."],
+    },
+  },
+  {
+    key: "otavio",
+    name: "Otávio",
+    role: "customer",
+    personality: "Veterinário. Conversa com os pacientes e jura que eles respondem.",
+    favorites: ["empadinha", "moqueca", "bacalhoada"],
+    lines: {
+      arrive: ["Isso na calça é pelo de gato. Sempre é.", "Um papagaio me chamou de lindo hoje. Ganhei o dia."],
+      enjoy: ["Se eu tivesse rabo, estava abanando.", "Os gatos vão me seguir até em casa."],
+      noFood: ["Agora entendo o olhar do cachorro para o pote."],
     },
   },
 ];
@@ -249,6 +364,20 @@ export const WAITERS: readonly Character[] = [
     name: "Juninho",
     role: "waiter",
     personality: "Primeiro emprego e pressa de sobra.",
+    lines: {},
+  },
+  {
+    key: "wesley",
+    name: "Wesley",
+    role: "waiter",
+    personality: "Joga futsal depois do turno e se acha o craque do time.",
+    lines: {},
+  },
+  {
+    key: "ivo",
+    name: "Ivo",
+    role: "waiter",
+    personality: "Mágico amador. As colheres somem, e nem sempre ele sabe para onde.",
     lines: {},
   },
 ];

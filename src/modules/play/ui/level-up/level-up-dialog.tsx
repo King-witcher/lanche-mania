@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { levelRewardFor } from "@/modules/catalog";
 import { unlocksBetween } from "../../application/level-unlocks";
 import { PriceTag } from "../hud/currency";
 import type { Overlay } from "../interaction/overlay";
 import { PanelShell } from "../panels/panel-shell";
+import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
 import { cx, ui } from "../theme";
 import { UnlockRow } from "./unlock-row";
-import { expansionTile, itemTile, recipeTile } from "./unlock-tiles";
+import { expansionTile, itemTile, lineTile, recipeTile } from "./unlock-tiles";
 import type { LevelUp } from "./use-level-up";
-
-/** It opens by itself, so a click aimed at the scene must not close it unseen. */
-const IGNORE_CLICKS_MS = 500;
 
 type LevelUpDialogProps = {
   levelUp: LevelUp;
@@ -23,35 +21,21 @@ type LevelUpDialogProps = {
 
 /** Congratulations: the new level, what it pays and what it unlocks. Several levels at once share one dialog. */
 export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelUpDialogProps) {
-  const [ready, setReady] = useState(false);
+  const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
-  const { recipes, items, expansions, waiterSlots } = unlocksBetween(from, to);
+  const { recipes, lines, items, expansions, waiterSlots } = unlocksBetween(from, to);
   const reward = rewardBetween(from, to);
-  const shopSection = items[0]?.kind ?? "expansion";
+  const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? "expansion");
 
   useEffect(() => {
     // Not autoFocus: on a short screen it would scroll the badge away.
     continueButton.current?.focus({ preventScroll: true });
-    const timer = setTimeout(() => setReady(true), IGNORE_CLICKS_MS);
-    return () => clearTimeout(timer);
   }, []);
-  const close = () => ready && onClose();
   const show = (overlay: Overlay) => {
     if (!ready || !onShow) return;
     onClose();
     onShow(overlay);
   };
-
-  useEffect(() => {
-    if (!ready) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [ready, onClose]);
 
   return (
     <PanelShell title="Parabéns!" onClose={close}>
@@ -75,9 +59,9 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
       />
       <UnlockRow
         title="Novo na loja"
-        tiles={[...items.map(itemTile), ...expansions.map(expansionTile)]}
+        tiles={[...lines.map(lineTile), ...items.map(itemTile), ...expansions.map(expansionTile)]}
         linkLabel="Ver loja"
-        onLink={onShow && (() => show({ kind: "panel", panel: "shop", shopSection }))}
+        onLink={onShow && (() => show({ kind: "panel", panel: "shop", shopSection, shopLine: lines[0]?.line.key }))}
       />
       {waiterSlots > 0 && (
         <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">

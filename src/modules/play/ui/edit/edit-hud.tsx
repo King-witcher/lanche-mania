@@ -1,8 +1,9 @@
 "use client";
 
 import type { RefObject } from "react";
-import type { CafeView } from "@/modules/cafe/client";
-import { isUnsaved } from "../interaction/layout-ops";
+import { countSeats, type CafeView } from "@/modules/cafe/client";
+import { seatsForWaiters } from "@/modules/dining/client";
+import { isUnsaved, storedCount } from "../interaction/layout-ops";
 import { seatPreview } from "../interaction/screen-mode";
 import type { LayoutActions } from "../interaction/use-layout-actions";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
@@ -14,17 +15,20 @@ import { PlacementBar } from "./placement-bar";
 
 type EditHudProps = {
   cafe: CafeView;
+  waiters: number;
   modeApi: ScreenModeApi;
   layout: LayoutActions;
   scene: RefObject<SceneHandle | null>;
   onShop: () => void;
+  onChest: () => void;
   onSell: (itemId: string) => void;
 };
 
 /** Controls of the layout editor: the bottom bar and the actions next to the selected item. */
-export function EditHud({ cafe, modeApi, layout, scene, onShop, onSell }: EditHudProps) {
+export function EditHud({ cafe, waiters, modeApi, layout, scene, onShop, onChest, onSell }: EditHudProps) {
   const { mode } = modeApi;
   if (mode.kind === "play") return null;
+  const waiterSeats = seatsForWaiters(waiters);
 
   if (mode.kind === "place") {
     return (
@@ -34,6 +38,8 @@ export function EditHud({ cafe, modeApi, layout, scene, onShop, onSell }: EditHu
           held={mode.held}
           valid={modeApi.placementValid}
           seats={seatPreview(cafe, mode.placement)}
+          waiterSeats={waiterSeats}
+          inChest={storedCount(cafe.stored, mode.placement.furnitureKey)}
           onRotate={modeApi.rotatePlacement}
           onConfirm={layout.confirmPlacement}
           onCancel={modeApi.back}
@@ -52,7 +58,8 @@ export function EditHud({ cafe, modeApi, layout, scene, onShop, onSell }: EditHu
             canBuyAnother={layout.affordable(selected.furnitureKey)}
             onRotate={() => layout.rotateItem(selected.id)}
             onMove={() => modeApi.startMove(selected.id, { held: false })}
-            onBuyAnother={() => modeApi.startBuy(selected.furnitureKey, { near: selected, rotation: selected.rotation })}
+            onStore={() => layout.storeItem(selected.id)}
+            onBuyAnother={() => modeApi.startPlacing(selected.furnitureKey, { near: selected, rotation: selected.rotation })}
             onSell={() => onSell(selected.id)}
           />
         </FollowItem>
@@ -63,7 +70,10 @@ export function EditHud({ cafe, modeApi, layout, scene, onShop, onSell }: EditHu
           selected={selected ?? null}
           canUndo={layout.canUndo}
           onUndo={layout.undo}
+          // `cafe.seats` is the server's; this one follows what was just moved.
+          idleSeats={Math.max(0, countSeats(cafe) - waiterSeats)}
           onShop={onShop}
+          onChest={onChest}
           onDone={modeApi.finishEdit}
         />
       </BottomBar>

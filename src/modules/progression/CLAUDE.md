@@ -1,7 +1,7 @@
-# Módulo `progression`: XP, níveis e missões
+# Módulo `progression`: XP, níveis, missões e cartão fidelidade
 
 Dono do **XP/nível** do jogador e do **progresso das missões** (caminho guiado do
-catálogo `MISSIONS`). Regras do jogo: GDD seção 7.
+catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia). Regras do jogo: GDD seção 7.
 
 ## Invariantes
 
@@ -9,28 +9,36 @@ catálogo `MISSIONS`). Regras do jogo: GDD seção 7.
   XP continua acumulando no nível máximo; o nível nunca desce.
 - `addXp` devolve `levelsGained` (cada nível com `levelRewardFor`), mesmo
   ganhando vários de uma vez.
-- **Uma missão aberta por vez**, na ordem do array `MISSIONS`: a próxima é a
-  primeira ainda não resgatada (`nextMission`). Missão inserida no meio do
-  catálogo chega também a quem já passou dali. Só tem linha em
-  `progression.mission_progress` a missão que já abriu.
-- `openNextMission` abre a próxima só se não houver outra aberta. Roda ao
-  resgatar e no `initProgress` (quem terminou o caminho antigo volta a ter
-  missão).
+- **Até `MISSION_SLOTS` missões em andamento**, na ordem do array `MISSIONS`:
+  `missionsToOpen` (`domain/mission-path.ts`) escolhe as primeiras ainda não
+  concluídas. Concluída libera a vaga antes do resgate. A primeira missão do
+  catálogo fica sozinha até ser resgatada. A fila para na primeira missão que
+  o nível não permite, mas nunca fica vazia antes do fim. Missão inserida no
+  meio do catálogo chega também a quem já passou dali, quando houver vaga. Só
+  tem linha em `progression.mission_progress` a missão que já abriu.
+- **Só `recordEvents` abre missões**, em laço: a que abre já concluída abre
+  outra. Roda depois do lock da lanchonete.
 - `missionUnlockLevel(goal)` diz o nível que libera a meta. O teste do caminho
   (`mission-requirements.test.ts`) garante que nenhuma missão pede algo de
   nível maior que o certo até ali: se falhar, corrija o catálogo, não o teste.
 - `progression.event_tallies` guarda o total de cada evento desde o começo
   (por tipo e assunto: receita, tipo de móvel), haja ou não missão ativa.
 - Metas por evento leem esses totais: o que foi feito antes de a missão abrir
-  conta, e ela pode abrir já concluída (o `recordEvents` depois do resgate avalia);
+  conta, e ela pode abrir já concluída;
   `cook_variety` conta receitas distintas já servidas;
   `reach_level` e `expand_cafe` espelham `WorldFacts` (avaliados mesmo sem
   eventos). Progresso é limitado ao alvo e nunca diminui.
 - Concluída (`completed_at`) → aguarda resgate manual. Resgatada
   (`claimed_at`) → sai da view.
 - `initProgress` é idempotente e roda antes dos locks: só insere linhas que
-  faltam, nunca trava nem atualiza. Por isso não avalia a missão que abriu:
-  o `play` chama `recordEvents` em toda ação, depois do lock e da sync.
+  faltam, nunca trava nem atualiza. Por isso não abre missão: o `play` chama
+  `recordEvents` em toda ação, depois do lock e da sync.
+- **Cartão fidelidade**: `progression.loyalty_cards` guarda só o total de
+  carimbos e o instante do último; cartão, posição e prêmio saem do total
+  (`stampPlace`, `loyaltyReward` do catálogo). Sem linha = nenhum carimbo. Um
+  por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); faltar nunca tira
+  carimbo. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
+  lanchonete.
 
 ## API pública
 
@@ -40,26 +48,29 @@ Server (`@/modules/progression`): `progression(db)` →
 - `recordEvents({ playerId, events: ProgressEvent[], facts: WorldFacts, now }): Promise<{ completedMissionKeys }>`
 - `claimMission({ playerId, missionKey, now }): Promise<{ reward: { coins, premium, xp } }>`
 - `getProgressView(playerId): Promise<ProgressView>`
+- `stampLoyaltyCard({ playerId, playerLevel, now }): Promise<{ card, stamp, reward: { coins, premium } }>`
+- `getLoyaltyView(playerId, now): Promise<LoyaltyView>`
 - `listLevels(playerIds): Promise<PlayerLevel[]>` (só quem tem progresso; usado na lista de vizinhos)
 
-Client (`@/modules/progression/client`): tipos (`ProgressView`,
+Client (`@/modules/progression/client`): tipos (`ProgressView`, `LoyaltyView`,
 `MissionView`, `ProgressEvent`, `WorldFacts`, `XpGain`), `levelForXp`, `missionUnlockLevel`,
-`messages`, componentes `XpBar`, `MissionsPanel` e `MissionReward` (apresentacionais, sem
+`messages`, componentes `XpBar`, `MissionsPanel`, `LoyaltyCard` e `MissionReward` (apresentacionais, sem
 fetch: ações chegam por props).
 
 ## Erros (`DomainError`)
 
 `progression.invalid_xp`, `progression.not_initialized`,
 `progression.unknown_mission`, `progression.mission_not_completed`,
-`progression.mission_already_claimed`. Código novo → `domain/errors.ts` e
+`progression.mission_already_claimed`,
+`progression.already_stamped_today`. Código novo → `domain/errors.ts` e
 `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
 - Não paga recompensas: `grantXp` só informa `levelsGained` e
-  `claimMission` só devolve `reward`. O `play` credita moedas/premium no
+  `claimMission` e `stampLoyaltyCard` só devolvem `reward`. O `play` credita moedas/premium no
   `economy`, chama `grantXp(reward.xp)` e depois `recordEvents` (eventos
-  vazios + fatos atuais) para avaliar metas de nível e a missão recém-aberta.
+  vazios + fatos atuais) para avaliar metas de nível e abrir as próximas missões.
 - Não descobre fatos do mundo: o `play` monta `WorldFacts` (nível, tier de
   ampliação do `cafe`) e converte ações de outros módulos em `ProgressEvent`.
 - Não abre transação; `grantXp` trava a linha (`for update`) do jogador.

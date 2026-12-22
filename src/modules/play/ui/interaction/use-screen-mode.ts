@@ -11,6 +11,7 @@ import {
   placementFits,
   rotatePlacement as turn,
   seatMarks,
+  type NewPlacementOptions,
   type Placement,
   type ScreenMode,
 } from "./screen-mode";
@@ -29,9 +30,9 @@ export function useScreenMode(cafe: CafeView) {
     setMode(next);
   }, []);
 
-  /** `layout`: the café to look for a free spot in, when it just changed and was not rendered yet. */
-  const startBuy = useCallback(
-    (furnitureKey: string, from: { near?: Cell; rotation?: Rotation } = {}, layout: CafeView = cafe) =>
+  /** Puts a new item in hand, bought or from the chest. `layout`: the café to look for a free spot in, when it just changed and was not rendered yet. */
+  const startPlacing = useCallback(
+    (furnitureKey: string, from: NewPlacementOptions = {}, layout: CafeView = cafe) =>
       transition((mode) => ({
         kind: "place",
         placement: initialPlacement(layout, furnitureKey, from),
@@ -59,7 +60,10 @@ export function useScreenMode(cafe: CafeView) {
       }),
     [transition],
   );
-  const movePlacement = useCallback((cell: Cell) => setPlacement((p) => placementAt(cafe, p, cell)), [cafe, setPlacement]);
+  const movePlacement = useCallback(
+    (cell: Cell, wall?: Rotation) => setPlacement((p) => placementAt(cafe, p, cell, wall)),
+    [cafe, setPlacement],
+  );
   const rotatePlacement = useCallback(() => setPlacement((p) => turn(cafe, p)), [cafe, setPlacement]);
 
   /** One step out: placing → where it started; selected → nothing selected; editing → playing. */
@@ -97,7 +101,7 @@ export function useScreenMode(cafe: CafeView) {
     };
   }, [cafe, mode, placementValid]);
 
-  return { mode, current, sceneView, placementValid, startBuy, startMove, movePlacement, rotatePlacement, back, select, finishEdit };
+  return { mode, current, sceneView, placementValid, startPlacing, startMove, movePlacement, rotatePlacement, back, select, finishEdit };
 }
 
 export type ScreenModeApi = ReturnType<typeof useScreenMode>;

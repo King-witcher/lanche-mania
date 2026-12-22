@@ -12,6 +12,11 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   `footprint(móvel, rotação)`: 90/270 trocam `width`/`depth`.
 - Nenhum móvel sai da grade nem se sobrepõe a outro (`canPlace`). Mover
   ignora o próprio item (`ignoreItemId`).
+- **Enfeite de parede** (`wall_decor`, `domain/wall.ts`): `(x, y)` é a casa ao pé
+  da parede e a rotação diz qual parede: 0 = direita (`y = 0`), 90 = esquerda
+  (`x = 0`); 180 e 270 não existem. Não ocupa o chão (`occupiedCells` devolve
+  vazio), só colide com outro enfeite da mesma parede e não cobre a porta
+  (`doorCell`). Ampliar leva a porta para casas novas, então nunca cai sobre um enfeite.
 - Lugar (`seating`, `countSeats`, GDD §6) = cadeira virada para uma mesa
   que ela toca (`FACING` por rotação) e com passagem: uma casa livre ao lado
   da cadeira ou da mesa alcançável, só por casas livres, a partir de uma casa
@@ -20,6 +25,9 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   e a casa de onde o garçom serve (a cena usa a mesma conta).
 - `decorScore` = soma do `decorScore` do catálogo de todos os móveis e da
   porta em uso (as outras compradas não contam).
+- **Baú** (`cafe.stored_furniture`): peças do jogador fora da sala, só chave e
+  quantidade (a peça volta com outro id). `storeItem` segue as regras de `removeItem`;
+  `placeStoredItem` não checa nível. Guardado não conta em `seats` nem `decorScore`.
 - Superfície é comprada uma vez (`cafe.owned_surfaces`) e aplicada à
   vontade; aplicar exige posse e troca o piso, a parede ou a porta conforme o `kind`.
 - Regras de nível: o caso de uso recebe `playerLevel` e compara com o
@@ -32,21 +40,21 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `expand`,
+`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `expand`,
 `acquireSurface`, `applySurface`, `getCafeView`. Tipos: `CafeView`,
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
+`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
 
 `cafe.not_found`, `cafe.item_not_found`, `cafe.unknown_furniture`,
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
-`cafe.overlap`, `cafe.locked_by_level`, `cafe.max_size`,
+`cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
-`cafe.last_counter`. Ao criar um código novo,
+`cafe.last_counter`, `cafe.not_in_chest`. Ao criar um código novo,
 adicione a mensagem em `client.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
@@ -54,8 +62,8 @@ adicione a mensagem em `client.ts`.
 - Não cobra nem reembolsa: `expand` e `acquireSurface` devolvem o `price`;
   `placeItem` não sabe o preço; o reembolso de 50% na venda é do `play`.
 - Não conhece fogões/balcões em uso: o `play` pergunta ao `kitchen` se o
-  móvel está vazio antes de chamar `removeItem`, e registra fogões/balcões
-  no `kitchen` com os itens devolvidos por `createCafe`/`placeItem`.
+  móvel está vazio antes de chamar `removeItem`/`storeItem`, e registra fogões/balcões
+  no `kitchen` com os itens devolvidos por `createCafe`/`placeItem`/`placeStoredItem`.
 - Não lê nível/XP: recebe `playerLevel` no input.
 - Não abre transação: `lockCafe` (`select ... for update`) é chamado pelo
   `play` no início de cada ação, com o `db` da transação.

@@ -43,9 +43,22 @@ export type Recipe = {
   visual: { color: number; sprite?: string };
 };
 
+// ----------------------------------------------------------- style lines
+
+export type StyleLineKey = "caseira" | "classica" | "retro" | "industrial" | "indiana" | "gala";
+
+/** Furniture, wall pieces, floor, wall and door made to go together: every line has at least one of each. */
+export type StyleLine = {
+  key: StyleLineKey;
+  name: string;
+  /** The materials and colors all its pieces share. */
+  description: string;
+};
+
 // -------------------------------------------------------------- furniture
 
-export type FurnitureKind = "stove" | "counter" | "table" | "chair" | "decor";
+/** `wall_decor` hangs on the back walls; every other kind stands on the floor. */
+export type FurnitureKind = "stove" | "counter" | "table" | "chair" | "decor" | "wall_decor";
 
 export type FurnitureKey = string;
 
@@ -53,16 +66,18 @@ export type Furniture = {
   key: FurnitureKey;
   name: string;
   kind: FurnitureKind;
+  line: StyleLineKey;
   unlockLevel: number;
   price: Price;
-  /** Footprint in tiles at rotation 0. Rotations 90/270 swap width/depth. */
+  /** Footprint in tiles at rotation 0. Rotations 90/270 swap width/depth. Wall pieces are 1 deep. */
   size: { width: number; depth: number };
   /** Adds to the café attractiveness (see GDD "Reputação"). */
   decorScore: number;
   /**
    * `height` (px) is the top of the piece in the scene: hit area, status
    * bubbles and where plates rest. Without `sprite`, the scene draws a box
-   * with this color and height.
+   * with this color and height. On a wall piece, how high above the floor its
+   * top hangs (the wall has 96).
    */
   visual: { color: number; height: number; sprite?: FurnitureSprite };
 };
@@ -73,6 +88,9 @@ export type Furniture = {
  * their tile (chairs, tables, plants) are centered inside it.
  * `front` is rotation 0 (90 mirrors it); `back` is rotation 180 (270 mirrors
  * it), for pieces whose back looks different (chairs). Defaults to `front`.
+ *
+ * Wall pieces are flat front views instead, which the scene skews onto the wall:
+ * 271 px per tile of wall, trimmed to the drawing and centered in their tiles.
  */
 export type FurnitureSprite = { front: string; back?: string };
 
@@ -80,7 +98,7 @@ export type Rotation = 0 | 90 | 180 | 270;
 
 // ------------------------------------------------ floors, walls and doors
 
-type Style = { key: string; name: string; unlockLevel: number; price: Price };
+type Style = { key: string; name: string; line: StyleLineKey; unlockLevel: number; price: Price };
 
 export type PaintSurface = Style & {
   kind: "floor" | "wall";
@@ -150,7 +168,7 @@ export type Mission = {
 
 export type CharacterKey = string;
 
-/** Someone who shows up in the hall. Purely cosmetic: no character changes the economy. */
+/** Someone who shows up in the hall. No character changes how many customers come, prices or reputation. */
 export type Character = {
   /** Also names their pictures: /public/sprites/actors/<key>/<key>_<pose>.png. */
   key: CharacterKey;
@@ -161,6 +179,12 @@ export type Character = {
   /** Customers come by car or on foot, unless they have their own way. */
   travels?: "bike";
   lines: Partial<Record<CharacterMoment, readonly string[]>>;
+};
+
+export type CustomerCharacter = Character & {
+  role: "customer";
+  /** Dishes that make them more likely to show up, from the earliest unlocked to the latest. */
+  favorites: readonly RecipeKey[];
 };
 
 /** When a character may say something on their own. */

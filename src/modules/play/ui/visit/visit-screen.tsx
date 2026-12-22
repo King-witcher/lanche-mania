@@ -8,6 +8,7 @@ import { ToastStack } from "../hud/toast-stack";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
 import { useLevelUp } from "../level-up/use-level-up";
 import { NeighborsPanel } from "../panels/neighbors-panel";
+import { FollowItem } from "../scene/follow-item";
 import { SceneCanvas } from "../scene/scene-canvas";
 import type { SceneHandle, SceneView } from "../scene/types";
 import { cx } from "../theme";
@@ -100,7 +101,9 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
         />
       )}
       {overlay?.kind === "item-tip" && (
-        <VisitItemTip snapshot={snapshot} itemId={overlay.itemId} nowMs={nowMs} at={overlay.screen} />
+        <FollowItem key={overlay.itemId} scene={sceneRef} itemId={overlay.itemId}>
+          <VisitItemTip snapshot={snapshot} itemId={overlay.itemId} nowMs={nowMs} />
+        </FollowItem>
       )}
     </div>
   );

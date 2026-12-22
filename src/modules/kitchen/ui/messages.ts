@@ -16,8 +16,8 @@ export const messages = {
   "kitchen.no_counter_available": "Nenhum balcão livre. Libere ou compre um balcão.",
   "kitchen.invalid_servings": "Quantidade de porções inválida.",
   "kitchen.not_enough_servings": "Não há porções suficientes no balcão.",
-  "kitchen.stove_not_empty": "Esvazie o fogão antes de vendê-lo.",
-  "kitchen.counter_not_empty": "Só dá para vender um balcão vazio.",
+  "kitchen.stove_not_empty": "Só dá para guardar ou vender um fogão vazio.",
+  "kitchen.counter_not_empty": "Só dá para guardar ou vender um balcão vazio.",
 } as const satisfies Record<string, string>;
 
 export type KitchenErrorCode = keyof typeof messages;

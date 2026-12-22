@@ -1,80 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findMission, MISSIONS, STARTING_STATE, xpToReachLevel, type FurnitureKind } from "@/modules/catalog";
-import type { CounterView, StoveView } from "@/modules/kitchen/client";
+import { findMission, MISSIONS, xpToReachLevel } from "@/modules/catalog";
+import type { StoveView } from "@/modules/kitchen/client";
 import { MINUTE, SECOND } from "@/shared/kernel";
-import type { GameSnapshot } from "../../application/snapshot";
 import { missionShopSection, nextStep } from "./next-step";
-
-const NOW = 1_800_000_000_000;
-
-type Setup = {
-  stoves?: Partial<StoveView>[];
-  counters?: Partial<CounterView>[];
-  coins?: number;
-  level?: number;
-  /** Chairs next to the two tables of a new café. */
-  chairs?: number;
-  progress?: { key: string; progress: number; target: number; completed?: boolean };
-};
-
-function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, level = 1, chairs = 4, progress }: Setup): GameSnapshot {
-  const furniture = (kind: FurnitureKind, furnitureKey: string, count: number) =>
-    Array.from({ length: count }, (_, i) => ({ id: `${kind}-${i}`, furnitureKey, kind, x: i, y: 0, rotation: 0 as const }));
-  return {
-    serverNow: NOW,
-    player: { id: "p", username: "p", displayName: "P" },
-    wallet: { coins, premium: 0 },
-    progress: {
-      xp: xpToReachLevel(level),
-      level,
-      xpForCurrentLevel: xpToReachLevel(level),
-      xpForNextLevel: xpToReachLevel(level + 1),
-      missions: progress ? [{ completed: false, claimed: false, ...progress }] : [],
-      servedRecipeKeys: [],
-    },
-    cafe: {
-      tier: 0,
-      size: 10,
-      floorKey: STARTING_STATE.floorKey,
-      wallKey: STARTING_STATE.wallKey,
-      doorKey: STARTING_STATE.doorKey,
-      ownedSurfaceKeys: [],
-      items: [...furniture("table", "mesa_quadrada", 2), ...furniture("chair", "cadeira_madeira", chairs)],
-      seats: chairs,
-      decorScore: 0,
-    },
-    kitchen: {
-      stoves: stoves.map((stove, i) => ({
-        id: `stove-${i}`,
-        recipeKey: null,
-        prepStepsDone: 0,
-        cookingStartedAt: null,
-        readyAt: null,
-        spoilsAt: null,
-        ...stove,
-      })),
-      counters: counters.map((counter, i) => ({
-        id: `counter-${i}`,
-        recipeKey: null,
-        servings: 0,
-        pricePerServing: 0,
-        filledAt: null,
-        ...counter,
-      })),
-    },
-    dining: {
-      reputation: 50,
-      waiters: [{ id: "w", name: "W" }],
-      customersServedTotal: 0,
-      customersMissedTotal: 0,
-      lastSimulatedAt: NOW,
-      customersPerHour: 20,
-    },
-    lastSync: { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, reputationChange: 0, sales: [] },
-    notices: [],
-    neighbors: [],
-  };
-}
+import { NOW, snapshotWith, type Setup } from "./snapshot-fixture";
 
 const step = (missionKey: string, setup: Setup) => nextStep(findMission(missionKey)!, snapshotWith(setup), NOW);
 const onStove = (stoveId: string) => ({ kind: "stove", stoveId });
@@ -153,11 +82,11 @@ describe("nextStep: buying", () => {
   const progress = { key: "mais_lugares", progress: 0, target: 2 };
 
   it("leads to the right shop section, with what is left to buy", () => {
-    expect(step("mais_lugares", { progress })).toEqual({
+    expect(step("mais_lugares", { missions: [progress] })).toEqual({
       text: "Compre mais 2 cadeiras na Loja.",
       target: { kind: "shop", section: "chair" },
     });
-    expect(step("mais_lugares", { progress: { ...progress, progress: 1 } }).text).toBe("Compre mais uma cadeira na Loja.");
+    expect(step("mais_lugares", { missions: [{ ...progress, progress: 1 }] }).text).toBe("Compre mais uma cadeira na Loja.");
   });
 
   it("says how much money is missing instead of sending to the shop", () => {
@@ -181,7 +110,7 @@ describe("nextStep: buying", () => {
 it("has something to say for every mission, and leads to the reward when it is done", () => {
   for (const { key } of MISSIONS) {
     expect(step(key, { level: 30 }).text, key).not.toMatch(/undefined|NaN/);
-    const done = step(key, { progress: { key, progress: 1, target: 1, completed: true } });
+    const done = step(key, { missions: [{ key, progress: 1, target: 1, completed: true }] });
     expect(done.target).toEqual({ kind: "panel", panel: "missions" });
   }
 });

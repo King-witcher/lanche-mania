@@ -21,7 +21,7 @@ const LEVELS_PER_EXTRA_XP = 10;
 /**
  * XP comes from selling, not cooking: each customer who eats grants what the
  * dish is worth (GDD §7): 1 up to level 10, 2 up to 20, 3 up to 30. The hall
- * stops growing around level 15 (waiters cap it), so without better dishes the
+ * stops growing at level 21 (the last waiter), so without better dishes the
  * late levels would only get longer.
  */
 export function xpPerServing({ unlockLevel }: Pick<Recipe, "unlockLevel">): number {
@@ -44,9 +44,9 @@ export const EXPANSIONS: readonly Expansion[] = [
 /** The size the café may reach: its lot in the city is reserved from the start. */
 export const MAX_CAFE_SIZE = Math.max(...EXPANSIONS.map((e) => e.size));
 
-/** Waiters: start with 1; one more slot every 3 levels, up to 6. */
+/** Waiters: start with 1; one more slot every 3 levels, up to 8 (level 21). */
 export function maxWaitersForLevel(level: number): number {
-  return Math.min(6, 1 + Math.floor(level / 3));
+  return Math.min(8, 1 + Math.floor(level / 3));
 }
 
 /** Price of hiring the next waiter, given how many are already hired. */
@@ -54,11 +54,14 @@ export function waiterHirePrice(currentWaiters: number): number {
   return 200 * currentWaiters ** 2;
 }
 
+/** Missions in progress at the same time. Finished ones waiting for the claim do not count. */
+export const MISSION_SLOTS = 3;
+
 /**
- * The guided path: one mission at a time, in this order. Each one teaches a
- * single thing, right when the level that unlocks it arrives. Missions may be
- * inserted or reordered freely: the player always gets the first one not
- * claimed yet, and totals count from the start of the game (GDD §7).
+ * The guided path, opened in this order. Each mission teaches a single thing,
+ * right when the level that unlocks it arrives. Missions may be inserted or
+ * reordered freely: the player always gets the first ones not finished yet,
+ * and totals count from the start of the game (GDD §7).
  */
 export const MISSIONS: readonly Mission[] = [
   // level 1: cook, serve, seats
@@ -104,14 +107,6 @@ export const MISSIONS: readonly Mission[] = [
     reward: { coins: 100, premium: 1, xp: 5 },
   },
   {
-    key: "mesas_completas",
-    title: "Mesas completas",
-    description: "Complete 4 cadeiras compradas e encoste nas mesas que você já tem.",
-    tip: "Cada mesa aceita até 4 cadeiras, uma de cada lado. Sai mais barato do que comprar outra mesa.",
-    goal: { type: "buy_furniture", kind: "chair", count: 4 },
-    reward: { coins: 60, premium: 0, xp: 5 },
-  },
-  {
     key: "para_render",
     title: "Para render",
     description: "Prepare um misto quente.",
@@ -127,7 +122,7 @@ export const MISSIONS: readonly Mission[] = [
     goal: { type: "serve_customers", count: 50 },
     reward: { coins: 100, premium: 0, xp: 5 },
   },
-  // level 3: a third table, then the waiter it asks for
+  // level 3: a second waiter, then the seats that keep them busy (one waiter looks after 7)
   {
     key: "nivel_tres",
     title: "Subindo de vida",
@@ -137,20 +132,28 @@ export const MISSIONS: readonly Mission[] = [
     reward: { coins: 150, premium: 1, xp: 0 },
   },
   {
-    key: "mesa_nova",
-    title: "Mesa nova",
-    description: "Compre mais uma mesa e complete 6 cadeiras compradas.",
-    tip: "Deixe um corredor livre: o garçom precisa chegar até a mesa.",
-    goal: { type: "buy_furniture", kind: "chair", count: 6 },
-    reward: { coins: 100, premium: 0, xp: 5 },
-  },
-  {
     key: "reforco_na_equipe",
     title: "Reforço na equipe",
     description: "Contrate mais um garçom.",
-    tip: "Cada garçom atende 40 clientes por hora. Com o salão maior, um só já não dá conta.",
+    tip: "Cada garçom cuida de 7 lugares, e o seu está quase no limite. Com mais um, novas cadeiras continuam trazendo clientes.",
     goal: { type: "hire_waiter", count: 1 },
     reward: { coins: 150, premium: 1, xp: 10 },
+  },
+  {
+    key: "mesas_completas",
+    title: "Mesas completas",
+    description: "Complete 4 cadeiras compradas e encoste nas mesas que você já tem.",
+    tip: "Cada mesa aceita até 4 cadeiras, uma de cada lado. Sai mais barato do que comprar outra mesa.",
+    goal: { type: "buy_furniture", kind: "chair", count: 4 },
+    reward: { coins: 60, premium: 0, xp: 5 },
+  },
+  {
+    key: "mesa_nova",
+    title: "Mesa nova",
+    description: "Compre mais uma mesa e complete 8 cadeiras compradas.",
+    tip: "Deixe um corredor livre: o garçom precisa chegar até a mesa.",
+    goal: { type: "buy_furniture", kind: "chair", count: 8 },
+    reward: { coins: 100, premium: 0, xp: 5 },
   },
   {
     key: "prato_especial",
@@ -236,19 +239,19 @@ export const MISSIONS: readonly Mission[] = [
     reward: { coins: 300, premium: 2, xp: 15 },
   },
   {
-    key: "salao_cheio",
-    title: "Salão cheio",
-    description: "Complete 14 cadeiras compradas.",
-    tip: "Lugares e decoração trazem mais clientes, mas cada garçom só atende 40 por hora.",
-    goal: { type: "buy_furniture", kind: "chair", count: 14 },
-    reward: { coins: 300, premium: 1, xp: 15 },
-  },
-  {
     key: "equipe_completa",
     title: "Equipe afinada",
     description: "Contrate o terceiro garçom.",
-    tip: "Chega mais gente do que dois garçons atendem? Toque no número com /h, no topo, para ver a conta.",
+    tip: "Dois garçons cuidam de 14 lugares, três cuidam de 21. Com mais um, novas cadeiras continuam trazendo clientes.",
     goal: { type: "hire_waiter", count: 2 },
+    reward: { coins: 300, premium: 1, xp: 15 },
+  },
+  {
+    key: "salao_cheio",
+    title: "Salão cheio",
+    description: "Complete 14 cadeiras compradas.",
+    tip: "Com as 4 do começo, são 18 lugares. Três garçons cuidam de até 21: cadeira além disso não traz ninguém.",
+    goal: { type: "buy_furniture", kind: "chair", count: 14 },
     reward: { coins: 300, premium: 1, xp: 15 },
   },
   {
@@ -296,7 +299,7 @@ export const MISSIONS: readonly Mission[] = [
     key: "segunda_reforma",
     title: "Segunda reforma",
     description: "Amplie a lanchonete de novo.",
-    tip: "Mais espaço pede mais mesas, mais garçons e mais fogões.",
+    tip: "Mais espaço dá para mais fogões e decoração. Mesas novas só valem com garçom para cuidar delas.",
     goal: { type: "expand_cafe", tier: 2 },
     reward: { coins: 1000, premium: 3, xp: 50 },
   },

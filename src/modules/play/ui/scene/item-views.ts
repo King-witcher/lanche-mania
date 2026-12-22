@@ -1,6 +1,6 @@
-import { Sprite, type Container, type Polygon } from "pixi.js";
+import { Sprite, type Container } from "pixi.js";
 import type { PlacedItemView } from "@/modules/cafe/client";
-import { boxHitArea, furnitureShape, furnitureView, topAnchor, type FurnitureShape } from "./draw-furniture";
+import { furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
 import type { Point } from "./iso";
 import { isOnSprite } from "./sprites";
 
@@ -8,10 +8,7 @@ export type ItemView = {
   item: PlacedItemView;
   shape: FurnitureShape;
   display: Container;
-  hitArea: Polygon;
-  /** Where status bubbles and floating texts appear. */
-  anchor: Point;
-};
+} & Pick<FurnitureShape, "hitArea" | "anchor">;
 
 /** Draws every placed item into `parent`, depth-sorted through zIndex. */
 export function buildItemViews(
@@ -28,7 +25,7 @@ export function buildItemViews(
     display.alpha = item.id === fadedItemId ? 0.25 : 1;
     display.eventMode = "none";
     parent.addChild(display);
-    views.push({ item, shape, display, hitArea: boxHitArea(shape.bounds), anchor: topAnchor(shape.bounds) });
+    views.push({ item, shape, display, hitArea: shape.hitArea, anchor: shape.anchor });
   }
   return views;
 }

@@ -1,6 +1,6 @@
 import { Container, Sprite } from "pixi.js";
 import { SCENE_COLORS } from "./colors";
-import { boxHitArea, furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
+import { furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
 import { tileToWorld, type Point } from "./iso";
 import { outlineSprite } from "./sprites";
 import type { SceneGhost } from "./types";
@@ -51,7 +51,7 @@ export class GhostView {
   }
 
   contains(point: Point): boolean {
-    return this.shape !== null && boxHitArea(this.shape.bounds).contains(point.x, point.y + LIFT);
+    return this.shape !== null && this.shape.hitArea.contains(point.x, point.y + LIFT);
   }
 
   private glideTo(spot: Point): void {

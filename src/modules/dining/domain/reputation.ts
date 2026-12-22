@@ -17,6 +17,9 @@ export const REPUTATION_PER_STAR = (MAX_REPUTATION - MIN_REPUTATION) / (MAX_STAR
  */
 const REVIEW_WEIGHT = 1 / 250;
 
+/** What one stretch without food may take, however long it lasts: 1 star. */
+const MAX_LOSS_WITHOUT_FOOD = REPUTATION_PER_STAR;
+
 /** At this many stars the reputation neither adds nor takes customers... */
 const NEUTRAL_STARS = 4;
 /** ...and each star above or below is worth 20% of them: ×0.4 at 1 star, ×1.2 at 5. */
@@ -36,7 +39,22 @@ export function reputationFactor(reputation: number): number {
   return 1 + (reputationStars(reputation) - NEUTRAL_STARS) * DEMAND_PER_STAR;
 }
 
-export function reputationAfterReview(reputation: number, review: "served" | "missed"): number {
-  const target = review === "served" ? MAX_REPUTATION : MIN_REPUTATION;
-  return reputation + (target - reputation) * REVIEW_WEIGHT;
+export type ReputationState = {
+  reputation: number;
+  /** The lowest it may go while the food is out; null when the last customer ate. */
+  floor: number | null;
+};
+
+/** Whoever eats ends the stretch without food, so the next one has its own limit. */
+export function afterServed({ reputation }: ReputationState): ReputationState {
+  return { reputation: pull(reputation, MAX_REPUTATION), floor: null };
+}
+
+export function afterMissed({ reputation, floor }: ReputationState): ReputationState {
+  const lowest = floor ?? clampReputation(reputation - MAX_LOSS_WITHOUT_FOOD);
+  return { reputation: Math.max(lowest, pull(reputation, MIN_REPUTATION)), floor: lowest };
+}
+
+function pull(reputation: number, review: number): number {
+  return reputation + (review - reputation) * REVIEW_WEIGHT;
 }

@@ -12,10 +12,13 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | Arquivo | Conteúdo |
 |---|---|
 | `content/recipes.ts` | `RECIPES` |
-| `content/furniture.ts` | `FURNITURE`, `PAINTS` (pisos e paredes) |
+| `content/furniture/<tipo>.ts` | `FURNITURE`, um arquivo por tipo (`wall-decor.ts`: enfeites de parede) |
+| `content/paints.ts` | `PAINTS` (pisos e paredes) |
+| `content/style-lines.ts` | `STYLE_LINES`: as linhas de estilo e a paleta de cada uma |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, `MISSIONS`, fórmulas de XP/nível/garçom |
 | `content/characters.ts` | `CUSTOMERS`, `WAITERS` (nome, personalidade, falas próprias; a chave dá nome à pasta e aos sprites) |
+| `content/cast-awaiting-art.ts` | clientes prontos, com as conversas deles, à espera da arte |
 | `content/dialogues.ts` | `DIALOGUES` (papo geral, amizades, rixas e conversas raras) |
 | `content/starting-state.ts` | `STARTING_STATE` (jogador novo) |
 
@@ -38,9 +41,17 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       muitas porções domina o nível. 1–4 `prepSteps` (verbos curtos no infinitivo), `cookMs` e
       `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
       `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
+      Dê ao prato de 1 a 3 fãs nos `favorites` de `characters.ts` (e em
+      `docs/characters.md`); `characters.test.ts` confere.
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
       `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
       altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: +1 por nível).
+- [ ] Toda peça da loja tem uma `line`, e a arte segue os materiais e as cores dela.
+      Linha nova precisa de uma peça de cada tipo (`style-lines.test.ts`). Três ou mais
+      peças da linha no mesmo nível contam como uma novidade.
+- [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de
+      parede; `visual.height` é a altura do topo da arte (a parede tem 96). Não ocupa
+      piso, então custa mais que um móvel com os mesmos pontos.
 - [ ] Porta: `decorScore` só conta na porta em uso e não ocupa piso, então
       custa mais que móveis com os mesmos pontos; desbloqueio a partir do nível 5.
 - [ ] Arte: item novo sem `visual.sprite` aparece como placeholder. Para

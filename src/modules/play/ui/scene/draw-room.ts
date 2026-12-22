@@ -1,7 +1,8 @@
 import type { Graphics } from "pixi.js";
+import { doorCell } from "@/modules/cafe/client";
 import type { PaintSurface } from "@/modules/catalog";
 import { shade } from "./colors";
-import { doorCell, OPENING_HEIGHT, openingEnds } from "./door/door-shape";
+import { OPENING_HEIGHT, openingEnds } from "./door/door-shape";
 import { areaPolygon, tileToWorld, type Point } from "./iso";
 
 export const WALL_HEIGHT = 96;

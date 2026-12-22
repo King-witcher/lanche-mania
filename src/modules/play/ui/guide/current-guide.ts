@@ -9,31 +9,45 @@ import { missionShopSection, nextStep } from "./next-step";
 const LAST_POINTING_MISSION = "segundo_balcao";
 
 export type Guide = {
+  /** The one mission the card explains and the screen points at. */
   mission: Mission;
   view: MissionView;
   step: NextStep;
+  /** Other missions in progress. */
+  others: MissionView[];
+  /** Completed missions waiting for the claim. */
+  claimable: MissionView[];
   /** Whether balloons and blinking buttons point at the target. */
   pointing: boolean;
   wantedRecipeKey?: RecipeKey;
   wantedShopSection: ShopSection | null;
 };
 
-/** The mission the player is on and what to do about it; null when the path is over. */
-export function currentGuide(snapshot: GameSnapshot, nowMs: number): Guide | null {
-  const { missions } = snapshot.progress;
-  // Players from before the single path may have several open: a finished one comes first.
-  const view = missions.find((m) => m.completed) ?? missions[0];
-  const mission = view && findMission(view.key);
-  if (!mission) return null;
+type Candidate = { mission: Mission; view: MissionView; step: NextStep };
 
-  const { goal } = mission;
-  const active = !view.completed;
+/**
+ * What the player should do now; null when the path is over. With several
+ * missions in progress it follows the first one that has something to do: the
+ * one that only waits for customers must not hide the next lesson.
+ */
+export function currentGuide(snapshot: GameSnapshot, nowMs: number): Guide | null {
+  const candidates = snapshot.progress.missions.flatMap((view): Candidate[] => {
+    const mission = findMission(view.key);
+    return mission ? [{ mission, view, step: nextStep(mission, snapshot, nowMs) }] : [];
+  });
+  const inProgress = candidates.filter(({ view }) => !view.completed);
+  const focus = inProgress.find(({ step }) => step.target) ?? inProgress[0] ?? candidates[0];
+  if (!focus) return null;
+
+  const others = inProgress.filter((candidate) => candidate !== focus);
+  // The menu and the shop highlight what any mission wants, the one in focus first.
+  const goals = [focus, ...others].filter(({ view }) => !view.completed).map(({ mission }) => mission.goal);
   return {
-    mission,
-    view,
-    step: nextStep(mission, snapshot, nowMs),
-    pointing: MISSIONS.indexOf(mission) <= MISSIONS.findIndex((m) => m.key === LAST_POINTING_MISSION),
-    wantedRecipeKey: active && goal.type === "cook_recipe" ? goal.recipeKey : undefined,
-    wantedShopSection: active ? missionShopSection(goal, snapshot.cafe) : null,
+    ...focus,
+    others: others.map(({ view }) => view),
+    claimable: candidates.filter(({ view }) => view.completed).map(({ view }) => view),
+    pointing: MISSIONS.indexOf(focus.mission) <= MISSIONS.findIndex((m) => m.key === LAST_POINTING_MISSION),
+    wantedRecipeKey: goals.flatMap((goal) => (goal.type === "cook_recipe" && goal.recipeKey ? [goal.recipeKey] : []))[0],
+    wantedShopSection: goals.map((goal) => missionShopSection(goal, snapshot.cafe)).find(Boolean) ?? null,
   };
 }

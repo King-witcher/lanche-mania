@@ -6,3 +6,4 @@ export * from "./seats";
 export * from "./decor";
 export * from "./expansion";
 export * from "./surfaces";
+export * from "./wall";

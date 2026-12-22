@@ -1,6 +1,7 @@
 import { Container, Matrix, TilingSprite, type Texture } from "pixi.js";
+import { doorCell } from "@/modules/cafe/client";
 import { shade } from "./colors";
-import { doorCell, OPENING_HEIGHT, openingEnds } from "./door/door-shape";
+import { OPENING_HEIGHT, openingEnds } from "./door/door-shape";
 import { LEFT_WALL_SHADE, WALL_HEIGHT, type RoomSpec } from "./draw-room";
 import { tileToWorld } from "./iso";
 import { spriteTexture } from "./sprites";

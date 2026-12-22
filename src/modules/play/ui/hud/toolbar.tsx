@@ -5,14 +5,15 @@ import { cx, ui } from "../theme";
 
 type ToolbarProps = {
   openPanel: PanelKind | null;
-  claimableMissions: number;
+  /** Rewards to claim there, plus today's stamp on the loyalty card. */
+  missionsBadge: number;
   /** Button the current mission points at. */
   highlight: PanelKind | null;
   onToggle: (panel: PanelKind) => void;
 };
 
 /** From the counter outwards: cook, furnish, staff, then goals and the neighborhood. */
-export function Toolbar({ openPanel, claimableMissions, highlight, onToggle }: ToolbarProps) {
+export function Toolbar({ openPanel, missionsBadge, highlight, onToggle }: ToolbarProps) {
   const panelTool = (panel: PanelKind, label: string, badge = 0) => (
     <Tool
       icon={`gm-icon-${panel}`}
@@ -29,7 +30,7 @@ export function Toolbar({ openPanel, claimableMissions, highlight, onToggle }: T
       {panelTool("menu", "Cardápio")}
       {panelTool("shop", "Loja")}
       {panelTool("staff", "Equipe")}
-      {panelTool("missions", "Missões", claimableMissions)}
+      {panelTool("missions", "Missões", missionsBadge)}
       {panelTool("neighbors", "Vizinhos")}
     </nav>
   );

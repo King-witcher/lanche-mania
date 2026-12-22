@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migrate": "node --env-file=.env.local --import tsx scripts/db-migrate.ts"
+    "db:migrate": "node --env-file=.env.local --import tsx scripts/db-migrate.ts",
+    "art:draw": "node art/draw/index.mjs",
+    "art:png": "node art/export-png.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -30,6 +32,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",

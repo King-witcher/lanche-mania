@@ -1,6 +1,6 @@
 import { findFurniture } from "@/modules/catalog";
 import { occupiedCells, seating, type PlacedItemView } from "@/modules/cafe/client";
-import { cellKey, isInsideGrid, type Cell } from "../iso";
+import { cellKey, depthOf, isInsideGrid, tileToWorld, type Cell, type Point } from "../iso";
 import { orthogonalNeighbors } from "./pathfinding";
 
 /**
@@ -16,6 +16,16 @@ export type HallLayout = {
   /** Free cells next to a counter: where waiters wait and pick up dishes. */
   waiterHomes: Cell[];
 };
+
+/** How far from the middle of the table a plate rests, in tiles: four fit without covering each other. */
+const PLATE_REACH = 0.32;
+
+/** Where the plate of a seat rests: on its table, on that chair's side. The closer to the viewer, the more in front. */
+export function plateSpot({ chair, table, tableHeight }: Pick<Seat, "chair" | "table" | "tableHeight">): Point & { zIndex: number } {
+  const side = { x: chair.x - table.x, y: chair.y - table.y };
+  const { x, y } = tileToWorld(table.x + 0.5 + side.x * PLATE_REACH, table.y + 0.5 + side.y * PLATE_REACH);
+  return { x, y: y - tableHeight, zIndex: depthOf(table.x, table.y) * 10 + 6 + (side.x + side.y) * 0.1 };
+}
 
 /** Derives where actors can walk, sit and wait from the placed furniture. */
 export function hallLayout(size: number, items: readonly PlacedItemView[]): HallLayout {

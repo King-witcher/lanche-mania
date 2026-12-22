@@ -1,6 +1,7 @@
 "use client";
 
-import { MissionReward } from "@/modules/progression/client";
+import { findMission } from "@/modules/catalog";
+import { MissionReward, type MissionView } from "@/modules/progression/client";
 import { cx, ui } from "../theme";
 import type { Guide } from "./current-guide";
 import type { GuideTarget } from "./guide-types";
@@ -9,18 +10,19 @@ import { useCardExpanded } from "./use-card-expanded";
 type MissionCardProps = {
   guide: Guide;
   pending: boolean;
-  onClaim: (missionKey: string) => void;
+  /** Claims every completed mission. */
+  onClaim: () => void;
   /** Takes the player to where the next step happens. */
   onShow: (target: GuideTarget) => void;
 };
 
-/** The current mission, always in sight while playing: progress, what to do now and the reward. */
-export function MissionCard({ guide: { mission, view, step }, pending, onClaim, onShow }: MissionCardProps) {
+/** Always in sight while playing: what to do now, the other missions in progress and the rewards to claim. */
+export function MissionCard({ guide: { mission, view, step, others, claimable }, pending, onClaim, onShow }: MissionCardProps) {
   const [expanded, setExpanded] = useCardExpanded();
   const { target } = step;
-  const claimButton = view.completed && (
-    <button type="button" onClick={() => onClaim(mission.key)} disabled={pending} className={cx(ui.button, ui.gold)}>
-      Resgatar
+  const claimButton = claimable.length > 0 && (
+    <button type="button" onClick={onClaim} disabled={pending} className={cx(ui.button, ui.gold)}>
+      {claimable.length > 1 ? "Resgatar tudo" : "Resgatar"}
     </button>
   );
 
@@ -30,6 +32,12 @@ export function MissionCard({ guide: { mission, view, step }, pending, onClaim, 
       data-hud
       className={cx(ui.panel, "gm-frame-thin pointer-events-auto px-1 max-w-[calc(100vw-1rem)]", expanded ? "w-60 sm:w-72" : "w-52")}
     >
+      {claimButton && !view.completed && (
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-sm font-bold">{claimableText(claimable)}</span>
+          {claimButton}
+        </div>
+      )}
       <button
         type="button"
         aria-expanded={expanded}
@@ -58,17 +66,39 @@ export function MissionCard({ guide: { mission, view, step }, pending, onClaim, 
           <p className={cx(ui.muted, "mt-1 hidden text-xs leading-snug sm:block")}>{mission.tip}</p>
           <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
             <MissionReward reward={mission.reward} />
-            {claimButton ||
-              (target && (
-                <button type="button" onClick={() => onShow(target)} className={cx(ui.button, ui.mint)}>
-                  Mostrar
-                </button>
-              ))}
+            {view.completed
+              ? claimButton
+              : target && (
+                  <button type="button" onClick={() => onShow(target)} className={cx(ui.button, ui.mint)}>
+                    Mostrar
+                  </button>
+                )}
           </div>
+          {others.length > 0 && <OtherMissions missions={others} />}
         </>
       ) : (
-        claimButton && <div className="mt-1 flex justify-end">{claimButton}</div>
+        view.completed && <div className="mt-1 flex justify-end">{claimButton}</div>
       )}
     </section>
+  );
+}
+
+function claimableText(claimable: MissionView[]): string {
+  if (claimable.length > 1) return `${claimable.length} concluídas`;
+  return `${findMission(claimable[0].key)?.title ?? "Missão"}: feita!`;
+}
+
+function OtherMissions({ missions }: { missions: MissionView[] }) {
+  return (
+    <ul aria-label="Outras missões" className="mt-1.5 border-t-2 border-[#4a2e1b]/15 pt-1 text-sm">
+      {missions.map(({ key, progress, target }) => (
+        <li key={key} className="flex justify-between gap-2">
+          <span className="min-w-0 truncate">{findMission(key)?.title}</span>
+          <span className="shrink-0 font-bold tabular-nums">
+            {progress}/{target}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

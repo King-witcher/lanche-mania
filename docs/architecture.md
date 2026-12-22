@@ -24,6 +24,7 @@ src/
     config/            # nome do jogo etc.
     theme/             # game-ui.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
+art/                   # fonte em SVG de parte dos PNGs de public/sprites (ver art/README.md)
 ```
 
 ## Camadas dentro de um módulo (hexagonal pragmática)
@@ -133,6 +134,7 @@ plugar Discord/Google/OIDC depois.
   (`actors/<chave>/<chave>_<pose>.png`, montado em `play/ui/scene/actor-art.ts`). A cena carrega tudo antes de
   desenhar; sem sprite, desenha o placeholder com `Graphics` a partir de
   `visual`. Como produzir arte nova: `docs/decisions.md` (2026-12-22, Arte).
+  Parte dos PNGs é gerada dos SVGs de `art/`: mude lá, nunca o PNG.
 - O fundo (`play/ui/scene/backdrop/`) é uma cidade finita e determinística:
   `city-plan` (ruas e quarteirões), `city-props` (prédios, árvores), `lanes` +
   `traffic` (carros; lógica pura e testada) e os arquivos que desenham.

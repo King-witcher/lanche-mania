@@ -21,6 +21,7 @@ export const ledgerReasonLabels: Record<LedgerReason, string> = {
   rush: "Apressar prato",
   level_reward: "Recompensa de nível",
   mission_reward: "Recompensa de missão",
+  daily_stamp: "Carimbo do cartão fidelidade",
   neighbor_order: "Pedido na lanchonete de um vizinho",
   neighbor_sale: "Venda para um vizinho",
   neighbor_help: "Ajuda a um vizinho",

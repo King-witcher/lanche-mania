@@ -6,20 +6,22 @@
  * twice is the caller's bug, not something this function guards against.
  */
 import { HOUR } from "@/shared/kernel";
-import { clampReputation, reputationAfterReview } from "./reputation";
+import { chooseCounter } from "./choose-counter";
+import { afterMissed, afterServed, clampReputation, type ReputationState } from "./reputation";
 import { customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
 
 export type CounterSupply = {
   counterId: string;
   servings: number;
   pricePerServing: number;
-  filledAtMs: number;
 };
 
 export type DiningSimulationInput = {
   fromMs: number;
   toMs: number;
   reputation: number;
+  /** See `ReputationState.floor`; carried between calls like the reputation. */
+  reputationFloor: number | null;
   arrivalCarry: number;
   seats: number;
   decorScore: number;
@@ -36,6 +38,7 @@ export type DiningSimulationResult = {
   customersMissed: number;
   coinsEarned: number;
   reputation: number;
+  reputationFloor: number | null;
   /** reputation − the (clamped) input reputation, for the "why did it change" toast. */
   reputationChange: number;
   arrivalCarry: number;
@@ -53,14 +56,15 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
 
   const counters = input.counters.map((c) => ({ ...c, eaten: 0 }));
   const startReputation = clampReputation(input.reputation);
-  let reputation = startReputation;
+  let standing: ReputationState = { reputation: startReputation, floor: input.reputationFloor };
   let carry = input.arrivalCarry;
   let customersServed = 0;
   let customersMissed = 0;
   let coinsEarned = 0;
 
   for (let step = 0; step < steps; step++) {
-    const hall = { seats: input.seats, reputation, decorScore: input.decorScore, waiters: input.waiters };
+    const { seats, decorScore, waiters } = input;
+    const hall = { seats, reputation: standing.reputation, decorScore, waiters };
     const rate = customersPerHour(hall);
     // Even 1 star keeps the rate above 0 unless there are no seats or
     // no waiters, which no later step can change: skip the rest of the window.
@@ -70,17 +74,18 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     const arrivals = Math.floor(expected + ARRIVAL_EPSILON);
     carry = Math.max(0, expected - arrivals);
 
-    for (let i = 0; i < arrivals; i++) {
-      const counter = pickCounter(counters);
+    const minute = Math.floor(startMs / SIMULATION_STEP_MS) + step;
+    for (let nth = 0; nth < arrivals; nth++) {
+      const counter = chooseCounter(counters, { minute, nth });
       if (counter) {
         counter.servings -= 1;
         counter.eaten += 1;
         coinsEarned += counter.pricePerServing;
         customersServed += 1;
-        reputation = reputationAfterReview(reputation, "served");
+        standing = afterServed(standing);
       } else {
         customersMissed += 1;
-        reputation = reputationAfterReview(reputation, "missed");
+        standing = afterMissed(standing);
       }
     }
   }
@@ -92,25 +97,10 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     customersServed,
     customersMissed,
     coinsEarned,
-    reputation,
-    reputationChange: reputation - startReputation,
+    reputation: standing.reputation,
+    reputationFloor: standing.floor,
+    reputationChange: standing.reputation - startReputation,
     arrivalCarry: carry,
     simulatedUntilMs: startMs + steps * SIMULATION_STEP_MS,
   };
-}
-
-/** Fullest counter first; ties go to the oldest dish, then to the id for a total order. */
-function pickCounter<T extends CounterSupply>(counters: T[]): T | undefined {
-  let best: T | undefined;
-  for (const counter of counters) {
-    if (counter.servings <= 0) continue;
-    if (!best || isPreferred(counter, best)) best = counter;
-  }
-  return best;
-}
-
-function isPreferred(a: CounterSupply, b: CounterSupply): boolean {
-  if (a.servings !== b.servings) return a.servings > b.servings;
-  if (a.filledAtMs !== b.filledAtMs) return a.filledAtMs < b.filledAtMs;
-  return a.counterId < b.counterId;
 }

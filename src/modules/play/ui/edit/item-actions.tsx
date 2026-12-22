@@ -10,6 +10,7 @@ type ItemActionsProps = {
   canBuyAnother: boolean;
   onRotate: () => void;
   onMove: () => void;
+  onStore: () => void;
   onBuyAnother: () => void;
   onSell: () => void;
 };
@@ -18,17 +19,25 @@ type ItemActionsProps = {
  * What can be done with the selected item, right next to it. Only one row of
  * buttons, without a frame: a card here would cover the furniture around.
  */
-export function ItemActions({ item, canBuyAnother, onRotate, onMove, onBuyAnother, onSell }: ItemActionsProps) {
+export function ItemActions({ item, canBuyAnother, onRotate, onMove, onStore, onBuyAnother, onSell }: ItemActionsProps) {
   const furniture = findFurniture(item.furnitureKey);
   if (!furniture) return null;
 
   return (
     <div className="gm-pop flex flex-wrap justify-center gap-1" role="toolbar" aria-label={furniture.name}>
       <button type="button" onClick={onRotate} title="Atalho: R" className={cx(ui.button, ui.mint, "pointer-events-auto")}>
-        Girar
+        {furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar"}
       </button>
       <button type="button" onClick={onMove} className={cx(ui.button, ui.mint, "pointer-events-auto")}>
         Mover
+      </button>
+      <button
+        type="button"
+        onClick={onStore}
+        title="Tira da sala sem vender. Atalho: G"
+        className={cx(ui.button, ui.mint, "pointer-events-auto")}
+      >
+        Guardar
       </button>
       <button
         type="button"

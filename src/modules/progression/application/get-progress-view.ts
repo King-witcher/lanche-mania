@@ -11,7 +11,8 @@ export async function getProgressView(
   playerId: string,
 ): Promise<ProgressView> {
   const state = requireProgress(await progress.find(playerId), playerId);
-  const open = new Map((await progress.listOpenMissions(playerId)).map((r) => [r.missionKey, r]));
+  const unclaimed = (await progress.listMissions(playerId)).filter((r) => !r.claimedAt);
+  const open = new Map(unclaimed.map((r) => [r.missionKey, r]));
   const thresholds = xpThresholds(state.level);
 
   return {

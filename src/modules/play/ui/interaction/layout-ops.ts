@@ -1,5 +1,5 @@
 import { findFurniture, type Currency, type Rotation } from "@/modules/catalog";
-import type { CafeView, PlacedItemView } from "@/modules/cafe/client";
+import type { CafeView, StoredFurniture } from "@/modules/cafe/client";
 import { movingPlacement, placementFits, type Placement } from "./screen-mode";
 
 /**
@@ -10,35 +10,60 @@ import { movingPlacement, placementFits, type Placement } from "./screen-mode";
 export type LayoutChange =
   | { type: "move"; itemId: string; x: number; y: number; rotation: Rotation }
   | { type: "buy"; furnitureKey: string; x: number; y: number; rotation: Rotation }
-  | { type: "sell"; itemId: string };
+  | { type: "sell"; itemId: string }
+  | { type: "store"; itemId: string }
+  /** From the chest back to the room. */
+  | { type: "take-out"; furnitureKey: string; x: number; y: number; rotation: Rotation };
 
 export type LayoutOp = LayoutChange & { opId: number };
 
 const UNSAVED_PREFIX = "unsaved-";
 
-/** A purchase still on its way to the server: it has no real id to move or sell yet. */
+/** A new item still on its way to the server: it has no real id to move, store or sell yet. */
 export const isUnsaved = (itemId: string) => itemId.startsWith(UNSAVED_PREFIX);
 
 export function applyLayoutOps(cafe: CafeView, ops: readonly LayoutOp[]): CafeView {
-  if (ops.length === 0) return cafe;
-  return { ...cafe, items: ops.reduce(applyOp, cafe.items) };
+  return ops.reduce(applyOp, cafe);
 }
 
-function applyOp(items: PlacedItemView[], op: LayoutOp): PlacedItemView[] {
+function applyOp(cafe: CafeView, op: LayoutOp): CafeView {
+  const { items } = cafe;
   switch (op.type) {
     case "move":
-      return items.map((item) => (item.id === op.itemId ? { ...item, x: op.x, y: op.y, rotation: op.rotation } : item));
+      return {
+        ...cafe,
+        items: items.map((item) => (item.id === op.itemId ? { ...item, x: op.x, y: op.y, rotation: op.rotation } : item)),
+      };
     case "sell":
-      return items.filter((item) => item.id !== op.itemId);
-    case "buy": {
+    case "store": {
+      const gone = items.find((item) => item.id === op.itemId);
+      if (!gone) return cafe;
+      const left = { ...cafe, items: items.filter((item) => item !== gone) };
+      return op.type === "store" ? { ...left, stored: withStored(cafe.stored, gone.furnitureKey, 1) } : left;
+    }
+    case "buy":
+    case "take-out": {
       const { furnitureKey, x, y, rotation } = op;
       const kind = findFurniture(furnitureKey)?.kind;
       // The snapshot with the real item may arrive just before the op is removed.
-      const arrived = items.some((item) => item.furnitureKey === furnitureKey && item.x === x && item.y === y);
-      if (!kind || arrived) return items;
-      return [...items, { id: `${UNSAVED_PREFIX}${op.opId}`, furnitureKey, kind, x, y, rotation }];
+      const arrived = items.some(
+        (item) => item.furnitureKey === furnitureKey && item.x === x && item.y === y && item.rotation === rotation,
+      );
+      if (!kind || arrived) return cafe;
+      const added = { ...cafe, items: [...items, { id: `${UNSAVED_PREFIX}${op.opId}`, furnitureKey, kind, x, y, rotation }] };
+      return op.type === "take-out" ? { ...added, stored: withStored(cafe.stored, furnitureKey, -1) } : added;
     }
   }
+}
+
+export const storedCount = (stored: readonly StoredFurniture[], furnitureKey: string): number =>
+  stored.find((piece) => piece.furnitureKey === furnitureKey)?.quantity ?? 0;
+
+function withStored(stored: readonly StoredFurniture[], furnitureKey: string, change: number): StoredFurniture[] {
+  const others = stored.filter((piece) => piece.furnitureKey !== furnitureKey);
+  const quantity = storedCount(stored, furnitureKey) + change;
+  // Same order as the server, so cards do not jump when the answer arrives.
+  return quantity > 0 ? [...others, { furnitureKey, quantity }].sort((a, b) => (a.furnitureKey < b.furnitureKey ? -1 : 1)) : others;
 }
 
 /**
@@ -62,7 +87,7 @@ export function unsavedCost(ops: readonly LayoutOp[], currency: Currency): numbe
 /** Where a moved or turned item was before. */
 export type PastSpot = { itemId: string; x: number; y: number; rotation: Rotation };
 
-/** The last change that can still be undone, skipping items sold or whose old spot was taken. */
+/** The last change that can still be undone, skipping items sold, stored or whose old spot was taken. */
 export function undoStep(
   cafe: CafeView,
   history: readonly PastSpot[],

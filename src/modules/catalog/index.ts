@@ -4,10 +4,12 @@
  */
 import { WAITERS } from "./content/characters";
 import { DOORS } from "./content/doors";
-import { FURNITURE, PAINTS } from "./content/furniture";
+import { FURNITURE } from "./content/furniture";
+import { PAINTS } from "./content/paints";
 import { EXPANSIONS, MISSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
-import type { Character, Expansion, Furniture, Mission, Recipe, Surface } from "./types";
+import { STYLE_LINES } from "./content/style-lines";
+import type { Character, Expansion, Furniture, Mission, Recipe, StyleLine, StyleLineKey, Surface } from "./types";
 
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
@@ -19,6 +21,7 @@ export {
   EXPANSIONS,
   MAX_CAFE_SIZE,
   MAX_LEVEL,
+  MISSION_SLOTS,
   MISSIONS,
   levelRewardFor,
   maxWaitersForLevel,
@@ -26,7 +29,9 @@ export {
   xpPerServing,
   xpToReachLevel,
 } from "./content/progression";
+export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
 export { STARTING_STATE } from "./content/starting-state";
+export { STYLE_LINES } from "./content/style-lines";
 export {
   CITY_LOTS,
   HELPS_PER_NEIGHBOR,
@@ -48,6 +53,9 @@ const recipesByKey = indexBy(RECIPES);
 const furnitureByKey = indexBy(FURNITURE);
 const surfacesByKey = indexBy(SURFACES);
 const missionsByKey = indexBy(MISSIONS);
+
+const linesByKey = Object.fromEntries(STYLE_LINES.map((line) => [line.key, line])) as Record<StyleLineKey, StyleLine>;
+export const styleLine = (key: StyleLineKey): StyleLine => linesByKey[key];
 
 /** Lookups return undefined for unknown keys; callers decide how to fail. */
 export const findRecipe = (key: string): Recipe | undefined => recipesByKey.get(key);

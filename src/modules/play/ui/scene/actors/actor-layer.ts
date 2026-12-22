@@ -2,7 +2,7 @@ import type { Container } from "pixi.js";
 import type { Character } from "@/modules/catalog";
 import { dishView } from "../dish-art";
 import type { HallGuest } from "../../state/hall-guests";
-import { cellKey, depthOf, isInsideGrid, tileCenter, type Cell, type Point } from "../iso";
+import { cellKey, isInsideGrid, type Cell, type Point } from "../iso";
 import { artOf, waiterCharacter } from "../actor-art";
 import { Chat, type ChatPerson } from "../chat/chat";
 import type { SpeechLayer } from "../chat/speech-layer";
@@ -12,7 +12,7 @@ import { ActorSprite } from "./actor-sprite";
 import { Bike } from "./bike";
 import { startBikeArrival, startBikeDeparture } from "./bike-trip";
 import { Cast } from "./cast";
-import type { HallLayout, Seat } from "./hall-layout";
+import { plateSpot, type HallLayout, type Seat } from "./hall-layout";
 import { MissedQueue } from "./missed-queue";
 import { findPath } from "./pathfinding";
 import type { Street } from "../backdrop/backdrop";
@@ -58,6 +58,8 @@ const REMARK_AFTER_MS = { enjoy: 4_000, noFood: 1_200 };
 /** If no waiter can reach the table, the dish "arrives" anyway: the server already served it. */
 const MAX_WAIT_MS = 25_000;
 const SEATED_LIFT = 6;
+/** Small enough for four on a table. */
+const PLATE_WIDTH = 16;
 /** Placeholder bodies, used only when the customer art did not load. */
 const CUSTOMER_COLORS = [0x6c8ebf, 0xe08e6d, 0x9b7fc7, 0x5fa88a, 0xd4a843, 0xc46a8a];
 
@@ -221,12 +223,14 @@ export class ActorLayer {
 
   /** Someone coming to the café; without a `seat`, they only look in and leave sad. */
   private spawnCustomer(mood: HallMood, seat: Seat | null, guest: HallGuest | null): void {
-    const color = CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)];
-    const character = this.cast.next(new Set(this.customers.map((c) => c.character.key)));
-    const sprite = new ActorSprite({ art: artOf(character), bodyColor: color });
-    const walker = new Walker({ x: mood.door.x - 0.4, y: mood.door.y + 0.5 });
     const keys = this.lastDishKeys;
     const dishKey = guest?.recipeKey ?? keys[Math.floor(Math.random() * keys.length)] ?? null;
+    const present = new Set(this.customers.map((c) => c.character.key));
+    // Who only looks in never gets to order: no dish brought them.
+    const character = this.cast.next(present, seat ? dishKey : null);
+    const color = CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)];
+    const sprite = new ActorSprite({ art: artOf(character), bodyColor: color });
+    const walker = new Walker({ x: mood.door.x - 0.4, y: mood.door.y + 0.5 });
     const bike = character.travels === "bike" ? new Bike(this.street.layer, mood.door) : null;
     const trip = bike
       ? startBikeArrival({ sprite, walker }, mood.door, this.street.layer, bike)
@@ -360,16 +364,15 @@ export class ActorLayer {
     customer.timerMs = 0;
   }
 
-  /** The dish lands on the table: plate drawn on the tabletop, customer starts eating. */
+  /** The dish lands on the customer's side of the table, and they start eating. */
   private serve(customer: Customer): void {
     this.setState(customer, "eating");
     customer.sprite.setBubble(null);
     if (!customer.seat) return;
-    const { table, tableHeight } = customer.seat;
-    const center = tileCenter(table);
-    const plate = dishView(customer.dishKey, 18);
-    plate.position.set(center.x, center.y - tableHeight - 4);
-    plate.zIndex = depthOf(table.x, table.y) * 10 + 6;
+    const spot = plateSpot(customer.seat);
+    const plate = dishView(customer.dishKey, PLATE_WIDTH);
+    plate.position.set(spot.x, spot.y);
+    plate.zIndex = spot.zIndex;
     plate.eventMode = "none";
     this.parent.addChild(plate);
     customer.plate = plate;

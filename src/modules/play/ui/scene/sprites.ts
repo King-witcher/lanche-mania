@@ -1,4 +1,4 @@
-import { Assets, Sprite, Texture } from "pixi.js";
+import { Assets, Matrix, Sprite, Texture } from "pixi.js";
 import { DOORS, FURNITURE, RECIPES, SURFACES } from "@/modules/catalog";
 import { actorArtUrls } from "./actor-art";
 import { backdropArtUrls } from "./backdrop/backdrop-art";
@@ -79,9 +79,11 @@ function maskOf(texture: Texture): Mask | null {
 export function isOnSprite(sprite: Sprite, point: { x: number; y: number }): boolean {
   const mask = maskOf(sprite.texture);
   if (!mask) return false;
-  // A mirrored sprite has a negative scale, which also mirrors the lookup.
-  const u = (point.x - sprite.x) / (sprite.scale.x * sprite.texture.width) + sprite.anchor.x;
-  const v = (point.y - sprite.y) / (sprite.scale.y * sprite.texture.height) + sprite.anchor.y;
+  // Undoes whatever the sprite does to its art: mirrored (furniture) or skewed (wall pieces).
+  sprite.updateLocalTransform();
+  const local = sprite.localTransform.applyInverse(point);
+  const u = local.x / sprite.texture.width + sprite.anchor.x;
+  const v = local.y / sprite.texture.height + sprite.anchor.y;
   if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
   return mask.alpha[Math.floor(v * mask.height) * mask.width + Math.floor(u * mask.width)] > 60;
 }
@@ -109,11 +111,14 @@ export function outlineSprite(sprite: Sprite, color: number): Sprite | null {
   const texture = outlineTexture(sprite.texture, Math.abs(sprite.scale.x));
   if (!texture) return null;
   const outline = new Sprite({ texture, anchor: 0.5, tint: color });
-  outline.scale.copyFrom(sprite.scale);
-  outline.position.set(
-    sprite.x + (0.5 - sprite.anchor.x) * sprite.texture.width * sprite.scale.x,
-    sprite.y + (0.5 - sprite.anchor.y) * sprite.texture.height * sprite.scale.y,
-  );
+  // The same transform (scale, mirror, skew), around the center of the art.
+  sprite.updateLocalTransform();
+  const { a, b, c, d } = sprite.localTransform;
+  const center = sprite.localTransform.apply({
+    x: (0.5 - sprite.anchor.x) * sprite.texture.width,
+    y: (0.5 - sprite.anchor.y) * sprite.texture.height,
+  });
+  outline.setFromMatrix(new Matrix(a, b, c, d, center.x, center.y));
   return outline;
 }
 

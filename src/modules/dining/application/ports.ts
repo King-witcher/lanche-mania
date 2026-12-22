@@ -1,6 +1,8 @@
 export type DiningState = {
   playerId: string;
   reputation: number;
+  /** Lowest reputation while the food is out; null when the last customer ate. */
+  reputationFloor: number | null;
   arrivalCarry: number;
   lastSimulatedAt: Date;
   customersServedTotal: number;

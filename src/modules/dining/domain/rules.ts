@@ -8,8 +8,11 @@ import { reputationFactor } from "./reputation";
 /** Customers one seat attracts per hour at 4 stars (where reputation is neutral) and no decor. */
 export const CUSTOMERS_PER_SEAT_PER_HOUR = 5;
 
-/** Customers one waiter can attend per hour; caps the flow regardless of demand. */
-export const WAITER_CAPACITY_PER_HOUR = 40;
+/**
+ * Seats one waiter looks after; chairs beyond that bring nobody. The limit is on
+ * seats, not on customers, so reputation and decor always count.
+ */
+export const SEATS_PER_WAITER = 7;
 
 /** Demand bonus per decor point (1% each)... */
 export const DECOR_BONUS_PER_POINT = 0.01;
@@ -32,50 +35,45 @@ export function decorBonus(decorScore: number): number {
   return Math.min(MAX_DECOR_BONUS, Math.max(0, decorScore * DECOR_BONUS_PER_POINT));
 }
 
-/** The demand at 4 stars and no decor. */
-export function baseDemandPerHour(seats: number): number {
-  return Math.max(0, seats) * CUSTOMERS_PER_SEAT_PER_HOUR;
-}
-
-export function customerDemandPerHour({ seats, reputation, decorScore }: HallCapacity): number {
-  return baseDemandPerHour(seats) * reputationFactor(reputation) * (1 + decorBonus(decorScore));
-}
-
-export function waiterCapacityPerHour(waiters: number): number {
-  return Math.max(0, waiters) * WAITER_CAPACITY_PER_HOUR;
-}
-
-/** Actual customer flow: the demand, limited by what the waiters can attend. */
-export function customersPerHour(hall: HallCapacity): number {
-  return Math.min(customerDemandPerHour(hall), waiterCapacityPerHour(hall.waiters));
+/** How many seats this team can look after. */
+export function seatsForWaiters(waiters: number): number {
+  return Math.max(0, waiters) * SEATS_PER_WAITER;
 }
 
 /** Every factor of `customersPerHour`, so the screen can explain the number. */
 export type HallBreakdown = {
   seats: number;
-  /** seats × CUSTOMERS_PER_SEAT_PER_HOUR: the demand at 4 stars and no decor. */
-  baseDemand: number;
+  /** Seats the waiters can look after, whether they exist or not. */
+  waiterSeats: number;
+  /** The seats that bring customers: the smaller of the two above. */
+  attendedSeats: number;
+  /** attendedSeats × CUSTOMERS_PER_SEAT_PER_HOUR: the flow at 4 stars and no decor. */
+  baseFlow: number;
   /** 0.4..1.2; 1 at 4 stars. */
   reputationFactor: number;
   decorBonus: number;
-  demand: number;
-  waiterCapacity: number;
   flow: number;
-  /** What caps the flow: the waiters, or the demand (seats, reputation, decor). */
-  limitedBy: "waiters" | "demand";
 };
 
 export function hallBreakdown(hall: HallCapacity): HallBreakdown {
-  const demand = customerDemandPerHour(hall);
-  const waiterCapacity = waiterCapacityPerHour(hall.waiters);
+  const seats = Math.max(0, hall.seats);
+  const waiterSeats = seatsForWaiters(hall.waiters);
+  const attendedSeats = Math.min(seats, waiterSeats);
+  const baseFlow = attendedSeats * CUSTOMERS_PER_SEAT_PER_HOUR;
+  const reputation = reputationFactor(hall.reputation);
+  const decor = decorBonus(hall.decorScore);
   return {
-    seats: Math.max(0, hall.seats),
-    baseDemand: baseDemandPerHour(hall.seats),
-    reputationFactor: reputationFactor(hall.reputation),
-    decorBonus: decorBonus(hall.decorScore),
-    demand,
-    waiterCapacity,
-    flow: Math.min(demand, waiterCapacity),
-    limitedBy: waiterCapacity < demand ? "waiters" : "demand",
+    seats,
+    waiterSeats,
+    attendedSeats,
+    baseFlow,
+    reputationFactor: reputation,
+    decorBonus: decor,
+    flow: baseFlow * reputation * (1 + decor),
   };
+}
+
+/** Customers who come per hour. */
+export function customersPerHour(hall: HallCapacity): number {
+  return hallBreakdown(hall).flow;
 }

@@ -1,6 +1,6 @@
-import { MISSIONS, findMission, type Mission } from "@/modules/catalog";
+import { findMission, type Mission } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { isComplete, missionProgress, nextMission, type WorldFacts } from "./missions";
+import { isComplete, missionProgress, type WorldFacts } from "./missions";
 import { tallyEvents } from "./tallies";
 
 const facts: WorldFacts = { level: 1, expansionTier: 0 };
@@ -8,23 +8,6 @@ const facts: WorldFacts = { level: 1, expansionTier: 0 };
 function mission(goal: Mission["goal"]): Mission {
   return { key: "test", title: "", description: "", tip: "", goal, reward: { coins: 0, premium: 0, xp: 0 } };
 }
-
-describe("nextMission", () => {
-  const [first, second, third] = MISSIONS;
-
-  it("follows the order of the catalog, one at a time", () => {
-    expect(nextMission(new Set())).toBe(first);
-    expect(nextMission(new Set([first.key]))).toBe(second);
-  });
-
-  it("goes back for a mission inserted before the ones already claimed", () => {
-    expect(nextMission(new Set([first.key, third.key]))).toBe(second);
-  });
-
-  it("ends when everything was claimed", () => {
-    expect(nextMission(new Set(MISSIONS.map((m) => m.key)))).toBeNull();
-  });
-});
 
 describe("missionProgress", () => {
   it("counts only matching recipes", () => {

@@ -7,30 +7,44 @@ import { MissionReward } from "./mission-reward";
 export type MissionsPanelProps = {
   missions: MissionView[];
   onClaim: (missionKey: string) => void;
-  /** Key of the mission whose claim is in flight (disables its button). */
-  claimingKey?: string | null;
+  onClaimAll: () => void;
+  /** A claim is in flight: disables the buttons. */
+  claiming: boolean;
 };
 
-export function MissionsPanel({ missions, onClaim, claimingKey = null }: MissionsPanelProps) {
+/** Rewards to claim first, then the missions in progress. */
+export function MissionsPanel({ missions, onClaim, onClaimAll, claiming }: MissionsPanelProps) {
   if (missions.length === 0) {
     return <p className="text-sm text-[#4a2e1b]/75">Você já fez todas as missões.</p>;
   }
+  const completed = missions.filter((view) => view.completed);
+  const inProgress = missions.filter((view) => !view.completed);
   return (
-    <ul className="flex flex-col gap-2">
-      {missions.map((view) => {
-        const mission = findMission(view.key);
-        if (!mission) return null;
-        return (
-          <MissionItem
-            key={view.key}
-            view={view}
-            mission={mission}
-            claiming={claimingKey === view.key}
-            onClaim={() => onClaim(view.key)}
-          />
-        );
-      })}
-    </ul>
+    <>
+      {completed.length > 1 && (
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <p className="gm-title">{completed.length} missões concluídas</p>
+          <button type="button" onClick={onClaimAll} disabled={claiming} className="gm-btn gm-btn-gold">
+            Resgatar tudo
+          </button>
+        </div>
+      )}
+      <ul className="flex flex-col gap-2">
+        {[...completed, ...inProgress].map((view) => {
+          const mission = findMission(view.key);
+          if (!mission) return null;
+          return (
+            <MissionItem
+              key={view.key}
+              view={view}
+              mission={mission}
+              claiming={claiming}
+              onClaim={() => onClaim(view.key)}
+            />
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
@@ -70,7 +84,7 @@ function MissionItem({ view, mission, claiming, onClaim }: MissionItemProps) {
             disabled={claiming}
             className="gm-btn gm-btn-gold"
           >
-            {claiming ? "Resgatando..." : "Resgatar"}
+            Resgatar
           </button>
         )}
       </div>

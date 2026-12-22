@@ -10,6 +10,7 @@ export async function initDining(deps: DiningDeps, { playerId, now }: InitDining
     {
       playerId,
       reputation: STARTING_STATE.reputation,
+      reputationFloor: null,
       arrivalCarry: 0,
       lastSimulatedAt: now,
       customersServedTotal: 0,

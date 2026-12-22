@@ -4,6 +4,7 @@
  * anything about the game.
  */
 import { Application, Container, Graphics, Sprite } from "pixi.js";
+import { doorCell } from "@/modules/cafe/client";
 import { MAX_CAFE_SIZE } from "@/modules/catalog";
 import { ActorLayer } from "./actors/actor-layer";
 import { hallLayout, type HallLayout } from "./actors/hall-layout";
@@ -15,7 +16,6 @@ import { SpeechLayer } from "./chat/speech-layer";
 import { SCENE_COLORS } from "./colors";
 import { CounterIndicator } from "./counter-indicator";
 import { Door } from "./door/door";
-import { doorCell } from "./door/door-shape";
 import { DoorView } from "./door/door-view";
 import { drawRoom, WALL_HEIGHT } from "./draw-room";
 import { FloatingTexts } from "./floating-texts";

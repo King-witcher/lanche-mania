@@ -1,6 +1,5 @@
 import { findMission, type Mission } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
-import { openNextMission } from "./open-next-mission";
 import type { ProgressionDeps } from "./ports";
 
 export type ClaimMissionInput = { playerId: string; missionKey: string; now: Date };
@@ -8,9 +7,9 @@ export type ClaimMissionInput = { playerId: string; missionKey: string; now: Dat
 export type ClaimMissionResult = { reward: Mission["reward"] };
 
 /**
- * Marks the mission as claimed and opens the next one of the path.
- * It does NOT pay the reward: the caller (`play`) credits coins/premium and
- * calls grantXp(reward.xp), then recordEvents to evaluate the new mission.
+ * Marks the mission as claimed. It does NOT pay the reward: the caller
+ * (`play`) credits coins/premium and calls grantXp(reward.xp), then
+ * recordEvents, which opens what the claim or the new level allows.
  */
 export async function claimMission(
   { progress }: ProgressionDeps,
@@ -29,6 +28,5 @@ export async function claimMission(
   }
 
   await progress.markClaimed(playerId, missionKey, now);
-  await openNextMission({ progress }, playerId, now);
   return { reward: mission.reward };
 }

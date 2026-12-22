@@ -12,8 +12,8 @@ export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
     <>
       <ExplainTitle>Reputação: {formatStars(snapshot.dining.reputation)} ★</ExplainTitle>
       <ExplainText>
-        Clientes que comem na lanchonete deixam avaliações positivas. Quem não encontra comida avalia mal. Quanto melhor a
-        reputação, maior o movimento.
+        Clientes que comem na lanchonete deixam avaliações positivas. Quem não encontra comida avalia mal, mas a nota
+        cai no máximo 1 estrela a cada vez que o balcão fica vazio. Quanto melhor a reputação, maior o movimento.
       </ExplainText>
       <ExplainTip>
         Deixe porções no balcão antes de sair do jogo, para durar até você voltar.

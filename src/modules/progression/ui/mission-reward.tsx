@@ -11,9 +11,9 @@ export function MissionReward({ reward: { coins, premium, xp } }: { reward: Miss
     <span className="flex flex-wrap items-center gap-x-3 text-sm font-bold">
       <span className="sr-only">Recompensa:</span>
       {parts.map(({ icon, amount, name }) => (
-        <span key={name} title={`${amount} ${name}`} className="inline-flex items-center gap-1 tabular-nums">
+        <span key={name} title={`${amount.toLocaleString("pt-BR")} ${name}`} className="inline-flex items-center gap-1 tabular-nums">
           <span aria-hidden className={`gm-icon size-5 ${icon}`} />
-          {amount}
+          {amount.toLocaleString("pt-BR")}
           <span className="sr-only">{name}</span>
         </span>
       ))}

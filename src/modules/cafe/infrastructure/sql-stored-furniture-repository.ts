@@ -1,0 +1,33 @@
+import type { Db } from "@/shared/db";
+import type { StoredFurniture } from "../domain";
+import type { StoredFurnitureRepository } from "../application/ports";
+
+export class SqlStoredFurnitureRepository implements StoredFurnitureRepository {
+  constructor(private readonly db: Db) {}
+
+  async listByPlayer(playerId: string): Promise<StoredFurniture[]> {
+    const rows = await this.db<StoredFurniture[]>`
+      select furniture_key, quantity
+      from cafe.stored_furniture
+      where player_id = ${playerId} and quantity > 0
+      order by furniture_key`;
+    return rows.map(({ furnitureKey, quantity }) => ({ furnitureKey, quantity }));
+  }
+
+  async addOne(playerId: string, furnitureKey: string): Promise<void> {
+    await this.db`
+      insert into cafe.stored_furniture (player_id, furniture_key, quantity)
+      values (${playerId}, ${furnitureKey}, 1)
+      on conflict (player_id, furniture_key)
+      do update set quantity = cafe.stored_furniture.quantity + 1`;
+  }
+
+  async takeOne(playerId: string, furnitureKey: string): Promise<boolean> {
+    const rows = await this.db`
+      update cafe.stored_furniture
+      set quantity = quantity - 1
+      where player_id = ${playerId} and furniture_key = ${furnitureKey} and quantity > 0
+      returning quantity`;
+    return rows.length > 0;
+  }
+}

@@ -1,4 +1,4 @@
-import { MISSIONS, type FurnitureKind, type Mission, type MissionGoal, type RecipeKey } from "@/modules/catalog";
+import type { FurnitureKind, Mission, MissionGoal, RecipeKey } from "@/modules/catalog";
 import { subjectsOf, totalOf, type EventTally } from "./tallies";
 
 /** Something the player did, reported by other modules (via `play`). */
@@ -61,12 +61,4 @@ export function missionProgress(
 
 export function isComplete(mission: Mission, progress: number): boolean {
   return progress >= missionTarget(mission.goal);
-}
-
-/**
- * The guided path has one mission at a time: the first of the catalog not
- * claimed yet. Null when all of them were.
- */
-export function nextMission(claimedKeys: ReadonlySet<string>): Mission | null {
-  return MISSIONS.find((mission) => !claimedKeys.has(mission.key)) ?? null;
 }

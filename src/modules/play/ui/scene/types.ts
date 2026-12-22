@@ -54,8 +54,8 @@ export type SceneView = {
 
 /** What the pointer does to the layout in edit and place mode. */
 export type SceneEditEvent =
-  /** The ghost's top-left tile now follows the pointer here. */
-  | { type: "ghost-move"; cell: SceneCell }
+  /** The ghost's top-left tile now follows the pointer here. On a wall, the pointer also picks which wall. */
+  | { type: "ghost-move"; cell: SceneCell; rotation?: Rotation }
   | { type: "ghost-confirm" }
   /** A drag picked this item up; `drop` or `grab-cancel` always follows. */
   | { type: "grab"; itemId: string }

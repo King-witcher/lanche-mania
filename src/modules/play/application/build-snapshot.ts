@@ -13,6 +13,7 @@ export async function buildSnapshot(
   const { playerId } = ctx;
   const wallet = await ctx.economy.getWalletView(playerId);
   const progress = await ctx.progression.getProgressView(playerId);
+  const loyalty = await ctx.progression.getLoyaltyView(playerId, ctx.now);
   const cafeView = await ctx.cafe.getCafeView(playerId);
   const kitchenView = await ctx.kitchen.getKitchenView(playerId);
   const diningView = await ctx.dining.getDiningView(playerId);
@@ -23,6 +24,7 @@ export async function buildSnapshot(
     player: { id: user.id, username: user.username, displayName: user.displayName },
     wallet,
     progress,
+    loyalty,
     cafe: cafeView,
     kitchen: kitchenView,
     dining: {

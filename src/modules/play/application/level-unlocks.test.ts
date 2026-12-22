@@ -17,6 +17,13 @@ describe("unlocks by level", () => {
     for (const level of LEVELS) expect(levelUnlockNames(level).length, `level ${level}`).toBeLessThanOrEqual(4);
   });
 
+  it("counts a set of matching pieces as one novelty", () => {
+    const { lines, items } = unlocksBetween(13, 14);
+    expect(lines.map(({ line }) => line.key)).toEqual(["retro"]);
+    expect(lines[0].items.length).toBeGreaterThanOrEqual(7);
+    expect(items).toEqual([]);
+  });
+
   it("adds up several levels gained at once, newest first", () => {
     const { recipes, waiterSlots } = unlocksBetween(2, 6);
     expect(recipes.map((r) => r.unlockLevel)).toEqual([6, 6, 5, 5, 4, 4, 3, 3]);

@@ -5,6 +5,8 @@ import { cx, ui } from "../../theme";
 
 type ShopCardProps = {
   name: string;
+  /** Style line it belongs to. */
+  line: string;
   detail?: string;
   art: ReactNode;
   price: Price;
@@ -22,7 +24,7 @@ type ShopCardProps = {
 };
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
-export function ShopCard({ name, detail, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
+export function ShopCard({ name, line, detail, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
   const locked = unlockLevel > playerLevel;
   const missionTag = wanted && !locked;
   return (
@@ -31,6 +33,7 @@ export function ShopCard({ name, detail, art, price, unlockLevel, playerLevel, a
       {!missionTag && !owned && isNewAt(playerLevel, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
       <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>{art}</div>
       <p className="gm-title mt-2 leading-tight">{name}</p>
+      <p className="text-xs text-[#f8c945]/90">{line}</p>
       <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">{detail}</p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (

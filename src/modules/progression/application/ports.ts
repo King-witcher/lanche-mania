@@ -1,4 +1,5 @@
 import type { XpState } from "../domain/levels";
+import type { LoyaltyState } from "../domain/loyalty";
 import type { EventTally } from "../domain/tallies";
 
 export type PlayerLevel = { playerId: string; level: number };
@@ -26,9 +27,8 @@ export interface ProgressRepository {
 
   /** Activates missions; already active (or finished) ones are left untouched. */
   activateMissions(playerId: string, missionKeys: string[], now: Date): Promise<void>;
-  /** Activated missions that were not claimed yet. */
-  listOpenMissions(playerId: string): Promise<MissionRecord[]>;
-  listClaimedMissionKeys(playerId: string): Promise<string[]>;
+  /** Every mission activated so far, claimed ones included. */
+  listMissions(playerId: string): Promise<MissionRecord[]>;
   findMission(playerId: string, missionKey: string): Promise<MissionRecord | null>;
   saveMissionProgress(
     playerId: string,
@@ -37,6 +37,10 @@ export interface ProgressRepository {
     completedAt: Date | null,
   ): Promise<void>;
   markClaimed(playerId: string, missionKey: string, now: Date): Promise<void>;
+
+  /** No stamps yet when the player has no card. */
+  findLoyalty(playerId: string): Promise<LoyaltyState>;
+  saveLoyalty(playerId: string, state: { stamps: number; lastStampedAt: Date }): Promise<void>;
 }
 
 export type ProgressionDeps = { progress: ProgressRepository };

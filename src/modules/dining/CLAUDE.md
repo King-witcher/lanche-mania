@@ -8,17 +8,22 @@ contrata garçons.
 
 - Constantes ajustáveis em `domain/rules.ts` e `domain/reputation.ts` (mudou um número: atualize o GDD
   e `docs/decisions.md`).
-- Fluxo = `min(demanda, garçons × 40)`; demanda =
-  `lugares × 5 × reputationFactor × (1 + min(0,5; decor × 0,01))`.
+- Fluxo = `min(lugares, garçons × 7) × 5 × reputationFactor × (1 + min(0,5; decor × 0,01))`.
+  O garçom limita lugares, não clientes: nada pode cortar o fluxo depois dos
+  multiplicadores, senão reputação e decoração deixam de valer.
 - `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o
   excesso é ignorado). A taxa é recalculada a cada passo (a reputação muda).
   Chegadas fracionárias ficam em `arrival_carry`; o resto de passo não
   simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`).
-- Cada cliente pega 1 porção do balcão com mais porções (empate: menor
-  `filledAtMs`, depois `counterId`), paga `pricePerServing` e avalia bem.
+- Cada cliente pega 1 porção de qualquer balcão com comida, todos com a mesma chance
+  (`domain/choose-counter.ts`), paga `pricePerServing` e avalia bem. O "sorteio" sai
+  do minuto da chegada, nunca de `Math.random`. Favoritos não entram aqui: só
+  decidem quem a cena mostra (`Cast`, no `play`).
   Sem comida: vai embora e avalia mal.
 - Reputação: guardada em 0..100, mostrada em 1 a 5 estrelas (`formatStars`). É uma
   média móvel das avaliações; `reputationFactor` vale ×1 em 4 estrelas (75).
+- Queda máxima de 1 estrela por período sem comida: `reputation_floor` guarda o piso
+  entre simulações (o salão roda em janelas curtas) e volta a null quando alguém come.
 
 ## Invariantes
 

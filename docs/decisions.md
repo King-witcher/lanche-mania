@@ -2,6 +2,227 @@
 
 Formato: data — decisão — motivo. Mais recente no topo.
 
+## 2026-12-22 — Cartão fidelidade: o bônus diário melhora a cada cartão e estabiliza
+
+**Problema** (levantado pelo usuário): premiar quem entra todo dia sem mexer no
+balanceamento. Na primeira proposta o cartão recomeçava igual, e isso tirava a
+vontade de continuar.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Forma | 7 carimbos por cartão, um por dia; tabela no GDD §7 | Meta curta e visível, com um prêmio maior no fim |
+| Crescimento | Cada cartão completo melhora o próximo, até o 5º; depois fica no máximo | Pedido do usuário. Recomeçar igual não dava motivo para seguir; crescer sem parar dava 308 a 331 mil moedas e mais de 500 Diamantes até o nível 30 |
+| Faltar um dia | O cartão espera; nada zera | Sequência que zera vira obrigação e pune quem mais precisa de motivo para voltar |
+| XP | Não dá | É ele que controla o ritmo dos níveis |
+| Compensação | Nenhum prêmio do jogo diminuiu | Simulado do nível 9 ao 30, com 8 garçons: 6 mil moedas para quem entra a cada 1 h, 12 a 13 mil a cada 3 h e 32 a 39 mil uma vez por dia (5 a 6% das vendas). O ritmo dos níveis não mudou além da variação normal |
+| Diamantes | 10 a 11, 19 a 20 e 46 a 55 nos mesmos ritmos | O jogo dá 81 por outras fontes. É o número a vigiar: a loja só tem 40 em compras, e o resto vai para apressar pratos |
+| Presentes | Para depois | Pedem arte nova e simulação |
+
+**Como:** regra em `progression/domain/loyalty.ts`, valores em
+`catalog/content/loyalty.ts`, pagamento no `play` com o motivo `daily_stamp`.
+
+## 2026-12-22 — Até 8 garçons: entram Wesley e Ivo; Malu vira adulta
+
+**Problema** (levantado pelo usuário): depois do nível 15 não entrava mais
+garçom, e o salão parava de crescer com metade do jogo pela frente.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite | De 6 para 8: o 7º no nível 18, o 8º no 21 | Lugares úteis vão de 42 para 56. Simulado: entrando a cada 1 h, o nível 30 vem cerca de 1 dia antes (8,6 → 7,6); nos outros ritmos, quase igual. Com 10, quase nada muda |
+| 7º garçom | Wesley: joga futsal, é fã do Neymar | A primeira ideia, uma juíza de várzea, pareceu forçada ao usuário |
+| 8º garçom | Ivo: mágico amador, de pele clara levemente bronzeada | Tom de pele escolhido pelo usuário |
+| Malu | De criança cientista para bióloga e professora universitária, com roupa comum | Pedido do usuário: a criança destoava. As conversas dela foram reescritas; chave e pratos favoritos ficaram |
+| Arte | Os três em SVG provisório | O Codex segue sem cota (lista na decisão da arte provisória, abaixo) |
+
+## 2026-12-22 — SVG versionado como fonte; o jogo continua com PNG
+
+**Problema** (levantado pelo usuário): os SVGs dos 8 clientes e das 5 peças estavam fora do
+git, e mudar um detalhe dependia de um arquivo que só existia em um computador.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Fonte | `art/svg/` guarda um SVG por PNG, e `art/draw/`, o código que os desenha (`npm run art:draw` e `art:png`) | Pedido do usuário. Mudar uma cor no código muda as 8 poses de uma vez |
+| No jogo | Continuam os **PNGs** | Medido no Pixi, com essas 71 imagens: em um processador 4× mais lento, o SVG leva de 65 a 220 ms para carregar (PNG: 30 a 35 ms) e trava a página de 45 a 195 ms (PNG: nada). Depois de carregados são iguais, porque os dois viram a mesma textura |
+| O que o SVG daria | Descartado: 1,8 MB a menos de download | É ~4% da arte (as outras 332 imagens são PNG), e cada personagem precisaria dizer qual formato usa |
+| Bianca | Sem roxo: batom preto, blazer, correntes prateadas e polainas | Pedido do usuário |
+| Letícia | Cabelo preto e roupa toda preta, no lugar da jaqueta rosa, da saia jeans e das botas brancas. O coração e as pulseirinhas seguem coloridos | Pedido do usuário. O que a separa da Bianca é o corte: casual, sem renda nem correntes |
+
+## 2026-12-22 — Arte provisória em SVG enquanto o Codex está sem cota
+
+**Problema** (levantado pelo usuário): com o Codex no limite de imagens, 8 clientes e 5 peças
+prontos no código estavam parados, só à espera do desenho.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quem desenha | O Claude, em SVG por código, **só nesta falta de cota** | Pedido do usuário. A regra continua: imagem nova sai do Codex |
+| Estilo | O da arte aprovada: mesmo contorno, cores chapadas, um tom de sombra e luz de cima à esquerda | Precisa conviver com o elenco e os móveis do Codex na mesma cena |
+| Onde entram | Direto no jogo, nos arquivos definitivos de `public/sprites/` | A troca só sobrescreve os PNGs, sem mexer em código nem em dados salvos |
+
+**A refazer no Codex**, quando a cota voltar (jobs e preparo em `asset-drafts/_ferramentas/`):
+
+- Clientes: Bianca, Letícia, Renata, Malu, Farid, Zuleide, Breno e Otávio.
+  `jobs-elenco-2.mjs` (frente, depois costas), `gen.mjs` para `v16-elenco` e `process-elenco-2.mjs`.
+  A Malu mudou (adulta): o texto dela nos jobs precisa ser reescrito antes, a partir de `characters.md`.
+- Garçons: Wesley e Ivo. Ainda sem jobs; visual em `characters.md`.
+- Parede: tapeçaria do elefante, espelho de gala e relógio de sol.
+  `jobs-linhas.mjs`, `gen.mjs` para `v15-linhas` e `process-linhas.mjs`.
+- Portas: industrial e indiana. Os mesmos jobs, e `process-portas.mjs`.
+
+Os SVGs ficam guardados em `art/` mesmo depois da troca (ver a decisão acima).
+
+## 2026-12-22 — Garçom cuida de 7 lugares, e cada prato fica do lado de quem come
+
+**Problema** (levantado pelo usuário): 6 lugares por garçom deixava usar poucas mesas e
+cadeiras. E, com duas pessoas na mesma mesa, os pratos eram desenhados um em cima do outro.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Lugares por garçom | 6 → **7** (`SEATS_PER_WAITER`): de 7 lugares com 1 garçom a 42 com 6 | Pedido do usuário. O limite continua: encher a sala de cadeiras não traz mais gente. Substitui o 6 da decisão abaixo |
+| Duas mesas encostadas, 6 cadeiras em volta | Aceito, sem regra nova (já contava como 6 lugares) | Arranjo que o usuário acha bonito. Limitar cadeiras por mesa não é preciso |
+| Missões | Metas iguais; só as dicas mudam de número | "Salão cheio" fica em 18 lugares, abaixo dos 21 de três garçons: sobra folga para decorar |
+| Pratos na mesa | Cada um a 0,32 casa do centro, para o lado da cadeira, com 16 px (eram 18) | Cabem quatro na mesa. É só desenho |
+
+**Efeito** (script de ritmo: 1 tipo de prato por vez, sem missões nem compras): entrando a cada 4 h ou 10 h,
+o nível 30 chega no máximo 0,2 dia antes. De hora em hora, a sala sem decoração em 4 estrelas
+vai de 14,7 para 12,7 dias, e a bonita em 5 estrelas, de 9,1 para 8,9. O fluxo máximo sobe de
+324 para 378 clientes/h. Mesas e cadeiras úteis ocupam no máximo 18% do piso (eram 16%).
+
+## 2026-12-22 — Garçom cuida de lugares, não de clientes; e o baú
+
+**Problema** (levantado pelo usuário): com muita cadeira, reputação e decoração não
+serviam para nada. As três só aumentavam a procura, que batia no teto de 40 clientes/h
+por garçom. No nível 8, com 26 lugares, 3 garçons e 23 pontos de decoração, a procura era
+de 144/h para um teto de 120: tirar toda a decoração custava 3 clientes/h, e ir a 5
+estrelas não trazia ninguém. O melhor era uma sala lotada e feia.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite do garçom | 40 clientes/h → **6 lugares** (`SEATS_PER_WAITER`). Fluxo = `min(lugares, garçons × 6) × 5 × reputação × (1 + decoração)`. Substitui `min(demanda, garçons × 40)` | Reputação e decoração multiplicam sempre. No nível 8 bastam 18 cadeiras, e a sala 12×12 comporta 24 em mesas de 4 com corredor |
+| 7 ou 8 lugares | Descartado | 6 deixa mais espaço para decorar |
+| Gorjeta (decoração aumenta o preço) | Descartada | A sala bonita precisaria de mais cadeiras (nível 15 em 7,2 dias, contra 5,4) e ganharia ~50% mais moedas em 45 dias. Em pratos de 2 moedas, 20% viraria zero |
+| Preço da cadeira | Continua 25 | Com 40 ou 60, quem segue as missões chega ao mesmo nível no mesmo dia; quem gasta tudo no começo e entra 2×/dia empaca entre os níveis 1 e 3. O freio agora é o garçom |
+| Missões | "Reforço na equipe" vem antes de "Mesas completas" e "Mesa nova"; "Equipe afinada", antes de "Salão cheio". "Mesa nova" pede 8 cadeiras (eram 6) | O garçom vem antes das cadeiras de que vai cuidar. Com um só, "Mesas completas" (8 lugares) deixaria 2 cadeiras sem uso; com dois, "Salão cheio" (18) deixaria 6. Com 8 compradas são 12 lugares, na medida para dois |
+| Baú | Seção da loja e botão na edição: grátis, sem limite, sem ocupar piso | Pedido do usuário: tirar da sala sem vender pela metade. Como móvel, ocuparia piso e exigiria regras para vender o baú cheio |
+| Tirar do baú | Não conta para missões nem exige nível | O jogador já comprou |
+
+**Efeito** (robô, entrando a cada 4 h, dias até o nível 10 / 15 / 30):
+
+| Sala | antes | depois |
+|---|---|---|
+| Lotada, sem decoração | 1,5 / 4,7 / 22,0 | 2,1 / 6,1 / 25,2 |
+| Bonita, com menos cadeiras | 2,2 / 5,4 / 22,7 | 2,1 / 5,5 / 22,0 |
+
+**Custo aceito:** quem já lotou a sala perde movimento no começo (o salão do exemplo
+cai de 120 para 100/h, e com 5 estrelas vai a 133). O fluxo máximo sobe de 240 para
+324/h, com 6 garçons, 5 estrelas e decoração no teto: de hora em hora, a sala bonita
+ganha ~19% mais moedas em 30 dias; a cada 4 h, ~5%.
+
+## 2026-12-22 — Mais 8 clientes no elenco
+
+**Problema** (levantado pelo usuário): com a lanchonete cheia, as mesmas pessoas voltam
+o tempo todo. No fluxo máximo (240 clientes/h), cada um dos 18 aparece cerca de 13 vezes por hora.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quantos | 8, de 18 para 26 clientes: cerca de 9 aparições por hora cada | Com 4 a diferença seria pequena. Com 8, os pratos do nível 1 ao 19 seguem com até 2 fãs; com mais gente, também passariam a 3 |
+| Quem | Bianca e Letícia (pedidas pelo usuário), Renata (a grávida pedida), Malu, Farid, Zuleide, Breno e Otávio | Ofícios que faltavam, e mais histórias para quem só tinha uma |
+| Fãs por prato | Até 3 (eram 2) | São 11 pratos do nível 20 em diante para 26 pessoas. Com o elenco maior, 3 fãs pesam quase o mesmo que 2 pesavam |
+| Variedade | Natural, sem vitrine (pedido do usuário): Farid é árabe e amigo do Samir, Malu é morena clara, Breno perdeu o aparelho auditivo | Uma característica só para representar um grupo soa forçada |
+| Renata | É quem sabe de toda fofoca do bairro, sempre sobre bobagens | Pedido do usuário. Fofoca que machuca fica fora |
+| Aurora | Menos formal: rica, viajada, humilde e respeitada por todos. A mania de chuva fica, mais leve | Pedido do usuário. O visual não muda |
+| Artistas reais | Só o nome e o carinho de fã | Sem letra, logotipo ou assunto da vida dos artistas |
+
+**Pendente:** a arte definitiva dos 8. Já estão no salão com a provisória (ver "Arte provisória
+em SVG"). Quem vier depois sem arte espera em `catalog/content/cast-awaiting-art.ts`, e um teste
+avisa quando os arquivos chegarem.
+
+## 2026-12-22 — Linhas de estilo e enfeites de parede
+
+**Problema** (levantado pelo usuário): as peças bonitas eram soltas, cada uma de um
+estilo. A cadeira de veludo vermelho não tinha mesa que combinasse, e nada
+podia ser pendurado nas paredes.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Linhas | 6: Caseira, Clássica, Retrô, Industrial, Indiana e Gala. Campo `line` obrigatório em móveis, pisos, paredes e portas; um teste exige uma peça de cada tipo por linha | As peças que já existiam viraram o começo de cada linha, e as novas completam o que faltava |
+| Novidades por nível | Um conjunto (3+ peças da linha no mesmo nível) conta como uma | Com o limite de 4 por nível, espalhar 37 peças faria a mesa chegar muito depois da cadeira. Aumentar o limite traria de volta o excesso |
+| Níveis | Clássica 11, Retrô 14, Industrial 16, Indiana 18, Gala 24 | Níveis com folga, junto de uma peça da mesma linha que já liberava ali. O que já existia não mudou de nível nem de preço |
+| Parede | Novo tipo `wall_decor`, na mesma tabela dos móveis: `(x, y)` é a casa ao pé da parede e a rotação diz qual (0 = direita, 90 = esquerda) | Sem migração, e comprar, mover, vender e desfazer são os mesmos. Descartado: tabela própria, que duplicaria tudo isso |
+| Preço da parede | 150 a 240 moedas por ponto de decoração até o nível 18 | Não ocupa piso, como as portas (150 a 630). Um vaso custa 30 por ponto, mas toma o lugar de uma mesa |
+| Bônus por linha completa | Fora | Não foi pedido, e obrigaria a decorar de um jeito só |
+| Símbolos da linha Indiana | Só ofício e natureza: entalhe, latão, estampa de bloco, flores, elefante de tecido | Sem divindades nem símbolos religiosos usados como enfeite |
+
+**Pendente:** a arte definitiva de 5 das 37 peças novas: portas industrial e indiana, tapeçaria
+do elefante, espelho de gala e relógio de sol. Já estão na loja com a provisória (ver "Arte
+provisória em SVG"). Peça futura sem arte espera em `catalog/content/awaiting-art.ts`, e um teste
+avisa quando os arquivos chegarem. As costas das quatro cadeiras novas são provisórias: arte aprovada, recolorida por código.
+
+**Arte antiga trocada:** o fogão industrial passou de cinza-azulado a ferro preto, para
+não parecer o fogão simples, e o piso de mármore perdeu as manchas. Piso de madeira,
+ladrilho, tijolinhos e parede listrada ganharam textura no lugar das cores chapadas.
+
+**Efeito no equilíbrio:** nenhum número antigo mudou, e o teto de +50% da decoração
+segue o mesmo. Fica mais fácil chegar a ele sem gastar piso, por mais moedas. Não foi simulado.
+
+## 2026-12-22 — Balcão vazio tira no máximo 1 estrela
+
+**Problema** (levantado pelo usuário): quem faltava um dia ou esquecia de deixar comida
+voltava com cerca de 1 estrela. Em um salão grande, 4 h de balcão vazio já levavam
+de 4,5 a 1,4: quanto maior a lanchonete, mais rápida a queda.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite | 1 estrela por período sem comida, renovado quando um cliente volta a comer. Substitui "Limite de queda por ausência: fora, por ora" | Esquecer por 4 h ou por 2 dias pesa igual, em qualquer tamanho de salão |
+| Onde fica | `dining.dining_state.reputation_floor`, o piso do período atual | A simulação roda em janelas curtas: sem guardar o piso, cada sincronização renovaria o limite |
+
+**Efeito** (robô, 30 dias): quem entra 1×/dia volta com 4,0 estrelas (era 1,0) e vende o
+mesmo; 2×/dia com 6 fogões, +25% de vendas; a cada 4 h, +15%; de hora em hora, igual.
+
+**Custo aceito:** com a nota alta chegam mais clientes, então a comida acaba antes (1×/dia,
+6 fogões: 13 h → 9 h por dia) e mais gente vai embora sem comer. A reputação também
+separa menos os jogadores: a vantagem de quem joga sempre passa a ser vender o dia todo.
+
+## 2026-12-22 — O prato atrai seus fãs, e os balcões esvaziam um de cada vez
+
+**Problema** (levantado pelo usuário): todo cliente comia do balcão mais cheio, então
+os balcões se igualavam e acabavam quase juntos. Nenhum ficava livre para o próximo prato,
+e o que cada personagem pedia não tinha relação com quem ele é.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Qual prato sai | Qualquer balcão com comida, com a mesma chance. Substitui "balcão com mais porções" | O balcão com poucas porções acaba antes. Peso pelo número de porções descartado: voltaria a segurar os pequenos |
+| Sorteio | Conta feita a partir do minuto da chegada, sem `Math.random` | A simulação segue igual em uma ou em várias sincronizações, sem migração |
+| Favoritos | 3 por cliente, no catálogo: um até o nível 8, um do 9 ao 19, um do 20 em diante. Cada prato tem 1 ou 2 fãs | Sempre há favoritos liberados |
+| Efeito do favorito | O prato vendido dá 3× mais chance de aparecer a quem gosta dele. Só na cena, não nas vendas | Pedido do usuário: leve, mas notável. Descartado: o cliente sempre pedir o favorito que está no balcão, que pesava demais e mexia nas vendas |
+| Vez de cada um | Só os 4 últimos que vieram esperam. Substitui "todos têm sua vez antes de alguém repetir" | Com a regra antiga, todos apareceriam o mesmo tanto e a atração sumiria |
+| Feijoada | Favorita da Dalva, porque a couve vem da horta dela | O gosto vem da pessoa, não da origem nem da fé |
+
+**Efeito nos balcões**: clientes até o primeiro esvaziar (mediana de 300 sorteios): café 10 + pão
+de queijo 30, 39 → 19; X-salada 26 + bolo de cenoura 70 + caldo verde 120, 214 → 76; quatro
+balcões (26 a 260 porções), 483 → 101. O total de clientes, moedas e XP para vender tudo
+não muda, só a ordem.
+
+**Efeito na cena** (3 pratos, um deles feijoada, 3 pessoas no salão): a Dalva é 1 em 11
+clientes, contra 1 em 13 sem feijoada, e pede feijoada em cerca de metade das vezes.
+
+## 2026-12-22 — Até 3 missões em andamento
+
+**Problema** (relatado pelo usuário): ao resgatar uma missão, várias outras
+apareciam prontas, uma atrás da outra. O progresso conta desde o começo, mas só
+uma missão abria por vez: as seguintes eram cumpridas sem o jogador ver.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quantas | Até 3 em andamento (`MISSION_SLOTS`). As concluídas esperam o resgate sem ocupar vaga | Pedido do usuário. Substitui "uma por vez" |
+| Começo | Só a primeira missão fica sozinha, até o resgate | Ensina o ciclo inteiro. Descartado: uma por vez em todo o nível 1. "Sirva 10 clientes" leva ~37 min com 4 cadeiras e 3 estrelas, e o jogador ficaria sem nada para fazer |
+| Nível | A fila para na primeira missão que o nível não permite | Com 3 vagas fixas, "Contrate mais um garçom" (nível 3) apareceria no 2. Pular para as seguintes tiraria as lições de ordem |
+| Guia | Segue uma missão só: a primeira em que há algo a fazer | Seguir sempre a primeira deixaria o guia parado em "Sirva 10 clientes" |
+| Resgate | "Resgatar tudo" no cartão e no painel | Depois de uma ausência, várias ainda podem se completar juntas |
+
+**Balanceamento:** nenhum número mudou. As recompensas são as mesmas, só chegam
+um pouco antes; até "Ficou pequeno" (nível 6) somam 2.590 moedas e 110 XP. Não
+foi simulado.
+
 ## 2026-12-22 — Reputação em estrelas e jogo viável uma vez por dia
 
 **Problema** (levantado pelo usuário): quem entra uma vez por dia perdia os pratos

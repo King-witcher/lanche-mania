@@ -3,11 +3,12 @@ import { DAY, HOUR, MINUTE } from "@/shared/kernel";
 import { reputationStars } from "./reputation";
 import { simulateDining, type DiningSimulationInput } from "./simulate";
 
-// 2 seats, 1 waiter, 3 stars: demand = 2 × 5 × 0.8 = 8/h.
+// 2 seats, 1 waiter, 3 stars: 2 × 5 × 0.8 = 8 customers/h.
 const base: DiningSimulationInput = {
   fromMs: 0,
   toMs: HOUR,
   reputation: 50,
+  reputationFloor: null,
   arrivalCarry: 0,
   seats: 2,
   decorScore: 0,
@@ -26,24 +27,49 @@ describe("simulateDining", () => {
     expect(result.coinsEarned).toBe(0);
   });
 
-  it("serves from the fullest counter, ties going to the oldest dish", () => {
+  it("empties a small counter long before a full one", () => {
     const result = simulateDining({
       ...base,
-      toMs: 24 * MINUTE,
+      toMs: 10 * HOUR,
       counters: [
-        { counterId: "new", servings: 3, pricePerServing: 10, filledAtMs: 200 },
-        { counterId: "old", servings: 3, pricePerServing: 20, filledAtMs: 100 },
+        { counterId: "few", servings: 10, pricePerServing: 9 },
+        { counterId: "many", servings: 150, pricePerServing: 6 },
       ],
     });
 
-    // 24 min at 8/h = 3.2 → 3 customers: old (3→2), new (3→2), old (2→1).
-    expect(result.customersServed).toBe(3);
-    expect(result.consumption).toEqual([
-      { counterId: "new", count: 1 },
-      { counterId: "old", count: 2 },
-    ]);
-    expect(result.coinsEarned).toBe(50);
-    expect(result.reputation).toBeCloseTo(50.6);
+    const [few, many] = result.consumption;
+    expect(few).toEqual({ counterId: "few", count: 10 });
+    expect(many.count).toBe(result.customersServed - 10);
+    expect(result.coinsEarned).toBe(10 * 9 + many.count * 6);
+    expect(result.customersMissed).toBe(0);
+  });
+
+  it("orders the same dishes in one call or in many", () => {
+    const stocked = {
+      ...base,
+      counters: [
+        { counterId: "a", servings: 15, pricePerServing: 3 },
+        { counterId: "b", servings: 100, pricePerServing: 6 },
+        { counterId: "c", servings: 100, pricePerServing: 5 },
+      ],
+    };
+    const fromMs = 12_345;
+    const whole = simulateDining({ ...stocked, fromMs, toMs: 8 * HOUR });
+
+    let input = { ...stocked, fromMs };
+    let coins = 0;
+    for (let toMs = 7 * MINUTE; toMs < 8 * HOUR + 7 * MINUTE; toMs += 7 * MINUTE) {
+      const part = simulateDining({ ...input, toMs: Math.min(toMs, 8 * HOUR) });
+      const eaten = new Map(part.consumption.map((c) => [c.counterId, c.count]));
+      const counters = input.counters
+        .map((c) => ({ ...c, servings: c.servings - (eaten.get(c.counterId) ?? 0) }))
+        .filter((c) => c.servings > 0);
+      const { reputation, reputationFloor, arrivalCarry } = part;
+      input = { ...input, fromMs: part.simulatedUntilMs, reputation, reputationFloor, arrivalCarry, counters };
+      coins += part.coinsEarned;
+    }
+
+    expect(coins).toBe(whole.coinsEarned);
   });
 
   it("keeps fractional arrivals and partial steps for the next call", () => {
@@ -55,19 +81,21 @@ describe("simulateDining", () => {
     expect(result.arrivalCarry).toBeCloseTo(0.33);
   });
 
-  it("is the same in one call or in many", () => {
-    const whole = simulateDining({ ...base, toMs: 3 * HOUR });
-    let carried = { fromMs: 0, reputation: base.reputation, arrivalCarry: 0 };
+  it("is the same in one call or in many, up to the 1 star limit", () => {
+    const whole = simulateDining({ ...base, toMs: 40 * HOUR });
+    let carried = { fromMs: 0, reputation: base.reputation, reputationFloor: base.reputationFloor, arrivalCarry: 0 };
     let missed = 0;
-    for (let toMs = 7 * MINUTE + 1_234; toMs <= 3 * HOUR; toMs += 7 * MINUTE) {
+    for (let toMs = 7 * MINUTE + 1_234; toMs <= 40 * HOUR; toMs += 7 * MINUTE) {
       const part = simulateDining({ ...base, ...carried, toMs });
-      carried = { fromMs: part.simulatedUntilMs, reputation: part.reputation, arrivalCarry: part.arrivalCarry };
+      const { reputation, reputationFloor, arrivalCarry } = part;
+      carried = { fromMs: part.simulatedUntilMs, reputation, reputationFloor, arrivalCarry };
       missed += part.customersMissed;
     }
-    const rest = simulateDining({ ...base, ...carried, toMs: 3 * HOUR });
+    const rest = simulateDining({ ...base, ...carried, toMs: 40 * HOUR });
 
     expect(missed + rest.customersMissed).toBe(whole.customersMissed);
     expect(rest.reputation).toBeCloseTo(whole.reputation);
+    expect(reputationStars(whole.reputation)).toBe(2);
   });
 
   it("simulates at most 7 days", () => {
@@ -77,7 +105,7 @@ describe("simulateDining", () => {
 
     expect(capped).toEqual(week);
     expect(capped.simulatedUntilMs).toBe(now);
-    expect(reputationStars(capped.reputation).toFixed(1)).toBe("1.1");
+    expect(reputationStars(capped.reputation)).toBe(4);
   });
 
   it("does nothing without waiters", () => {
@@ -88,15 +116,15 @@ describe("simulateDining", () => {
     expect(result.simulatedUntilMs).toBe(HOUR);
   });
 
-  it("limits the flow by waiter capacity", () => {
-    // 20 seats at 100% → demand 120/h, but 1 waiter attends 40/h.
+  it("brings customers only to the seats a waiter looks after", () => {
+    // 1 waiter looks after 7 of the 20 seats: 7 × 5 × 1.2 = 42/h.
     const result = simulateDining({
       ...base,
       seats: 20,
       reputation: 100,
-      counters: [{ counterId: "c", servings: 1_000, pricePerServing: 1, filledAtMs: 0 }],
+      counters: [{ counterId: "c", servings: 1_000, pricePerServing: 1 }],
     });
 
-    expect(result.customersServed).toBe(40);
+    expect(result.customersServed).toBe(42);
   });
 });

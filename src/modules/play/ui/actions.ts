@@ -14,6 +14,7 @@ import { runPlayerAction } from "../application/run-player-action";
 import type { ActionResult } from "../application/snapshot";
 import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
 import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/choose-recipe";
+import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-cases/claim-all-missions";
 import { claimMission as claimMissionUseCase } from "../application/use-cases/claim-mission";
 import { cleanStove as cleanStoveUseCase } from "../application/use-cases/clean-stove";
 import { completePrepStep as completePrepStepUseCase } from "../application/use-cases/complete-prep-step";
@@ -22,10 +23,13 @@ import { discardServings as discardServingsUseCase } from "../application/use-ca
 import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
 import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
+import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
 import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
+import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
+import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
 
 // Lowercase like the database writes them: ids are also compared as text.
@@ -119,6 +123,24 @@ export async function sellFurniture(itemId: string): Promise<ActionResult> {
   return perform(z.object({ itemId: id }), { itemId }, (args) => (ctx) => sellFurnitureUseCase(ctx, args));
 }
 
+/** Keeps an item in the chest. */
+export async function storeFurniture(itemId: string): Promise<ActionResult> {
+  return perform(z.object({ itemId: id }), { itemId }, (args) => (ctx) => storeFurnitureUseCase(ctx, args));
+}
+
+export async function placeStoredFurniture(
+  furnitureKey: string,
+  x: number,
+  y: number,
+  rotation: Rotation,
+): Promise<ActionResult> {
+  return perform(
+    z.object({ furnitureKey: key, ...placementArgs }),
+    { furnitureKey, x, y, rotation },
+    (args) => (ctx) => placeStoredFurnitureUseCase(ctx, args),
+  );
+}
+
 export async function expandCafe(): Promise<ActionResult> {
   return perform(noArgs, {}, () => (ctx) => expandCafeUseCase(ctx));
 }
@@ -142,4 +164,13 @@ export async function hireWaiter(): Promise<ActionResult> {
 
 export async function claimMission(missionKey: string): Promise<ActionResult> {
   return perform(z.object({ missionKey: key }), { missionKey }, (args) => (ctx) => claimMissionUseCase(ctx, args));
+}
+
+export async function claimAllMissions(): Promise<ActionResult> {
+  return perform(noArgs, {}, () => (ctx) => claimAllMissionsUseCase(ctx));
+}
+
+/** Today's stamp on the loyalty card. */
+export async function stampLoyaltyCard(): Promise<ActionResult> {
+  return perform(noArgs, {}, () => (ctx) => stampLoyaltyCardUseCase(ctx));
 }

@@ -8,6 +8,14 @@ export type MissionView = {
   claimed: boolean;
 };
 
+/** The loyalty card (GDD §7). */
+export type LoyaltyView = {
+  /** All the stamps so far, on every card. */
+  stamps: number;
+  /** Today's stamp is still to be put. */
+  canStamp: boolean;
+};
+
 export type ProgressView = {
   xp: number;
   level: number;

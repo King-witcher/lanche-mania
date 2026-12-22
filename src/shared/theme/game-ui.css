@@ -113,7 +113,7 @@
   .gm-board-tab:hover {
     background: rgb(255 246 227 / 0.1);
   }
-  .gm-board-tab[aria-selected="true"] {
+  .gm-board-tab:is([aria-selected="true"], [aria-pressed="true"]) {
     background: #f8c945;
     color: var(--gm-ink);
   }

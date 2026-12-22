@@ -12,6 +12,9 @@ export type PlacedItem = {
 /** A placement being considered (new item, or an existing one being moved). */
 export type PlacementCandidate = Omit<PlacedItem, "id">;
 
+/** Pieces of one kind kept in the chest: owned, but not in the room. */
+export type StoredFurniture = { furnitureKey: FurnitureKey; quantity: number };
+
 /** Everything placement rules need to know about the café. */
 export type Layout = {
   /** The grid is square: size x size tiles. */

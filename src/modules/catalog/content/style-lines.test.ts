@@ -1,0 +1,50 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { FURNITURE, STYLE_LINES, SURFACES, type Furniture, type Surface } from "..";
+import { DOORS_AWAITING_ART, FURNITURE_AWAITING_ART } from "./awaiting-art";
+
+const KINDS = ["stove", "counter", "table", "chair", "decor", "wall_decor", "floor", "wall", "door"];
+const pieces = [...FURNITURE, ...SURFACES];
+const awaitingArt = [...FURNITURE_AWAITING_ART, ...DOORS_AWAITING_ART];
+
+const artOf = (piece: Furniture | Surface): string[] => {
+  switch (piece.kind) {
+    case "door":
+      return [piece.visual.sprite.leaf, piece.visual.sprite.frame];
+    case "floor":
+    case "wall":
+      return piece.visual.texture ? [piece.visual.texture] : [];
+    default:
+      return [piece.visual.sprite?.front, piece.visual.sprite?.back].filter((url) => url !== undefined);
+  }
+};
+const hasFile = (url: string) => existsSync(path.join(process.cwd(), "public", url));
+
+describe("style lines", () => {
+  it("have at least one piece of every kind, counting those that only wait for their art", () => {
+    for (const line of STYLE_LINES) {
+      const kinds = new Set<string>([...pieces, ...awaitingArt].filter((piece) => piece.line === line.key).map((piece) => piece.kind));
+      expect(KINDS.filter((kind) => !kinds.has(kind)), line.name).toEqual([]);
+    }
+  });
+});
+
+describe("shop pieces", () => {
+  it("never share a key", () => {
+    const keys = [...pieces, ...awaitingArt].map((piece) => piece.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("have all their art in public/", () => {
+    expect(pieces.flatMap(artOf).filter((url) => !hasFile(url))).toEqual([]);
+  });
+
+  it("go on sale as soon as their art is ready", () => {
+    expect(awaitingArt.filter((piece) => artOf(piece).every(hasFile)).map((piece) => piece.key)).toEqual([]);
+  });
+
+  it("hang on the wall one tile deep", () => {
+    for (const { key, kind, size } of FURNITURE) if (kind === "wall_decor") expect(size.depth, key).toBe(1);
+  });
+});

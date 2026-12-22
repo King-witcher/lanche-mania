@@ -1,4 +1,4 @@
-import type { AppliedSurfaces, PlacedItem, PlacementCandidate } from "../domain";
+import type { AppliedSurfaces, PlacedItem, PlacementCandidate, StoredFurniture } from "../domain";
 
 export type CafeRecord = {
   playerId: string;
@@ -27,6 +27,14 @@ export interface PlacedItemRepository {
   delete(playerId: string, itemId: string): Promise<void>;
 }
 
+export interface StoredFurnitureRepository {
+  /** Only what the chest really has (quantity > 0). */
+  listByPlayer(playerId: string): Promise<StoredFurniture[]>;
+  addOne(playerId: string, furnitureKey: string): Promise<void>;
+  /** Returns false when there was none to take. */
+  takeOne(playerId: string, furnitureKey: string): Promise<boolean>;
+}
+
 export interface OwnedSurfaceRepository {
   listKeys(playerId: string): Promise<string[]>;
   add(playerId: string, surfaceKeys: readonly string[], now: Date): Promise<void>;
@@ -35,5 +43,6 @@ export interface OwnedSurfaceRepository {
 export type CafeDeps = {
   cafes: CafeRepository;
   items: PlacedItemRepository;
+  stored: StoredFurnitureRepository;
   surfaces: OwnedSurfaceRepository;
 };

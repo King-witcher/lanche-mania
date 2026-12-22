@@ -20,20 +20,29 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 4. **Fé com reciprocidade**: o que uma recebe, a outra também recebe. Teresa e
    Dalva têm o mesmo número de bênçãos e saudações, e são respondidas com carinho.
 5. **Rixa é brincadeira de quem se gosta**: o assunto é bobo e ninguém humilha ninguém.
-6. **Nomes e visual originais**, sem lembrar personagens de outras obras.
+6. **Favorito vem da pessoa, não da origem nem da fé**: nada de prato "típico" para
+   quem veio de fora.
+7. **Nomes e visual originais**, sem lembrar personagens de outras obras.
+8. **Variedade natural, sem vitrine**: o elenco é diverso como um bairro é. Ninguém entra para
+   preencher cota nem ganha uma característica só para representar um grupo. Na dúvida, menos.
 
 ## Clientes
+
+Da Bianca ao Otávio, os 8 últimos clientes têm **arte provisória** em SVG, a refazer no Codex a partir do
+**Visual** de cada um ([decisions.md](decisions.md), 2026-12-22). Para mudar um deles: [art/](../art/README.md).
 
 ### Téo (`teo`)
 - **Quem é**: estudante sonolento que escreve poemas em guardanapos.
 - **Voz**: devagar, distraído, vê rima em tudo. Tímido quando o assunto é a Nina.
 - **Relações**: gosta da Nina e se enrola para dizer; ela não percebe, ou finge.
+- **Favoritos**: café coado, bolo de chocolate, petit gâteau.
 - **Visual**: cabelo castanho cacheado, suéter mostarda de gola alta, calça marrom.
 
 ### Nina (`nina`)
 - **Quem é**: conserta de tudo e não consegue ficar parada.
 - **Voz**: rápida, prática, exclamativa. Compara tudo com ferramentas e peças.
 - **Relações**: amiga do Téo; consertou o abajur dele.
+- **Favoritos**: misto quente, pizza, churros.
 - **Visual**: negra, cabelo preto preso em um pufe com elástico coral, macacão coral, camiseta branca.
 
 ### Seu Osvaldo (`osvaldo`)
@@ -41,6 +50,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: orgulhoso, cheio de "no meu tempo". Fala da Filomena como de uma pessoa.
 - **Relações**: rival do Seu Waldir no dominó. Aurora vive avisando que ele vai
   pegar chuva. Kenji fotografou a Filomena. Velho conhecido do Tião.
+- **Favoritos**: pão de queijo, bolinho de bacalhau, costela assada.
 - **Visual**: grisalho, óculos redondos, bigode, cardigã verde, calça bege. A
   bicicleta é vermelha, com pneus creme, selim de couro e cesta de vime.
 
@@ -48,6 +58,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Quem é**: devora livros de mistério e desconfia de todo mundo.
 - **Voz**: de detetive: pistas, suspeitos, culpados. Odeia que contem o final.
 - **Relações**: amiga da Min-ji, que a desenha. Encomenda livros com o Samir.
+- **Favoritos**: coxinha, milk-shake de morango, banana split.
 - **Visual**: cabelo preto curto com franja, moletom lilás, calça jeans.
 
 ### Caíque (`caique`)
@@ -55,6 +66,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: animado e bem-humorado. Mede a vida em quilômetros.
 - **Relações**: rixa com a Patrícia pela mesa da janela e pelas ligações dela.
   Dá palpite no nome da banda do Alex.
+- **Favoritos**: açaí na tigela, panqueca de carne, salmão ao maracujá.
 - **Visual**: negro, alto e magro, cabelo de topo reto, jaqueta azul-petróleo, tênis branco.
 
 ### Dona Lourdes (`lourdes`)
@@ -62,31 +74,41 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: doce, "meu bem", sempre com um palpite de tempero.
 - **Relações**: rixa com a Dona Cida pelo bolo de cenoura e pelo caderno. Mima o
   Dudu. Cuida da violeta Judite, que comprou da Oksana.
+- **Favoritos**: bolo de cenoura, quindim, bacalhoada.
 - **Visual**: clara, coque branco, óculos redondos, blusa rosa, xale bege, saia ameixa.
 
 ### Rubens (`rubens`)
 - **Quem é**: marceneiro de cara fechada e coração mole.
 - **Voz**: frases curtas que começam com "Hum.". A emoção escapa no fim.
 - **Relações**: fã secreto da banda do Alex, para quem fez um banquinho.
+- **Favoritos**: lasanha, baião de dois, costela assada.
 - **Visual**: robusto, barba escura cheia, gorro vermelho, camisa xadrez vermelha, botas.
 
 ### Aurora (`aurora`)
-- **Quem é**: elegante até de galocha. Jura que sempre vai chover, e quase nunca acerta.
-- **Voz**: refinada e teatral, como quem faz uma profecia. "Querida", "meu bem".
-- **Relações**: avisa o Seu Osvaldo e a Oksana sobre a chuva.
+- **Quem é**: linda e elegante, tem dinheiro e já conheceu o mundo, mas é humilde e
+  "fala a língua" de todos. Entre uma viagem e outra, volta para a lanchonete.
+- **Voz**: simpática, simples e calorosa ("oi, gente"). Conta viagem como quem conta caso,
+  nunca para se exibir. Ainda jura que vai chover, e ri quando erra.
+- **Relações**: todo mundo tem muito respeito por ela: o Seu Waldir guarda a melhor cadeira,
+  a Dona Cida briga para ela não recolher o prato. Teima com o Seu Osvaldo e a Oksana
+  sobre a chuva. O Dudu pergunta das viagens.
+- **Favoritos**: caldo verde, torta de limão, camarão na moranga.
 - **Visual**: ruiva de cabelo longo ondulado, sardas, capa de chuva amarela, galochas vermelhas.
   É a preferida do usuário: não redesenhe sem pedido.
+- **Evitar**: fala formal ou teatral, "querida", citar preço ou marca, dar lição de vida.
 
 ### Dudu (`dudu`)
 - **Quem é**: criança, neto da Dona Lourdes. Faz mil perguntas por minuto.
 - **Voz**: pergunta atrás de pergunta, exagero de criança. Adora brigadeiro.
 - **Relações**: a avó acoberta os doces. Foi aluno da Dona Teresa. Dona Cida confere se ele comeu tudo.
+- **Favoritos**: brigadeiro, milk-shake de morango, bolo de festa.
 - **Visual**: baixinho e cabeçudo, pele marrom, cabelo cacheado, camiseta turquesa, bermuda laranja, mochila azul.
 
 ### Patrícia (`patricia`)
 - **Quem é**: tem reunião em cinco minutos. Sempre.
 - **Voz**: linguagem de escritório (agenda, ata, e-mail) aplicada ao lanche.
 - **Relações**: rixa com o Caíque. Foge das histórias longas do Samir. A Joana salva o dia dela.
+- **Favoritos**: empadinha, esfiha, salmão ao maracujá.
 - **Visual**: morena clara, rabo de cavalo baixo, blazer azul-marinho, calça cinza.
 
 ### Alex (`alex`)
@@ -95,18 +117,21 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
   palavras no masculino ou no feminino para falar de Alex.
 - **Relações**: amizade improvável com o Rubens. Zé Carlos é fã da banda. Dona
   Teresa quer um baixo no coral.
+- **Favoritos**: pastel de queijo, torta de frango, churros.
 - **Visual**: cabelo verde-menta bagunçado, colete preto, camisa listrada, calça vinho.
 
 ### Seu Waldir (`waldir`)
 - **Quem é**: rei do dominó da praça, segundo ele mesmo.
 - **Voz**: de campeão, contando vantagem. Tudo é placar e partida.
 - **Relações**: rival e grande amigo do Seu Osvaldo. A Dalva mede a pressão dele.
+- **Favoritos**: x-salada, torta de frango, picanha na chapa.
 - **Visual**: negro, gordinho, careca, bigode preto cheio, polo branca de gola laranja, sandálias.
 
 ### Kenji (`kenji`)
 - **Quem é**: japonês, fotógrafo de casamentos. Chora em todos, até nos ensaios.
 - **Voz**: sensível, de humor seco. Pensa em luz, enquadramento e capa.
 - **Relações**: provoca o Samir (a foto demorada contra a história comprida).
+- **Favoritos**: pudim de leite, estrogonofe, bolo de festa.
 - **Visual**: cabelo preto repartido de lado, jaqueta azul-índigo, câmera antiga no pescoço.
 - **Evitar**: o clichê do japonês calado ou do turista com câmera.
 
@@ -114,6 +139,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Quem é**: árabe, livreiro. Transforma qualquer pedido em uma longa história.
 - **Voz**: acolhedora, de contador de histórias. Cita a avó exigente.
 - **Relações**: provoca o Kenji. Vende livros para a Bia. Tenta contar histórias à Patrícia.
+- **Favoritos**: tapioca, moqueca, petit gâteau.
 - **Visual**: cabelo preto ondulado, barba aparada, camisa creme, colete vinho, cachecol areia e terracota.
 - **Evitar**: supor a religião dele, que nunca foi definida.
 
@@ -122,6 +148,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: solar, conversa com as flores e usa verbos de jardim.
 - **Relações**: vendeu a violeta Judite à Dona Lourdes. Troca mudas com a Dalva.
   Discorda da previsão do tempo da Aurora.
+- **Favoritos**: suco de laranja, torta de limão, bobó de camarão.
 - **Visual**: trança loira longa, blusa branca com bordado geométrico vermelho e preto, saia azul.
 - **Evitar**: falar de guerra.
 
@@ -129,6 +156,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Quem é**: coreana, ilustradora que desenha os outros clientes escondido.
 - **Voz**: brincalhona, sempre com um prazo. Pensa em cores e páginas.
 - **Relações**: amiga da Bia, com quem troca livros de mistério.
+- **Favoritos**: pão na chapa, quindim, banana split.
 - **Visual**: cabelo castanho longo com franja, boina rosa, blazer cinza largo, saia preta plissada.
 
 ### Dona Teresa (`teresa`)
@@ -136,6 +164,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: serena, "meu bem", elogia como quem corrige prova. Abençoa ao chegar e
   ao sair: "Deus abençoe", "Fique com Deus", "Que Deus esteja com vocês".
 - **Relações**: amiga da Dalva. Foi professora do Dudu. Canta com a Marlene. Quer o Alex no coral.
+- **Favoritos**: bolo de fubá, estrogonofe, cuscuz paulista.
 - **Visual**: morena clara, cabelo ondulado escuro com fios brancos, vestido azul-claro de gola
   branca, crucifixo pequeno, bolsa bege.
 
@@ -143,6 +172,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Quem é**: enfermeira, umbandista e dona da horta mais cheirosa do bairro.
 - **Voz**: calma e calorosa, cuida de todo mundo. Deseja axé e saúda com "Saravá".
 - **Relações**: amiga da Dona Teresa. Troca mudas com a Oksana. Cuida da pressão do Seu Waldir.
+- **Favoritos**: café coado, feijoada (a couve é da horta dela), camarão na moranga.
 - **Visual**: negra, turbante branco, blusa de renda e saia longa brancas, dois fios de contas
   (azul e branco; verde e amarelo).
 
@@ -161,7 +191,100 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - Entre as duas, só curiosidade e carinho: uma pergunta da fé da outra, elogia,
   oferece ajuda. Nunca comparar, converter ou tolerar "apesar de".
 
+### Bianca (`bianca`)
+- **Quem é**: faz moda e costura as próprias roupas góticas. Apaixonada por One Direction.
+- **Voz**: dramática e divertida. Elogia comida como quem avalia um tecido.
+- **Relações**: melhor amiga da Letícia, com quem disputa a playlist. Pede croquis
+  à Min-ji. Faz o figurino da banda do Alex.
+- **Favoritos**: brigadeiro, bolo de chocolate, petit gâteau (tudo escuro, como o guarda-roupa).
+- **Visual**: parda, cabelo azul cacheado curto, na altura do ombro, pinta na bochecha, batom
+  preto, blazer preto sobre blusa de renda, saia preta com correntes prateadas, gargantilha com lua,
+  polainas e botas pretas de plataforma. **Nada de roxo**: só preto, cinza e prata.
+  Pedida pelo usuário: cabelo, pinta, batom, blazer, correntes e polainas não mudam.
+- **Evitar**: tristeza ou coisa mórbida. O gótico dela é gosto de moda.
+
+### Letícia (`leticia`)
+- **Quem é**: muito fã de Taylor Swift e de One Direction. Faz pulseirinhas para trocar.
+- **Voz**: entusiasmada. Tem uma música para cada situação.
+- **Relações**: melhor amiga da Bianca. Fez uma pulseira para a Joana.
+- **Favoritos**: pão de queijo, pizza, banana split.
+- **Visual**: branca, cabelo preto longo ondulado com franja reta, **roupa toda preta**: jaqueta bomber
+  com friso prateado, camiseta com coração vermelho, saia de pregas e botas. A cor fica no coração e nas
+  pulseirinhas. Pedidos pelo usuário: cabelo preto, franja e roupa preta não mudam.
+  O preto dela é casual; renda, correntes e gargantilha são da Bianca.
+- **Evitar**: desenhá-la parecida com a cantora.
+
+**Artistas reais** (Bianca e Letícia): só o nome e o carinho de fã. Nada de trecho de letra,
+fala sobre a vida de quem canta ou logotipo na roupa.
+
+### Renata (`renata`)
+- **Quem é**: arquiteta, grávida e a maior língua do bairro. Sabe de toda briga, noivado e bolo
+  queimado: quem quer saber o que aconteceu pergunta para ela.
+- **Voz**: venenosa e muito engraçada, com ritmo de quem segura o melhor para o final.
+  Com os dela, é leal e generosa.
+- **Relações**: amiga antiga da Malu, a madrinha do bebê. O Rubens fez o berço. A Bia a usa como testemunha. Defende a
+  Patrícia. Tenta arrancar segredos do Otávio.
+- **Favoritos**: açaí na tigela, bolinho de bacalhau, cuscuz paulista.
+- **Visual**: negra, tranças longas presas de lado, sorriso de quem sabe de algo, barriga de sete
+  meses, lápis atrás da orelha, vestido terracota, camisa de linho creme aberta, sandálias.
+- **Evitar**: fofoca que machuque (doença, traição, dinheiro, aparência). O assunto é bobo:
+  dominó, bolo, papagaio. E nada de piada com o corpo dela.
+
+### Malu (`malu`)
+- **Quem é**: bióloga e professora universitária, uns quarenta anos. Estuda as aves que vivem na
+  cidade. Almoça entre uma aula e outra, quase sempre com provas para corrigir.
+- **Voz**: calma, inteligente, de humor seco. Fala mais de alunos, almoço e dominó do que de pássaros.
+- **Relações**: amiga antiga da Renata, madrinha do bebê e a única que não solta fofoca. Ganha do
+  Seu Waldir no dominó sem fazer alarde. A Nina conserta o projetor da sala dela. Responde ao Dudu.
+  Tenta entender os truques do Ivo.
+- **Favoritos**: pudim de leite, esfiha, bolo de festa.
+- **Visual**: morena clara, cabelo castanho ondulado solto na altura do ombro, camisa verde-sálvia
+  aberta sobre camiseta branca, jeans, tênis branco, crachá da universidade no cordão, bolsa de lona.
+- **Evitar**: jaleco, óculos de proteção, "eureca" e outros clichês de cientista. Pássaro é um
+  assunto dela, não o único. Pedida pelo usuário: adulta, séria e normal.
+
+### Farid (`farid`)
+- **Quem é**: árabe, astrônomo do planetário. Trabalha à noite e troca os horários.
+- **Voz**: serena, de humor seco. Mede tudo em planetas e estrelas. Adora contar o que
+  querem dizer os nomes árabes das estrelas, como as de Órion: Rigel (pé), Mintaka (cinturão),
+  Alnitak (cinto), Alnilam (fio de pérolas), Saiph (espada) e Betelgeuse, que nasceu de um
+  erro de cópia. São fatos: confira o significado antes de usar outra estrela.
+- **Relações**: grande amigo do Samir, que quer narrar as sessões do planetário. Teima com a
+  Aurora (céu limpo contra chuva). Ajuda o Téo com as rimas.
+  Mostra Órion ao Dudu e à Bianca, que quer copiar o cinto.
+- **Favoritos**: pão na chapa (o café da manhã dele, à noite), panqueca de carne, picanha na chapa.
+- **Visual**: pele azeitonada, cabelo cacheado curto grisalho nas têmporas, sem barba, óculos finos,
+  camisa azul-noite com estrelinhas, calça verde-oliva. Bem diferente do Samir.
+- **Evitar**: supor a religião dele ou fazer da origem o assunto da amizade com o Samir.
+
+### Zuleide (`zuleide`)
+- **Quem é**: caminhoneira aposentada. Tem um atalho para todo lugar, sempre mais comprido.
+- **Voz**: despachada, cheia de estrada.
+- **Relações**: rixa com o Juninho (pressa). Compara o caminhão com a Filomena do Seu Osvaldo.
+- **Favoritos**: x-salada, feijoada, bobó de camarão.
+- **Visual**: clara e bronzeada, cabelo grisalho curto e espetado, jaqueta de couro marrom com
+  gola de lã, blusa turquesa, jeans, botas de cano alto.
+
+### Breno (`breno`)
+- **Quem é**: professor de dança de salão.
+- **Voz**: galante e leve. Tudo é passo, giro e compasso.
+- **Relações**: dança os boleros da Marlene. Dá aulas de cinco minutos à Patrícia.
+- **Favoritos**: tapioca, baião de dois, churros.
+- **Visual**: claro, cabelo loiro-escuro para trás, barba curta, camisa coral, calça preta com suspensórios, sapatos de dança preto e branco.
+
+### Otávio (`otavio`)
+- **Quem é**: veterinário. Conversa com os pacientes e jura que eles respondem.
+- **Voz**: carinhosa, de quem fala de bicho como de gente.
+- **Relações**: resolve os casos de gato da Bia. Conhece os poodles que o Kenji fotografou.
+  Guarda (mal) os segredos dos bichos quando a Renata pergunta.
+- **Favoritos**: empadinha, moqueca, bacalhoada (os gatos aprovam).
+- **Visual**: moreno claro, grande e gordinho, cabelo castanho cacheado curto, cavanhaque, uniforme
+  verde-menta com uma patinha, estetoscópio, pelos de gato na calça.
+- **Evitar**: piada com o peso.
+
 ## Garçons
+
+O Wesley e o Ivo têm **arte provisória** em SVG, como os 8 últimos clientes.
 
 Na ordem em que são contratados. O **nome fica gravado no banco** e é o que liga o
 garçom à sua arte: não renomeie nem reordene sem uma migração. Todos usam camisa
@@ -208,16 +331,33 @@ Eles não têm falas próprias em `characters.ts`, só conversas.
 - **Relações**: rixa com o Tião; quer levar quatro bandejas de uma vez.
 - **Visual**: jovem, cabelo castanho bagunçado, gravata-borboleta marrom.
 
+### Wesley (`wesley`)
+- **Quem é**: 26 anos, joga futsal com os amigos depois do turno e se acha o craque do time.
+  Muito fã do Neymar.
+- **Voz**: confiante, brincalhona, com gíria de bola.
+- **Relações**: rixa de vaidade com o Tião (cabelo contra bigode). Joga no mesmo time do Juninho.
+  Chama o Caíque para completar o time.
+- **Visual**: moreno, laterais raspadas e topo descolorido, risquinho na sobrancelha, brinco de
+  brilhante, braços tatuados com a manga dobrada, lenço amarelo, tênis de futsal.
+- **Evitar**: ficar parecido com o Neymar. Vale para ele a regra dos artistas reais: só o nome e o
+  carinho de fã, sem falar da vida do jogador e sem camisa de time.
+
+### Ivo (`ivo`)
+- **Quem é**: uns 45 anos, mágico amador. As colheres somem, e nem sempre ele sabe para onde.
+- **Voz**: misteriosa e teatral, até o truque dar errado.
+- **Relações**: rixa com a Dona Cida pelos panos de prato. A Bia investiga as colheres, a Malu tenta
+  entender os truques e o Dudu acredita em tudo.
+- **Visual**: alto e magro, pele clara levemente bronzeada, cabelo castanho-escuro ondulado com uma
+  mecha branca na frente, sobrancelhas expressivas, gravata-borboleta vinho, carta de baralho no
+  bolso do colete.
+
 ## Quem se cruza com quem
 
 | Tom | Pares |
 |---|---|
-| Rixa (balão vermelho) | Osvaldo × Waldir (dominó) · Lourdes × Cida (bolo) · Patrícia × Caíque (mesa) · Tião × Juninho (bandejas) · Marlene × Zé Carlos (rádio) · Samir × Kenji (foto e história) · Aurora × Osvaldo (chuva) |
-| Amizade | Téo e Nina · Bia e Min-ji · Bia e Samir · Alex e Rubens · Alex e Caíque · Alex e Teresa · Alex e Zé Carlos · Aurora e Oksana · Oksana e Lourdes · Oksana e Dalva · Dudu e Lourdes · Dudu e Teresa · Dudu e Cida · Kenji e Osvaldo · Tião e Osvaldo · Samir e Patrícia · Joana e Patrícia · Dalva e Waldir · Marlene e Teresa |
+| Rixa (balão vermelho) | Osvaldo × Waldir (dominó) · Lourdes × Cida (bolo) · Patrícia × Caíque (mesa) · Tião × Juninho (bandejas) · Tião × Wesley (bigode e cabelo) · Cida × Ivo (pano de prato) · Marlene × Zé Carlos (rádio) · Samir × Kenji (foto e história) · Aurora × Osvaldo (chuva) · Bianca × Letícia (playlist) · Farid × Aurora (céu) · Zuleide × Juninho (pressa) |
+| Amizade | Téo e Nina · Bia e Min-ji · Bia e Samir · Alex e Rubens · Alex e Caíque · Alex e Teresa · Alex e Zé Carlos · Aurora e Oksana · Aurora e Cida · Aurora e Waldir · Aurora e Dudu · Oksana e Lourdes · Oksana e Dalva · Dudu e Lourdes · Dudu e Teresa · Dudu e Cida · Kenji e Osvaldo · Tião e Osvaldo · Samir e Patrícia · Joana e Patrícia · Dalva e Waldir · Marlene e Teresa · Bianca e Letícia · Bianca e Min-ji · Bianca e Alex · Letícia e Joana · Renata e Rubens · Renata e Malu · Malu e Waldir · Renata e Bia · Renata e Waldir · Renata e Patrícia · Renata e Otávio · Farid e Samir · Farid e Dudu · Farid e Malu · Farid e Bianca · Farid e Téo · Malu e Nina · Malu e Dudu · Zuleide e Osvaldo · Wesley e Juninho · Wesley e Caíque · Ivo e Bia · Ivo e Dudu · Ivo e Malu · Breno e Patrícia · Breno e Marlene · Otávio e Bia · Otávio e Kenji |
 | Rara | Teresa e Dalva (fé): saem da missa e da gira em horários parecidos, então uma costuma encontrar a outra |
-
-**Com um par só**, bons candidatos para as próximas histórias: Rubens (Alex),
-Téo e Nina (um com o outro), Min-ji (Bia), Joana (Patrícia) e Juninho (Tião).
 
 ## Escrever falas novas
 
@@ -243,7 +383,9 @@ Téo e Nina (um com o outro), Min-ji (Bia), Joana (Patrícia) e Juninho (Tião).
 
 1. Escreva a pessoa aqui: quem é, voz, relações, visual e, se preciso, o que evitar.
 2. Adicione em `characters.ts` (`CUSTOMERS` ou o fim de `WAITERS`) e dê ao menos
-   uma conversa com alguém do elenco.
+   uma conversa com alguém do elenco. Cliente precisa de 3 `favorites`: um prato até o
+   nível 8, um do 9 ao 19 e um do 20 em diante, sem passar de 3 fãs por prato.
+   Sem a arte pronta, a pessoa espera em `cast-awaiting-art.ts`, com as conversas dela.
 3. Gere a arte com a skill `generate-art`, usando o **Visual** daqui na descrição.
    Cliente: frente e costas, com parado, 2 passos e sentado. Garçom não senta.
 4. Para vir de bicicleta: `travels: "bike"` e dois quadros

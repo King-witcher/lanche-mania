@@ -63,7 +63,7 @@ export function StovePanel(props: StovePanelProps) {
       <div className="px-2 pb-2 text-center">
         <StoveBody {...props} status={status} />
         <div className="mt-2">
-          <ActionButton label="Mover, girar ou vender" onClick={props.onEdit} tone="muted" />
+          <ActionButton label="Mover, guardar ou vender" onClick={props.onEdit} tone="muted" />
         </div>
       </div>
     </section>

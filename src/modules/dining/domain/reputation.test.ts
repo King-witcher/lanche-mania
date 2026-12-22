@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { reputationAfterReview, reputationFactor, reputationStars } from "./reputation";
+import { afterMissed, afterServed, reputationFactor, reputationStars, type ReputationState } from "./reputation";
 
-const gain = (reputation: number) => reputationAfterReview(reputation, "served") - reputation;
-const loss = (reputation: number) => reputation - reputationAfterReview(reputation, "missed");
+const gain = (reputation: number) => afterServed({ reputation, floor: null }).reputation - reputation;
+const loss = (reputation: number) => reputation - afterMissed({ reputation, floor: null }).reputation;
 
 describe("reputation", () => {
   it("goes from 1 to 5 stars, and a new café starts in the middle", () => {
@@ -27,7 +27,18 @@ describe("reputation", () => {
   });
 
   it("never leaves the scale", () => {
-    expect(reputationAfterReview(100, "served")).toBe(100);
-    expect(reputationAfterReview(0, "missed")).toBe(0);
+    expect(afterServed({ reputation: 100, floor: null }).reputation).toBe(100);
+    expect(afterMissed({ reputation: 0, floor: null }).reputation).toBe(0);
+  });
+
+  it("loses at most 1 star per stretch without food", () => {
+    const miss = (state: ReputationState, times: number) => Array.from({ length: times }).reduce(afterMissed, state);
+
+    const firstStretch = miss({ reputation: 100, floor: null }, 5_000);
+    expect(reputationStars(firstStretch.reputation)).toBe(4);
+    expect(miss(firstStretch, 5_000)).toEqual(firstStretch);
+
+    const secondStretch = miss(afterServed(firstStretch), 5_000);
+    expect(reputationStars(secondStretch.reputation)).toBeCloseTo(3, 1);
   });
 });

@@ -1,5 +1,5 @@
 import type { FurnitureKind, Rotation } from "@/modules/catalog";
-import { requireFurniture, type PlacedItem } from "../domain";
+import { requireFurniture, type PlacedItem, type StoredFurniture } from "../domain";
 
 /** Serializable shapes returned to `play` and the browser. */
 export type PlacedItemView = {
@@ -20,6 +20,8 @@ export type CafeView = {
   doorKey: string;
   ownedSurfaceKeys: string[];
   items: PlacedItemView[];
+  /** The chest: owned pieces that are not in the room (no seats, no decor). */
+  stored: StoredFurniture[];
   seats: number;
   decorScore: number;
 };

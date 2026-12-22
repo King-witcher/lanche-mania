@@ -6,7 +6,7 @@ import type { CafeView } from "@/modules/cafe/client";
 import type { DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView } from "@/modules/kitchen/client";
-import type { ProgressView } from "@/modules/progression/client";
+import type { LoyaltyView, ProgressView } from "@/modules/progression/client";
 
 export type PlayerView = { id: string; username: string; displayName: string };
 
@@ -40,6 +40,7 @@ export type GameSnapshot = {
   player: PlayerView;
   wallet: WalletView;
   progress: ProgressView;
+  loyalty: LoyaltyView;
   cafe: CafeView;
   kitchen: KitchenView;
   dining: DiningView & { customersPerHour: number };

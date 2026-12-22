@@ -65,11 +65,6 @@ function salesOf(consumption: readonly CounterConsumption[], { counters }: Kitch
 
 function counterSupply({ counters }: KitchenView): CounterSupply[] {
   return counters
-    .filter((c) => c.servings > 0 && c.filledAt !== null)
-    .map((c) => ({
-      counterId: c.id,
-      servings: c.servings,
-      pricePerServing: c.pricePerServing,
-      filledAtMs: c.filledAt!,
-    }));
+    .filter(({ servings }) => servings > 0)
+    .map(({ id, servings, pricePerServing }) => ({ counterId: id, servings, pricePerServing }));
 }

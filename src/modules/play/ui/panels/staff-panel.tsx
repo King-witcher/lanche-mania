@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_LEVEL, maxWaitersForLevel, waiterHirePrice } from "@/modules/catalog";
-import { WAITER_CAPACITY_PER_HOUR } from "@/modules/dining/client";
+import { SEATS_PER_WAITER } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { PriceTag } from "../hud/currency";
@@ -25,21 +25,20 @@ export function StaffPanel({ snapshot, pending, onClose, onHire }: StaffPanelPro
   return (
     <PanelShell title="Equipe" onClose={onClose}>
       <p className="text-sm text-[#4a2e1b]/70">
-        Garçons levam as porções do balcão até as mesas. Cada um atende até {WAITER_CAPACITY_PER_HOUR} clientes por
-        hora.
+        Garçons levam as porções do balcão até as mesas. Cada um cuida de {SEATS_PER_WAITER} lugares.
       </p>
       <p className="gm-title mt-3 text-lg">
         Garçons: {count}/{limit} · {formatCoins(Math.round(dining.customersPerHour))} clientes/h
       </p>
       <p className="mt-1 text-sm">
-        Os garçons dão conta de {formatCoins(Math.round(facts.waiterCapacity))} clientes/h e a procura agora é de{" "}
-        {formatCoins(Math.round(facts.demand))}/h.{" "}
-        {facts.limitedBy === "waiters" ? (
-          <strong className="text-[#c2403c]">Faltam garçons: contratar mais traz mais clientes.</strong>
+        Os garçons cuidam de até {facts.waiterSeats} lugares e o salão tem {facts.seats}.{" "}
+        {facts.seats > facts.waiterSeats ? (
+          <strong className="text-[#c2403c]">
+            Os lugares que sobram não trazem clientes
+            {atLimit ? ": guarde essas cadeiras no baú e use o espaço para decorar." : ": contrate mais um garçom."}
+          </strong>
         ) : (
-          <span className="text-[#4a2e1b]/70">
-            Sobram garçons: mais um não traz clientes. Para isso, aumente lugares, decoração ou reputação.
-          </span>
+          <span className="text-[#4a2e1b]/70">{teamAdvice(facts.seats === facts.waiterSeats, atLimit)}</span>
         )}
       </p>
       <ul className="mt-3 flex flex-col gap-2">
@@ -77,6 +76,13 @@ export function StaffPanel({ snapshot, pending, onClose, onHire }: StaffPanelPro
       </div>
     </PanelShell>
   );
+}
+
+/** For a hall where every seat has a waiter. */
+function teamAdvice(allBusy: boolean, atLimit: boolean): string {
+  if (!allBusy) return "Ainda há garçom livre: mais cadeiras nas mesas trazem mais clientes.";
+  if (atLimit) return "Na medida: todos os lugares têm garçom. Para atrair mais gente, cuide da decoração e da reputação.";
+  return "Na medida: para crescer, contrate mais um e ponha mais cadeiras.";
 }
 
 function levelThatRaisesLimit(level: number, limit: number): number | null {

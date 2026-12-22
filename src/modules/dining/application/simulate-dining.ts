@@ -26,6 +26,7 @@ export async function simulateDiningUntil(
     fromMs: state.lastSimulatedAt.getTime(),
     toMs: now.getTime(),
     reputation: state.reputation,
+    reputationFloor: state.reputationFloor,
     arrivalCarry: state.arrivalCarry,
     seats,
     decorScore,
@@ -37,6 +38,7 @@ export async function simulateDiningUntil(
     {
       ...state,
       reputation: result.reputation,
+      reputationFloor: result.reputationFloor,
       arrivalCarry: result.arrivalCarry,
       lastSimulatedAt: new Date(result.simulatedUntilMs),
       customersServedTotal: state.customersServedTotal + result.customersServed,

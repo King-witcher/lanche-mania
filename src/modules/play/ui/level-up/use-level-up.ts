@@ -31,12 +31,13 @@ export type LevelUp = { from: number; to: number };
  * A level-up still to be celebrated. The last level seen is remembered per
  * browser, so one gained while the player was away (or closed the page on)
  * is not missed. It only counts as seen when the dialog is dismissed.
+ * `known` is false while the page comes from the server, which cannot tell.
  */
-export function useLevelUp(playerId: string, level: number): { levelUp: LevelUp | null; dismiss: () => void } {
-  const seen = useSyncExternalStore(
+export function useLevelUp(playerId: string, level: number): { levelUp: LevelUp | null; known: boolean; dismiss: () => void } {
+  const seen = useSyncExternalStore<number | null | undefined>(
     subscribe,
     () => read(playerId),
-    () => null,
+    () => undefined,
   );
 
   // First time in this browser (or the game was reset): nothing to celebrate, start from here.
@@ -46,5 +47,5 @@ export function useLevelUp(playerId: string, level: number): { levelUp: LevelUp 
   }, [playerId, level]);
 
   const dismiss = useCallback(() => write(playerId, level), [playerId, level]);
-  return { levelUp: seen !== null && seen < level ? { from: seen, to: level } : null, dismiss };
+  return { levelUp: seen != null && seen < level ? { from: seen, to: level } : null, known: seen !== undefined, dismiss };
 }

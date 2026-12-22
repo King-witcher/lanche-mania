@@ -1,10 +1,5 @@
 import { tileToWorld, type Cell, type Point } from "../iso";
 
-/** Customers come in through a door on the left back wall, near the front. */
-export function doorCell(size: number): Cell {
-  return { x: 0, y: Math.max(0, size - 2) };
-}
-
 /**
  * The hole in the wall, in tiles along the door's cell. The art in
  * public/sprites/door was cut for these measures.

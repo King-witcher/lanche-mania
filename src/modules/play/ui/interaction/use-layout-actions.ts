@@ -2,16 +2,17 @@
 
 import { useCallback, useRef, useState } from "react";
 import { findFurniture } from "@/modules/catalog";
+import { isWallPiece } from "@/modules/cafe/client";
 import type { WalletView } from "@/modules/economy/client";
 import { applySurface, expandCafe } from "../actions";
 import type { RunAction } from "../state/use-game";
 import type { ToastTone } from "../state/use-toasts";
-import { applyLayoutOps, isUnsaved, undoStep, unsavedCost, type PastSpot } from "./layout-ops";
+import { applyLayoutOps, isUnsaved, storedCount, undoStep, unsavedCost, type LayoutOp, type PastSpot } from "./layout-ops";
 import { placementFits, rotatedInPlace, type Placement } from "./screen-mode";
 import type { LayoutQueue } from "./use-layout-queue";
 import type { ScreenModeApi } from "./use-screen-mode";
 
-/** A double tap must not buy the copy offered right after a purchase. */
+/** A double tap must not place the copy offered right after another one. */
 const DOUBLE_TAP_MS = 400;
 
 type Deps = {
@@ -25,7 +26,7 @@ type Deps = {
 /** Shop and layout-editor actions: shown right away, decided by the server. */
 export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) {
   const { cafe, ops, push } = queue;
-  const { current, back, select, startBuy, startMove } = modeApi;
+  const { current, back, select, startPlacing, startMove } = modeApi;
   const [history, setHistory] = useState<PastSpot[]>([]);
   const offered = useRef<{ placement: Placement; at: number } | null>(null);
 
@@ -48,21 +49,45 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
     [cafe.items, push],
   );
 
-  /** After a purchase the next copy is already in hand, while the money lasts. */
+  /** The next copy of what was just placed is already in hand. */
+  const offerAnother = useCallback(
+    ({ furnitureKey, x, y, rotation, restRotation, fromChest }: Placement, placed: LayoutOp) => {
+      startPlacing(furnitureKey, { near: { x, y }, rotation: restRotation ?? rotation, fromChest }, applyLayoutOps(cafe, [placed]));
+      const next = current();
+      offered.current = next.kind === "place" ? { placement: next.placement, at: performance.now() } : null;
+    },
+    [cafe, current, startPlacing],
+  );
+
+  /** Goes on with another copy while the money lasts. */
   const buyAt = useCallback(
-    ({ furnitureKey, x, y, rotation, restRotation }: Placement) => {
+    (placement: Placement) => {
+      const { furnitureKey, x, y, rotation } = placement;
       const again = affordable(furnitureKey, 2);
       const op = push({ type: "buy", furnitureKey, x, y, rotation });
-      if (again) {
-        startBuy(furnitureKey, { near: { x, y }, rotation: restRotation ?? rotation }, applyLayoutOps(cafe, [op]));
-        const next = current();
-        offered.current = next.kind === "place" ? { placement: next.placement, at: performance.now() } : null;
-        return;
-      }
+      if (again) return offerAnother(placement, op);
       notify(`Saldo insuficiente para mais um: ${findFurniture(furnitureKey)?.name ?? "móvel"}.`, "info");
       back();
     },
-    [affordable, back, cafe, current, notify, push, startBuy],
+    [affordable, back, notify, offerAnother, push],
+  );
+
+  /** Goes on with another copy while the chest has one. */
+  const takeOutAt = useCallback(
+    (placement: Placement) => {
+      const { furnitureKey, x, y, rotation } = placement;
+      const left = storedCount(cafe.stored, furnitureKey);
+      if (left === 0) {
+        // The server refused to store it, or it was taken out on another device.
+        notify("Esse móvel não está mais no baú.", "info");
+        back();
+        return;
+      }
+      const op = push({ type: "take-out", furnitureKey, x, y, rotation });
+      if (left > 1) offerAnother(placement, op);
+      else back();
+    },
+    [back, cafe.stored, notify, offerAnother, push],
   );
 
   /** A click or button while placing. When it does not fit, the red ghost already says so. */
@@ -72,10 +97,11 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
     // The mouse moves the copy to the clicked tile first, so quick clicks on different tiles all count.
     const untouched = mode.placement === offered.current?.placement;
     if (untouched && performance.now() - offered.current!.at < DOUBLE_TAP_MS) return;
+    if (mode.placement.fromChest) return takeOutAt(mode.placement);
     if (!mode.placement.movingItemId) return buyAt(mode.placement);
     moveTo(mode.placement);
     back();
-  }, [back, buyAt, cafe, current, moveTo]);
+  }, [back, buyAt, cafe, current, moveTo, takeOutAt]);
 
   const grabItem = useCallback(
     (itemId: string) => {
@@ -106,6 +132,7 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
       select(itemId);
       const turned = rotatedInPlace(cafe, item);
       if (turned) moveTo(turned);
+      else if (isWallPiece(item.furnitureKey)) notify("Não há espaço livre na outra parede.", "info");
       else notify("Sem espaço para girar aqui. Leve o móvel para um lugar mais livre.", "info");
     },
     [cafe, moveTo, notify, select],
@@ -114,6 +141,14 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
   const sellItem = useCallback(
     (itemId: string) => {
       if (!isUnsaved(itemId)) push({ type: "sell", itemId });
+      select(null);
+    },
+    [push, select],
+  );
+
+  const storeItem = useCallback(
+    (itemId: string) => {
+      if (!isUnsaved(itemId)) push({ type: "store", itemId });
       select(null);
     },
     [push, select],
@@ -142,6 +177,7 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
     cancelDrag,
     rotateItem,
     sellItem,
+    storeItem,
     undo,
     clearHistory,
     canUndo: undoStep(cafe, history) !== null,

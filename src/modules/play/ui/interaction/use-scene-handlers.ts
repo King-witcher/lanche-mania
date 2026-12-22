@@ -27,11 +27,11 @@ type Deps = {
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
   const { snapshot, nowMs, pending, modeApi, kitchen, layout, setOverlay, visit } = deps;
 
-  const playClick = (itemId: string, screen: { x: number; y: number }) => {
+  const playClick = (itemId: string) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
     if (!item) return;
     if (item.kind !== "stove") {
-      setOverlay({ kind: "item-tip", itemId, screen });
+      setOverlay({ kind: "item-tip", itemId });
       return;
     }
     const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
@@ -57,7 +57,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
   const editLayout = (event: SceneEditEvent) => {
     switch (event.type) {
       case "ghost-move":
-        return modeApi.movePlacement(event.cell);
+        return modeApi.movePlacement(event.cell, event.rotation);
       case "ghost-confirm":
         return layout.confirmPlacement();
       case "grab":
@@ -72,9 +72,9 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
   };
 
   return {
-    onItemClick: (itemId, screen) => {
+    onItemClick: (itemId) => {
       const mode = modeApi.current();
-      if (mode.kind === "play") playClick(itemId, screen);
+      if (mode.kind === "play") playClick(itemId);
       else if (mode.kind === "edit" && !isUnsaved(itemId)) modeApi.select(itemId);
     },
     onTileClick: () => {

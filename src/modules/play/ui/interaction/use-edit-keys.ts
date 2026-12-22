@@ -6,10 +6,10 @@ import type { ScreenModeApi } from "./use-screen-mode";
 
 type Deps = { enabled: boolean; modeApi: ScreenModeApi; layout: LayoutActions; askToSell: (itemId: string) => void };
 
-/** Editor shortcuts: R turns, Enter places, Delete sells, Ctrl/Cmd+Z undoes, Esc goes one step back. */
+/** Editor shortcuts: R turns, G stores, Enter places, Delete sells, Ctrl/Cmd+Z undoes, Esc goes one step back. */
 export function useEditKeys({ enabled, modeApi, layout, askToSell }: Deps): void {
   const { mode, rotatePlacement, back } = modeApi;
-  const { rotateItem, confirmPlacement, undo } = layout;
+  const { rotateItem, storeItem, confirmPlacement, undo } = layout;
 
   useEffect(() => {
     if (!enabled || mode.kind === "play") return;
@@ -30,11 +30,12 @@ export function useEditKeys({ enabled, modeApi, layout, askToSell }: Deps): void
       if (key === "escape") back();
       else if (key === "r" && placing) rotatePlacement();
       else if (key === "r" && selectedId) rotateItem(selectedId);
+      else if (key === "g" && selectedId) storeItem(selectedId);
       else if ((key === "delete" || key === "backspace") && selectedId) askToSell(selectedId);
       // Enter on a focused button already clicks that button.
       else if (key === "enter" && placing && !mode.held && !(event.target instanceof HTMLButtonElement)) confirmPlacement();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [enabled, mode, back, rotatePlacement, rotateItem, confirmPlacement, undo, askToSell]);
+  }, [enabled, mode, back, rotatePlacement, rotateItem, storeItem, confirmPlacement, undo, askToSell]);
 }

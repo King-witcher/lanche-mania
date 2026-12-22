@@ -26,6 +26,13 @@ describe("seating", () => {
     expect(countSeats(l)).toBe(4);
   });
 
+  it("counts six chairs around two tables side by side", () => {
+    const tables = [item("mesa_quadrada", 4, 5), item("mesa_quadrada", 5, 5)];
+    const ends = [chair(3, 5, 90), chair(6, 5, 270)];
+    const sides = [chair(4, 4, 0), chair(5, 4, 0), chair(4, 6, 180), chair(5, 6, 180)];
+    expect(countSeats(layout(...tables, ...ends, ...sides))).toBe(6);
+  });
+
   it("needs the chair to face the table, not just touch it", () => {
     const back = chair(4, 5, 270);
     const l = layout(item("mesa_quadrada", 5, 5), back);

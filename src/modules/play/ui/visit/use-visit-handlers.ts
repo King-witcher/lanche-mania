@@ -1,7 +1,7 @@
 "use client";
 
 import type { VisitSnapshot } from "../../application/visit-snapshot";
-import type { SceneCallbacks, ScreenPoint } from "../scene/types";
+import type { SceneCallbacks } from "../scene/types";
 import { refillText } from "./refill-text";
 import { stoveHelpAt } from "./stove-help";
 import type { VisitActions } from "./use-visit-actions";
@@ -23,13 +23,13 @@ type Deps = {
  * away, like in the own kitchen; anything else shows what it is.
  */
 export function useVisitHandlers({ snapshot, nowMs, pending, actions, setOverlay, notify, goTo }: Deps): SceneCallbacks {
-  const tip = (itemId: string, screen: ScreenPoint) => setOverlay({ kind: "item-tip", itemId, screen });
+  const tip = (itemId: string) => setOverlay({ kind: "item-tip", itemId });
 
-  const clickStove = (itemId: string, screen: ScreenPoint) => {
+  const clickStove = (itemId: string) => {
     const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
     if (!stove) return;
     const help = stoveHelpAt(stove, nowMs);
-    if (!help) return tip(itemId, screen);
+    if (!help) return tip(itemId);
     if (pending) return;
     const { allowance, host } = snapshot;
     if (allowance.helpsLeft <= 0) {
@@ -41,18 +41,18 @@ export function useVisitHandlers({ snapshot, nowMs, pending, actions, setOverlay
     void actions.help(stove.id, help);
   };
 
-  const clickCounter = (itemId: string, screen: ScreenPoint) => {
+  const clickCounter = (itemId: string) => {
     const counter = snapshot.kitchen.counters.find((c) => c.id === itemId);
     if (counter?.recipeKey && counter.servings > 0) setOverlay({ kind: "order", counterId: itemId });
-    else tip(itemId, screen);
+    else tip(itemId);
   };
 
   return {
-    onItemClick: (itemId, screen) => {
+    onItemClick: (itemId) => {
       const item = snapshot.cafe.items.find((i) => i.id === itemId);
-      if (item?.kind === "stove") clickStove(itemId, screen);
-      else if (item?.kind === "counter") clickCounter(itemId, screen);
-      else if (item) tip(itemId, screen);
+      if (item?.kind === "stove") clickStove(itemId);
+      else if (item?.kind === "counter") clickCounter(itemId);
+      else if (item) tip(itemId);
     },
     onTileClick: () => setOverlay(null),
     onNeighborClick: goTo,

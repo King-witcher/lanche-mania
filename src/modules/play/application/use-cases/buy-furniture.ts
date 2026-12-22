@@ -28,6 +28,6 @@ export async function buyFurniture(ctx: PlayContext, args: BuyFurnitureArgs): Pr
   }
 
   const events: ProgressEvent[] = [{ type: "furniture_bought", kind: furniture.kind, count: 1 }];
-  if (furniture.kind === "decor") events.push({ type: "decor_placed", count: 1 });
+  if (furniture.kind === "decor" || furniture.kind === "wall_decor") events.push({ type: "decor_placed", count: 1 });
   await recordProgress(ctx, events);
 }

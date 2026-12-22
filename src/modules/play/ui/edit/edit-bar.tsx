@@ -10,13 +10,17 @@ type EditBarProps = {
   selected: PlacedItemView | null;
   canUndo: boolean;
   onUndo: () => void;
+  /** Seats beyond what the waiters look after. */
+  idleSeats: number;
   onShop: () => void;
+  onChest: () => void;
   onDone: () => void;
 };
 
-export function EditBar({ cafe, selected, canUndo, onUndo, onShop, onDone }: EditBarProps) {
+export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onShop, onChest, onDone }: EditBarProps) {
   const name = selected && findFurniture(selected.furnitureKey)?.name;
   const chair = selected?.kind === "chair" ? seating(cafe).chairs.get(selected.id) : undefined;
+  const inChest = cafe.stored.reduce((sum, { quantity }) => sum + quantity, 0);
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
       <p className="pr-3 text-sm leading-tight">
@@ -31,12 +35,20 @@ export function EditBar({ cafe, selected, canUndo, onUndo, onShop, onDone }: Edi
             </span>
           </>
         )}
+        {idleSeats > 0 && (
+          <span className="block font-bold text-[#c2403c]">
+            {idleSeats === 1 ? "1 lugar está" : `${idleSeats} lugares estão`} sem garçom e não {idleSeats === 1 ? "traz" : "trazem"} clientes.
+          </span>
+        )}
       </p>
       <button type="button" onClick={onUndo} disabled={!canUndo} title="Atalho: Ctrl+Z" className={cx(ui.button, ui.wood)}>
         Desfazer
       </button>
       <button type="button" onClick={onShop} className={cx(ui.button, ui.wood)}>
         Loja
+      </button>
+      <button type="button" onClick={onChest} title="Móveis guardados" className={cx(ui.button, ui.wood)}>
+        Baú{inChest > 0 && ` (${inChest})`}
       </button>
       <button type="button" onClick={onDone} className={cx(ui.button, ui.primary)}>
         Concluir

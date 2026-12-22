@@ -11,8 +11,8 @@ export async function currentWorldFacts(ctx: PlayContext): Promise<WorldFacts> {
 }
 
 /**
- * Feeds events to the missions and re-evaluates fact goals. Call it with no
- * events after anything that changes level or café size.
+ * Feeds events to the missions, re-evaluates fact goals and opens the next
+ * missions. Call it with no events after anything that changes level or café size.
  */
 export async function recordProgress(
   ctx: PlayContext,
@@ -25,7 +25,8 @@ export async function recordProgress(
     facts,
     now: ctx.now,
   });
-  for (const key of completedMissionKeys) {
-    ctx.notices.push(`Missão concluída: ${findMission(key)?.title ?? key}`);
-  }
+  // Many may finish at once after a night away: one notice, not a pile of them.
+  const [key, ...others] = completedMissionKeys;
+  if (others.length > 0) ctx.notices.push(`${completedMissionKeys.length} missões concluídas!`);
+  else if (key) ctx.notices.push(`Missão concluída: ${findMission(key)?.title ?? key}`);
 }

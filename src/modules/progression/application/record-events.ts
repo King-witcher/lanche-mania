@@ -1,7 +1,8 @@
 import { findMission } from "@/modules/catalog";
+import { missionsToOpen } from "../domain/mission-path";
 import { isComplete, missionProgress, type ProgressEvent, type WorldFacts } from "../domain/missions";
-import { tallyEvents } from "../domain/tallies";
-import type { ProgressionDeps } from "./ports";
+import { tallyEvents, type EventTally } from "../domain/tallies";
+import type { MissionRecord, ProgressionDeps } from "./ports";
 
 export type RecordEventsInput = {
   playerId: string;
@@ -13,36 +14,54 @@ export type RecordEventsInput = {
 export type RecordEventsResult = { completedMissionKeys: string[] };
 
 /**
- * Adds the events to the player's totals and re-evaluates every active
- * mission against them. Call it with an empty `events` list after a level
- * up, an expansion or a mission claim: a mission that just became active may
- * already be done.
+ * Adds the events to the player's totals, re-evaluates the missions in
+ * progress and opens the next ones of the path. A mission may open already
+ * done, which opens another, until the slots hold only unfinished ones.
+ * Call it with an empty `events` list after a level up, an expansion or a
+ * mission claim. Needs the café lock: it reads the path before writing to it.
  */
 export async function recordEvents(
-  { progress }: ProgressionDeps,
+  deps: ProgressionDeps,
   input: RecordEventsInput,
 ): Promise<RecordEventsResult> {
-  await progress.addTallies(input.playerId, tallyEvents(input.events));
-  const tallies = await progress.listTallies(input.playerId);
+  const { progress } = deps;
+  const { playerId, facts, now } = input;
+  await progress.addTallies(playerId, tallyEvents(input.events));
+  const tallies = await progress.listTallies(playerId);
 
+  let path = await progress.listMissions(playerId);
+  let toEvaluate = path;
   const completedMissionKeys: string[] = [];
-  const open = await progress.listOpenMissions(input.playerId);
+  do {
+    for (const record of toEvaluate) {
+      const evaluated = await evaluate(deps, record, tallies, input);
+      if (evaluated === record) continue;
+      path = path.map((r) => (r === record ? evaluated : r));
+      if (evaluated.completedAt) completedMissionKeys.push(record.missionKey);
+    }
+    const keys = missionsToOpen(path, facts.level).map((mission) => mission.key);
+    await progress.activateMissions(playerId, keys, now);
+    toEvaluate = keys.map((missionKey) => ({ missionKey, progress: 0, completedAt: null, claimedAt: null }));
+    path = [...path, ...toEvaluate];
+  } while (toEvaluate.length > 0);
 
-  for (const record of open) {
-    const mission = findMission(record.missionKey);
-    if (!mission || record.completedAt) continue;
-
-    const next = missionProgress(mission, record.progress, tallies, input.facts);
-    const completed = isComplete(mission, next);
-    if (next === record.progress && !completed) continue;
-
-    await progress.saveMissionProgress(
-      input.playerId,
-      mission.key,
-      next,
-      completed ? input.now : null,
-    );
-    if (completed) completedMissionKeys.push(mission.key);
-  }
   return { completedMissionKeys };
+}
+
+/** Saves the new progress of a mission; returns the same record when nothing changed. */
+async function evaluate(
+  { progress }: ProgressionDeps,
+  record: MissionRecord,
+  tallies: readonly EventTally[],
+  { playerId, facts, now }: RecordEventsInput,
+): Promise<MissionRecord> {
+  const mission = findMission(record.missionKey);
+  if (!mission || record.completedAt) return record;
+
+  const next = missionProgress(mission, record.progress, tallies, facts);
+  const completedAt = isComplete(mission, next) ? now : null;
+  if (next === record.progress && !completedAt) return record;
+
+  await progress.saveMissionProgress(playerId, mission.key, next, completedAt);
+  return { ...record, progress: next, completedAt };
 }

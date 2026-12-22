@@ -6,7 +6,8 @@ export {
   DECOR_BONUS_PER_POINT,
   hallBreakdown,
   MAX_DECOR_BONUS,
-  WAITER_CAPACITY_PER_HOUR,
+  SEATS_PER_WAITER,
+  seatsForWaiters,
   type HallBreakdown,
   type HallCapacity,
 } from "./domain/rules";

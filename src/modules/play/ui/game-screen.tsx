@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { GameSnapshot } from "../application/snapshot";
-import { claimMission, hireWaiter, setFavoriteNeighbor } from "./actions";
+import type { ActionResult, GameSnapshot } from "../application/snapshot";
+import { claimAllMissions, claimMission, hireWaiter, setFavoriteNeighbor, stampLoyaltyCard } from "./actions";
 import { useBackgroundMusic } from "./audio/use-background-music";
 import { EditHud } from "./edit/edit-hud";
 import { SellDialog } from "./edit/sell-dialog";
@@ -25,15 +25,18 @@ import { useLayoutQueue } from "./interaction/use-layout-queue";
 import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
 import { DiscardDialog } from "./panels/discard-dialog";
+import { LoyaltyDialog } from "./panels/loyalty-dialog";
 import { MenuModal } from "./panels/menu-modal";
 import { MissionsSheet } from "./panels/missions-sheet";
 import { NeighborsPanel } from "./panels/neighbors-panel";
 import { ShopPanel } from "./panels/shop-panel";
 import { StaffPanel } from "./panels/staff-panel";
 import { StoveModal } from "./panels/stove-modal";
+import { FollowItem } from "./scene/follow-item";
 import { SceneCanvas } from "./scene/scene-canvas";
 import type { SceneHandle } from "./scene/types";
 import { cityNeighbors } from "./state/city-neighbors";
+import { useDailyCard } from "./state/use-daily-card";
 import { useGame } from "./state/use-game";
 import { cx } from "./theme";
 import { visitHref } from "./visit-href";
@@ -48,10 +51,12 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const modeApi = useScreenMode(cafe);
   const music = useBackgroundMusic();
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [claimingKey, setClaimingKey] = useState<string | null>(null);
+  const [claiming, setClaiming] = useState(false);
   const sceneRef = useRef<SceneHandle | null>(null);
   const router = useRouter();
-  const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.player.id, snapshot.progress.level);
+  const { levelUp, known: levelUpKnown, dismiss: dismissLevelUp } = useLevelUp(snapshot.player.id, snapshot.progress.level);
+
+  const dailyCard = useDailyCard(snapshot);
 
   const visit = (neighborId: string) => {
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
@@ -108,9 +113,10 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
   // It waits for the player to finish what is open.
   const celebrating = mode.kind === "play" && overlay === null ? levelUp : null;
+  const stamping = mode.kind === "play" && overlay === null && levelUpKnown && !levelUp && dailyCard.open;
   const guide = currentGuide(snapshot, nowMs);
   // While a panel is open or the layout is being edited, nothing points at the scene.
-  const pointedAt = guide?.pointing && mode.kind === "play" && overlay === null && !celebrating ? guide.step.target : null;
+  const pointedAt = guide?.pointing && mode.kind === "play" && overlay === null && !celebrating && !stamping ? guide.step.target : null;
   const togglePanel = (panel: PanelKind) => {
     // The blinking shop button opens where the mission points.
     const shopSection = pointedAt?.kind === "shop" ? pointedAt.section : undefined;
@@ -120,17 +126,33 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
 
   const startBuy = (furnitureKey: string) => {
     setOverlay(null);
-    modeApi.startBuy(furnitureKey);
+    modeApi.startPlacing(furnitureKey);
+  };
+  const placeStored = (furnitureKey: string) => {
+    setOverlay(null);
+    modeApi.startPlacing(furnitureKey, { fromChest: true });
   };
   const startEdit = (itemId: string) => {
     setOverlay(null);
     layout.clearHistory();
     modeApi.select(itemId);
   };
-  const claim = async (missionKey: string) => {
-    setClaimingKey(missionKey);
-    await run(() => claimMission(missionKey));
-    setClaimingKey(null);
+  const claim = async (action: () => Promise<ActionResult>) => {
+    setClaiming(true);
+    await run(action);
+    setClaiming(false);
+  };
+
+  const stampFromMissions = () => {
+    // Stamped here, so it no longer has to open by itself.
+    dailyCard.close();
+    void claim(stampLoyaltyCard);
+  };
+  const loyaltyCard = {
+    loyalty: snapshot.loyalty,
+    level: snapshot.progress.level,
+    stamping: claiming || pending,
+    onStamp: () => void claim(stampLoyaltyCard),
   };
 
   return (
@@ -153,7 +175,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
             <MissionCard
               guide={guide}
               pending={pending}
-              onClaim={(key) => void claim(key)}
+              onClaim={() => void claim(claimAllMissions)}
               onShow={(target) => setOverlay(guideOverlay(target, snapshot, nowMs))}
             />
           </div>
@@ -165,7 +187,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
           <Toolbar
             openPanel={openPanel}
-            claimableMissions={claimable}
+            missionsBadge={claimable + (snapshot.loyalty.canStamp ? 1 : 0)}
             highlight={guidePanel(pointedAt)}
             onToggle={togglePanel}
           />
@@ -173,10 +195,12 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       ) : (
         <EditHud
           cafe={cafe}
+          waiters={snapshot.dining.waiters.length}
           modeApi={modeApi}
           layout={layout}
           scene={sceneRef}
           onShop={() => togglePanel("shop")}
+          onChest={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" })}
           onSell={askToSell}
         />
       )}
@@ -193,13 +217,16 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       {openPanel === "shop" && (
         <ShopPanel
           snapshot={snapshot}
+          stored={cafe.stored}
           pending={pending}
           initialSection={overlay?.kind === "panel" ? overlay.shopSection : undefined}
+          initialLine={overlay?.kind === "panel" ? overlay.shopLine : undefined}
           wantedSection={guide?.wantedShopSection ?? null}
           onClose={closeOverlay}
           onBuyFurniture={startBuy}
           onUseSurface={layout.chooseSurface}
           onExpand={layout.expand}
+          onPlaceStored={placeStored}
         />
       )}
       {openPanel === "staff" && (
@@ -208,8 +235,10 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       {openPanel === "missions" && (
         <MissionsSheet
           missions={snapshot.progress.missions}
-          claimingKey={claimingKey}
-          onClaim={(key) => void claim(key)}
+          loyaltyCard={{ ...loyaltyCard, onStamp: stampFromMissions }}
+          claiming={claiming}
+          onClaim={(key) => void claim(() => claimMission(key))}
+          onClaimAll={() => void claim(claimAllMissions)}
           onClose={closeOverlay}
         />
       )}
@@ -237,13 +266,14 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         />
       )}
       {overlay?.kind === "item-tip" && mode.kind === "play" && (
-        <ItemTooltip
-          snapshot={snapshot}
-          itemId={overlay.itemId}
-          at={overlay.screen}
-          onEdit={() => startEdit(overlay.itemId)}
-          onDiscard={() => askToDiscard(overlay.itemId)}
-        />
+        <FollowItem key={overlay.itemId} scene={sceneRef} itemId={overlay.itemId} avoidHud>
+          <ItemTooltip
+            snapshot={snapshot}
+            itemId={overlay.itemId}
+            onEdit={() => startEdit(overlay.itemId)}
+            onDiscard={() => askToDiscard(overlay.itemId)}
+          />
+        </FollowItem>
       )}
       {overlay?.kind === "discard" && (
         <DiscardDialog
@@ -256,6 +286,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         />
       )}
       {celebrating && <LevelUpDialog levelUp={celebrating} onClose={dismissLevelUp} onShow={setOverlay} />}
+      {stamping && <LoyaltyDialog {...loyaltyCard} onClose={dailyCard.close} />}
       {selling && (
         <SellDialog
           item={selling}

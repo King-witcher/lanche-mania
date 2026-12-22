@@ -1,14 +1,13 @@
-import { Container, Graphics, Matrix, Sprite } from "pixi.js";
+import { Container, Graphics, Sprite } from "pixi.js";
 import type { DoorStyle } from "@/modules/catalog";
 import { SCENE_COLORS, shade } from "../colors";
 import { areaPolygon, depthOf, tileToWorld, type Cell, type Point } from "../iso";
 import { spriteTexture } from "../sprites";
+import { IN_SHADE, layOnWall } from "../wall-plane";
 import { FRAME, leafAt, OPENING_HEIGHT, OPENING_WIDTH, openingEnds } from "./door-shape";
 
 /** How deep the wall looks through the opening, in tiles. */
 const WALL_DEPTH = 0.14;
-/** Like the left wall itself, in the shade. */
-const IN_SHADE = 0xe6e2de;
 
 /** Draws the door: the frame on the wall, and the leaf among the room's objects because it swings over the floor. */
 export class DoorView {
@@ -59,7 +58,7 @@ export class DoorView {
       return;
     }
     this.face.tint = showsOutside ? 0xffffff : IN_SHADE;
-    layOnWall(this.face, free, hinge, OPENING_HEIGHT);
+    layOnWall(this.face, { left: free, right: hinge }, OPENING_HEIGHT);
   }
 
   private drawFrame(door: Cell, { frame, edge, mat }: DoorStyle["visual"]): void {
@@ -75,7 +74,7 @@ export class DoorView {
 
     const left = tileToWorld(0, near.y + FRAME.side);
     const right = tileToWorld(0, far.y - FRAME.side);
-    if (this.casing.visible) return layOnWall(this.casing, left, right, FRAME.height);
+    if (this.casing.visible) return layOnWall(this.casing, { left, right }, FRAME.height);
     const nearFoot = tileToWorld(near.x, near.y);
     const lintel = (foot: Point) => ({ x: foot.x, y: foot.y - OPENING_HEIGHT });
     this.surround
@@ -101,14 +100,6 @@ function showArt(sprite: Sprite, url: string): void {
   const texture = spriteTexture(url);
   sprite.visible = texture !== null;
   if (texture) sprite.texture = texture;
-}
-
-/** Skews a flat picture into the vertical plane over the floor line from `left` to `right` (the picture's sides). */
-function layOnWall(sprite: Sprite, left: Point, right: Point, height: number): void {
-  const { width, height: pictureHeight } = sprite.texture;
-  sprite.setFromMatrix(
-    new Matrix((right.x - left.x) / width, (right.y - left.y) / width, 0, height / pictureHeight, left.x, left.y - height),
-  );
 }
 
 /** A vertical quad standing on the floor line from `a` to `b`. */

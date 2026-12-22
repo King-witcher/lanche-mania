@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Expansion, Furniture, Recipe, Surface } from "@/modules/catalog";
+import type { LineUnlock } from "../../application/level-unlocks";
 import { FurnitureArt, SurfaceArt } from "../panels/shop/item-art";
 
 export type UnlockTile = { key: string; name: string; art: ReactNode };
@@ -16,6 +17,13 @@ export const itemTile = (item: Furniture | Surface): UnlockTile => ({
   name: item.name,
   // The shop's art is made for its taller cards.
   art: <span className="[zoom:0.8]">{isSurface(item) ? <SurfaceArt surface={item} /> : <FurnitureArt furniture={item} />}</span>,
+});
+
+/** The set shows itself through one of its pieces. */
+export const lineTile = ({ line, items }: LineUnlock): UnlockTile => ({
+  key: `line-${line.key}`,
+  name: `${line.name}: ${items.length} peças`,
+  art: itemTile(items.find((item) => item.kind === "chair") ?? items[0]).art,
 });
 
 export const expansionTile = ({ tier, size }: Expansion): UnlockTile => ({

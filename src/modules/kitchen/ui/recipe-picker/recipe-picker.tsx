@@ -105,7 +105,7 @@ export function RecipePicker({
       </div>
       {onEditStove && (
         <button type="button" onClick={onEditStove} className="gm-board-tab shrink-0 self-center px-3 py-1 text-sm">
-          Mover, girar ou vender este fogão
+          Mover, guardar ou vender este fogão
         </button>
       )}
       {tip && <RecipeTip key={tip.recipe.key} id={tipId} {...tip} onClose={close} />}

@@ -1,9 +1,11 @@
 import { findFurniture } from "@/modules/catalog";
-import { footprint } from "@/modules/cafe/client";
+import { footprint, isWallPiece } from "@/modules/cafe/client";
 import type { CameraHandlers, PointerKind } from "./camera";
 import { isInsideGrid, worldToFloor, worldToTile, type Cell, type Point } from "./iso";
 import { isOnItem, itemAt, type ItemView } from "./item-views";
+import { WALL_HEIGHT } from "./draw-room";
 import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
+import { alongWall, isOnWalls, snapToWall } from "./snap-wall";
 import type { SceneCallbacks, SceneGhost, SceneView } from "./types";
 
 /** What the input needs to know about the scene at the moment of an event. */
@@ -75,9 +77,7 @@ export class SceneInput implements CameraHandlers {
     const item = ghost ? null : this.candidate;
     this.grabbed = ghost ?? item?.item ?? null;
     if (!this.grabbed) return;
-    const floor = worldToFloor(world);
-    const center = footprintCenter(this.grabbed, sidesOf(this.grabbed));
-    this.grabOffset = { x: floor.x - center.x, y: floor.y - center.y };
+    this.grabOffset = grabOffsetOf(this.grabbed, world);
     this.target.setHovered(null);
     this.target.setCursor("grabbing");
     if (item) this.callbacks.onEdit?.({ type: "grab", itemId: item.item.id });
@@ -99,7 +99,7 @@ export class SceneInput implements CameraHandlers {
     this.lastHover = world;
     this.target.setPointer(world);
     const ghost = this.target.view()?.ghost;
-    if (world && ghost && isNearGrid(worldToFloor(world), this.target.size())) this.moveGhost(world, ghost);
+    if (world && ghost && this.isWithinReach(world, ghost)) this.moveGhost(world, ghost);
     this.refresh();
   };
 
@@ -126,7 +126,7 @@ export class SceneInput implements CameraHandlers {
       this.callbacks.onEdit?.({ type: "ghost-confirm" });
       return;
     }
-    if (!isNearGrid(worldToFloor(world), this.target.size())) return;
+    if (!this.isWithinReach(world, ghost)) return;
     this.moveGhost(world, ghost);
     if (kind === "mouse") this.callbacks.onEdit?.({ type: "ghost-confirm" });
   }
@@ -134,8 +134,20 @@ export class SceneInput implements CameraHandlers {
   private moveGhost(world: Point, piece: Grabbed, offset?: Point): void {
     // While dragging, R may have turned the ghost since it was picked up.
     const current = this.target.view()?.ghost ?? piece;
-    const cell: Cell = snapToGrid(worldToFloor(world), sidesOf(current), this.target.size(), offset);
+    const size = this.target.size();
+    if (isWallPiece(current.furnitureKey)) {
+      const { x, y, rotation } = snapToWall(world, lengthOf(current), size, offset?.x);
+      this.callbacks.onEdit?.({ type: "ghost-move", cell: { x, y }, rotation });
+      return;
+    }
+    const cell: Cell = snapToGrid(worldToFloor(world), sidesOf(current), size, offset);
     this.callbacks.onEdit?.({ type: "ghost-move", cell });
+  }
+
+  /** Whether the ghost follows the pointer there: around the floor, and over the walls for what hangs on them. */
+  private isWithinReach(world: Point, { furnitureKey }: Grabbed): boolean {
+    const size = this.target.size();
+    return isNearGrid(worldToFloor(world), size) || (isWallPiece(furnitureKey) && isOnWalls(world, size, WALL_HEIGHT));
   }
 
   private itemUnder(world: Point): ItemView | null {
@@ -154,6 +166,19 @@ export class SceneInput implements CameraHandlers {
     return selected && isOnItem(selected, world) ? selected : null;
   }
 }
+
+/** How far from its center a piece was grabbed, in tiles: over the floor, or along its wall (`x`). */
+function grabOffsetOf(piece: Grabbed, world: Point): Point {
+  const center = footprintCenter(piece, sidesOf(piece));
+  if (isWallPiece(piece.furnitureKey)) {
+    return { x: alongWall(world) - (piece.rotation === 90 ? center.y : center.x), y: 0 };
+  }
+  const floor = worldToFloor(world);
+  return { x: floor.x - center.x, y: floor.y - center.y };
+}
+
+/** Tiles of wall a wall piece takes. */
+const lengthOf = ({ furnitureKey }: Grabbed) => findFurniture(furnitureKey)?.size.width ?? 1;
 
 function sidesOf({ furnitureKey, rotation }: Grabbed) {
   const furniture = findFurniture(furnitureKey);
