@@ -39,6 +39,10 @@ const BEHIND_WALLS = 4;
 /** Where people walk outside the door: next to the curb, and along the sidewalk. */
 export const CURBSIDE_X = 0.35 - BEHIND_WALLS;
 export const SIDEWALK_X = 2.1 - BEHIND_WALLS;
+/** Bikes ride and park between the two, still in sight over the back wall. */
+export const BIKE_LANE_X = 0.75 - BEHIND_WALLS;
+/** Along that sidewalk, just past the corner of the block. */
+export const CORNER_Y = 0.5 - BEHIND_WALLS;
 /** Zebra crossings sit this far from the intersection, and are this long. */
 export const CROSSING = { offset: 0.25, length: 1.3 } as const;
 const BLOCK_SIZE = 22;

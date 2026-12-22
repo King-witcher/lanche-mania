@@ -129,8 +129,8 @@ plugar Discord/Google/OIDC depois.
 - Cena isométrica em PixiJS (tile 64×32), montada num componente client.
   Ordenação de profundidade por `x + y`.
 - Arte em `public/sprites/` (PNG a 6× a escala da cena), referenciada por
-  `visual.sprite` no catálogo (móveis e pratos) e por `ACTOR_ART` em
-  `play/ui/scene/sprites.ts` (personagens). A cena carrega tudo antes de
+  `visual.sprite` no catálogo (móveis e pratos) e pela chave do personagem
+  (`actors/<chave>/<chave>_<pose>.png`, montado em `play/ui/scene/actor-art.ts`). A cena carrega tudo antes de
   desenhar; sem sprite, desenha o placeholder com `Graphics` a partir de
   `visual`. Como produzir arte nova: `docs/decisions.md` (2026-12-22, Arte).
 - O fundo (`play/ui/scene/backdrop/`) é uma cidade finita e determinística:
@@ -142,6 +142,11 @@ plugar Discord/Google/OIDC depois.
   `door.ts` decide quem passa, `door-view.ts` desenha). Quem está fora fica na
   camada da rua, atrás da parede, e só aparece pelo vão. Sprites já
   clareados em `public/sprites/backdrop/`, para não competir com a sala.
+- Conversas (`play/ui/scene/chat/`): `pick-dialogue.ts` escolhe quem fala o
+  quê (puro), `chat.ts` cuida dos turnos e dos descansos (puro, relógio por
+  `tick`) e `speech-layer.ts` desenha o balão. As falas são conteúdo, em
+  `catalog/content/{characters,dialogues}.ts`. `actors/cast.ts` decide qual
+  personagem é o próximo cliente; `actors/bike-trip.ts` é a ida e volta de bicicleta.
 - HUD, lojas e painéis em React por cima do canvas. O visual vem das classes
   `gm-*` (`shared/theme/game-ui.css`) e da arte em `public/ui/`; qualquer
   módulo pode usá-las. Tailwind fica para layout.

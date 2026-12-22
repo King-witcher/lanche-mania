@@ -1,12 +1,18 @@
 import type { Container } from "pixi.js";
+import type { Character } from "@/modules/catalog";
 import { dishView } from "../dish-art";
 import type { HallGuest } from "../../state/hall-guests";
 import { MAX_MISSED_PER_SYNC } from "../../state/sync-summary";
 import { cellKey, depthOf, isInsideGrid, tileCenter, type Cell, type Point } from "../iso";
-import { ACTOR_ART } from "../actor-art";
+import { artOf, waiterCharacter } from "../actor-art";
+import { Chat, type ChatPerson } from "../chat/chat";
+import type { SpeechLayer } from "../chat/speech-layer";
 import type { Door } from "../door/door";
 import { handleSpot, isClearOfDoor } from "../door/door-shape";
 import { ActorSprite } from "./actor-sprite";
+import { Bike } from "./bike";
+import { startBikeArrival, startBikeDeparture } from "./bike-trip";
+import { Cast } from "./cast";
 import type { HallLayout, Seat } from "./hall-layout";
 import { findPath } from "./pathfinding";
 import type { Street } from "../backdrop/backdrop";
@@ -23,7 +29,7 @@ import { Walker } from "./walker";
 export type HallMood = {
   layout: HallLayout;
   door: Cell;
-  waiterCount: number;
+  waiters: readonly { name: string }[];
   /** Recipes on the counters, for guests who come without a dish. */
   dishKeys: string[];
 };
@@ -43,8 +49,12 @@ const SPAWN_GAP_MS = 2_500;
 const IDLE_CHECK_MS = 500;
 const PICKUP_MS = 600;
 const EATING_MS = 10_000;
-const HAPPY_MS = 1_200;
+const HAPPY_MS = 2_000;
+/** They say thanks once what they paid has risen out of the way. */
+const THANKS_AFTER_MS = 1_800;
 const SAD_LINGER_MS = 2_500;
+/** They comment on the food after the first bites, and on its absence after "Sem comida!" rises. */
+const REMARK_AFTER_MS = { enjoy: 4_000, noFood: 1_200 };
 /** If no waiter can reach the table, the dish "arrives" anyway: the server already served it. */
 const MAX_WAIT_MS = 25_000;
 const SEATED_LIFT = 6;
@@ -59,6 +69,7 @@ type CustomerState =
   | "arriving" | "knocking" | "entering" | "waiting" | "eating" | "happy" | "sad" | "leaving" | "exiting" | "departing" | "gone";
 
 type Customer = {
+  character: Character;
   sprite: ActorSprite;
   walker: Walker;
   state: CustomerState;
@@ -69,11 +80,12 @@ type Customer = {
   guest: HallGuest | null;
   plate: Container | null;
   trip: Trip | null;
+  bike: Bike | null;
 };
 
 type WaiterTask = { customer: Customer; phase: "fetching" | "picking" | "delivering"; timerMs: number };
 
-type Waiter = { sprite: ActorSprite; walker: Walker; task: WaiterTask | null; homeIndex: number };
+type Waiter = { character: Character; sprite: ActorSprite; walker: Walker; task: WaiterTask | null; homeIndex: number };
 
 export class ActorLayer {
   private mood: HallMood | null = null;
@@ -86,16 +98,20 @@ export class ActorLayer {
   private missedTotal = 0;
   private untilSpawnMs = 1_000;
   private lastDishKeys: string[] = [];
-  private nextLook = 0;
   private hidden = false;
+  private pointer: Point | null = null;
   private readonly stand: TaxiStand;
+  private readonly cast = new Cast();
+  private readonly chat: Chat;
 
   constructor(
     private readonly parent: Container,
     private readonly street: Street,
     private readonly door: Door,
+    private readonly speech: SpeechLayer,
     private readonly events: HallEvents,
   ) {
+    this.chat = new Chat(speech.say);
     this.stand = new TaxiStand(() => street.hail("leave"));
   }
 
@@ -104,10 +120,15 @@ export class ActorLayer {
     if (resized) this.clearStreet();
     this.mood = mood;
     // The door moved with the wall: whoever was heading out needs a new way.
-    if (resized) for (const customer of this.customers) if (GOING_OUT.has(customer.state)) this.leave(customer);
+    if (resized) {
+      for (const customer of this.customers) {
+        customer.bike?.place(mood.door);
+        if (GOING_OUT.has(customer.state)) this.leave(customer);
+      }
+    }
     // The sync that reports the customers may have emptied the counters they ate from.
     if (mood.dishKeys.length > 0) this.lastDishKeys = mood.dishKeys;
-    this.syncWaiterCount(mood);
+    this.syncWaiters(mood);
     const seats = new Set(mood.layout.seats.map(seatSpot));
     for (const customer of this.customers) {
       // The seat is gone or was moved away from under them.
@@ -121,7 +142,15 @@ export class ActorLayer {
     this.hidden = hidden;
     for (const { sprite } of [...this.customers, ...this.waiters]) sprite.container.visible = !hidden;
     for (const { plate } of this.customers) if (plate) plate.visible = !hidden;
-    if (hidden) this.settleEveryone();
+    if (!hidden) return;
+    this.settleEveryone();
+    this.chat.stop();
+    this.speech.showName(null);
+  }
+
+  /** Where the mouse is, in the world: whoever is under it shows their name. */
+  setPointer(point: Point | null): void {
+    this.pointer = point;
   }
 
   queueGuests(guests: readonly HallGuest[]): void {
@@ -146,13 +175,27 @@ export class ActorLayer {
     for (const customer of this.customers) this.updateCustomer(customer, deltaMs);
     for (const waiter of this.waiters) this.updateWaiter(waiter, mood, deltaMs);
     this.removeGone();
+    this.talk(deltaMs);
   }
 
   destroy(): void {
+    this.chat.stop();
     for (const customer of this.customers) this.dispose(customer);
     for (const waiter of this.waiters) waiter.sprite.destroy();
     this.customers = [];
     this.waiters = [];
+  }
+
+  private talk(deltaMs: number): void {
+    const settled = this.customers.filter(isSettledIn);
+    const chatty = settled.filter(({ state }) => state !== "sad");
+    this.chat.tick(deltaMs, { around: [...settled, ...this.waiters], chatty: [...chatty, ...this.waiters] });
+    this.speech.showName(this.pointer && this.personAt(this.pointer));
+  }
+
+  private personAt(point: Point): ChatPerson | null {
+    const hit = [...this.customers, ...this.waiters].filter(({ sprite }) => sprite.contains(point));
+    return hit.sort((a, b) => b.sprite.container.zIndex - a.sprite.container.zIndex)[0] ?? null;
   }
 
   private spawn(mood: HallMood, deltaMs: number): void {
@@ -180,14 +223,16 @@ export class ActorLayer {
   /** Someone coming to the café; without a `seat`, they only look in and leave sad. */
   private spawnCustomer(mood: HallMood, seat: Seat | null, guest: HallGuest | null): void {
     const color = CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)];
-    // In turns, not at random: neighbors at a table look different.
-    const art = ACTOR_ART.customers[this.nextLook++ % ACTOR_ART.customers.length];
-    const sprite = new ActorSprite({ art, bodyColor: color });
+    const character = this.cast.next(new Set(this.customers.map((c) => c.character.key)));
+    const sprite = new ActorSprite({ art: artOf(character), bodyColor: color });
     const walker = new Walker({ x: mood.door.x - 0.4, y: mood.door.y + 0.5 });
     const keys = this.lastDishKeys;
     const dishKey = guest?.recipeKey ?? keys[Math.floor(Math.random() * keys.length)] ?? null;
-    const trip = startArrival({ sprite, walker }, mood.door, this.street);
-    const customer: Customer = { sprite, walker, state: "arriving", seat, timerMs: 0, dishKey, guest, plate: null, trip };
+    const bike = character.travels === "bike" ? new Bike(this.street.layer, mood.door) : null;
+    const trip = bike
+      ? startBikeArrival({ sprite, walker }, mood.door, this.street.layer, bike)
+      : startArrival({ sprite, walker }, mood.door, this.street);
+    const customer: Customer = { character, sprite, walker, state: "arriving", seat, timerMs: 0, dishKey, guest, plate: null, trip, bike };
     this.customers.push(customer);
   }
 
@@ -221,7 +266,9 @@ export class ActorLayer {
   private goAway(customer: Customer, mood: HallMood): void {
     this.door.done(customer);
     this.setState(customer, "departing");
-    customer.trip = startDeparture(customer, mood.door, this.street, this.stand);
+    customer.trip = customer.bike
+      ? startBikeDeparture(customer, mood.door, this.street.layer, customer.bike)
+      : startDeparture(customer, mood.door, this.street, this.stand);
   }
 
   /** The street was rebuilt for a bigger room: whoever was on it is gone with it. */
@@ -261,20 +308,24 @@ export class ActorLayer {
         if (mood && this.door.pass(customer)) this.comeIn(customer, mood);
         return;
       case "entering":
-        if (customer.walker.arrived) this.setState(customer, "waiting");
+        if (!customer.walker.arrived) return;
+        this.setState(customer, "waiting");
+        this.chat.arrived(customer);
         return;
       case "waiting":
         customer.sprite.setBubble({ kind: "order", recipeKey: customer.dishKey });
         if (customer.timerMs > MAX_WAIT_MS) this.serve(customer);
         return;
       case "eating":
+        if (hasJustPassed(customer, REMARK_AFTER_MS.enjoy, deltaMs)) this.chat.remark(customer, "enjoy");
         if (customer.timerMs <= EATING_MS) return;
         this.setState(customer, "happy");
         this.pay(customer);
         return;
       case "happy":
         customer.sprite.setBubble({ kind: "happy" });
-        if (customer.timerMs > HAPPY_MS) this.leave(customer);
+        if (hasJustPassed(customer, THANKS_AFTER_MS, deltaMs)) this.chat.leaving(customer);
+        if (customer.timerMs > HAPPY_MS && !this.chat.isTalking(customer)) this.leave(customer);
         return;
       case "sad":
         if (!customer.walker.arrived) {
@@ -282,7 +333,8 @@ export class ActorLayer {
           return;
         }
         if (customer.sprite.setBubble({ kind: "sad" })) this.events.onNoFood(customer.sprite.overhead);
-        if (customer.timerMs > SAD_LINGER_MS) this.leave(customer);
+        if (hasJustPassed(customer, REMARK_AFTER_MS.noFood, deltaMs)) this.chat.remark(customer, "noFood");
+        if (customer.timerMs > SAD_LINGER_MS && !this.chat.isTalking(customer)) this.leave(customer);
         return;
       case "leaving":
         if (!customer.walker.arrived || !mood) return;
@@ -395,6 +447,7 @@ export class ActorLayer {
     } else {
       this.serve(customer);
       this.dropTask(waiter);
+      this.chat.met(waiter, customer);
     }
   }
 
@@ -412,15 +465,16 @@ export class ActorLayer {
     }
   }
 
-  private syncWaiterCount(mood: HallMood): void {
-    while (this.waiters.length < mood.waiterCount) {
+  private syncWaiters(mood: HallMood): void {
+    while (this.waiters.length < mood.waiters.length) {
       const homeIndex = this.waiters.length;
+      const character = waiterCharacter(mood.waiters[homeIndex].name);
       const home = mood.layout.waiterHomes[homeIndex % mood.layout.waiterHomes.length];
-      const sprite = new ActorSprite({ art: ACTOR_ART.waiter, bodyColor: 0x3b2414, headColor: 0xe9b98f, apron: true });
+      const sprite = new ActorSprite({ art: artOf(character), bodyColor: 0x3b2414, headColor: 0xe9b98f, apron: true });
       this.parent.addChild(sprite.container);
-      this.waiters.push({ sprite, walker: new Walker({ x: home.x + 0.5, y: home.y + 0.5 }), task: null, homeIndex });
+      this.waiters.push({ character, sprite, walker: new Walker({ x: home.x + 0.5, y: home.y + 0.5 }), task: null, homeIndex });
     }
-    while (this.waiters.length > mood.waiterCount) this.waiters.pop()?.sprite.destroy();
+    while (this.waiters.length > mood.waiters.length) this.waiters.pop()?.sprite.destroy();
   }
 
   private removeGone(): void {
@@ -435,6 +489,7 @@ export class ActorLayer {
 
   private dispose(customer: Customer): void {
     customer.trip?.cancel();
+    customer.bike?.destroy();
     this.door.done(customer);
     customer.plate?.destroy();
     customer.sprite.destroy();
@@ -444,6 +499,12 @@ export class ActorLayer {
 /** Not sitting in, nor walking to, a seat of the room. */
 const OUTSIDE: ReadonlySet<CustomerState> = new Set(["arriving", "knocking", "leaving", "exiting", "departing", "gone"]);
 const GOING_OUT: ReadonlySet<CustomerState> = new Set(["leaving", "exiting"]);
+
+/** Where they stay for a while: at their table, or looking around for food. */
+const isSettledIn = ({ state, walker }: Customer) => ["waiting", "eating", "happy", "sad"].includes(state) && walker.arrived;
+
+/** True in the single tick in which their state gets this old. */
+const hasJustPassed = ({ timerMs }: Customer, ageMs: number, deltaMs: number) => timerMs >= ageMs && timerMs - deltaMs < ageMs;
 
 /** On the street side of the wall with the door. */
 const isOutside = ({ walker }: Customer) => walker.pos.x < 0;

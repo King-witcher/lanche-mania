@@ -11,6 +11,7 @@ import { Backdrop } from "./backdrop/backdrop";
 import { BACKDROP_COLORS } from "./backdrop/colors";
 import { doorStyleOf, paintOf } from "./cafe-styles";
 import { Camera } from "./camera";
+import { SpeechLayer } from "./chat/speech-layer";
 import { SCENE_COLORS } from "./colors";
 import { CounterIndicator } from "./counter-indicator";
 import { Door } from "./door/door";
@@ -50,6 +51,7 @@ export class CafeScene implements SceneHandle {
   private readonly doorView = new DoorView(this.objects);
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
+  private readonly speech = new SpeechLayer();
   private readonly actors: ActorLayer;
   private readonly camera: Camera;
 
@@ -87,9 +89,9 @@ export class CafeScene implements SceneHandle {
     callbacks: SceneCallbacks,
   ) {
     this.objects.addChild(this.ghost.container);
-    this.world.addChild(this.backdrop.container, this.room, this.doorView.frame, this.highlight, this.objects, this.overlay, this.floaters.container);
+    this.world.addChild(this.backdrop.container, this.room, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
     app.stage.addChild(this.world);
-    this.actors = new ActorLayer(this.objects, this.backdrop, this.door, {
+    this.actors = new ActorLayer(this.objects, this.backdrop, this.door, this.speech, {
       onPaid: (reward, at) => this.floaters.spawnReward(at, reward),
       onNoFood: (at) => this.floaters.spawn(at, "Sem comida!", TONE_COLORS.bad),
       onSettled: (guestId) => callbacks.onGuestSettled?.(guestId),
@@ -102,6 +104,7 @@ export class CafeScene implements SceneHandle {
         isOnGhost: (point) => this.ghost.contains(point),
         neighborAt: this.backdrop.neighborAt,
         setHovered: this.setHovered,
+        setPointer: (point) => this.actors.setPointer(point),
         setHoveredNeighbor: this.backdrop.setHoveredNeighbor,
         setCursor: (cursor) => {
           app.canvas.style.cursor = cursor;
@@ -258,7 +261,7 @@ export class CafeScene implements SceneHandle {
     this.actors.setMood({
       layout: this.hall,
       door: doorCell(cafe.size),
-      waiterCount: dining.waiters.length,
+      waiters: dining.waiters,
       dishKeys: filled.flatMap((c) => (c.recipeKey ? [c.recipeKey] : [])),
     });
     this.actors.queueGuests(guests);
@@ -272,6 +275,7 @@ export class CafeScene implements SceneHandle {
     this.floaters.tick(delta);
     this.backdrop.tick(delta, this.world.scale.x);
     this.actors.tick(delta);
+    this.speech.tick(this.world.scale.x);
     // While editing, the people are away and the leaf would cover the floor.
     this.doorView.setOpenness(this.view?.mode === "play" ? this.door.openness : 0);
     this.ghost.tick(delta);

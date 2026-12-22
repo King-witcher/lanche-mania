@@ -24,6 +24,9 @@ código só para chão, faixas, sombras e placeholders. Histórico e motivos:
 - Anexe sempre 1–2 peças já aprovadas de `asset-drafts/v1-lote/` (ou de
   `public/sprites/`) como referência de estilo: é o que mantém o conjunto coeso.
 
+Personagem: parta do **Visual** e dos cuidados em
+[docs/characters.md](../../../docs/characters.md), e atualize lá se o desenho mudar.
+
 ## Passos
 
 1. **Jobs**: um JSON `[{ "name", "prompt", "images": ["/caminho/absoluto.png"] }]`,
@@ -48,7 +51,7 @@ código só para chão, faixas, sombras e placeholders. Histórico e motivos:
 | Destino | Escala | Ligação |
 |---|---|---|
 | `public/sprites/furniture`, `dishes` | 6× a cena | `visual.sprite` no catálogo |
-| `public/sprites/actors` | 6× | `play/ui/scene/actor-art.ts` |
+| `public/sprites/actors/<chave>/<chave>_<pose>.png` | 6× | chave em `catalog/content/characters.ts`; poses em `play/ui/scene/actor-art.ts`; exemplo em `jobs-elenco.mjs` + `process-elenco.mjs` |
 | `public/sprites/backdrop` | 3×, cores 50% clareadas | `play/ui/scene/backdrop/backdrop-art.ts` |
 | `public/sprites/door` | 6×, vista de frente (a cena inclina) | `visual.sprite` em `catalog/content/doors.ts`; medidas em `play/ui/scene/door/door-shape.ts`; exemplo em `jobs-portas.mjs` + `process-portas.mjs` |
 | `public/ui` | conforme o uso | classes `gm-*` em `shared/theme/game-ui.css` |

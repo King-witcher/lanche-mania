@@ -125,6 +125,29 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   a pé), abre a porta, senta e pede o prato; o garçom busca no balcão, leva à mesa, o
   cliente come, sai pela porta e vai embora de táxi, carro de aplicativo ou a pé. Sem garçom ou
   sem cliente simulado, ninguém aparece. A animação nunca altera estado.
+- **Cada pessoa tem nome e personalidade**: são 18 clientes e 6 garçons
+  (quem é cada um: [characters.md](characters.md)). O garçom contratado tem sempre a mesma
+  cara, na cena e no painel "Equipe". Ninguém está em dois lugares ao mesmo
+  tempo, e todos têm sua vez antes de alguém repetir, salvo quem vem
+  encontrar um conhecido. Passar o mouse mostra o nome.
+- **Conversas**: ao chegar, comer ou não achar comida, a pessoa às vezes solta
+  uma fala própria. Quem está no salão também conversa: papo geral, histórias
+  de amigos e rixas de brincadeira (balão vermelho), entre clientes, garçons
+  ou os dois. Aparece **um balão por vez** no salão, e uma conversa só volta depois de
+  8 min. Quem está conversando termina antes de ir embora.
+- **Dona Teresa (católica) e Dalva (umbandista) são amigas**: de vez em quando
+  uma pergunta da missa, a outra da gira, sempre com carinho e respeito. É
+  uma conversa rara (no máximo uma a cada 25 min com o jogo aberto).
+  Quando uma está no salão, há 25% de chance de o próximo cliente ser a outra: elas saem
+  da missa e da gira em horários parecidos. Fé, origem e religião nunca
+  são motivo de rixa nem de piada, e não são a única coisa que define alguém.
+- **Agradecimentos**: ao terminar de comer, a pessoa às vezes agradece e um
+  garçom responde. Dona Teresa abençoa ("Que Deus esteja com vocês!") e Dalva
+  deseja axé ou saúda com "Saravá"; os garçons respondem às duas com o mesmo
+  carinho, cada uma na sua fé.
+- **Seu Osvaldo vem de bicicleta**: deixa a Filomena parada perto da porta e
+  volta pedalando.
+- Personagens e conversas são cosméticos: não mudam fluxo, preço nem reputação.
 - **O pagamento aparece quando o cliente termina de comer**: as moedas e o XP
   sobem da cabeça dele e só então entram no saldo e na barra da tela (até lá,
   a tela também não deixa gastar esse dinheiro). O servidor já creditou a
@@ -257,4 +280,4 @@ jogo, não no cadastro.
   garçons com nome/avatar de vizinhos, recados.
 - Eventos sazonais e itens limitados.
 - Mais variedade de arte: pisos e paredes com textura (hoje desenhados por
-  código), mais visuais de clientes (hoje 12).
+  código).

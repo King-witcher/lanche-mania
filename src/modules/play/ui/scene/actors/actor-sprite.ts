@@ -3,7 +3,7 @@ import { SCENE_COLORS } from "../colors";
 import { dishView } from "../dish-art";
 import { depthOf, tileToWorld, type Point } from "../iso";
 import type { ActorArt, ActorPoses } from "../actor-art";
-import { SPRITE_SCALE, spriteTexture } from "../sprites";
+import { isOnSprite, SPRITE_SCALE, spriteTexture } from "../sprites";
 
 /** `order`: the dish the customer is waiting for. */
 export type Bubble = { kind: "sad" } | { kind: "order"; recipeKey: string | null } | { kind: "happy" } | null;
@@ -16,14 +16,17 @@ const BUBBLE_Y = -BODY_HEIGHT - 16;
 const TRAY_Y = -26;
 /** Each step is two pictures (stride, then feet together); two steps cover about one tile. */
 const WALK_FRAME_MS = 115;
+const PEDAL_FRAME_MS = 260;
 
 export type Motion = "idle" | "walk" | "sit";
 
-type PoseTextures = { idle: Texture; walk: Texture[]; sit: Texture };
+type PoseTextures = { idle: Texture; walk: Texture[]; sit: Texture; ride: Texture[] };
 
 /** A person: shadow, body and an optional bubble or carried dish. `pos` is in fractional tiles. */
 export class ActorSprite {
   readonly container = new Container();
+  /** On their bike: moving shows them pedaling. */
+  riding = false;
   private readonly body: Sprite | null = null;
   private readonly art: { front: PoseTextures; back: PoseTextures } | null = null;
   private readonly shadow = new Graphics().ellipse(0, 0, 10, 5).fill({ color: 0x000000, alpha: 0.18 });
@@ -78,6 +81,7 @@ export class ActorSprite {
   }
 
   private frame(poses: PoseTextures, motion: Motion): Texture {
+    if (this.riding) return poses.ride[Math.floor(this.walkedMs / PEDAL_FRAME_MS) % poses.ride.length];
     if (motion !== "walk") return poses[motion];
     const step = Math.floor(this.walkedMs / WALK_FRAME_MS) % 4;
     return step % 2 === 0 ? poses.walk[step / 2] : poses.idle;
@@ -126,6 +130,17 @@ export class ActorSprite {
     return { x: this.container.x, y: this.container.y + BUBBLE_Y - 20 };
   }
 
+  /** Where a speech balloon points: over the head, clear of the small bubble when there is one. */
+  get speechSpot(): Point {
+    return { x: this.container.x, y: this.container.y - BODY_HEIGHT - (this.bubbleKey ? 30 : 4) };
+  }
+
+  /** Whether a world point touches the person's drawing. Still in the car, they cannot be seen. */
+  contains(point: Point): boolean {
+    const { x, y, visible, alpha } = this.container;
+    return visible && alpha > 0.5 && this.body !== null && isOnSprite(this.body, { x: point.x - x, y: point.y - y });
+  }
+
   set alpha(value: number) {
     this.container.alpha = value;
   }
@@ -143,6 +158,7 @@ function poseTextures(poses: ActorPoses): PoseTextures | null {
     idle,
     walk: poses.walk.map((url) => spriteTexture(url) ?? idle),
     sit: spriteTexture(poses.sit) ?? idle,
+    ride: (poses.ride ?? [poses.idle]).map((url) => spriteTexture(url) ?? idle),
   };
 }
 

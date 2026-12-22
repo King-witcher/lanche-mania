@@ -1,12 +1,14 @@
 import type { Cell, Point } from "../iso";
 
-const TILES_PER_SECOND = 2.2;
+export const WALK_SPEED = 2.2;
 
-/** Moves a point through tile centers at a constant speed. */
+/** Moves a point through tile centers at a steady speed. */
 export class Walker {
   private path: Point[] = [];
   /** Direction of the last step, in tiles; actors turn to it. */
   heading: Point = { x: 0, y: 1 };
+  /** Tiles per second. */
+  speed = WALK_SPEED;
 
   constructor(public pos: Point) {}
 
@@ -29,7 +31,7 @@ export class Walker {
   }
 
   step(deltaMs: number): void {
-    let budget = (TILES_PER_SECOND * deltaMs) / 1000;
+    let budget = (this.speed * deltaMs) / 1000;
     while (budget > 0 && this.path.length > 0) {
       const target = this.path[0];
       const dx = target.x - this.pos.x;

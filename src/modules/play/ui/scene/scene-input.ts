@@ -15,6 +15,8 @@ export type InputTarget = {
   /** The neighbor whose café in the city is under a world point. */
   neighborAt: (point: Point) => string | null;
   setHovered: (itemId: string | null) => void;
+  /** Where the mouse is over the world; null when it is away. */
+  setPointer: (point: Point | null) => void;
   setHoveredNeighbor: (neighborId: string | null) => void;
   setCursor: (cursor: string) => void;
 };
@@ -95,6 +97,7 @@ export class SceneInput implements CameraHandlers {
 
   onHover = (world: Point | null): void => {
     this.lastHover = world;
+    this.target.setPointer(world);
     const ghost = this.target.view()?.ghost;
     if (world && ghost && isNearGrid(worldToFloor(world), this.target.size())) this.moveGhost(world, ghost);
     this.refresh();

@@ -15,6 +15,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/furniture.ts` | `FURNITURE`, `PAINTS` (pisos e paredes) |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, `MISSIONS`, fórmulas de XP/nível/garçom |
+| `content/characters.ts` | `CUSTOMERS`, `WAITERS` (nome, personalidade, falas próprias; a chave dá nome à pasta e aos sprites) |
+| `content/dialogues.ts` | `DIALOGUES` (papo geral, amizades, rixas e conversas raras) |
 | `content/starting-state.ts` | `STARTING_STATE` (jogador novo) |
 
 ## Regras de chave (inegociáveis)
@@ -46,6 +48,15 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       no meio: a seguinte deve apontar para a nova). Recompensa proporcional
       ao esforço.
 - [ ] Ampliação: `tier` sequencial, `size` crescente e par, preço crescente.
+- [ ] Personagem ou fala: leia antes [docs/characters.md](../../../docs/characters.md)
+      (voz, relações, cuidados) e atualize lá o que mudar.
+- [ ] Personagem: o nome do garçom é persistido (não renomeie nem reordene
+      `WAITERS`). Personalidade vem de ofício, mania ou hobby, nunca só de
+      origem ou fé, que também não viram rixa nem piada. Olhe o elenco
+      inteiro: nenhuma etnia concentrada em quem serve.
+- [ ] Fala: até 80 letras e 4 turnos; as gerais (`customer`/`waiter`) sem
+      palavra com gênero. Duas pessoas que se gostam ou implicam merecem um
+      diálogo próprio; assunto especial leva `rare`; agradecimento de quem vai embora, `farewell`.
 - [ ] `STARTING_STATE`: coordenadas dentro de 10×10, sem sobreposição,
       cadeiras ortogonalmente vizinhas de mesas.
 

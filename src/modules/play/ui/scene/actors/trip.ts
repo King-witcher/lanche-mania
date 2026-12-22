@@ -14,9 +14,9 @@ export type Trip = {
   cancel: () => void;
 };
 
-type Traveler = { sprite: ActorSprite; walker: Walker };
+export type Traveler = { sprite: ActorSprite; walker: Walker };
 
-const DOORSTEP_X = -1;
+export const DOORSTEP_X = -1;
 const SIDEWALK_CELL_X = SIDEWALK_X - 0.5;
 /** People get out by the front of the car: the line for the next one starts by its back. */
 const GET_OUT_Y = -0.1;
@@ -24,7 +24,7 @@ const GET_OUT_Y = -0.1;
 const AROUND_THE_CORNER = 7;
 const ON_FOOT_SHARE = 0.25;
 const GET_OUT_MS = 450;
-const FADE_MS = 350;
+export const FADE_MS = 350;
 /**
  * Stuck traffic never keeps a customer from the café (or from going home).
  * Longer than a red light plus the drive, so giving up is the exception.
@@ -121,4 +121,4 @@ const awayPath = (door: Cell): Cell[] => [
 ];
 
 /** Walkers aim at tile centers, half a tile past the cell they are given. */
-const toCell = ({ x, y }: Point): Cell => ({ x: x - 0.5, y: y - 0.5 });
+export const toCell = ({ x, y }: Point): Cell => ({ x: x - 0.5, y: y - 0.5 });

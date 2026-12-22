@@ -128,3 +128,40 @@ export type Mission = {
   /** Mission that must be claimed before this one becomes active. */
   requires?: string;
 };
+
+// ------------------------------------------------------------- characters
+
+export type CharacterKey = string;
+
+/** Someone who shows up in the hall. Purely cosmetic: no character changes the economy. */
+export type Character = {
+  /** Also names their pictures: /public/sprites/actors/<key>/<key>_<pose>.png. */
+  key: CharacterKey;
+  name: string;
+  role: "customer" | "waiter";
+  /** One sentence shown to the player; it also sets the voice of their lines. */
+  personality: string;
+  /** Customers come by car or on foot, unless they have their own way. */
+  travels?: "bike";
+  lines: Partial<Record<CharacterMoment, readonly string[]>>;
+};
+
+/** When a character may say something on their own. */
+export type CharacterMoment = "arrive" | "enjoy" | "noFood";
+
+/** A character, or anybody with that role. */
+export type DialogueSpeaker = CharacterKey | "customer" | "waiter";
+
+export type Dialogue = {
+  key: string;
+  /** Who starts, and who answers. */
+  between: readonly [DialogueSpeaker, DialogueSpeaker];
+  /** The two take turns, starting with the first. `{outro}` is the name of who listens. */
+  turns: readonly string[];
+  /** Friendly rivalry: the balloons look grumpy. */
+  tone?: "feud";
+  /** Only when the one who starts has finished eating and is about to go. */
+  farewell?: boolean;
+  /** Special between these two: seldom happens, so it never wears out. */
+  rare?: boolean;
+};

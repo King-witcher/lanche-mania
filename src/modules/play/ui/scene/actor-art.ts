@@ -1,9 +1,13 @@
+import { CUSTOMERS, findWaiter, WAITERS, type Character } from "@/modules/catalog";
+
 export type ActorPoses = {
   idle: string;
   /** One picture per step; `idle` is shown between them. */
   walk: readonly [string, string];
   /** Only for who sits (customers). */
   sit?: string;
+  /** Only for who comes by bike: one picture per half turn of the pedals. */
+  ride?: readonly [string, string];
 };
 
 /**
@@ -13,29 +17,35 @@ export type ActorPoses = {
  */
 export type ActorArt = { front: ActorPoses; back: ActorPoses };
 
-function posesOf(character: string, view: "frente" | "costas", sits: boolean): ActorPoses {
-  const url = (pose: string) => `/sprites/actors/${character}/${view}${pose}.png`;
-  return { idle: url(""), walk: [url("_passo_1"), url("_passo_2")], sit: sits ? url("_sentado") : undefined };
+/** The bicycle alone, parked, drawn like the front view of who rides it. */
+export const PARKED_BIKE = "/sprites/actors/bicicleta/parada.png";
+
+function posesOf({ key, role }: Character, view: "frente" | "costas"): ActorPoses {
+  const url = (pose: string) => `/sprites/actors/${key}/${key}_${view}${pose}.png`;
+  return { idle: url(""), walk: [url("_passo_1"), url("_passo_2")], sit: role === "customer" ? url("_sentado") : undefined };
 }
 
-function artOf(character: string, { sits }: { sits: boolean }): ActorArt {
-  return { front: posesOf(character, "frente", sits), back: posesOf(character, "costas", sits) };
+export function artOf(character: Character): ActorArt {
+  const { key, travels } = character;
+  const front = posesOf(character, "frente");
+  // The bike always goes the same way along the street, so it needs a single view.
+  const pedal = (turn: number) => `/sprites/actors/${key}/${key}_frente_pedalando_${turn}.png`;
+  return { front: travels === "bike" ? { ...front, ride: [pedal(1), pedal(2)] } : front, back: posesOf(character, "costas") };
 }
 
-const CUSTOMER_COUNT = 12;
-const CUSTOMERS = Array.from({ length: CUSTOMER_COUNT }, (_, i) => artOf(`cliente_${i + 1}`, { sits: true }));
-
-export const ACTOR_ART = { customers: CUSTOMERS, waiter: artOf("garcom", { sits: false }) };
+/** A hired waiter only has a name; one missing from the cast borrows another's looks. */
+export function waiterCharacter(name: string): Character {
+  return findWaiter(name) ?? { ...WAITERS[0], name };
+}
 
 /** Always the same look for the same person (a neighbor's id, for example). */
 export function customerArtFor(id: string): ActorArt {
   let sum = 0;
   for (const char of id) sum += char.charCodeAt(0);
-  return CUSTOMERS[sum % CUSTOMERS.length];
+  return artOf(CUSTOMERS[sum % CUSTOMERS.length]);
 }
 
 export function actorArtUrls(): string[] {
-  return [...ACTOR_ART.customers, ACTOR_ART.waiter]
-    .flatMap((art) => [art.front, art.back])
-    .flatMap((poses) => [poses.idle, ...poses.walk, poses.sit ?? []].flat());
+  const poses = [...CUSTOMERS, ...WAITERS].map(artOf).flatMap((art) => [art.front, art.back]);
+  return [PARKED_BIKE, ...poses.flatMap(({ idle, walk, sit, ride }) => [idle, ...walk, sit ?? [], ride ?? []].flat())];
 }

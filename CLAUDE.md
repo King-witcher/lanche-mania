@@ -8,6 +8,7 @@ PixiJS), para jogar em casa na rede local.
 ## Leia antes de mudar algo
 
 - O quê: [docs/GDD.md](docs/GDD.md), as regras do jogo
+- Quem: [docs/characters.md](docs/characters.md), os personagens: voz, relações, visual e como escrever falas
 - Como: [docs/architecture.md](docs/architecture.md), as camadas, fronteiras e o fluxo de uma ação
 - Por quê: [docs/decisions.md](docs/decisions.md), as decisões tomadas
 - Cada módulo tem um `CLAUDE.md` com suas invariantes: leia o do módulo que for tocar.

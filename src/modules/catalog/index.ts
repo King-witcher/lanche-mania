@@ -2,14 +2,17 @@
  * Public API of the catalog module. Pure data + lookups: safe to import
  * from any module, on server or client.
  */
+import { WAITERS } from "./content/characters";
 import { DOORS } from "./content/doors";
 import { FURNITURE, PAINTS } from "./content/furniture";
 import { EXPANSIONS, MISSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
-import type { Expansion, Furniture, Mission, Recipe, Surface } from "./types";
+import type { Character, Expansion, Furniture, Mission, Recipe, Surface } from "./types";
 
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
+export { CUSTOMERS, WAITERS } from "./content/characters";
+export { DIALOGUES } from "./content/dialogues";
 export { DOORS } from "./content/doors";
 export { FURNITURE } from "./content/furniture";
 export {
@@ -53,3 +56,5 @@ export const findSurface = (key: string): Surface | undefined => surfacesByKey.g
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);
 export const findExpansion = (tier: number): Expansion | undefined =>
   EXPANSIONS.find((e) => e.tier === tier);
+/** Hired waiters are stored by name. */
+export const findWaiter = (name: string): Character | undefined => WAITERS.find((waiter) => waiter.name === name);

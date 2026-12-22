@@ -2,6 +2,47 @@
 
 Formato: data — decisão — motivo. Mais recente no topo.
 
+## 2026-12-22 — Personagens com nome, conversas e a bicicleta
+
+**Problema:** todo garçom tinha a mesma arte, até a Joana, e os clientes eram
+figurantes sem nome.
+
+**Decisão** (pedida pelo usuário):
+- **Elenco fixo** no catálogo: 18 clientes e 6 garçons, com nome, personalidade
+  e falas. O garçom é reconhecido pelo nome já gravado em `dining.waiters`, então
+  não houve migração. O desenho antigo do garçom ficou com o Juninho.
+- **Conversas** gerais, de amigos e de rixa. São conteúdo (dados), não código.
+  Um balão por vez no salão, para dar tempo de ler; cada diálogo descansa 8 min.
+- **Fé com respeito**: Dona Teresa volta da missa e Dalva é da umbanda (o
+  culto é a *gira*, no *terreiro*). As duas são amigas e se interessam pela
+  fé uma da outra. A conversa volta no máximo uma vez a cada 25 min.
+  As rixas são sobre coisas do dia a dia (dominó, bolo, rádio, mesa); nunca
+  sobre origem ou fé.
+- **Fé também no dia a dia** (pedido do usuário): Teresa e Dalva abençoam e
+  saúdam os garçons, que respondem na mesma linguagem ("Amém", "Axé",
+  "Saravá"). As duas têm o mesmo número de falas desse tipo. Só termos da
+  umbanda para a Dalva, sem misturar saudações do candomblé.
+- **Origem sem caricatura**: Kenji é fotógrafo, Samir é livreiro, Oksana é
+  florista, Min-ji é ilustradora. O ofício define a pessoa e as falas.
+- **Equipe diversa, sem papel marcado**: a primeira versão concentrava as pessoas
+  negras entre os garçons e tinha uma senhora de lenço servindo mesa, o que soa
+  como estereótipo. Tião e Dona Cida foram redesenhados. Pessoas
+  negras aparecem em papéis variados (Nina conserta, Caíque é contador, Dalva é
+  enfermeira), nunca concentradas em quem serve.
+- **Quem chega prefere companhia**: em 40% das vezes, vem alguém que tem
+  história com quem já está no salão. Sem isso, com a mesa ocupada por poucos
+  segundos, as conversas específicas quase nunca aconteceriam.
+- **Teresa e Dalva se encontram mais** (pedido do usuário): com uma no salão, a
+  outra tem 25% de chance de ser a próxima a chegar. Só o encontro ficou mais
+  comum; o descanso de 25 min da conversa sobre fé continua.
+- **Bicicleta**: anda sempre no mesmo sentido da rua, então basta uma vista.
+
+**Custo aceito:** quem conversa segura a cadeira por mais alguns segundos na
+tela. O pagamento não espera a conversa e o servidor não é afetado.
+
+**Alternativas descartadas:** guardar no servidor quem visitou (é só
+cosmético); vários balões ao mesmo tempo (ninguém consegue ler).
+
 ## 2026-12-22 — Portas compráveis, que contam como decoração
 
 **Problema:** a porta vermelha com latão ficou bonita, mas destoava da

@@ -31,6 +31,7 @@ contrata garçons.
 `index.ts` (server): `dining(db)` →
 - `initDining({ playerId, now })`: idempotente; reputação e garçons de `STARTING_STATE`.
 - `simulate({ playerId, seats, decorScore, counters, now })` → `DiningSimulationResult`.
+- Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
 - `getDiningView(playerId)` → `DiningView`.
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).

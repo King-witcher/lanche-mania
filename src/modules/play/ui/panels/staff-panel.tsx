@@ -6,7 +6,7 @@ import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { PriceTag } from "../hud/currency";
 import { Portrait } from "../hud/portrait";
-import { ACTOR_ART } from "../scene/actor-art";
+import { artOf, waiterCharacter } from "../scene/actor-art";
 import { hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
 import { PanelShell } from "./panel-shell";
@@ -43,12 +43,18 @@ export function StaffPanel({ snapshot, pending, onClose, onHire }: StaffPanelPro
         )}
       </p>
       <ul className="mt-3 flex flex-col gap-2">
-        {dining.waiters.map((waiter) => (
-          <li key={waiter.id} className="gm-slot flex items-center gap-3 px-2 pt-1">
-            <Portrait art={ACTOR_ART.waiter} />
-            <span className="gm-title">{waiter.name}</span>
-          </li>
-        ))}
+        {dining.waiters.map(({ id, name }) => {
+          const character = waiterCharacter(name);
+          return (
+            <li key={id} className="gm-slot flex items-center gap-3 px-2 pt-1">
+              <Portrait art={artOf(character)} />
+              <div className="min-w-0 leading-tight">
+                <p className="gm-title">{name}</p>
+                <p className={cx("text-xs", ui.muted)}>{character.personality}</p>
+              </div>
+            </li>
+          );
+        })}
       </ul>
       <div className="gm-note mt-4 p-4">
         {atLimit ? (
