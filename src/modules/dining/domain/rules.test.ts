@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { customersPerHour, hallBreakdown } from "./rules";
 
 describe("customersPerHour", () => {
-  it("applies reputation floor and capped decor bonus", () => {
-    expect(customersPerHour({ seats: 4, reputation: 0, decorScore: 0, waiters: 6 })).toBeCloseTo(7.2);
+  it("applies the worst reputation and the capped decor bonus", () => {
+    expect(customersPerHour({ seats: 4, reputation: 0, decorScore: 0, waiters: 6 })).toBeCloseTo(8);
     expect(customersPerHour({ seats: 4, reputation: 100, decorScore: 80, waiters: 6 })).toBeCloseTo(36);
   });
 
@@ -16,8 +16,8 @@ describe("hallBreakdown", () => {
   it("explains a demand-limited hall factor by factor", () => {
     const hall = { seats: 4, reputation: 50, decorScore: 2, waiters: 1 };
     const b = hallBreakdown(hall);
-    expect(b.baseDemand).toBe(24);
-    expect(b.reputationFactor).toBeCloseTo(0.65);
+    expect(b.baseDemand).toBe(20);
+    expect(b.reputationFactor).toBeCloseTo(0.8);
     expect(b.decorBonus).toBeCloseTo(0.02);
     expect(b.waiterCapacity).toBe(40);
     expect(b.limitedBy).toBe("demand");

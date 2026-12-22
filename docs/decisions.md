@@ -2,6 +2,49 @@
 
 Formato: data — decisão — motivo. Mais recente no topo.
 
+## 2026-12-22 — Reputação em estrelas e jogo viável uma vez por dia
+
+**Problema** (levantado pelo usuário): quem entra uma vez por dia perdia os pratos
+deixados no fogão até o nível 6. E a reputação, em %, parecia sempre um
+desconto: o multiplicador só chegava a ×1 com 100%.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pratos para render | Todos levam ≥ 30 h entre o fim do preparo e estragar (eram 10 a 24 h em sete deles). Teste em `recipes.test.ts` | Um dia mais folga para o horário variar. Rápidos e especiais não mudam: continuam para quem está por perto |
+| Missão | "Cozinha abastecida": 4 fogões comprados (6 no total), depois do terceiro garçom | De 3 para 6 fogões, quem entra 1×/dia quase dobra as vendas, e nada no jogo sugeria isso |
+| Escala | 1 a 5 estrelas na tela; no banco segue 0..100, sem migração (50 = 3 estrelas) | Estrela é a linguagem de avaliação; ninguém muda de posição |
+| Multiplicador | `6 × (0,3 + 0,7 × rep/100)` → `5 × (1 + 0,2 × (estrelas − 4))`: 4 estrelas = ×1, 5 = ×1,2 | Acima de 4 vira bônus. Clientes por lugar/h com 1, 2, 3, 4 e 5 estrelas: 1,8 / 2,85 / 3,9 / 4,95 / 6 → 2 / 3 / 4 / 5 / 6. Curva não linear descartada: mudaria as visitas |
+| Subir e cair | ±0,2 fixo → média móvel (peso 1/250). Substitui "Cliente sem comida tira 0,2" | Baixa recupera rápido (com 1 estrela o ganho dobra e compensa a metade dos clientes de 3 estrelas); alta cai rápido |
+| Equilíbrio | Ganho = perda em **3 estrelas** | A nota é a média real entre 5 (comeu) e 1 (não comeu). Em 4 estrelas, atender só metade já garantiria o movimento normal, e na simulação as visitas subiam mais |
+| Limite de queda por ausência | Fora, por ora | Não foi pedido; a recuperação mais rápida já alivia |
+| Textos | Cards sem fórmulas: o que é, como subir e uma dica | Parágrafos longos ninguém lê (pedido do usuário) |
+
+**Efeito**: de 1 a 3 estrelas são 173 clientes atendidos (eram 250); de 5 a 4, 72
+perdidos (eram 125); de 3 a 4, 173 atendidos (eram 125). No robô, por 30 dias, as
+vendas de quem entra 1×/dia mudam menos de 3% e as de hora em hora, +3%. Quem
+ganha é o meio-termo com 6 fogões: a cada 4 h, +13%; 2×/dia, +24%.
+
+**Custo aceito:** chegam mais clientes por dia, porque a nota se recupera antes
+(+1% de hora em hora, até +20% em quem entra 1×/dia, e a maioria desses extras não acha
+comida). Quem fica com o balcão vazio por muitas horas ainda volta perto de 1
+estrela.
+
+## 2026-12-22 — Peças de luxo do nível 21 ao 30
+
+**Problema** (levantado pelo usuário): sobram moedas no fim. Depois da última
+ampliação (100 mil, nível 20) a loja não tinha mais nenhuma compra grande em
+moedas, e o robô chegava ao nível 30 com 366 a 448 mil, já com o XP novo.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Destino das moedas | 10 peças, uma por nível, de 15 a 50 mil (300 mil ao todo): piso de taco, cafeteira de cobre, fogão esmaltado, azulejo pintado, relógio de pêndulo, piano de armário, porta entalhada, fonte de pedra, piso de mármore e xícara de ouro | Reduzir ganhos ou subir os preços atuais apertaria o começo, que está equilibrado |
+| Efeito no jogo | Só visual: decoração de +8 a +21, sempre abaixo da melhor peça em Diamantes do mesmo tipo; o fogão cozinha igual | Um fogão mais rápido mexeria no ritmo recém-ajustado |
+| Pisos e paredes | Ganham textura opcional (`visual.texture`): imagem de 512×512 que se repete, 2×2 casas no piso e 2 casas na parede | Só com duas cores, o taco de 15 mil pareceria o piso de madeira de 300 moedas |
+| Montagem das texturas | O Codex desenha a peça (taco, azulejo, placa de mármore) e o script monta a repetição | Pedir a textura pronta ao gerador deixa emenda visível |
+
+**Efeito** (mesmo robô): compra quase tudo no nível em que libera ou no seguinte e
+chega ao nível 30 com ~50 a 150 mil, já descontada a última peça.
+
 ## 2026-12-22 — Pratos mais avançados dão mais XP
 
 **Problema** (levantado pelo usuário): com 1 XP por porção, a progressão arrasta

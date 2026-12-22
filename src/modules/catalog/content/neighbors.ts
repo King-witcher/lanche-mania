@@ -19,7 +19,7 @@ export function neighborAppetite(level: number): number {
 /**
  * A visitor may take at most half of a counter per order, so a visit never
  * empties the host's counter and leaves the host's customers hungry
- * (−0,2 reputation each, GDD §6).
+ * (bad reviews, GDD §6).
  */
 export function neighborOrderLimit(servingsOnCounter: number): number {
   return Math.floor(servingsOnCounter / 2);

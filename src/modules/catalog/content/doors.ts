@@ -54,6 +54,15 @@ export const DOORS: readonly DoorStyle[] = [
     visual: { color: 0x6b4128, frame: 0x4a2b19, edge: 0x4a2b19, mat: 0x9b3b3b, sprite: art("porta_vitral") },
   },
   {
+    key: "porta_entalhada",
+    name: "Porta entalhada",
+    kind: "door",
+    unlockLevel: 27,
+    price: { currency: "coins", amount: 35_000 },
+    decorScore: 21,
+    visual: { color: 0x8a3d28, frame: 0x6b2c1c, edge: 0x5a2417, mat: 0x4f7a4a, sprite: art("porta_entalhada") },
+  },
+  {
     key: "porta_dourada",
     name: "Porta de gala",
     kind: "door",

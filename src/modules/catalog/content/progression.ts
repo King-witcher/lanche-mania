@@ -251,6 +251,14 @@ export const MISSIONS: readonly Mission[] = [
     goal: { type: "hire_waiter", count: 2 },
     reward: { coins: 300, premium: 1, xp: 15 },
   },
+  {
+    key: "cozinha_abastecida",
+    title: "Cozinha abastecida",
+    description: "Complete 4 fogões comprados.",
+    tip: "Só entra uma vez por dia? Com 6 fogões cheios de pratos para render, a comida dura muito mais.",
+    goal: { type: "buy_furniture", kind: "stove", count: 4 },
+    reward: { coins: 400, premium: 1, xp: 15 },
+  },
   // from here on, milestones
   {
     key: "quinhentos_clientes",

@@ -1,8 +1,7 @@
 "use client";
 
-import { clampReputation, MAX_REPUTATION } from "../domain/rules";
-
-const STAR_COUNT = 5;
+import { MAX_STARS, reputationStars } from "../domain/reputation";
+import { formatStars } from "./format-stars";
 
 type ReputationBadgeProps = {
   /** 0..100 */
@@ -10,18 +9,18 @@ type ReputationBadgeProps = {
 };
 
 export function ReputationBadge({ reputation }: ReputationBadgeProps) {
-  const percent = Math.round(clampReputation(reputation));
+  const stars = formatStars(reputation);
 
   return (
-    <span className="gm-chip h-9 px-2 text-sm sm:h-10 sm:px-3 sm:text-base" aria-label={`Reputação: ${percent}%`}>
+    <span className="gm-chip h-9 px-2 text-sm sm:h-10 sm:px-3 sm:text-base" aria-label={`Reputação: ${stars} de ${MAX_STARS} estrelas`}>
       <span aria-hidden className="relative flex">
         <Stars className="opacity-60 grayscale" />
-        {/* Same row on top, cut at the exact percentage. */}
-        <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${(percent / MAX_REPUTATION) * 100}%` }}>
+        {/* Same row on top, cut at the exact rating. */}
+        <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${(reputationStars(reputation) / MAX_STARS) * 100}%` }}>
           <Stars />
         </span>
       </span>
-      <span className="tabular-nums">{percent}%</span>
+      <span className="tabular-nums">{stars}</span>
     </span>
   );
 }
@@ -29,7 +28,7 @@ export function ReputationBadge({ reputation }: ReputationBadgeProps) {
 function Stars({ className = "" }: { className?: string }) {
   return (
     <span className={`flex w-max ${className}`}>
-      {Array.from({ length: STAR_COUNT }, (_, i) => (
+      {Array.from({ length: MAX_STARS }, (_, i) => (
         <span key={i} className="gm-icon gm-icon-star size-4 sm:size-5" />
       ))}
     </span>

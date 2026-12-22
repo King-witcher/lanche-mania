@@ -1,5 +1,11 @@
 import type { Furniture, PaintSurface } from "../types";
 
+/**
+ * Levels 21-30 sell one luxury piece each (here, in PAINTS and in DOORS): the
+ * coins pile up after the last expansion, and these are where they go. They are
+ * for looks: decor stops at +50% and waiters already cap the hall by then.
+ * The best decor of each kind is still paid in Diamonds.
+ */
 export const FURNITURE: readonly Furniture[] = [
   // stoves
   {
@@ -21,6 +27,16 @@ export const FURNITURE: readonly Furniture[] = [
     size: { width: 1, depth: 1 },
     decorScore: 5,
     visual: { color: 0x52606d, height: 40, sprite: { front: "/sprites/furniture/fogao_industrial.png" } },
+  },
+  {
+    key: "fogao_esmaltado",
+    name: "Fogão esmaltado",
+    kind: "stove",
+    unlockLevel: 23,
+    price: { currency: "coins", amount: 20_000 },
+    size: { width: 1, depth: 1 },
+    decorScore: 8,
+    visual: { color: 0x2f6b4f, height: 40, sprite: { front: "/sprites/furniture/fogao_esmaltado.png" } },
   },
   // counters
   {
@@ -144,6 +160,56 @@ export const FURNITURE: readonly Furniture[] = [
     decorScore: 18,
     visual: { color: 0x2f80ed, height: 50, sprite: { front: "/sprites/furniture/aquario.png" } },
   },
+  {
+    key: "cafeteira_cobre",
+    name: "Cafeteira de cobre",
+    kind: "decor",
+    unlockLevel: 22,
+    price: { currency: "coins", amount: 20_000 },
+    size: { width: 1, depth: 1 },
+    decorScore: 8,
+    visual: { color: 0xc46a3a, height: 54, sprite: { front: "/sprites/furniture/cafeteira_cobre.png" } },
+  },
+  {
+    key: "relogio_pendulo",
+    name: "Relógio de pêndulo",
+    kind: "decor",
+    unlockLevel: 25,
+    price: { currency: "coins", amount: 30_000 },
+    size: { width: 1, depth: 1 },
+    decorScore: 9,
+    visual: { color: 0x7a3f22, height: 70, sprite: { front: "/sprites/furniture/relogio_pendulo.png" } },
+  },
+  {
+    key: "piano_armario",
+    name: "Piano de armário",
+    kind: "decor",
+    unlockLevel: 26,
+    price: { currency: "coins", amount: 30_000 },
+    size: { width: 2, depth: 1 },
+    decorScore: 14,
+    visual: { color: 0x5a2a1e, height: 50, sprite: { front: "/sprites/furniture/piano_armario.png" } },
+  },
+  {
+    key: "fonte_pedra",
+    name: "Fonte de pedra",
+    kind: "decor",
+    unlockLevel: 28,
+    price: { currency: "coins", amount: 35_000 },
+    size: { width: 2, depth: 2 },
+    decorScore: 16,
+    visual: { color: 0xc9bfae, height: 60, sprite: { front: "/sprites/furniture/fonte_pedra.png" } },
+  },
+  {
+    key: "xicara_ouro",
+    name: "Xícara de ouro",
+    kind: "decor",
+    unlockLevel: 30,
+    price: { currency: "coins", amount: 50_000 },
+    size: { width: 1, depth: 1 },
+    decorScore: 17,
+    visual: { color: 0xf2b632, height: 56, sprite: { front: "/sprites/furniture/xicara_ouro.png" } },
+  },
 ];
 
 /** Floors and walls. */
@@ -173,6 +239,22 @@ export const PAINTS: readonly PaintSurface[] = [
     visual: { color: 0x7fb3a6, accent: 0xe8e1c9 },
   },
   {
+    key: "piso_taco",
+    name: "Piso de taco",
+    kind: "floor",
+    unlockLevel: 21,
+    price: { currency: "coins", amount: 15_000 },
+    visual: { color: 0x8a5230, accent: 0x6e3d22, texture: "/sprites/surfaces/piso_taco.png" },
+  },
+  {
+    key: "piso_marmore",
+    name: "Piso de mármore",
+    kind: "floor",
+    unlockLevel: 29,
+    price: { currency: "coins", amount: 40_000 },
+    visual: { color: 0xf3ecdf, accent: 0xd9a63a, texture: "/sprites/surfaces/piso_marmore.png" },
+  },
+  {
     key: "parede_creme",
     name: "Parede creme",
     kind: "wall",
@@ -195,5 +277,13 @@ export const PAINTS: readonly PaintSurface[] = [
     unlockLevel: 16,
     price: { currency: "coins", amount: 900 },
     visual: { color: 0xb5533c, accent: 0x8f3d2a },
+  },
+  {
+    key: "parede_azulejo",
+    name: "Azulejo pintado",
+    kind: "wall",
+    unlockLevel: 24,
+    price: { currency: "coins", amount: 25_000 },
+    visual: { color: 0xf4f3ec, accent: 0x2f5fa8, texture: "/sprites/surfaces/parede_azulejo.png" },
   },
 ];

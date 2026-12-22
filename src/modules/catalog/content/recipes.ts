@@ -11,7 +11,8 @@ import type { Recipe } from "../types";
  * - specials make few servings on purpose: with a high price and plenty of
  *   servings, one dish would beat all the others;
  * - freshMs is generous for casual home play: everything survives a ~4 h
- *   check-in, and every batch survives a night (~10 h).
+ *   check-in, and every batch holds at least 30 h from the last prep step until it
+ *   spoils, so whoever plays once a day never loses one (recipes.test.ts).
  */
 export const RECIPES: readonly Recipe[] = [
   // level 1
@@ -36,7 +37,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 18,
     prepSteps: ["Misturar a massa", "Enrolar as bolinhas"],
     cookMs: 10 * MINUTE,
-    freshMs: 10 * HOUR,
+    freshMs: 30 * HOUR,
     servings: 30,
     pricePerServing: 2,
     visual: { color: 0xf2d16b, sprite: "/sprites/dishes/pao_de_queijo.png" },
@@ -76,7 +77,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 45,
     prepSteps: ["Fatiar o pão", "Montar o sanduíche"],
     cookMs: 1 * HOUR,
-    freshMs: 10 * HOUR,
+    freshMs: 30 * HOUR,
     servings: 50,
     pricePerServing: 3,
     visual: { color: 0xe0a458, sprite: "/sprites/dishes/misto_quente.png" },
@@ -130,7 +131,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 84,
     prepSteps: ["Ralar as cenouras", "Bater a massa", "Untar a forma"],
     cookMs: 2 * HOUR,
-    freshMs: 12 * HOUR,
+    freshMs: 28 * HOUR,
     servings: 70,
     pricePerServing: 4,
     visual: { color: 0xf28c28, sprite: "/sprites/dishes/bolo_de_cenoura.png" },
@@ -157,7 +158,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 180,
     prepSteps: ["Picar a couve", "Cozinhar as batatas"],
     cookMs: 6 * HOUR,
-    freshMs: 18 * HOUR,
+    freshMs: 1 * DAY,
     servings: 120,
     pricePerServing: 5,
     visual: { color: 0x7fa650, sprite: "/sprites/dishes/caldo_verde.png" },
@@ -184,7 +185,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 128,
     prepSteps: ["Desfiar o frango", "Modelar", "Empanar"],
     cookMs: 4 * HOUR,
-    freshMs: 16 * HOUR,
+    freshMs: 26 * HOUR,
     servings: 85,
     pricePerServing: 5,
     visual: { color: 0xc9772b, sprite: "/sprites/dishes/coxinha.png" },
@@ -238,7 +239,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 180,
     prepSteps: ["Bater a massa", "Untar a forma"],
     cookMs: 5 * HOUR,
-    freshMs: 18 * HOUR,
+    freshMs: 25 * HOUR,
     servings: 100,
     pricePerServing: 6,
     visual: { color: 0xf0c044, sprite: "/sprites/dishes/bolo_de_fuba.png" },
@@ -265,7 +266,7 @@ export const RECIPES: readonly Recipe[] = [
     cost: 144,
     prepSteps: ["Desfiar o frango", "Abrir a massa", "Rechear"],
     cookMs: 4 * HOUR,
-    freshMs: 18 * HOUR,
+    freshMs: 26 * HOUR,
     servings: 80,
     pricePerServing: 6,
     visual: { color: 0xdda24f, sprite: "/sprites/dishes/torta_de_frango.png" },

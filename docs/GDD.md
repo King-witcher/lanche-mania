@@ -82,8 +82,8 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 - Balanceamento-alvo (uso doméstico, jogo casual): custo ≈ 30% do bruto
   (`porções × preço`; o café coado, ~17%, e o suco de laranja, ~23%, ficam
   abaixo de propósito, para acelerar o começo), então todo prato vendido inteiro dá lucro; tudo
-  sobrevive a um check-in de ~4 h, e os pratos para render aguentam uma
-  noite (~10 h) sem estragar.
+  sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
+  menos 30 h entre o fim do preparo e estragar, para quem entra uma vez por dia.
 - **Cardápio**: cards com a arte do prato, tempo, XP, por quanto vende e
   custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (lucro, porções, prazo no fogão) ficam numa tooltip. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
@@ -122,18 +122,22 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   delas). Cada cadeira conta uma vez.
 - **Decoração**: bônus = `min(50%, soma de decorScore × 1%)`, somando os
   móveis e a **porta em uso** (§8).
-- **Demanda** (clientes/hora) = `lugares × 6 × (0,3 + 0,7 × reputação/100) ×
+- **Demanda** (clientes/hora) = `lugares × 5 × multiplicador da reputação ×
   (1 + bônus de decoração)`.
 - **Capacidade** dos garçons = `garçons × 40` clientes/hora. O fluxo real é
   `min(demanda, capacidade)`.
 - Simulação em passos de 1 minuto, com acumulador fracionário persistido.
   Cada cliente que chega:
   - se há porção em algum balcão: consome 1 porção do balcão com **mais
-    porções** (empate: o mais antigo), paga `pricePerServing`, reputação
-    **+0,2**;
-  - se não há comida: vai embora insatisfeito, reputação **−0,2** (o mesmo que
-    o ganho: uma noite de balcão vazio não apaga um dia de serviço).
-- Reputação vai de 0 a 100 e começa em 50.
+    porções** (empate: o mais antigo), paga `pricePerServing` e
+    avalia a lanchonete com 5 estrelas;
+  - se não há comida: vai embora e avalia com 1 estrela.
+- **Reputação**: vai de **1 a 5 estrelas** (ex.: 4,6), começa em 3 e é a média das
+  avaliações recentes: cada uma puxa a nota 1/250 da distância até ela. Por isso
+  reputação baixa sobe rápido, alta cai rápido, e em 3 estrelas subir e cair
+  custam o mesmo. Manter 4 estrelas pede atender 3 de cada 4 clientes.
+- **Multiplicador da reputação**: 4 estrelas é o normal (×1) e cada estrela vale
+  0,2: de ×0,4 com 1 estrela a ×1,2 com 5.
 - Garçons são contratados com moedas: preço `200 × (garçons atuais)²`, limite
   `min(6, 1 + floor(nível / 3))`.
 - O navegador mostra clientes e garçons andando de forma **cosmética**: a
@@ -176,9 +180,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   do que a cena encena, um aviso curto resume as vendas dos demais, que entram
   no saldo na hora, e quantos foram embora sem comer.
 - A tela **explica cada número**: passar o mouse ou tocar em nível,
-  reputação e clientes/h abre um card com a conta e os valores do jogador
-  (a demanda aparece como "procura"); em Moedas e Diamantes, de onde vêm e para
-  que servem; clicar num móvel diz o que ele faz (cadeira que não conta como
+  reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
+  uma dica. O de clientes/h mostra quanto pesam lugares, reputação e decoração (e
+  os garçons, quando são o limite); o de Moedas e Diamantes, de onde vêm; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
   vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
   balcão vazio.
@@ -262,11 +266,16 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
   o último é pago em Diamantes.
+- **Peças de luxo**: do nível 21 ao 30, a loja libera uma por nível, em moedas
+  (300 mil ao todo). É o destino das moedas depois da última ampliação: valem
+  pela beleza e não aceleram o jogo, já que nessa fase a decoração costuma
+  estar no máximo e os garçons limitam o salão. O fogão esmaltado cozinha como
+  os outros. Em cada tipo, a peça paga em Diamantes continua a que mais decora.
 
 ## 9. Jogador novo
 
 Recebe a lanchonete de 10×10 com 2 fogões, 1 balcão, 2 mesas com 4 cadeiras,
-1 vaso, 1 garçom, 500 moedas, 5 Diamantes e reputação 50
+1 vaso, 1 garçom, 500 moedas, 5 Diamantes e reputação de 3 estrelas
 (`STARTING_STATE`). O estado do jogo é criado no primeiro acesso à tela de
 jogo, não no cadastro.
 

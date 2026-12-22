@@ -2,17 +2,15 @@
 export type { DiningView, WaiterView } from "./application/views";
 export type { DiningErrorCode } from "./domain/errors";
 export {
-  CUSTOMERS_PER_SEAT_PER_HOUR,
   customersPerHour,
   DECOR_BONUS_PER_POINT,
   hallBreakdown,
   MAX_DECOR_BONUS,
-  REPUTATION_FLOOR_FACTOR,
-  REPUTATION_GAIN_SERVED,
-  REPUTATION_LOSS_MISSED,
   WAITER_CAPACITY_PER_HOUR,
   type HallBreakdown,
   type HallCapacity,
 } from "./domain/rules";
+export { REPUTATION_PER_STAR } from "./domain/reputation";
+export { formatStars } from "./ui/format-stars";
 export { messages } from "./ui/messages";
 export { ReputationBadge } from "./ui/ReputationBadge";

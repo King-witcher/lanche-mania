@@ -3,12 +3,10 @@
  * Change them together with the GDD (and docs/decisions.md).
  */
 import { DAY, MINUTE } from "@/shared/kernel";
+import { reputationFactor } from "./reputation";
 
-/** Customers one seat attracts per hour at 100% reputation and no decor. */
-export const CUSTOMERS_PER_SEAT_PER_HOUR = 6;
-
-/** Share of the demand that remains even at 0 reputation, so a bad day is recoverable. */
-export const REPUTATION_FLOOR_FACTOR = 0.3;
+/** Customers one seat attracts per hour at 4 stars (where reputation is neutral) and no decor. */
+export const CUSTOMERS_PER_SEAT_PER_HOUR = 5;
 
 /** Customers one waiter can attend per hour; caps the flow regardless of demand. */
 export const WAITER_CAPACITY_PER_HOUR = 40;
@@ -17,12 +15,6 @@ export const WAITER_CAPACITY_PER_HOUR = 40;
 export const DECOR_BONUS_PER_POINT = 0.01;
 /** ...capped at +50%, so decor helps but seats and waiters still matter. */
 export const MAX_DECOR_BONUS = 0.5;
-
-export const REPUTATION_GAIN_SERVED = 0.2;
-/** Same as the gain: a night with an empty counter must not wipe a day of service (docs/decisions.md). */
-export const REPUTATION_LOSS_MISSED = 0.2;
-export const MIN_REPUTATION = 0;
-export const MAX_REPUTATION = 100;
 
 /** The simulation advances in whole steps of this size. */
 export const SIMULATION_STEP_MS = MINUTE;
@@ -36,15 +28,11 @@ export type HallCapacity = {
   waiters: number;
 };
 
-export function clampReputation(reputation: number): number {
-  return Math.min(MAX_REPUTATION, Math.max(MIN_REPUTATION, reputation));
-}
-
 export function decorBonus(decorScore: number): number {
   return Math.min(MAX_DECOR_BONUS, Math.max(0, decorScore * DECOR_BONUS_PER_POINT));
 }
 
-/** The demand at 100% reputation and no decor. */
+/** The demand at 4 stars and no decor. */
 export function baseDemandPerHour(seats: number): number {
   return Math.max(0, seats) * CUSTOMERS_PER_SEAT_PER_HOUR;
 }
@@ -62,16 +50,12 @@ export function customersPerHour(hall: HallCapacity): number {
   return Math.min(customerDemandPerHour(hall), waiterCapacityPerHour(hall.waiters));
 }
 
-/** 0.3..1: the share of the full demand that the reputation lets in. */
-export function reputationFactor(reputation: number): number {
-  return REPUTATION_FLOOR_FACTOR + (1 - REPUTATION_FLOOR_FACTOR) * (clampReputation(reputation) / MAX_REPUTATION);
-}
-
 /** Every factor of `customersPerHour`, so the screen can explain the number. */
 export type HallBreakdown = {
   seats: number;
-  /** seats × CUSTOMERS_PER_SEAT_PER_HOUR: the demand at 100% reputation and no decor. */
+  /** seats × CUSTOMERS_PER_SEAT_PER_HOUR: the demand at 4 stars and no decor. */
   baseDemand: number;
+  /** 0.4..1.2; 1 at 4 stars. */
   reputationFactor: number;
   decorBonus: number;
   demand: number;

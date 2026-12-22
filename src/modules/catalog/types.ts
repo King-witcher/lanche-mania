@@ -84,7 +84,13 @@ type Style = { key: string; name: string; unlockLevel: number; price: Price };
 
 export type PaintSurface = Style & {
   kind: "floor" | "wall";
-  visual: { color: number; accent: number };
+  /**
+   * `texture`: flat art under /public that repeats, laid on the room by the
+   * scene. Floors: 2x2 tiles seen from above, seamless on every side. Walls:
+   * 2 tiles wide and as tall as the wall, seamless left to right. Without it
+   * (or when it does not load), the two colors paint the surface.
+   */
+  visual: { color: number; accent: number; texture?: string };
 };
 
 export type DoorStyle = Style & {

@@ -6,14 +6,8 @@
  * twice is the caller's bug, not something this function guards against.
  */
 import { HOUR } from "@/shared/kernel";
-import {
-  clampReputation,
-  customersPerHour,
-  MAX_SIMULATION_WINDOW_MS,
-  REPUTATION_GAIN_SERVED,
-  REPUTATION_LOSS_MISSED,
-  SIMULATION_STEP_MS,
-} from "./rules";
+import { clampReputation, reputationAfterReview } from "./reputation";
+import { customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
 
 export type CounterSupply = {
   counterId: string;
@@ -68,7 +62,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   for (let step = 0; step < steps; step++) {
     const hall = { seats: input.seats, reputation, decorScore: input.decorScore, waiters: input.waiters };
     const rate = customersPerHour(hall);
-    // The reputation floor keeps the rate above 0 unless there are no seats or
+    // Even 1 star keeps the rate above 0 unless there are no seats or
     // no waiters, which no later step can change: skip the rest of the window.
     if (rate === 0) break;
 
@@ -83,10 +77,10 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
         counter.eaten += 1;
         coinsEarned += counter.pricePerServing;
         customersServed += 1;
-        reputation = clampReputation(reputation + REPUTATION_GAIN_SERVED);
+        reputation = reputationAfterReview(reputation, "served");
       } else {
         customersMissed += 1;
-        reputation = clampReputation(reputation - REPUTATION_LOSS_MISSED);
+        reputation = reputationAfterReview(reputation, "missed");
       }
     }
   }

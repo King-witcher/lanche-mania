@@ -12,8 +12,6 @@ export const formatFactor = (value: number) => factorFormat.format(value);
 export const formatPercent = (ratio: number) => `${decimalFormat.format(ratio * 100)}%`;
 /** 1.2 -> "+1,2"; -0.5 -> "−0,5" (typographic minus) */
 export const formatSigned = (value: number) => `${value < 0 ? "−" : "+"}${decimalFormat.format(Math.abs(value))}`;
-/** Reputation as the badge shows it: a whole percent. */
-export const formatReputation = (reputation: number) => `${Math.round(reputation)}%`;
 
 /** Why a chair is not a seat: the same sentence wherever it is pointed out. */
 export const SEAT_PROBLEM_TEXT: Record<SeatProblem, string> = {

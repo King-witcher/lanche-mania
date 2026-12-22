@@ -6,17 +6,19 @@ contrata garçons.
 
 ## Regras (fonte: docs/GDD.md §6)
 
-- Constantes ajustáveis em `domain/rules.ts` (mudou um número: atualize o GDD
+- Constantes ajustáveis em `domain/rules.ts` e `domain/reputation.ts` (mudou um número: atualize o GDD
   e `docs/decisions.md`).
 - Fluxo = `min(demanda, garçons × 40)`; demanda =
-  `lugares × 6 × (0,3 + 0,7 × reputação/100) × (1 + min(0,5; decor × 0,01))`.
+  `lugares × 5 × reputationFactor × (1 + min(0,5; decor × 0,01))`.
 - `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o
   excesso é ignorado). A taxa é recalculada a cada passo (a reputação muda).
   Chegadas fracionárias ficam em `arrival_carry`; o resto de passo não
   simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`).
 - Cada cliente pega 1 porção do balcão com mais porções (empate: menor
-  `filledAtMs`, depois `counterId`), paga `pricePerServing`, reputação +0,2.
-  Sem comida: vai embora, reputação −0,2. Reputação sempre em 0..100.
+  `filledAtMs`, depois `counterId`), paga `pricePerServing` e avalia bem.
+  Sem comida: vai embora e avalia mal.
+- Reputação: guardada em 0..100, mostrada em 1 a 5 estrelas (`formatStars`). É uma
+  média móvel das avaliações; `reputationFactor` vale ×1 em 4 estrelas (75).
 
 ## Invariantes
 
@@ -38,8 +40,7 @@ contrata garçons.
 - Erros: `dining.waiter_limit`, `dining.not_initialized`.
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
-ela), `hallBreakdown` e as constantes de `rules.ts` (a tela explica a conta com
-os mesmos números), `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
+ela), `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
 
 ## O que este módulo NÃO faz
 

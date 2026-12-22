@@ -2,13 +2,13 @@
 
 import { seating } from "@/modules/cafe/client";
 import { findFurniture, findRecipe } from "@/modules/catalog";
-import { DECOR_BONUS_PER_POINT, MAX_DECOR_BONUS, REPUTATION_LOSS_MISSED } from "@/modules/dining/client";
+import { DECOR_BONUS_PER_POINT, MAX_DECOR_BONUS } from "@/modules/dining/client";
 import { formatDuration } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ScreenPoint } from "../scene/types";
 import { cx, ui } from "../theme";
 import { PriceTag } from "./currency";
-import { formatDecimal, formatPercent, SEAT_PROBLEM_TEXT } from "../format";
+import { formatPercent, SEAT_PROBLEM_TEXT } from "../format";
 import { hallFacts } from "../state/hall-facts";
 
 type ItemTooltipProps = {
@@ -64,7 +64,7 @@ function CounterLines({ snapshot, counterId }: { snapshot: GameSnapshot; counter
         <p className={ui.muted}>Vazio. Sirva um prato pronto do fogão.</p>
         {facts.servingsOnCounters === 0 && (
           <p className="mt-1 text-xs text-[#8a2a24]">
-            Sem comida, cada cliente vai embora e a reputação cai {formatDecimal(REPUTATION_LOSS_MISSED)}.
+            Sem comida, os clientes vão embora e avaliam mal a lanchonete.
           </p>
         )}
       </>

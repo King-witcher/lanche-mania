@@ -6,6 +6,8 @@ import { areaPolygon, tileToWorld, type Point } from "./iso";
 
 export const WALL_HEIGHT = 96;
 const BASEBOARD = 10;
+/** The left wall is in the shade. */
+export const LEFT_WALL_SHADE = 0.88;
 
 export type RoomSpec = { size: number; floor: PaintSurface; wall: PaintSurface };
 
@@ -57,8 +59,8 @@ function drawDoorWall(g: Graphics, size: number, wall: PaintSurface): void {
     leftEnd, nearFoot, up(nearFoot, OPENING_HEIGHT), up(farFoot, OPENING_HEIGHT),
     farFoot, origin, up(origin, WALL_HEIGHT), up(leftEnd, WALL_HEIGHT),
   ];
-  g.poly(outline.flatMap(({ x, y }) => [x, y])).fill(shade(wall.visual.color, 0.88));
-  const baseboard = shade(wall.visual.accent, 0.88);
+  g.poly(outline.flatMap(({ x, y }) => [x, y])).fill(shade(wall.visual.color, LEFT_WALL_SHADE));
+  const baseboard = shade(wall.visual.accent, LEFT_WALL_SHADE);
   wallQuad(g, leftEnd, nearFoot, BASEBOARD, baseboard);
   wallQuad(g, farFoot, origin, BASEBOARD, baseboard);
 }

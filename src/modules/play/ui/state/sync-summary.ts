@@ -1,3 +1,4 @@
+import { REPUTATION_PER_STAR } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import type { SyncSummary } from "../../application/snapshot";
 import { formatSigned } from "../format";
@@ -27,9 +28,9 @@ export function awaySummaryLines(sync: SyncSummary, nowMs: number): string[] {
     );
   }
   if (missed > MAX_MISSED_PER_SYNC) {
-    const reputation = Math.round(sync.reputationChange * 10) / 10;
+    const stars = Math.round((sync.reputationChange / REPUTATION_PER_STAR) * 10) / 10;
     const text = `${formatCoins(missed)} clientes foram embora: o balcão estava vazio`;
-    lines.push(reputation < 0 ? `${text} • reputação ${formatSigned(reputation)}` : text);
+    lines.push(stars < 0 ? `${text} • reputação ${formatSigned(stars)} ★` : text);
   }
   return lines;
 }

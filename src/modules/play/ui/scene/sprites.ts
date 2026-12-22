@@ -1,5 +1,5 @@
 import { Assets, Sprite, Texture } from "pixi.js";
-import { DOORS, FURNITURE, RECIPES } from "@/modules/catalog";
+import { DOORS, FURNITURE, RECIPES, SURFACES } from "@/modules/catalog";
 import { actorArtUrls } from "./actor-art";
 import { backdropArtUrls } from "./backdrop/backdrop-art";
 
@@ -18,6 +18,7 @@ function allSpriteUrls(): string[] {
     ...actorArtUrls(),
     ...backdropArtUrls(),
     ...DOORS.flatMap((d) => [d.visual.sprite.leaf, d.visual.sprite.frame]),
+    ...SURFACES.flatMap((s) => (s.kind !== "door" && s.visual.texture) || []),
     ...Object.values(UI_ICONS),
   ];
   return [...new Set(urls)];

@@ -23,6 +23,7 @@ import { drawFloorMarks } from "./floor-marks";
 import { GhostView } from "./ghost-view";
 import { TILE_WIDTH } from "./iso";
 import { buildItemViews, type ItemView } from "./item-views";
+import { RoomArt } from "./room-art";
 import { SceneInput } from "./scene-input";
 import { loadSprites, outlineSprite } from "./sprites";
 import { StoveIndicator } from "./stove-indicator";
@@ -43,6 +44,7 @@ export class CafeScene implements SceneHandle {
   private readonly world = new Container();
   private readonly backdrop = new Backdrop();
   private readonly room = new Graphics();
+  private readonly roomArt = new RoomArt();
   private readonly highlight = new Graphics();
   private readonly objects = new Container({ sortableChildren: true });
   private readonly overlay = new Container();
@@ -91,7 +93,7 @@ export class CafeScene implements SceneHandle {
     missedShown: number,
   ) {
     this.objects.addChild(this.ghost.container);
-    this.world.addChild(this.backdrop.container, this.room, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
+    this.world.addChild(this.backdrop.container, this.room, this.roomArt.container, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
     app.stage.addChild(this.world);
     this.actors = new ActorLayer(this.objects, this.backdrop, this.door, this.speech, {
       onPaid: (reward, at) => this.floaters.spawnReward(at, reward),
@@ -172,7 +174,11 @@ export class CafeScene implements SceneHandle {
     this.roomKey = key;
     const floor = paintOf("floor", cafe.floorKey);
     const wall = paintOf("wall", cafe.wallKey);
-    if (floor && wall) drawRoom(this.room, { size: cafe.size, floor, wall });
+    if (floor && wall) {
+      const room = { size: cafe.size, floor, wall };
+      drawRoom(this.room, room);
+      this.roomArt.draw(room);
+    }
     const door = doorCell(cafe.size);
     this.doorView.place(door, doorStyleOf(cafe.doorKey));
     const resized = cafe.size !== this.size;

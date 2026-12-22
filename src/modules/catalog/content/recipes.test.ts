@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HOUR } from "@/shared/kernel/time";
 import type { Recipe } from "../types";
 import { xpPerServing } from "./progression";
 import { RECIPES } from "./recipes";
@@ -29,6 +30,12 @@ describe("recipes", () => {
 
   it("always profits when sold out", () => {
     for (const r of RECIPES) expect(r.servings * r.pricePerServing, r.key).toBeGreaterThan(r.cost);
+  });
+
+  it("lets who plays once a day leave a batch on the stove, with hours to spare", () => {
+    for (const r of RECIPES.filter((r) => r.style === "batch")) {
+      expect(r.cookMs + r.freshMs, r.key).toBeGreaterThanOrEqual(30 * HOUR);
+    }
   });
 
   it("gives more XP per serving every 10 levels", () => {

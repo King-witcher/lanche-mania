@@ -9,14 +9,11 @@ export function ExplainText({ children }: { children: ReactNode }) {
   return <p className={cx(ui.muted, "mt-1 leading-snug")}>{children}</p>;
 }
 
-/** One factor of a calculation: what it is, how it is computed, the result. */
-export function ExplainRow({ label, detail, value, strong }: { label: string; detail?: string; value: string; strong?: boolean }) {
+/** One factor of a number: what it is and how much it weighs. */
+export function ExplainRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className={cx("flex items-baseline justify-between gap-3 py-1", strong && "border-t border-dashed border-[#c99a62] font-bold")}>
-      <span>
-        {label}
-        {detail && <span className={cx(ui.muted, "block text-xs font-normal")}>{detail}</span>}
-      </span>
+      <span>{label}</span>
       <span className="shrink-0 tabular-nums">{value}</span>
     </div>
   );

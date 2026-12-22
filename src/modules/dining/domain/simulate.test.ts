@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DAY, HOUR, MINUTE } from "@/shared/kernel";
+import { reputationStars } from "./reputation";
 import { simulateDining, type DiningSimulationInput } from "./simulate";
 
-// 2 seats, 1 waiter, reputation 50: demand = 2 × 6 × (0.3 + 0.35) = 7.8/h.
+// 2 seats, 1 waiter, 3 stars: demand = 2 × 5 × 0.8 = 8/h.
 const base: DiningSimulationInput = {
   fromMs: 0,
   toMs: HOUR,
@@ -20,22 +21,22 @@ describe("simulateDining", () => {
 
     expect(result.customersServed).toBe(0);
     expect(result.customersMissed).toBeGreaterThan(0);
-    expect(result.reputation).toBeCloseTo(50 - 0.2 * result.customersMissed);
-    expect(result.reputationChange).toBeCloseTo(-0.2 * result.customersMissed);
+    expect(result.reputation).toBeCloseTo(50 * 0.996 ** result.customersMissed);
+    expect(result.reputationChange).toBeCloseTo(result.reputation - 50);
     expect(result.coinsEarned).toBe(0);
   });
 
   it("serves from the fullest counter, ties going to the oldest dish", () => {
     const result = simulateDining({
       ...base,
-      toMs: 30 * MINUTE,
+      toMs: 24 * MINUTE,
       counters: [
         { counterId: "new", servings: 3, pricePerServing: 10, filledAtMs: 200 },
         { counterId: "old", servings: 3, pricePerServing: 20, filledAtMs: 100 },
       ],
     });
 
-    // 30 min at 7.8/h = 3.9 → 3 customers: old (3→2), new (3→2), old (2→1).
+    // 24 min at 8/h = 3.2 → 3 customers: old (3→2), new (3→2), old (2→1).
     expect(result.customersServed).toBe(3);
     expect(result.consumption).toEqual([
       { counterId: "new", count: 1 },
@@ -49,9 +50,9 @@ describe("simulateDining", () => {
     const result = simulateDining({ ...base, toMs: 10 * MINUTE + 30_000 });
 
     expect(result.simulatedUntilMs).toBe(10 * MINUTE);
-    // 10 steps × 7.8/60 = 1.3 → 1 customer, 0.3 carried.
+    // 10 steps × 8/60 = 1.33 → 1 customer, 0.33 carried.
     expect(result.customersMissed).toBe(1);
-    expect(result.arrivalCarry).toBeCloseTo(0.3);
+    expect(result.arrivalCarry).toBeCloseTo(0.33);
   });
 
   it("is the same in one call or in many", () => {
@@ -76,7 +77,7 @@ describe("simulateDining", () => {
 
     expect(capped).toEqual(week);
     expect(capped.simulatedUntilMs).toBe(now);
-    expect(capped.reputation).toBe(0);
+    expect(reputationStars(capped.reputation).toFixed(1)).toBe("1.1");
   });
 
   it("does nothing without waiters", () => {

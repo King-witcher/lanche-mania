@@ -22,8 +22,8 @@ describe("awaySummaryLines", () => {
   });
 
   it("names the empty counter as the cause of a reputation loss", () => {
-    expect(awaySummaryLines({ ...quiet, customersMissed: 30, reputationChange: -6 }, 0)).toEqual([
-      "30 clientes foram embora: o balcão estava vazio • reputação −6",
+    expect(awaySummaryLines({ ...quiet, customersMissed: 30, reputationChange: -12.5 }, 0)).toEqual([
+      "30 clientes foram embora: o balcão estava vazio • reputação −0,5 ★",
     ]);
   });
 });

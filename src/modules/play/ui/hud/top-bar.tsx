@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { levelRewardFor } from "@/modules/catalog";
-import { ReputationBadge } from "@/modules/dining/client";
+import { formatStars, ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import { LogoutButton } from "@/modules/identity/client";
 import { XpBar } from "@/modules/progression/client";
@@ -78,7 +78,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
           <CurrencyExplainer currency="premium" premiumPerLevel={premiumPerLevel} />
         </InfoPopover>
         <InfoPopover
-          label={`Reputação: ${Math.round(dining.reputation)}%. Como funciona`}
+          label={`Reputação: ${formatStars(dining.reputation)} estrelas. Como funciona`}
           triggerClassName="rounded-full hover:brightness-95"
           align="right"
           trigger={<ReputationBadge reputation={dining.reputation} />}
