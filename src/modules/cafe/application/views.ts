@@ -17,6 +17,7 @@ export type CafeView = {
   size: number;
   floorKey: string;
   wallKey: string;
+  doorKey: string;
   ownedSurfaceKeys: string[];
   items: PlacedItemView[];
   seats: number;

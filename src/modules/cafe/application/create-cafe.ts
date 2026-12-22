@@ -13,8 +13,9 @@ export type CreateCafeResult = { created: boolean; items: PlacedItemView[] };
 
 export async function createCafe(deps: CafeDeps, input: CreateCafeInput): Promise<CreateCafeResult> {
   const { playerId, now } = input;
+  const { floorKey, wallKey, doorKey } = STARTING_STATE;
   const created = await deps.cafes.insertIfMissing(
-    { playerId, expansionTier: 0, floorKey: STARTING_STATE.floorKey, wallKey: STARTING_STATE.wallKey },
+    { playerId, expansionTier: 0, floorKey, wallKey, doorKey },
     now,
   );
   if (!created) {
@@ -28,7 +29,7 @@ export async function createCafe(deps: CafeDeps, input: CreateCafeInput): Promis
     rotation,
   }));
   const placed = await deps.items.insertMany(playerId, startingItems, now);
-  await deps.surfaces.add(playerId, [STARTING_STATE.floorKey, STARTING_STATE.wallKey], now);
+  await deps.surfaces.add(playerId, [floorKey, wallKey, doorKey], now);
 
   return { created: true, items: placed.map(toPlacedItemView) };
 }

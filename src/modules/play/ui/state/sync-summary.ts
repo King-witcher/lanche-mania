@@ -1,20 +1,35 @@
 import { formatCoins } from "@/modules/economy/client";
 import type { SyncSummary } from "../../application/snapshot";
+import { formatSigned } from "../format";
+import { guestsFromSync, heldBy } from "./hall-guests";
 
-/** Toast lines for what happened in the dining room since the last sync. */
-export function syncSummaryLines(summary: SyncSummary): string[] {
+/** Customers without food the scene acts out per sync; more than this means the player was away. */
+export const MAX_MISSED_PER_SYNC = 2;
+
+/**
+ * Toast lines for a long absence. In normal play there are none: the scene
+ * shows each customer paying or leaving. Only the sales the scene will not act
+ * out are listed, since the others are still going to pay on screen.
+ */
+export function awaySummaryLines(sync: SyncSummary, nowMs: number): string[] {
+  const guests = guestsFromSync(sync, nowMs);
+  const held = heldBy(guests);
+  const served = sync.customersServed - guests.length;
+  const missed = sync.customersMissed;
   const lines: string[] = [];
-  const served = summary.customersServed;
-  if (summary.coinsEarned > 0 || served > 0) {
-    const parts = [
-      summary.coinsEarned > 0 && `+${formatCoins(summary.coinsEarned)} moedas`,
-      served > 0 && `${formatCoins(served)} ${served === 1 ? "cliente atendido" : "clientes atendidos"}`,
-    ].filter(Boolean);
-    lines.push(parts.join(" • "));
+  if (served > 0) {
+    lines.push(
+      [
+        `Enquanto você estava fora: ${formatCoins(served)} ${served === 1 ? "cliente comeu" : "clientes comeram"}`,
+        `+${formatCoins(sync.coinsEarned - held.coins)} moedas`,
+        `+${formatCoins(sync.xpEarned - held.xp)} XP`,
+      ].join(" • "),
+    );
   }
-  const missed = summary.customersMissed;
-  if (missed > 0) {
-    lines.push(`${formatCoins(missed)} ${missed === 1 ? "cliente foi embora" : "clientes foram embora"} sem comer`);
+  if (missed > MAX_MISSED_PER_SYNC) {
+    const reputation = Math.round(sync.reputationChange * 10) / 10;
+    const text = `${formatCoins(missed)} clientes foram embora: o balcão estava vazio`;
+    lines.push(reputation < 0 ? `${text} • reputação ${formatSigned(reputation)}` : text);
   }
   return lines;
 }

@@ -1,5 +1,5 @@
 import type { Db } from "@/shared/db";
-import type { DiningState, DiningStateRepository } from "../application/ports";
+import type { DiningState, DiningStateRepository, LastActive } from "../application/ports";
 
 // bigint columns arrive as strings from postgres.js.
 type DiningStateRow = Omit<
@@ -22,6 +22,14 @@ export class SqlDiningStateRepository implements DiningStateRepository {
       where player_id = ${playerId}
     `;
     return row && toState(row);
+  }
+
+  async listLastActive(playerIds: readonly string[]): Promise<LastActive[]> {
+    if (playerIds.length === 0) return [];
+    return this.db<LastActive[]>`
+      select player_id, last_simulated_at from dining.dining_state
+       where player_id = any(${playerIds as string[]}::uuid[])
+    `;
   }
 
   async insertIfAbsent(state: DiningState, now: Date): Promise<boolean> {

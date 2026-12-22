@@ -10,8 +10,29 @@ import type { ProgressView } from "@/modules/progression/client";
 
 export type PlayerView = { id: string; username: string; displayName: string };
 
-/** What happened in the dining room since the previous sync (for toasts). */
-export type SyncSummary = { customersServed: number; customersMissed: number; coinsEarned: number };
+/** Another player, as listed in the neighbors panel (GDD §12). Only players whose café exists. */
+export type NeighborView = PlayerView & {
+  level: number;
+  /** Starred by the player looking at the list. */
+  favorite: boolean;
+  /** Lot of their café in the city around the player's (0 is the closest); null when they did not get one. */
+  cityLot: number | null;
+};
+
+/** Servings of one dish sold to the hall's customers. */
+export type SaleSummary = { recipeKey: string; servings: number; pricePerServing: number };
+
+/** What happened in the dining room since the previous sync, for the scene to act out. */
+export type SyncSummary = {
+  customersServed: number;
+  customersMissed: number;
+  coinsEarned: number;
+  xpEarned: number;
+  /** Net reputation change (0..100 scale) over the simulated interval. */
+  reputationChange: number;
+  /** What the served customers ate, by counter: adds up to `customersServed` and `coinsEarned`. */
+  sales: SaleSummary[];
+};
 
 export type GameSnapshot = {
   /** Server clock when the snapshot was built; the client derives a clock offset from it. */
@@ -23,8 +44,13 @@ export type GameSnapshot = {
   kitchen: KitchenView;
   dining: DiningView & { customersPerHour: number };
   lastSync: SyncSummary;
-  /** Level-ups and completed missions produced by the action, for celebration toasts. */
+  /**
+   * Level-ups and completed missions produced by the action, plus what
+   * neighbors did here since the player last looked, for celebration toasts.
+   */
   notices: string[];
+  /** Every other player with a café, for the neighbors panel. */
+  neighbors: NeighborView[];
 };
 
 export type ActionResult =

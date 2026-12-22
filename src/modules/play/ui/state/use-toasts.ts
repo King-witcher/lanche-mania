@@ -13,6 +13,8 @@ const MAX_TOASTS = 5;
 export function useToasts(initial: ToastInput[] = []) {
   const nextId = useRef(initial.length);
   const [toasts, setToasts] = useState<Toast[]>(() => initial.map((toast, id) => ({ ...toast, id })));
+  /** Toasts still to be dismissed. Outlives the timers: Next hides a page left behind instead of unmounting it. */
+  const live = useRef(new Set(initial.keys()));
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   const dismiss = useCallback((id: number) => {
@@ -21,8 +23,10 @@ export function useToasts(initial: ToastInput[] = []) {
 
   const schedule = useCallback(
     (id: number) => {
+      live.current.add(id);
       const timer = setTimeout(() => {
         timers.current.delete(timer);
+        live.current.delete(id);
         dismiss(id);
       }, TOAST_MS);
       timers.current.add(timer);
@@ -43,14 +47,13 @@ export function useToasts(initial: ToastInput[] = []) {
 
   useEffect(() => {
     const pending = timers.current;
-    initial.forEach((_, id) => schedule(id));
+    // On mount, the initial ones; when the page is shown again, those it was hidden with.
+    for (const id of [...live.current]) schedule(id);
     return () => {
       pending.forEach(clearTimeout);
       pending.clear();
     };
-    // Only the toasts present at mount need scheduling here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [schedule]);
 
   return { toasts, push, dismiss };
 }

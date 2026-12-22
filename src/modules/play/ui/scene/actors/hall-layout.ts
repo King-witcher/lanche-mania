@@ -1,10 +1,10 @@
 import { findFurniture } from "@/modules/catalog";
-import { occupiedCells, type PlacedItemView } from "@/modules/cafe/client";
+import { occupiedCells, seating, type PlacedItemView } from "@/modules/cafe/client";
 import { cellKey, isInsideGrid, type Cell } from "../iso";
 import { orthogonalNeighbors } from "./pathfinding";
 
 /**
- * A chair touching a table, and the free cell a waiter stands on to serve it.
+ * A seat (a chair facing a reachable table), and the free cell a waiter stands on to serve it.
  * `tableHeight` (px) is where a plate rests on the table.
  */
 export type Seat = { id: string; chair: Cell; table: Cell; tableHeight: number; serviceCell: Cell };
@@ -24,25 +24,32 @@ export function hallLayout(size: number, items: readonly PlacedItemView[]): Hall
     known.filter((item) => item.kind === kind).map((item) => ({ item, cells: occupiedCells(item) }));
 
   const blocked = new Set(known.flatMap((item) => occupiedCells(item).map(cellKey)));
-  const tableHeights = new Map(
-    cellsOf("table").flatMap(({ item, cells }) =>
-      cells.map((cell) => [cellKey(cell), findFurniture(item.furnitureKey)?.visual.height ?? 0] as const),
-    ),
-  );
   const isFree = (cell: Cell) => isInsideGrid(cell, size) && !blocked.has(cellKey(cell));
 
+  // Same seats the server counts: chairs facing a table the waiter can reach.
+  const tableHeight = (id: string) => {
+    const table = known.find((item) => item.id === id);
+    return (table && findFurniture(table.furnitureKey)?.visual.height) ?? 0;
+  };
   const seats: Seat[] = [];
-  for (const { item, cells } of cellsOf("chair")) {
-    const chair = cells[0];
-    const table = orthogonalNeighbors(chair).find((n) => tableHeights.has(cellKey(n)));
-    if (!table) continue;
-    const serviceCell = orthogonalNeighbors(chair).find(isFree) ?? orthogonalNeighbors(table).find(isFree) ?? chair;
-    seats.push({ id: item.id, chair, table, tableHeight: tableHeights.get(cellKey(table)) ?? 0, serviceCell });
+  for (const status of seating({ size, items: known }).chairs.values()) {
+    if (!status.seat) continue;
+    const chair = known.find((item) => item.id === status.chairId);
+    if (!chair) continue;
+    seats.push({
+      id: status.chairId,
+      chair: occupiedCells(chair)[0],
+      table: status.tableCell,
+      tableHeight: tableHeight(status.tableId),
+      serviceCell: status.serviceCell,
+    });
   }
 
-  const waiterHomes = cellsOf("counter")
+  // A cell between two counters counts once: each home is for one waiter.
+  const byCounter = cellsOf("counter")
     .flatMap(({ cells }) => cells.flatMap(orthogonalNeighbors))
     .filter(isFree);
+  const waiterHomes = [...new Map(byCounter.map((cell) => [cellKey(cell), cell])).values()];
   if (waiterHomes.length === 0) waiterHomes.push({ x: Math.floor(size / 2), y: Math.floor(size / 2) });
 
   return { size, blocked, seats, waiterHomes };

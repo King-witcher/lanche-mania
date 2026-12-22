@@ -15,8 +15,6 @@ export type ServeToCounterInput = {
 export type ServeToCounterResult = {
   recipeKey: RecipeKey;
   servings: number;
-  /** XP earned by serving; `play` credits it. */
-  xp: number;
   counterId: string;
 };
 
@@ -35,5 +33,5 @@ export async function serveToCounter(
 
   await stoves.save(playerId, collected.stove, now);
   await counters.save(playerId, filled, now);
-  return { recipeKey: dish.recipeKey, servings: dish.servings, xp: dish.xp, counterId: counter.id };
+  return { recipeKey: dish.recipeKey, servings: dish.servings, counterId: counter.id };
 }

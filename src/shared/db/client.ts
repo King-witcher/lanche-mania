@@ -30,3 +30,23 @@ export function withTransaction<T>(
 ): Promise<T> {
   return sql.begin((tx) => work(tx)) as Promise<T>;
 }
+
+const ROLLBACK = Symbol("rollback");
+
+/**
+ * Runs `work` in a transaction that is ALWAYS rolled back, and returns its
+ * result. For reads that need to run the real write path to see the truth
+ * (e.g. simulating a neighbor's café up to now) without saving anything.
+ */
+export async function withRollback<T>(work: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> {
+  let result: { value: T } | null = null;
+  try {
+    await sql.begin(async (tx) => {
+      result = { value: await work(tx) };
+      throw ROLLBACK;
+    });
+  } catch (error) {
+    if (error !== ROLLBACK) throw error;
+  }
+  return (result as { value: T } | null)!.value;
+}

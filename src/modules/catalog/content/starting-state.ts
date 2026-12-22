@@ -8,6 +8,7 @@ export const STARTING_STATE = {
   waiters: 1,
   floorKey: "piso_xadrez",
   wallKey: "parede_creme",
+  doorKey: "porta_simples",
   furniture: [
     { key: "fogao_simples", x: 0, y: 0, rotation: 0 },
     { key: "fogao_simples", x: 1, y: 0, rotation: 0 },

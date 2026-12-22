@@ -1,51 +1,45 @@
 "use client";
 
-import { FURNITURE, type FurnitureKind } from "@/modules/catalog";
+import Image from "next/image";
+import { FURNITURE, type Furniture, type FurnitureKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { toCssColor } from "../../scene/colors";
 import { canAfford } from "./afford";
-import { ShopRow } from "./shop-row";
+import { ShopCard, ShopGrid } from "./shop-card";
 
-const KIND_TITLES: Record<FurnitureKind, string> = {
-  stove: "Fogões",
-  counter: "Balcões",
-  table: "Mesas",
-  chair: "Cadeiras",
-  decor: "Decoração",
-};
+type FurnitureTabProps = { snapshot: GameSnapshot; kind: FurnitureKind; onBuy: (furnitureKey: string) => void };
 
-export function FurnitureTab({ snapshot, onBuy }: { snapshot: GameSnapshot; onBuy: (furnitureKey: string) => void }) {
-  const level = snapshot.progress.level;
+export function FurnitureTab({ snapshot, kind, onBuy }: FurnitureTabProps) {
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-[#4a2e1b]/70">Escolha um móvel e posicione na lanchonete. R gira, Esc cancela.</p>
-      {(Object.keys(KIND_TITLES) as FurnitureKind[]).map((kind) => (
-        <section key={kind}>
-          <h3 className="text-xs font-bold tracking-wide text-[#8a5a33] uppercase">{KIND_TITLES[kind]}</h3>
-          <ul className="divide-y divide-[#8a5a33]/10">
-            {FURNITURE.filter((f) => f.kind === kind).map((furniture) => (
-              <ShopRow
-                key={furniture.key}
-                name={furniture.name}
-                detail={detailOf(furniture.size, furniture.decorScore)}
-                swatch={<span className="size-9 shrink-0 rounded-lg ring-1 ring-black/10" style={{ backgroundColor: toCssColor(furniture.visual.color) }} />}
-                price={furniture.price}
-                unlockLevel={furniture.unlockLevel}
-                playerLevel={level}
-                affordable={canAfford(snapshot.wallet, furniture.price)}
-                actionLabel="Comprar"
-                onAction={() => onBuy(furniture.key)}
-              />
-            ))}
-          </ul>
-        </section>
+    <ShopGrid>
+      {FURNITURE.filter((f) => f.kind === kind).map((furniture) => (
+        <ShopCard
+          key={furniture.key}
+          name={furniture.name}
+          detail={detailOf(furniture)}
+          art={<FurnitureArt furniture={furniture} />}
+          price={furniture.price}
+          unlockLevel={furniture.unlockLevel}
+          playerLevel={snapshot.progress.level}
+          affordable={canAfford(snapshot.wallet, furniture.price)}
+          actionLabel="Comprar"
+          onAction={() => onBuy(furniture.key)}
+        />
       ))}
-    </div>
+    </ShopGrid>
   );
 }
 
-function detailOf(size: { width: number; depth: number }, decorScore: number): string {
-  const parts = [`${size.width}×${size.depth}`];
+function FurnitureArt({ furniture }: { furniture: Furniture }) {
+  const sprite = furniture.visual.sprite?.front;
+  if (sprite) return <Image src={sprite} alt="" width={96} height={96} unoptimized className="size-24 object-contain" />;
+  return <span className="size-20 rounded-xl border-2 border-[#3b2414]" style={{ backgroundColor: toCssColor(furniture.visual.color) }} />;
+}
+
+/** The size only matters when it is not the usual single tile. */
+function detailOf({ size, decorScore }: Furniture): string {
+  const parts: string[] = [];
+  if (size.width * size.depth > 1) parts.push(`Ocupa ${size.width}×${size.depth}`);
   if (decorScore > 0) parts.push(`+${decorScore} decoração`);
   return parts.join(" · ");
 }

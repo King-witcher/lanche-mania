@@ -1,10 +1,12 @@
 "use client";
 
-import { stoveStatusAt } from "@/modules/kitchen/client";
+import { hasCounterFor, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import type { SceneCallbacks } from "../scene/types";
+import type { SceneCallbacks, SceneEditEvent } from "../scene/types";
+import { isUnsaved } from "./layout-ops";
 import type { Overlay } from "./overlay";
 import type { KitchenActions } from "./use-kitchen-actions";
+import type { LayoutActions } from "./use-layout-actions";
 import type { ScreenModeApi } from "./use-screen-mode";
 
 type Deps = {
@@ -13,8 +15,9 @@ type Deps = {
   pending: boolean;
   modeApi: ScreenModeApi;
   kitchen: KitchenActions;
+  layout: LayoutActions;
   setOverlay: (overlay: Overlay) => void;
-  confirmPlacement: () => void;
+  visit: (neighborId: string) => void;
 };
 
 /**
@@ -22,9 +25,7 @@ type Deps = {
  * is the button (fast clicking, like the genre): its status decides the action.
  */
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
-  const { snapshot, nowMs, pending, modeApi, kitchen, setOverlay, confirmPlacement } = deps;
-
-  const { mode } = modeApi;
+  const { snapshot, nowMs, pending, modeApi, kitchen, layout, setOverlay, visit } = deps;
 
   const playClick = (itemId: string, screen: { x: number; y: number }) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
@@ -43,27 +44,45 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       case "cooking":
         return setOverlay({ kind: "stove", stoveId: stove.id });
       case "ready":
+        // Nowhere to serve it: the panel explains why and offers to throw it away.
+        if (stove.recipeKey && !hasCounterFor(snapshot.kitchen.counters, stove.recipeKey)) {
+          return setOverlay({ kind: "stove", stoveId: stove.id });
+        }
         return void kitchen.serve(stove);
       case "spoiled":
         return void kitchen.clean(stove.id);
     }
   };
 
+  const editLayout = (event: SceneEditEvent) => {
+    switch (event.type) {
+      case "ghost-move":
+        return modeApi.movePlacement(event.cell);
+      case "ghost-confirm":
+        return layout.confirmPlacement();
+      case "grab":
+        return layout.grabItem(event.itemId);
+      case "drop":
+        return layout.dropItem();
+      case "grab-cancel":
+        return layout.cancelDrag();
+      case "rotate":
+        return event.itemId ? layout.rotateItem(event.itemId) : modeApi.rotatePlacement();
+    }
+  };
+
   return {
     onItemClick: (itemId, screen) => {
-      if (mode.kind === "edit") modeApi.select(itemId);
-      else if (mode.kind === "play") playClick(itemId, screen);
+      const mode = modeApi.current();
+      if (mode.kind === "play") playClick(itemId, screen);
+      else if (mode.kind === "edit" && !isUnsaved(itemId)) modeApi.select(itemId);
     },
-    onTileClick: (cell) => {
-      if (mode.kind === "edit") modeApi.select(null);
+    onTileClick: () => {
+      const mode = modeApi.current();
       if (mode.kind === "play") setOverlay(null);
-      if (mode.kind !== "place") return;
-      const { x, y } = mode.placement;
-      if (x === cell.x && y === cell.y) confirmPlacement();
-      else modeApi.movePlacement(cell);
+      else if (mode.kind === "edit") modeApi.select(null);
     },
-    onPointerTile: (cell) => {
-      if (cell && mode.kind === "place") modeApi.movePlacement(cell);
-    },
+    onNeighborClick: visit,
+    onEdit: editLayout,
   };
 }

@@ -1,24 +1,18 @@
 import type { Graphics } from "pixi.js";
-import type { Surface } from "@/modules/catalog";
-import { SCENE_COLORS, shade } from "./colors";
-import { areaPolygon, tileToWorld, type Cell } from "./iso";
+import type { PaintSurface } from "@/modules/catalog";
+import { shade } from "./colors";
+import { doorCell, OPENING_HEIGHT, openingEnds } from "./door/door-shape";
+import { areaPolygon, tileToWorld, type Point } from "./iso";
 
 export const WALL_HEIGHT = 96;
-const DOOR_HEIGHT = 64;
 const BASEBOARD = 10;
 
-export type RoomSpec = { size: number; floor: Surface; wall: Surface };
-
-/** Customers come in through a door on the left back wall, near the front. */
-export function doorCell(size: number): Cell {
-  return { x: 0, y: Math.max(0, size - 2) };
-}
+export type RoomSpec = { size: number; floor: PaintSurface; wall: PaintSurface };
 
 export function drawRoom(g: Graphics, room: RoomSpec): void {
   g.clear();
   drawFloor(g, room);
   drawWalls(g, room);
-  drawDoor(g, room.size);
 }
 
 function drawFloor(g: Graphics, { size, floor }: RoomSpec): void {
@@ -36,9 +30,8 @@ function drawWalls(g: Graphics, { size, wall }: RoomSpec): void {
   const rightEnd = tileToWorld(size, 0);
   const leftEnd = tileToWorld(0, size);
   wallQuad(g, origin, rightEnd, WALL_HEIGHT, wall.visual.color);
-  wallQuad(g, leftEnd, origin, WALL_HEIGHT, shade(wall.visual.color, 0.88));
   wallQuad(g, origin, rightEnd, BASEBOARD, wall.visual.accent);
-  wallQuad(g, leftEnd, origin, BASEBOARD, shade(wall.visual.accent, 0.88));
+  drawDoorWall(g, size, wall);
 
   const seam = { width: 1, color: shade(wall.visual.accent, 0.85), alpha: 0.6 };
   for (let i = 1; i < size; i++) {
@@ -53,19 +46,24 @@ function drawWalls(g: Graphics, { size, wall }: RoomSpec): void {
     .stroke({ width: 3, color: shade(wall.visual.accent, 0.7) });
 }
 
-function drawDoor(g: Graphics, size: number): void {
-  const door = doorCell(size);
-  const near = tileToWorld(0, door.y + 0.85);
-  const far = tileToWorld(0, door.y + 0.15);
-  wallQuad(g, near, far, DOOR_HEIGHT + 4, SCENE_COLORS.doorFrame);
-  const inner = (p: { x: number; y: number }, towards: { x: number; y: number }) => ({
-    x: p.x + (towards.x - p.x) * 0.08,
-    y: p.y + (towards.y - p.y) * 0.08,
-  });
-  wallQuad(g, inner(near, far), inner(far, near), DOOR_HEIGHT, SCENE_COLORS.door);
-  const knob = { x: far.x + (near.x - far.x) * 0.2, y: far.y + (near.y - far.y) * 0.2 - DOOR_HEIGHT / 2 };
-  g.circle(knob.x, knob.y, 2.5).fill(SCENE_COLORS.selection);
+/** The left wall and its baseboard, with a hole where the door is: whoever is outside shows through it. */
+function drawDoorWall(g: Graphics, size: number, wall: PaintSurface): void {
+  const { near, far } = openingEnds(doorCell(size));
+  const leftEnd = tileToWorld(0, size);
+  const nearFoot = tileToWorld(near.x, near.y);
+  const farFoot = tileToWorld(far.x, far.y);
+  const origin = tileToWorld(0, 0);
+  const outline = [
+    leftEnd, nearFoot, up(nearFoot, OPENING_HEIGHT), up(farFoot, OPENING_HEIGHT),
+    farFoot, origin, up(origin, WALL_HEIGHT), up(leftEnd, WALL_HEIGHT),
+  ];
+  g.poly(outline.flatMap(({ x, y }) => [x, y])).fill(shade(wall.visual.color, 0.88));
+  const baseboard = shade(wall.visual.accent, 0.88);
+  wallQuad(g, leftEnd, nearFoot, BASEBOARD, baseboard);
+  wallQuad(g, farFoot, origin, BASEBOARD, baseboard);
 }
+
+const up = ({ x, y }: Point, height: number): Point => ({ x, y: y - height });
 
 /** A vertical wall segment standing on the floor line from `a` to `b`. */
 function wallQuad(

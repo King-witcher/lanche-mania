@@ -1,19 +1,37 @@
 "use client";
 
 import { useState } from "react";
+import type { FurnitureKind, SurfaceKind } from "@/modules/catalog";
+import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import { cx } from "../theme";
-import { PanelShell } from "./panel-shell";
+import { CurrencyIcon } from "../hud/currency";
+import { BoardPanel } from "./panel-shell";
 import { ExpansionTab } from "./shop/expansion-tab";
 import { FurnitureTab } from "./shop/furniture-tab";
 import { SurfacesTab } from "./shop/surfaces-tab";
 
-type Tab = "furniture" | "surfaces" | "expansion";
+type Section =
+  | { type: "furniture"; key: FurnitureKind; label: string; hint: string }
+  | { type: "surface"; key: SurfaceKind; label: string; hint: string }
+  | { type: "expansion"; key: "expansion"; label: string; hint: string };
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: "furniture", label: "Móveis" },
-  { key: "surfaces", label: "Pisos e paredes" },
-  { key: "expansion", label: "Ampliação" },
+const SURFACE_HINT = "Compre uma vez e troque quando quiser. Não tem reembolso.";
+
+const SECTIONS: Section[] = [
+  { type: "furniture", key: "stove", label: "Fogões", hint: "Cada fogão prepara um prato por vez." },
+  { type: "furniture", key: "counter", label: "Balcões", hint: "É do balcão que os garçons servem os clientes." },
+  { type: "furniture", key: "table", label: "Mesas", hint: "Encoste cadeiras viradas para a mesa para criar lugares." },
+  { type: "furniture", key: "chair", label: "Cadeiras", hint: "Cadeira virada para uma mesa, com passagem, vira lugar." },
+  { type: "furniture", key: "decor", label: "Decoração", hint: "Uma lanchonete bonita atrai mais clientes." },
+  { type: "surface", key: "floor", label: "Pisos", hint: SURFACE_HINT },
+  { type: "surface", key: "wall", label: "Paredes", hint: SURFACE_HINT },
+  {
+    type: "surface",
+    key: "door",
+    label: "Portas",
+    hint: `É a primeira coisa que o cliente vê: uma porta bonita atrai bem mais gente. Só conta a que está em uso. ${SURFACE_HINT}`,
+  },
+  { type: "expansion", key: "expansion", label: "Ampliação", hint: "Mais espaço para mesas, fogões e decoração." },
 ];
 
 type ShopPanelProps = {
@@ -25,30 +43,49 @@ type ShopPanelProps = {
   onExpand: () => void;
 };
 
+/** The shop as a menu board: sections on the side (on top on phones), one section at a time. */
 export function ShopPanel({ snapshot, pending, onClose, onBuyFurniture, onUseSurface, onExpand }: ShopPanelProps) {
-  const [tab, setTab] = useState<Tab>("furniture");
+  const [section, setSection] = useState<Section>(SECTIONS[0]);
+  const { wallet } = snapshot;
+
   return (
-    <PanelShell title="Loja" onClose={onClose}>
-      <div role="tablist" className="mb-4 flex gap-1 rounded-xl bg-[#f1e2cc]/70 p-1">
-        {TABS.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-            className={cx(
-              "flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold",
-              tab === key ? "bg-white text-[#c8603a] shadow" : "text-[#4a2e1b]/80 hover:bg-white/50",
-            )}
-          >
-            {label}
-          </button>
-        ))}
+    <BoardPanel title="Loja" onClose={onClose}>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 pt-7 sm:flex-row sm:gap-4">
+        <div className="flex shrink-0 flex-col gap-2 sm:w-36 sm:border-r-2 sm:border-dashed sm:border-[#fff6e3]/20 sm:pr-3">
+          <div role="tablist" aria-label="Seções da loja" className="flex flex-wrap gap-x-1 sm:flex-col sm:gap-y-1">
+            {SECTIONS.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                role="tab"
+                aria-selected={s.key === section.key}
+                onClick={() => setSection(s)}
+                className="gm-board-tab px-2.5 py-1 text-left sm:px-3 sm:py-1.5 sm:text-lg"
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <p className="gm-title flex gap-4 px-2.5 tabular-nums sm:mt-auto sm:flex-col sm:gap-1 sm:pb-2" aria-label="Seu saldo">
+            {(["coins", "premium"] as const).map((currency) => (
+              <span key={currency} className="inline-flex items-center gap-1.5">
+                <CurrencyIcon currency={currency} className="size-6" />
+                {formatCoins(wallet[currency])}
+              </span>
+            ))}
+          </p>
+        </div>
+
+        <div role="tabpanel" aria-label={section.label} className="min-h-0 flex-1 overflow-y-auto pr-1 pb-2">
+          <h3 className="gm-title text-2xl leading-tight text-[#f8c945]">{section.label}</h3>
+          <p className="mb-3 text-sm text-[#fff6e3]/80">{section.hint}</p>
+          {section.type === "furniture" && <FurnitureTab snapshot={snapshot} kind={section.key} onBuy={onBuyFurniture} />}
+          {section.type === "surface" && (
+            <SurfacesTab snapshot={snapshot} kind={section.key} pending={pending} onUse={onUseSurface} />
+          )}
+          {section.type === "expansion" && <ExpansionTab snapshot={snapshot} pending={pending} onExpand={onExpand} />}
+        </div>
       </div>
-      {tab === "furniture" && <FurnitureTab snapshot={snapshot} onBuy={onBuyFurniture} />}
-      {tab === "surfaces" && <SurfacesTab snapshot={snapshot} pending={pending} onUse={onUseSurface} />}
-      {tab === "expansion" && <ExpansionTab snapshot={snapshot} pending={pending} onExpand={onExpand} />}
-    </PanelShell>
+    </BoardPanel>
   );
 }

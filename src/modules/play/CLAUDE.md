@@ -1,7 +1,7 @@
 # Módulo `play`: orquestração + tela de jogo
 
 Único módulo que compõe os outros módulos de jogo (`cafe`, `kitchen`,
-`dining`, `economy`, `progression`, `identity`), sempre pelas APIs públicas
+`dining`, `economy`, `progression`, `identity`, `social`), sempre pelas APIs públicas
 (`@/modules/<m>` / `@/modules/<m>/client`). Também é dono da tela de jogo
 (cena Pixi, HUD, painéis em `ui/`). Regras de jogo: [GDD](../../../docs/GDD.md).
 
@@ -13,15 +13,25 @@ application/
   context.ts                # PlayContext (APIs dos módulos ligadas à transação) e PlayWork
   run-player-action.ts      # pipeline: playInTransaction + runPlayerAction (erros → pt-BR)
   ensure-player-initialized.ts  # cria o estado do jogador no 1º acesso (idempotente)
-  sync-world.ts             # salão até `now`: porções, moedas, missões de clientes
+  sync-world.ts             # salão até `now`: porções, moedas, XP por cliente, missões de clientes
   grant-xp-with-rewards.ts  # XP → paga recompensas de nível → missões
   record-progress.ts        # eventos + WorldFacts → missões (avisos "Missão concluída")
   pay-reward.ts, player-level.ts, build-snapshot.ts, messages.ts
   use-cases/<verbo-objeto>.ts   # uma ação do jogador por arquivo: (ctx, args) => Promise<void>
+  visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
+  neighbors/                # visita (GDD §12): run-neighbor-action (pipeline com 2 lanchonetes),
+                            # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
+                            # favorite-during-visit, neighbor-notices
+ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, favoriteFromVisit
+ui/visit/                   # tela de visita (cena só leitura, pedido, ajuda)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
+ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otimista do layout, atalhos
+ui/edit/                    # barras do editor e ações junto do móvel selecionado
+ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo
+ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook
-index.ts                    # server: loadGame(user) para a página /play
-client.ts                   # client: GameScreen e o que a tela precisa
+index.ts                    # server: loadGame(user) para /play, loadVisit(user, username) para /play/visit/[username]
+client.ts                   # client: GameScreen, VisitScreen e o que as telas precisam
 ```
 
 ## Pipeline de uma ação
@@ -33,8 +43,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
       ctx = createPlayContext(tx, playerId, now)
       ensurePlayerInitialized(ctx)   # createCafe (+ registerAppliance), openWallet, initProgress, initDining
       ctx.cafe.lockCafe(playerId)    # select ... for update: serializa as ações do jogador
-      syncWorld(ctx)                 # dining.simulate → kitchen.consumeServings → economy.credit → missões
+      syncWorld(ctx)                 # dining.simulate → kitchen.consumeServings → economy.credit → XP + missões
       work(ctx)                      # o caso de uso
+      announceNeighborActions(ctx)   # o que vizinhos fizeram aqui → ctx.notices (marca como visto)
       buildSnapshot(ctx, user, lastSync)
   ← { ok: true, snapshot }
   DomainError → rollback; { ok: false, code, error: pt-BR, snapshot } (snapshot refeito em outra transação, sem a ação)
@@ -64,7 +75,26 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   recebem `playerLevel` no input.
 - Avisos (`ctx.notices`, pt-BR) são produzidos pelo `play`: subida de nível
   e missão concluída.
-- `snapshot.ts` é contrato com a UI: mudanças só retrocompatíveis.
+- `snapshot.ts` e `visit-snapshot.ts` são contrato com a UI: mudanças só retrocompatíveis.
+- **Visita** (`neighbors/run-neighbor-action.ts`): uma ação trava visitante e
+  dono em ordem de `player_id`; só olhar trava só o dono e roda em
+  `withRollback` (nada é gravado). Simula só o salão do dono (antes de mexer
+  nos balcões dele); casos de uso recebem `NeighborContext { visitor, host, hostUser }`.
+  `ensurePlayerInitialized` roda antes dos locks, então só pode inserir linhas
+  que faltam (nunca travar/atualizar linha existente), senão vira deadlock. Avisos do dono gerados na
+  ação se perdem; ele vê o registro do `social` no próximo snapshot
+  (`neighborNotices`, que marca como visto).
+- **Fila otimista** (`ui/interaction/use-layout-queue.ts`): só mover, comprar
+  e vender móveis aparecem antes da resposta. A tela de edição usa o `cafe` da
+  fila, nunca o `snapshot.cafe`; `unsaved-*` é compra ainda sem id real, não
+  pode ser movida nem vendida. Handlers de gesto leem o modo por `current()`:
+  um gesto rápido termina antes de o React renderizar.
+- **Dinheiro na mão dos clientes** (`ui/state/hall-guests.ts`): o servidor
+  credita a venda na sync, mas o `snapshot` que `useGame` devolve já vem sem o
+  que os `guests` em cena não pagaram. A cena chama `onGuestSettled` uma vez
+  por cliente (comeu, perdeu a cadeira ou a edição abriu); sem isso o saldo da
+  tela fica baixo até `MAX_HOLD_MS`. Na visita os clientes não mostram
+  pagamento: o dinheiro é do dono.
 - Em arquivos `"use server"` só se exportam funções async; helpers ficam
   sem `export`. Nomes que começam com `use` em chamadas disparam a regra de
   hooks do ESLint: por isso a ação é `applySurface` e o caso de uso `applySurfaceStyle`.

@@ -26,6 +26,16 @@ describe("background music score", () => {
     expect(Math.max(...pitches("bass"))).toBeLessThan(Math.min(...pitches("comp")));
   });
 
+  it("leaves the root to the bass: piano voicings never double it", () => {
+    for (const comp of SCORE_EVENTS) {
+      if (comp.kind !== "comp") continue;
+      // The bass note sounding under the hit is the chord's root (the Charleston's 2nd hit falls inside it).
+      const root = SCORE_EVENTS.findLast((e) => e.kind === "bass" && e.step <= comp.step);
+      if (root?.kind !== "bass") throw new Error(`no bass under the chord at step ${comp.step}`);
+      expect(comp.midis.map((m) => m % 12)).not.toContain(root.midi % 12);
+    }
+  });
+
   it("swings the off-beat eighths late, never past the next beat", () => {
     const beat = stepToSeconds(2);
     expect(stepToSeconds(1)).toBeGreaterThan(beat / 2);

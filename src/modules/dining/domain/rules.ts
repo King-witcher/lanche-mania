@@ -19,7 +19,8 @@ export const DECOR_BONUS_PER_POINT = 0.01;
 export const MAX_DECOR_BONUS = 0.5;
 
 export const REPUTATION_GAIN_SERVED = 0.2;
-export const REPUTATION_LOSS_MISSED = 0.5;
+/** Same as the gain: a night with an empty counter must not wipe a day of service (docs/decisions.md). */
+export const REPUTATION_LOSS_MISSED = 0.2;
 export const MIN_REPUTATION = 0;
 export const MAX_REPUTATION = 100;
 
@@ -43,10 +44,13 @@ export function decorBonus(decorScore: number): number {
   return Math.min(MAX_DECOR_BONUS, Math.max(0, decorScore * DECOR_BONUS_PER_POINT));
 }
 
+/** The demand at 100% reputation and no decor. */
+export function baseDemandPerHour(seats: number): number {
+  return Math.max(0, seats) * CUSTOMERS_PER_SEAT_PER_HOUR;
+}
+
 export function customerDemandPerHour({ seats, reputation, decorScore }: HallCapacity): number {
-  const reputationFactor =
-    REPUTATION_FLOOR_FACTOR + (1 - REPUTATION_FLOOR_FACTOR) * (clampReputation(reputation) / MAX_REPUTATION);
-  return Math.max(0, seats) * CUSTOMERS_PER_SEAT_PER_HOUR * reputationFactor * (1 + decorBonus(decorScore));
+  return baseDemandPerHour(seats) * reputationFactor(reputation) * (1 + decorBonus(decorScore));
 }
 
 export function waiterCapacityPerHour(waiters: number): number {
@@ -56,4 +60,38 @@ export function waiterCapacityPerHour(waiters: number): number {
 /** Actual customer flow: the demand, limited by what the waiters can attend. */
 export function customersPerHour(hall: HallCapacity): number {
   return Math.min(customerDemandPerHour(hall), waiterCapacityPerHour(hall.waiters));
+}
+
+/** 0.3..1: the share of the full demand that the reputation lets in. */
+export function reputationFactor(reputation: number): number {
+  return REPUTATION_FLOOR_FACTOR + (1 - REPUTATION_FLOOR_FACTOR) * (clampReputation(reputation) / MAX_REPUTATION);
+}
+
+/** Every factor of `customersPerHour`, so the screen can explain the number. */
+export type HallBreakdown = {
+  seats: number;
+  /** seats × CUSTOMERS_PER_SEAT_PER_HOUR: the demand at 100% reputation and no decor. */
+  baseDemand: number;
+  reputationFactor: number;
+  decorBonus: number;
+  demand: number;
+  waiterCapacity: number;
+  flow: number;
+  /** What caps the flow: the waiters, or the demand (seats, reputation, decor). */
+  limitedBy: "waiters" | "demand";
+};
+
+export function hallBreakdown(hall: HallCapacity): HallBreakdown {
+  const demand = customerDemandPerHour(hall);
+  const waiterCapacity = waiterCapacityPerHour(hall.waiters);
+  return {
+    seats: Math.max(0, hall.seats),
+    baseDemand: baseDemandPerHour(hall.seats),
+    reputationFactor: reputationFactor(hall.reputation),
+    decorBonus: decorBonus(hall.decorScore),
+    demand,
+    waiterCapacity,
+    flow: Math.min(demand, waiterCapacity),
+    limitedBy: waiterCapacity < demand ? "waiters" : "demand",
+  };
 }

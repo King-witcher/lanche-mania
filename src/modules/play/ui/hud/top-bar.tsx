@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { levelRewardFor } from "@/modules/catalog";
 import { ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import { LogoutButton } from "@/modules/identity/client";
@@ -8,7 +10,14 @@ import { GAME_TITLE } from "@/shared/config/game";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { CurrencyIcon } from "./currency";
+import { CurrencyExplainer } from "./explain/currency-explainer";
+import { CustomersExplainer } from "./explain/customers-explainer";
+import { ProgressExplainer } from "./explain/progress-explainer";
+import { ReputationExplainer } from "./explain/reputation-explainer";
+import { InfoPopover } from "./info-popover";
 import { MusicToggle } from "./music-toggle";
+
+const chipButton = "gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:pr-3 sm:text-lg tabular-nums hover:brightness-105";
 
 type TopBarProps = {
   snapshot: GameSnapshot;
@@ -17,41 +26,84 @@ type TopBarProps = {
 };
 
 export function TopBar({ snapshot, pending, music }: TopBarProps) {
-  const { wallet, progress, dining, player } = snapshot;
+  const { wallet, progress, dining } = snapshot;
+  const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-2 sm:p-3">
-      <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2")}>
-        <div className="leading-tight">
-          <h1 className="text-lg font-black tracking-tight text-[#c8603a]">{GAME_TITLE}</h1>
-          <p className="max-w-40 truncate text-xs text-[#4a2e1b]/70">{player.displayName}</p>
+      <div className={cx(ui.panel, "gm-frame-thin pointer-events-auto flex items-center gap-x-3 px-1")}>
+        <div className="hidden sm:block">
+          <h1>
+            <Image src="/ui/logo.png" alt={GAME_TITLE} width={104} height={64} unoptimized preload className="h-16 w-auto" />
+          </h1>
         </div>
-        <XpBar
-          level={progress.level}
-          xp={progress.xp}
-          xpForCurrentLevel={progress.xpForCurrentLevel}
-          xpForNextLevel={progress.xpForNextLevel}
-        />
+        <InfoPopover
+          label="Como funcionam XP e nível"
+          triggerClassName="rounded-xl text-left hover:brightness-105"
+          trigger={
+            <XpBar
+              level={progress.level}
+              xp={progress.xp}
+              xpForCurrentLevel={progress.xpForCurrentLevel}
+              xpForNextLevel={progress.xpForNextLevel}
+            />
+          }
+        >
+          <ProgressExplainer progress={progress} />
+        </InfoPopover>
       </div>
 
-      <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-        <span className={cx(ui.chip, "inline-flex items-center gap-1.5 tabular-nums")} title="Moedas">
-          <CurrencyIcon currency="coins" />
-          {formatCoins(wallet.coins)}
-        </span>
-        <span className={cx(ui.chip, "inline-flex items-center gap-1.5 tabular-nums")} title="Grãos de Ouro">
-          <CurrencyIcon currency="premium" />
-          {formatCoins(wallet.premium)}
-        </span>
-        <ReputationBadge reputation={dining.reputation} />
-        <span className={cx(ui.chip, "tabular-nums")} title="Clientes por hora (calculado pelo servidor)">
-          {formatCoins(Math.round(dining.customersPerHour))} clientes/h
-        </span>
+      <div className="pointer-events-auto order-1 flex flex-wrap items-center gap-1 sm:order-none sm:gap-2">
+        <InfoPopover
+          label={`Moedas: ${formatCoins(wallet.coins)}. Como funcionam`}
+          triggerClassName={chipButton}
+          trigger={
+            <>
+              <CurrencyIcon currency="coins" className="size-7 sm:size-8" />
+              {formatCoins(wallet.coins)}
+            </>
+          }
+        >
+          <CurrencyExplainer currency="coins" premiumPerLevel={premiumPerLevel} />
+        </InfoPopover>
+        <InfoPopover
+          label={`Grãos de Ouro: ${formatCoins(wallet.premium)}. Como funcionam`}
+          triggerClassName={chipButton}
+          trigger={
+            <>
+              <CurrencyIcon currency="premium" className="size-7 sm:size-8" />
+              {formatCoins(wallet.premium)}
+            </>
+          }
+        >
+          <CurrencyExplainer currency="premium" premiumPerLevel={premiumPerLevel} />
+        </InfoPopover>
+        <InfoPopover
+          label={`Reputação: ${Math.round(dining.reputation)}%. Como funciona`}
+          triggerClassName="rounded-full hover:brightness-95"
+          align="right"
+          trigger={<ReputationBadge reputation={dining.reputation} />}
+        >
+          <ReputationExplainer snapshot={snapshot} />
+        </InfoPopover>
+        <InfoPopover
+          label={`${formatCoins(Math.round(dining.customersPerHour))} clientes por hora. Como é calculado`}
+          triggerClassName={chipButton}
+          align="right"
+          trigger={
+            <>
+              <span aria-hidden className="gm-icon gm-icon-customers size-7 sm:size-8" />
+              {formatCoins(Math.round(dining.customersPerHour))}/h
+            </>
+          }
+        >
+          <CustomersExplainer snapshot={snapshot} />
+        </InfoPopover>
         {pending && <span className={cx(ui.chip, "animate-pulse")}>Salvando...</span>}
       </div>
 
       <div className="pointer-events-auto ml-auto flex items-center gap-2">
         <MusicToggle enabled={music.enabled} onToggle={music.toggle} />
-        <LogoutButton />
+        <LogoutButton className="gm-chip gm-icon-btn h-11 px-3 text-base" />
       </div>
     </header>
   );

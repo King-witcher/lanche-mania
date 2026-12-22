@@ -1,53 +1,77 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameSnapshot } from "../application/snapshot";
-import { claimMission, hireWaiter } from "./actions";
+import { claimMission, hireWaiter, setFavoriteNeighbor } from "./actions";
 import { useBackgroundMusic } from "./audio/use-background-music";
-import { EditBar } from "./edit/edit-bar";
-import { PlacementBar } from "./edit/placement-bar";
+import { EditHud } from "./edit/edit-hud";
 import { SellDialog } from "./edit/sell-dialog";
 import { ItemTooltip } from "./hud/item-tooltip";
 import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
 import type { Overlay, PanelKind } from "./interaction/overlay";
+import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
 import { useLayoutActions } from "./interaction/use-layout-actions";
+import { useLayoutQueue } from "./interaction/use-layout-queue";
 import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
+import { DiscardDialog } from "./panels/discard-dialog";
 import { MissionsSheet } from "./panels/missions-sheet";
+import { NeighborsPanel } from "./panels/neighbors-panel";
 import { ShopPanel } from "./panels/shop-panel";
 import { StaffPanel } from "./panels/staff-panel";
 import { StoveModal } from "./panels/stove-modal";
 import { SceneCanvas } from "./scene/scene-canvas";
 import type { SceneHandle } from "./scene/types";
+import { cityNeighbors } from "./state/city-neighbors";
 import { useGame } from "./state/use-game";
 import { cx } from "./theme";
+import { visitHref } from "./visit-href";
 
-const TOOLTIP_MS = 4_000;
+const TOOLTIP_MS = 6_000;
 
 /** The whole game screen: full-screen scene with the HUD and panels on top. */
 export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot }) {
-  const { snapshot, nowMs, pending, run, toasts, pushToast, dismissToast } = useGame(initialSnapshot);
-  const modeApi = useScreenMode(snapshot.cafe);
+  const { snapshot, guests, missed, settleGuest, nowMs, pending, run, toasts, pushToast, dismissToast } = useGame(initialSnapshot);
+  const queue = useLayoutQueue(run, snapshot.cafe);
+  const { cafe } = queue;
+  const modeApi = useScreenMode(cafe);
   const music = useBackgroundMusic();
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [claimingKey, setClaimingKey] = useState<string | null>(null);
   const sceneRef = useRef<SceneHandle | null>(null);
+  const router = useRouter();
 
-  const notify = useCallback((text: string) => pushToast(text, "error"), [pushToast]);
+  const visit = (neighborId: string) => {
+    const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
+    if (!neighbor) return;
+    pushToast(`Indo até ${neighbor.displayName}...`, "info");
+    router.push(visitHref(neighbor.username));
+  };
+
   const kitchen = useKitchenActions(run, sceneRef);
-  const layout = useLayoutActions(run, snapshot.cafe, modeApi, notify);
+  const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, modeApi, notify: pushToast });
   const handlers = useSceneHandlers({
     snapshot,
     nowMs,
     pending,
     modeApi,
     kitchen,
+    layout,
     setOverlay,
-    confirmPlacement: () => void layout.confirmPlacement(),
+    visit,
   });
+  const askToSell = useCallback((itemId: string) => setOverlay({ kind: "sell", itemId }), []);
+  // The item may have been sold on another device: then there is no dialog to show.
+  const selling = overlay?.kind === "sell" ? cafe.items.find((i) => i.id === overlay.itemId) : undefined;
+  useEditKeys({ enabled: overlay === null || (overlay.kind === "sell" && !selling), modeApi, layout, askToSell });
+  const sceneSnapshot = useMemo(
+    () => ({ ...snapshot, cafe, guests, missed, city: cityNeighbors(snapshot.neighbors) }),
+    [snapshot, cafe, guests, missed],
+  );
   const onSceneReady = useCallback((scene: SceneHandle | null) => {
     sceneRef.current = scene;
   }, []);
@@ -73,13 +97,18 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const { mode } = modeApi;
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
   const closeOverlay = () => setOverlay(null);
+  const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
   const togglePanel = (panel: PanelKind) => setOverlay(openPanel === panel ? null : { kind: "panel", panel });
-  const selected = mode.kind === "edit" ? (snapshot.cafe.items.find((i) => i.id === mode.selectedId) ?? null) : null;
   const claimable = snapshot.progress.missions.filter((m) => m.completed && !m.claimed).length;
 
   const startBuy = (furnitureKey: string) => {
     setOverlay(null);
     modeApi.startBuy(furnitureKey);
+  };
+  const startEdit = (itemId: string | null) => {
+    setOverlay(null);
+    layout.clearHistory();
+    modeApi.select(itemId);
   };
   const claim = async (missionKey: string) => {
     setClaimingKey(missionKey);
@@ -88,45 +117,37 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   };
 
   return (
-    <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && "cursor-progress")}>
-      <SceneCanvas snapshot={snapshot} nowMs={nowMs} view={modeApi.sceneView} onReady={onSceneReady} {...handlers} />
+    <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && mode.kind === "play" && "cursor-progress")}>
+      <SceneCanvas
+        snapshot={sceneSnapshot}
+        nowMs={nowMs}
+        view={modeApi.sceneView}
+        onReady={onSceneReady}
+        onGuestSettled={settleGuest}
+        {...handlers}
+      />
       <TopBar snapshot={snapshot} pending={pending} music={music} />
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
-        {mode.kind === "play" && (
+      {mode.kind === "play" ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
           <Toolbar
             openPanel={openPanel}
             claimableMissions={claimable}
             onToggle={togglePanel}
-            onEdit={() => {
-              setOverlay(null);
-              modeApi.toggleEdit();
-            }}
+            onEdit={() => startEdit(null)}
           />
-        )}
-        {mode.kind === "edit" && (
-          <EditBar
-            selected={selected}
-            pending={pending}
-            onMove={() => selected && modeApi.startMove(selected.id)}
-            onRotate={() => selected && void layout.rotateItem(selected.id)}
-            onSell={() => selected && setOverlay({ kind: "sell", itemId: selected.id })}
-            onShop={() => togglePanel("shop")}
-            onDone={modeApi.back}
-          />
-        )}
-        {mode.kind === "place" && (
-          <PlacementBar
-            placement={mode.placement}
-            valid={modeApi.placementValid}
-            pending={pending}
-            onRotate={modeApi.rotatePlacement}
-            onConfirm={() => void layout.confirmPlacement()}
-            onCancel={modeApi.back}
-          />
-        )}
-      </div>
+        </div>
+      ) : (
+        <EditHud
+          cafe={cafe}
+          modeApi={modeApi}
+          layout={layout}
+          scene={sceneRef}
+          onShop={() => togglePanel("shop")}
+          onSell={askToSell}
+        />
+      )}
 
       {openPanel === "shop" && (
         <ShopPanel
@@ -149,6 +170,14 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           onClose={closeOverlay}
         />
       )}
+      {openPanel === "neighbors" && (
+        <NeighborsPanel
+          neighbors={snapshot.neighbors}
+          pending={pending}
+          onFavorite={(id, favorite) => void run(() => setFavoriteNeighbor(id, favorite))}
+          onClose={closeOverlay}
+        />
+      )}
       {(overlay?.kind === "recipes" || overlay?.kind === "stove") && (
         <StoveModal
           snapshot={snapshot}
@@ -158,18 +187,37 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           pending={pending}
           kitchen={kitchen}
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId: overlay.stoveId })}
+          onDiscard={() => askToDiscard(overlay.stoveId)}
           onClose={closeOverlay}
         />
       )}
       {overlay?.kind === "item-tip" && mode.kind === "play" && (
-        <ItemTooltip snapshot={snapshot} itemId={overlay.itemId} at={overlay.screen} />
+        <ItemTooltip
+          snapshot={snapshot}
+          itemId={overlay.itemId}
+          at={overlay.screen}
+          onEdit={() => startEdit(overlay.itemId)}
+          onDiscard={() => askToDiscard(overlay.itemId)}
+        />
       )}
-      {overlay?.kind === "sell" && selected && (
-        <SellDialog
-          item={selected}
+      {overlay?.kind === "discard" && (
+        <DiscardDialog
+          snapshot={snapshot}
+          itemId={overlay.itemId}
+          nowMs={nowMs}
           pending={pending}
+          onConfirm={(from) => void kitchen.discard(overlay.itemId, from).then((ok) => ok && closeOverlay())}
           onClose={closeOverlay}
-          onConfirm={() => void layout.sellItem(selected.id).then(closeOverlay)}
+        />
+      )}
+      {selling && (
+        <SellDialog
+          item={selling}
+          onClose={closeOverlay}
+          onConfirm={() => {
+            layout.sellItem(selling.id);
+            closeOverlay();
+          }}
         />
       )}
     </div>

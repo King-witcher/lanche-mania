@@ -8,6 +8,12 @@ export function xpToReachLevel(level: number): number {
   return 8 * (level * level - 1);
 }
 
+/**
+ * XP comes from selling, not cooking: each customer who eats grants this much
+ * (GDD §7). Cooking ahead without customers to eat it earns nothing.
+ */
+export const XP_PER_CUSTOMER_SERVED = 1;
+
 export function levelRewardFor(level: number): LevelReward {
   return { coins: 50 * level, premium: 1 };
 }
@@ -20,6 +26,9 @@ export const EXPANSIONS: readonly Expansion[] = [
   { tier: 4, size: 18, unlockLevel: 15, price: { currency: "coins", amount: 20_000 } },
   { tier: 5, size: 20, unlockLevel: 20, price: { currency: "coins", amount: 45_000 } },
 ];
+
+/** The size the café may reach: its lot in the city is reserved from the start. */
+export const MAX_CAFE_SIZE = Math.max(...EXPANSIONS.map((e) => e.size));
 
 /** Waiters: start with 1; one more slot every 3 levels, up to 6. */
 export function maxWaitersForLevel(level: number): number {
@@ -51,8 +60,8 @@ export const MISSIONS: readonly Mission[] = [
   {
     key: "mais_lugares",
     title: "Mais lugares",
-    description: "Compre uma mesa nova.",
-    goal: { type: "buy_furniture", kind: "table", count: 1 },
+    description: "Compre 2 cadeiras e vire cada uma para uma mesa.",
+    goal: { type: "buy_furniture", kind: "chair", count: 2 },
     reward: { coins: 60, premium: 0, xp: 5 },
     requires: "primeiros_clientes",
   },

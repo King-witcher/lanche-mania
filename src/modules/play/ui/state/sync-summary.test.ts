@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { awaySummaryLines } from "./sync-summary";
+
+const quiet = { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, reputationChange: 0, sales: [] };
+const sold = (servings: number, pricePerServing: number) => ({
+  ...quiet,
+  customersServed: servings,
+  coinsEarned: servings * pricePerServing,
+  xpEarned: servings,
+  sales: [{ recipeKey: "cafe", servings, pricePerServing }],
+});
+
+describe("awaySummaryLines", () => {
+  it("says nothing when the scene shows every customer", () => {
+    expect(awaySummaryLines({ ...sold(8, 2), customersMissed: 2, reputationChange: 1.2 }, 0)).toEqual([]);
+  });
+
+  it("counts only the sales nobody will act out", () => {
+    expect(awaySummaryLines(sold(108, 2), 0)).toEqual([
+      "Enquanto você estava fora: 100 clientes comeram • +200 moedas • +100 XP",
+    ]);
+  });
+
+  it("names the empty counter as the cause of a reputation loss", () => {
+    expect(awaySummaryLines({ ...quiet, customersMissed: 30, reputationChange: -6 }, 0)).toEqual([
+      "30 clientes foram embora: o balcão estava vazio • reputação −6",
+    ]);
+  });
+});

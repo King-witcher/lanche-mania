@@ -11,16 +11,18 @@ src/
   modules/
     catalog/           # conteúdo estático do jogo (receitas, móveis, níveis, missões)
     identity/          # contas, senha, sessões, provedores de login
-    cafe/              # layout da lanchonete: grade, móveis posicionados, piso/parede, ampliação
+    cafe/              # layout da lanchonete: grade, móveis posicionados, piso/parede/porta, ampliação
     kitchen/           # fogões (preparo, cozimento, estragar) e balcões (porções)
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
     progression/       # XP, níveis, missões
+    social/            # vizinhos: registro de pedidos/ajudas, limites de 24 h e favoritos
     play/              # orquestração entre módulos + tela de jogo (cena Pixi, HUD)
   shared/
     kernel/            # DomainError, ensure, constantes de tempo
     db/                # pool postgres.js, Db, withTransaction
     config/            # nome do jogo etc.
+    theme/             # game-ui.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
 ```
 
@@ -46,7 +48,7 @@ Regra de dependência: `ui → application → domain` e
 1. De fora, um módulo só é acessado por `@/modules/<m>` (server) ou
    `@/modules/<m>/client`. Imports profundos são bloqueados pelo ESLint.
 2. Módulos de jogo (`cafe`, `kitchen`, `dining`, `economy`, `progression`,
-   `identity`) **não importam uns aos outros**. Podem importar apenas
+   `identity`, `social`) **não importam uns aos outros**. Podem importar apenas
    `catalog` e `shared`.
 3. Tudo o que envolve mais de um módulo (ex.: "escolher receita" = debitar
    moedas + mudar fogão + contar missão) é um caso de uso do **`play`**, que
@@ -92,6 +94,13 @@ clique no navegador
   ← ActionResult { ok, snapshot } | { ok:false, code, error (pt-BR), snapshot }
 ```
 
+**Ação na lanchonete de um vizinho** (`play/ui/visit-actions.ts` →
+`application/neighbors/run-neighbor-action.ts`): mesma ideia com dois
+`PlayContext` na mesma transação. Trava as duas lanchonetes em ordem de
+`player_id` (evita deadlock), simula só o salão do dono e devolve um
+`VisitSnapshot`. Só olhar (`syncVisit`, a página) roda o mesmo caminho em
+`withRollback`: nada é gravado.
+
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
@@ -119,8 +128,23 @@ plugar Discord/Google/OIDC depois.
 
 - Cena isométrica em PixiJS (tile 64×32), montada num componente client.
   Ordenação de profundidade por `x + y`.
-- Placeholders desenhados com `Graphics` a partir de `visual` do catálogo.
-- HUD, lojas e painéis em React por cima do canvas.
+- Arte em `public/sprites/` (PNG a 6× a escala da cena), referenciada por
+  `visual.sprite` no catálogo (móveis e pratos) e por `ACTOR_ART` em
+  `play/ui/scene/sprites.ts` (personagens). A cena carrega tudo antes de
+  desenhar; sem sprite, desenha o placeholder com `Graphics` a partir de
+  `visual`. Como produzir arte nova: `docs/decisions.md` (2026-12-22, Arte).
+- O fundo (`play/ui/scene/backdrop/`) é uma cidade finita e determinística:
+  `city-plan` (ruas e quarteirões), `city-props` (prédios, árvores), `lanes` +
+  `traffic` (carros; lógica pura e testada) e os arquivos que desenham.
+  `neighbor-lots` + `neighbor-cafes` põem os cafés dos vizinhos (`snapshot.city`,
+  montado em `ui/state/city-neighbors.ts`), a única parte clicável.
+  `actors/trip.ts` leva os clientes entre o carro e a porta (`scene/door/`:
+  `door.ts` decide quem passa, `door-view.ts` desenha). Quem está fora fica na
+  camada da rua, atrás da parede, e só aparece pelo vão. Sprites já
+  clareados em `public/sprites/backdrop/`, para não competir com a sala.
+- HUD, lojas e painéis em React por cima do canvas. O visual vem das classes
+  `gm-*` (`shared/theme/game-ui.css`) e da arte em `public/ui/`; qualquer
+  módulo pode usá-las. Tailwind fica para layout.
 - Música de fundo sintetizada com Web Audio em `play/ui/audio/` (sem
   arquivos): a partitura é dado puro, agendada com antecedência no relógio
   do `AudioContext`; o contexto é suspenso quando pausada.

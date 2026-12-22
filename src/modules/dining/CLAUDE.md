@@ -16,7 +16,7 @@ contrata garçons.
   simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`).
 - Cada cliente pega 1 porção do balcão com mais porções (empate: menor
   `filledAtMs`, depois `counterId`), paga `pricePerServing`, reputação +0,2.
-  Sem comida: vai embora, reputação −0,5. Reputação sempre em 0..100.
+  Sem comida: vai embora, reputação −0,2. Reputação sempre em 0..100.
 
 ## Invariantes
 
@@ -33,10 +33,12 @@ contrata garçons.
 - `simulate({ playerId, seats, decorScore, counters, now })` → `DiningSimulationResult`.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
 - `getDiningView(playerId)` → `DiningView`.
+- `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).
 - Erros: `dining.waiter_limit`, `dining.not_initialized`.
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
-ela), `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
+ela), `hallBreakdown` e as constantes de `rules.ts` (a tela explica a conta com
+os mesmos números), `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
 
 ## O que este módulo NÃO faz
 

@@ -1,75 +1,81 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { CafeView } from "@/modules/cafe/client";
-import type { SceneCell, SceneView } from "../scene/types";
-import { initialPlacement, nextRotation, placementFits, type Placement, type ScreenMode } from "./screen-mode";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { Rotation } from "@/modules/catalog";
+import type { CafeView, Cell } from "@/modules/cafe/client";
+import type { SceneView } from "../scene/types";
+import {
+  initialPlacement,
+  movingPlacement,
+  placementAt,
+  placementFits,
+  rotatePlacement as turn,
+  seatMarks,
+  type Placement,
+  type ScreenMode,
+} from "./screen-mode";
 
-/** Play / edit / place state machine, plus R (rotate) and Esc (back) shortcuts. */
+/** Play / edit / place state machine. */
 export function useScreenMode(cafe: CafeView) {
   const [mode, setMode] = useState<ScreenMode>({ kind: "play" });
+  // A quick gesture (grab, move, drop) can finish before React renders: events read the mode from here.
+  const latest = useRef<ScreenMode>(mode);
+
+  const current = useCallback(() => latest.current, []);
+  const transition = useCallback((change: (mode: ScreenMode) => ScreenMode) => {
+    const next = change(latest.current);
+    if (next === latest.current) return;
+    latest.current = next;
+    setMode(next);
+  }, []);
+
+  /** `layout`: the café to look for a free spot in, when it just changed and was not rendered yet. */
+  const startBuy = useCallback(
+    (furnitureKey: string, from: { near?: Cell; rotation?: Rotation } = {}, layout: CafeView = cafe) =>
+      transition((mode) => ({
+        kind: "place",
+        placement: initialPlacement(layout, furnitureKey, from),
+        returnTo: mode.kind === "place" ? mode.returnTo : mode.kind,
+        held: false,
+      })),
+    [cafe, transition],
+  );
+
+  /** Picks up a placed item: `held` while it is dragged, otherwise it follows the pointer until a click. */
+  const startMove = useCallback(
+    (itemId: string, { held }: { held: boolean }) => {
+      const item = cafe.items.find((i) => i.id === itemId);
+      if (item) transition(() => ({ kind: "place", placement: movingPlacement(item), returnTo: "edit", held }));
+    },
+    [cafe.items, transition],
+  );
+
+  const setPlacement = useCallback(
+    (change: (placement: Placement) => Placement) =>
+      transition((mode) => {
+        if (mode.kind !== "place") return mode;
+        const placement = change(mode.placement);
+        return placement === mode.placement ? mode : { ...mode, placement };
+      }),
+    [transition],
+  );
+  const movePlacement = useCallback((cell: Cell) => setPlacement((p) => placementAt(cafe, p, cell)), [cafe, setPlacement]);
+  const rotatePlacement = useCallback(() => setPlacement((p) => turn(cafe, p)), [cafe, setPlacement]);
+
+  /** One step out: placing → where it started; selected → nothing selected; editing → playing. */
+  const back = useCallback(
+    () =>
+      transition((mode) => {
+        if (mode.kind === "place" && mode.returnTo === "edit") return { kind: "edit", selectedId: mode.placement.movingItemId };
+        if (mode.kind === "edit" && mode.selectedId) return { kind: "edit", selectedId: null };
+        return { kind: "play" };
+      }),
+    [transition],
+  );
+  const select = useCallback((selectedId: string | null) => transition(() => ({ kind: "edit", selectedId })), [transition]);
+  const finishEdit = useCallback(() => transition(() => ({ kind: "play" })), [transition]);
 
   const placementValid = mode.kind === "place" && placementFits(cafe, mode.placement);
-
-  const startBuy = useCallback(
-    (furnitureKey: string) =>
-      setMode((current) => ({
-        kind: "place",
-        placement: initialPlacement(cafe, furnitureKey),
-        returnTo: current.kind === "edit" ? "edit" : "play",
-      })),
-    [cafe],
-  );
-
-  const startMove = useCallback(
-    (itemId: string) => {
-      const item = cafe.items.find((i) => i.id === itemId);
-      if (!item) return;
-      const placement: Placement = { furnitureKey: item.furnitureKey, x: item.x, y: item.y, rotation: item.rotation, movingItemId: item.id };
-      setMode({ kind: "place", placement, returnTo: "edit" });
-    },
-    [cafe.items],
-  );
-
-  const updatePlacement = useCallback((change: (placement: Placement) => Placement) => {
-    setMode((current) => (current.kind === "place" ? { ...current, placement: change(current.placement) } : current));
-  }, []);
-
-  const movePlacement = useCallback(
-    (cell: SceneCell) => updatePlacement((p) => (p.x === cell.x && p.y === cell.y ? p : { ...p, ...cell })),
-    [updatePlacement],
-  );
-  const rotatePlacement = useCallback(
-    () => updatePlacement((p) => ({ ...p, rotation: nextRotation(p.rotation) })),
-    [updatePlacement],
-  );
-
-  /** Leaves placement (back to where it started) or edit mode. */
-  const back = useCallback(() => {
-    setMode((current) => {
-      if (current.kind === "place") {
-        return current.returnTo === "edit" ? { kind: "edit", selectedId: current.placement.movingItemId } : { kind: "play" };
-      }
-      return { kind: "play" };
-    });
-  }, []);
-
-  const toggleEdit = useCallback(
-    () => setMode((current) => (current.kind === "play" ? { kind: "edit", selectedId: null } : { kind: "play" })),
-    [],
-  );
-  const select = useCallback((selectedId: string | null) => setMode({ kind: "edit", selectedId }), []);
-
-  useEffect(() => {
-    if (mode.kind === "play") return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.target instanceof HTMLInputElement) return;
-      if (event.key === "Escape") back();
-      if ((event.key === "r" || event.key === "R") && mode.kind === "place") rotatePlacement();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mode.kind, back, rotatePlacement]);
 
   const sceneView = useMemo<SceneView>(() => {
     if (mode.kind === "place") {
@@ -79,6 +85,7 @@ export function useScreenMode(cafe: CafeView) {
         ghost: { furnitureKey, x, y, rotation, valid: placementValid },
         selectedItemId: null,
         hiddenItemId: movingItemId,
+        seatMarks: seatMarks(cafe, mode.placement),
       };
     }
     return {
@@ -86,10 +93,11 @@ export function useScreenMode(cafe: CafeView) {
       ghost: null,
       selectedItemId: mode.kind === "edit" ? mode.selectedId : null,
       hiddenItemId: null,
+      seatMarks: mode.kind === "edit" ? seatMarks(cafe, null) : [],
     };
-  }, [mode, placementValid]);
+  }, [cafe, mode, placementValid]);
 
-  return { mode, setMode, sceneView, placementValid, startBuy, startMove, movePlacement, rotatePlacement, back, toggleEdit, select };
+  return { mode, current, sceneView, placementValid, startBuy, startMove, movePlacement, rotatePlacement, back, select, finishEdit };
 }
 
 export type ScreenModeApi = ReturnType<typeof useScreenMode>;

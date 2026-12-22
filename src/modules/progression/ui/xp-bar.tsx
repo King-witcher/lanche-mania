@@ -14,16 +14,17 @@ export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel }: XpBarPro
   const label = xpForNextLevel === null ? `${xp} XP (máximo)` : `${xp} / ${xpForNextLevel} XP`;
 
   return (
-    <div className="flex items-center gap-2" title={label}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-sm font-bold text-white shadow">
+    <span className="flex items-center gap-1.5">
+      <span className="gm-icon gm-icon-level gm-title grid size-14 place-items-center text-2xl leading-none text-[#4a2e1b]">
         {level}
       </span>
-      <div className="flex min-w-32 flex-col gap-0.5">
-        <div className="h-2.5 overflow-hidden rounded-full bg-amber-100">
-          <div className="h-full rounded-full bg-amber-500 transition-[width]" style={{ width: `${ratio * 100}%` }} />
-        </div>
-        <span className="text-xs text-amber-900/80">{label}</span>
-      </div>
-    </div>
+      <span className="flex w-32 flex-col gap-0.5 sm:w-40">
+        <span className="gm-title text-sm leading-tight text-[#4a2e1b]">Nível {level}</span>
+        <span className="gm-bar">
+          <span className="gm-bar-fill" style={{ width: `${ratio * 100}%` }} />
+        </span>
+        <span className="text-xs leading-tight font-bold text-[#4a2e1b]/75 tabular-nums">{label}</span>
+      </span>
+    </span>
   );
 }

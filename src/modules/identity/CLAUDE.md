@@ -23,7 +23,7 @@ auth), já com portas para Discord/Google/OIDC.
 ## API pública
 
 - `@/modules/identity` (server): `identity(db)` → `{ registerWithPassword,
-  loginWithPassword, logout, resolveSession }`; `getCurrentUser()`,
+  loginWithPassword, logout, resolveSession, findUserByUsername, listUsers }`; `getCurrentUser()`,
   `requireUser()`; tipos `CurrentUser`, `OAuthProvider`, `ExternalProfile`.
 - `@/modules/identity/client`: `LoginForm`, `RegisterForm`, `LogoutButton`,
   `identityMessage(code)`, tipos.

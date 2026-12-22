@@ -2,13 +2,14 @@ import { Container, Graphics, type Text } from "pixi.js";
 import { findRecipe } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
 import { SCENE_COLORS } from "./colors";
+import { dishView } from "./dish-art";
 import type { Point } from "./iso";
 import { sceneText } from "./text-style";
 
 /** Dish on top of a counter plus a servings badge; hidden while empty. */
 export class CounterIndicator {
   readonly container = new Container();
-  private readonly dish = new Graphics();
+  private readonly dish = new Container();
   private readonly badge = new Graphics();
   private readonly count: Text;
   private shown = "";
@@ -30,10 +31,11 @@ export class CounterIndicator {
     this.container.visible = recipe !== undefined && counter.servings > 0;
     if (!recipe) return;
 
-    this.dish.clear()
-      .ellipse(0, -2, 14, 7).fill(0xffffff).stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.4 })
-      .ellipse(0, -5, 9, 5).fill(recipe.visual.color);
-    this.badge.clear().roundRect(4, -28, 24, 16, 8).fill(SCENE_COLORS.terracotta).stroke({ width: 2, color: 0xffffff });
+    for (const child of this.dish.removeChildren()) child.destroy();
+    const dish = dishView(recipe.key, 30);
+    dish.position.set(0, -8);
+    this.dish.addChild(dish);
+    this.badge.clear().roundRect(4, -28, 24, 16, 8).fill(SCENE_COLORS.terracotta).stroke({ width: 2, color: SCENE_COLORS.text });
     this.count.text = `${counter.servings}`;
   }
 

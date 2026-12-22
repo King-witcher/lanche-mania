@@ -3,6 +3,32 @@
  * purpose: React code imports these types without loading pixi.js.
  */
 import type { Rotation } from "@/modules/catalog";
+import type { GameSnapshot } from "../../application/snapshot";
+import type { HallGuest } from "../state/hall-guests";
+
+/** What the scene draws: the own café or a neighbor's (the visit screen builds it from a VisitSnapshot). */
+export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & {
+  /**
+   * Customers who found no food, counted since the screen opened. A running total,
+   * so none is lost when syncs arrive while the scene is still loading.
+   */
+  missed: number;
+  /** Served customers to act out; each id walks in once, however many updates carry it. */
+  guests: readonly HallGuest[];
+  /** Whose cafés stand in the city around this one. */
+  city: readonly SceneNeighbor[];
+};
+
+export type SceneNeighbor = {
+  id: string;
+  name: string;
+  level: number;
+  favorite: boolean;
+  /** 0 is the closest lot. */
+  lot: number;
+  /** The visitor's own café, seen from a neighbor's. */
+  home?: boolean;
+};
 
 export type SceneMode = "play" | "edit" | "place";
 
@@ -12,20 +38,44 @@ export type ScreenPoint = { x: number; y: number };
 
 export type SceneGhost = { furnitureKey: string; x: number; y: number; rotation: Rotation; valid: boolean };
 
+/** A chair's tile, painted on the floor while editing. */
+export type SceneSeatMark = SceneCell & { isSeat: boolean };
+
 export type SceneView = {
   mode: SceneMode;
   ghost: SceneGhost | null;
   selectedItemId: string | null;
   /** Item drawn faded because its ghost is being moved around. */
   hiddenItemId: string | null;
+  seatMarks: readonly SceneSeatMark[];
+  /** Button-like text over stoves that ask for a click, by stove id (a visit: "Ajudar"). */
+  stoveCalls?: Readonly<Record<string, string>>;
 };
+
+/** What the pointer does to the layout in edit and place mode. */
+export type SceneEditEvent =
+  /** The ghost's top-left tile now follows the pointer here. */
+  | { type: "ghost-move"; cell: SceneCell }
+  | { type: "ghost-confirm" }
+  /** A drag picked this item up; `drop` or `grab-cancel` always follows. */
+  | { type: "grab"; itemId: string }
+  | { type: "drop" }
+  | { type: "grab-cancel" }
+  /** Right click: an item, or the ghost (null) while placing. */
+  | { type: "rotate"; itemId: string | null };
 
 export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
-  /** Tile under the pointer while placing (hover on desktop, tap on touch). */
-  onPointerTile: (cell: SceneCell | null) => void;
+  onNeighborClick?: (neighborId: string) => void;
+  /** The guest paid (or never will on screen): their money now counts. */
+  onGuestSettled?: (guestId: string) => void;
+  /** Absent in read-only scenes (a visit). */
+  onEdit?: (event: SceneEditEvent) => void;
 };
+
+/** Where an item is on screen, in canvas CSS pixels. */
+export type ItemScreenBox = { x: number; top: number; bottom: number };
 
 export type FloatTone = "good" | "info" | "bad";
 
@@ -33,4 +83,6 @@ export type FloatTone = "good" | "info" | "bad";
 export type SceneHandle = {
   floatAtItem: (itemId: string, text: string, tone?: FloatTone) => void;
   fitToScreen: () => void;
+  /** Changes with the camera: read it every frame to keep something next to the item. */
+  itemScreenBox: (itemId: string) => ItemScreenBox | null;
 };

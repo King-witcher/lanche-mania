@@ -8,11 +8,14 @@
  * - furniture_purchase furniture bought (debit)
  * - furniture_refund   furniture sold back, 50% of the price (credit)
  * - expansion          café expansion (debit)
- * - surface_purchase   floor or wall bought (debit)
+ * - surface_purchase   floor, wall or door bought (debit)
  * - waiter_hire        waiter hired (debit)
  * - rush               premium spent to finish a dish instantly (debit)
  * - level_reward       reward for reaching a level (credit)
  * - mission_reward     reward for claiming a mission (credit)
+ * - neighbor_order     visitor paying for servings eaten at a neighbor's café (debit)
+ * - neighbor_sale      host receiving what a visiting neighbor paid (credit)
+ * - neighbor_help      reward for helping a neighbor's kitchen (credit)
  */
 export type LedgerReason =
   | "start"
@@ -25,4 +28,7 @@ export type LedgerReason =
   | "waiter_hire"
   | "rush"
   | "level_reward"
-  | "mission_reward";
+  | "mission_reward"
+  | "neighbor_order"
+  | "neighbor_sale"
+  | "neighbor_help";

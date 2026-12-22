@@ -24,6 +24,13 @@ export class SqlUserRepository implements UserRepository {
     return user ?? null;
   }
 
+  async listAll(): Promise<CurrentUser[]> {
+    return this.db<CurrentUser[]>`
+      select id, username, display_name from identity.users
+      order by lower(display_name), username
+    `;
+  }
+
   async insert({ username, displayName }: NewUser): Promise<CurrentUser> {
     try {
       const [user] = await this.db<CurrentUser[]>`

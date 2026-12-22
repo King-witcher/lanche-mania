@@ -5,7 +5,7 @@ import { SCENE_COLORS } from "./colors";
 export function sceneText(text: string, size = 11, fill: number = SCENE_COLORS.text): Text {
   const label = new Text({
     text,
-    style: { fontFamily: "ui-rounded, Nunito, system-ui, sans-serif", fontSize: size, fontWeight: "700", fill },
+    style: { fontFamily: "Fredoka, ui-rounded, system-ui, sans-serif", fontSize: size, fontWeight: "700", fill },
     resolution: 2,
   });
   label.anchor.set(0.5);

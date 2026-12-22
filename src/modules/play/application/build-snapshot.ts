@@ -1,6 +1,7 @@
 import type { CurrentUser } from "@/modules/identity";
 import { customersPerHour } from "@/modules/dining/client";
 import type { PlayContext } from "./context";
+import { listNeighbors } from "./neighbors/list-neighbors";
 import type { GameSnapshot, SyncSummary } from "./snapshot";
 
 /** Full, serializable state of the player's game after the action. */
@@ -15,6 +16,7 @@ export async function buildSnapshot(
   const cafeView = await ctx.cafe.getCafeView(playerId);
   const kitchenView = await ctx.kitchen.getKitchenView(playerId);
   const diningView = await ctx.dining.getDiningView(playerId);
+  const neighbors = await listNeighbors(ctx);
 
   return {
     serverNow: ctx.now.getTime(),
@@ -34,5 +36,6 @@ export async function buildSnapshot(
     },
     lastSync,
     notices: [...ctx.notices],
+    neighbors,
   };
 }

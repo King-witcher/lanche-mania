@@ -33,7 +33,7 @@ export function midi(note: string): number {
 // Rootless voicings around middle C, so the bass owns the root and the melody sits above.
 const CHORDS: Record<string, { bass: string; voicing: string[] }> = {
   Fmaj7: { bass: "F2", voicing: ["A3", "C4", "E4", "G4"] },
-  F6: { bass: "F2", voicing: ["A3", "C4", "D4", "F4"] },
+  F6: { bass: "F2", voicing: ["A3", "C4", "D4", "G4"] },
   D7: { bass: "D2", voicing: ["F#3", "C4", "E4", "A4"] },
   Gm7: { bass: "G2", voicing: ["Bb3", "D4", "F4", "A4"] },
   C7: { bass: "C2", voicing: ["Bb3", "D4", "E4", "A4"] },
@@ -42,7 +42,7 @@ const CHORDS: Record<string, { bass: string; voicing: string[] }> = {
   Cm7: { bass: "C2", voicing: ["G3", "Bb3", "D4", "Eb4"] },
   F7: { bass: "F2", voicing: ["A3", "D4", "Eb4", "G4"] },
   Bbmaj7: { bass: "Bb2", voicing: ["A3", "C4", "D4", "F4"] },
-  Bbm6: { bass: "Bb2", voicing: ["F3", "G3", "Bb3", "Db4"] },
+  Bbm6: { bass: "Bb2", voicing: ["F3", "G3", "C4", "Db4"] },
   Eb7: { bass: "Eb2", voicing: ["G3", "Bb3", "Db4", "F4"] },
 };
 
@@ -119,8 +119,8 @@ function fifthAbove(root: number) {
   return root + 7 <= midi("E3") ? root + 7 : root - 5;
 }
 
-// Whole-bar chords walk root → fifth → chromatic approach to the next root;
-// half-bar chords play root → fifth in quarters.
+// Every chord walks root → fifth → chromatic approach to the next root:
+// in a whole bar as half, quarter, quarter; in a half bar as quarter, eighth, eighth.
 function bassLine(): ScoreEvent[] {
   return placedChords.flatMap((chord, i) => {
     const root = midi(CHORDS[chord.name].bass);
@@ -128,7 +128,7 @@ function bassLine(): ScoreEvent[] {
     const notes: [number, number, number][] =
       chord.length === STEPS_PER_BAR
         ? [[0, root, 4], [4, fifthAbove(root), 2], [6, nextRoot - 1, 2]]
-        : [[0, root, 2], [2, fifthAbove(root), 2]];
+        : [[0, root, 2], [2, fifthAbove(root), 1], [3, nextRoot - 1, 1]];
     return notes.map(([offset, note, length]) => ({ kind: "bass" as const, step: chord.step + offset, length, midi: note }));
   });
 }

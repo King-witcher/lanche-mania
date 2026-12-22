@@ -1,8 +1,9 @@
-import { Polygon, type Graphics } from "pixi.js";
+import { Graphics, Polygon, Sprite, type Container } from "pixi.js";
 import { findFurniture, type Furniture, type Rotation } from "@/modules/catalog";
 import { footprint } from "@/modules/cafe/client";
 import { SCENE_COLORS, shade } from "./colors";
 import { depthOf, tileToWorld, type Point } from "./iso";
+import { SPRITE_SCALE, spriteTexture } from "./sprites";
 
 /** An axis-aligned box on the grid, in (fractional) tiles, `height` in px. */
 export type Box = { x: number; y: number; width: number; depth: number; height: number };
@@ -26,6 +27,35 @@ export function furnitureShape(placement: FurniturePlacement): FurnitureShape | 
     bounds: { x: placement.x, y: placement.y, width, depth, height: furniture.visual.height },
     depth: depthOf(placement.x + width - 1, placement.y + depth - 1),
   };
+}
+
+/** The piece's art, or a placeholder box when it has no sprite (or it failed to load). */
+export function furnitureView(placement: FurniturePlacement, shape: FurnitureShape): Container {
+  const sprite = furnitureSprite(placement, shape);
+  if (sprite) return sprite;
+  const graphics = new Graphics();
+  drawFurniture(graphics, placement, shape);
+  return graphics;
+}
+
+/**
+ * Sprite art spans the footprint width with its bottom on the footprint's front
+ * corner. Rotations 90/270 mirror the 0/180 art: the footprint mirrors too.
+ */
+function furnitureSprite(placement: FurniturePlacement, { furniture, bounds }: FurnitureShape): Sprite | null {
+  const art = furniture.visual.sprite;
+  if (!art) return null;
+  const facingAway = placement.rotation === 180 || placement.rotation === 270;
+  const texture = spriteTexture(facingAway ? (art.back ?? art.front) : art.front);
+  if (!texture) return null;
+  const left = tileToWorld(bounds.x, bounds.y + bounds.depth);
+  const right = tileToWorld(bounds.x + bounds.width, bounds.y);
+  const front = tileToWorld(bounds.x + bounds.width, bounds.y + bounds.depth);
+  const sprite = new Sprite({ texture, anchor: { x: 0.5, y: 1 } });
+  sprite.position.set((left.x + right.x) / 2, front.y);
+  const mirrored = placement.rotation === 90 || placement.rotation === 270;
+  sprite.scale.set(mirrored ? -SPRITE_SCALE : SPRITE_SCALE, SPRITE_SCALE);
+  return sprite;
 }
 
 /** Placeholder art: boxes tinted with the catalog color, plus a hint of the kind. */
@@ -104,8 +134,8 @@ function corners(box: Box, lift: number) {
  */
 function drawChair(g: Graphics, box: Box, rotation: Rotation, color: number): void {
   const t = 0.22;
-  const seatHeight = Math.round(box.height * 0.65);
-  const backHeight = box.height + 14;
+  const seatHeight = Math.round(box.height * 0.4);
+  const backHeight = box.height;
   const backs: Record<Rotation, Box> = {
     0: { x: box.x, y: box.y, width: box.width, depth: t, height: backHeight },
     90: { x: box.x, y: box.y, width: t, depth: box.depth, height: backHeight },

@@ -1,63 +1,75 @@
 "use client";
 
-import { SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { SURFACES, type PaintSurface, type Surface, type SurfaceKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { toCssColor } from "../../scene/colors";
 import { canAfford } from "./afford";
-import { ShopRow } from "./shop-row";
+import { DoorArt } from "./door-art";
+import { ShopCard, ShopGrid } from "./shop-card";
 
-const SECTIONS: { kind: SurfaceKind; title: string }[] = [
-  { kind: "floor", title: "Pisos" },
-  { kind: "wall", title: "Paredes" },
-];
+type SurfacesTabProps = {
+  snapshot: GameSnapshot;
+  kind: SurfaceKind;
+  pending: boolean;
+  onUse: (surfaceKey: string) => void;
+};
 
-type SurfacesTabProps = { snapshot: GameSnapshot; pending: boolean; onUse: (surfaceKey: string) => void };
-
-export function SurfacesTab({ snapshot, pending, onUse }: SurfacesTabProps) {
+export function SurfacesTab({ snapshot, kind, pending, onUse }: SurfacesTabProps) {
   const { cafe, wallet, progress } = snapshot;
-  const inUse = new Set([cafe.floorKey, cafe.wallKey]);
+  const inUse = new Set([cafe.floorKey, cafe.wallKey, cafe.doorKey]);
   const owned = new Set(cafe.ownedSurfaceKeys);
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-[#4a2e1b]/70">Compre uma vez e troque quando quiser. Pisos e paredes não têm reembolso.</p>
-      {SECTIONS.map(({ kind, title }) => (
-        <section key={kind}>
-          <h3 className="text-xs font-bold tracking-wide text-[#8a5a33] uppercase">{title}</h3>
-          <ul className="divide-y divide-[#8a5a33]/10">
-            {SURFACES.filter((s) => s.kind === kind).map((surface) => {
-              const isOwned = owned.has(surface.key);
-              return (
-                <ShopRow
-                  key={surface.key}
-                  name={surface.name}
-                  detail={isOwned ? "Já é sua" : undefined}
-                  swatch={<SurfaceSwatch surface={surface} />}
-                  price={surface.price}
-                  unlockLevel={surface.unlockLevel}
-                  playerLevel={progress.level}
-                  affordable={isOwned || canAfford(wallet, surface.price)}
-                  actionLabel={isOwned ? "Aplicar" : "Comprar"}
-                  status={inUse.has(surface.key) ? "Em uso" : undefined}
-                  disabled={pending}
-                  onAction={() => onUse(surface.key)}
-                />
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <ShopGrid>
+      {SURFACES.filter((s) => s.kind === kind).map((surface) => {
+        const isOwned = owned.has(surface.key);
+        return (
+          <ShopCard
+            key={surface.key}
+            name={surface.name}
+            detail={detailOf(surface, isOwned && !inUse.has(surface.key))}
+            art={surface.kind === "door" ? <DoorArt door={surface} /> : <PaintArt surface={surface} />}
+            price={surface.price}
+            unlockLevel={surface.unlockLevel}
+            playerLevel={progress.level}
+            affordable={isOwned || canAfford(wallet, surface.price)}
+            actionLabel={isOwned ? "Aplicar" : "Comprar"}
+            owned={isOwned}
+            inUse={inUse.has(surface.key)}
+            disabled={pending}
+            onAction={() => onUse(surface.key)}
+          />
+        );
+      })}
+    </ShopGrid>
   );
 }
 
-function SurfaceSwatch({ surface }: { surface: Surface }) {
+function detailOf(surface: Surface, isSpare: boolean): string {
+  const parts: string[] = [];
+  if (surface.kind === "door" && surface.decorScore > 0) parts.push(`+${surface.decorScore} decoração`);
+  if (isSpare) parts.push("Já comprado");
+  return parts.join(" · ");
+}
+
+/** Floors as a checkered isometric tile, walls as vertical panels: how each one reads in the scene. */
+function PaintArt({ surface }: { surface: PaintSurface }) {
   const a = toCssColor(surface.visual.color);
   const b = toCssColor(surface.visual.accent);
+  if (surface.kind === "floor") {
+    return (
+      <span className="grid h-24 w-28 place-items-center">
+        <span
+          className="size-18 border-[3px] border-[#3b2414]"
+          style={{ background: `repeating-conic-gradient(${a} 0 25%, ${b} 0 50%) 0 0 / 50% 50%`, transform: "scaleY(0.5) rotate(45deg)" }}
+        />
+      </span>
+    );
+  }
   return (
     <span
-      className="size-9 shrink-0 rounded-lg ring-1 ring-black/10"
-      style={{ background: `repeating-linear-gradient(45deg, ${a} 0 8px, ${b} 8px 16px)` }}
+      className="h-18 w-24 rounded-md border-[3px] border-[#3b2414]"
+      style={{ background: `repeating-linear-gradient(90deg, ${a} 0 20px, ${b} 20px 23px)` }}
     />
   );
 }

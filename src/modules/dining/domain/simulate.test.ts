@@ -20,7 +20,8 @@ describe("simulateDining", () => {
 
     expect(result.customersServed).toBe(0);
     expect(result.customersMissed).toBeGreaterThan(0);
-    expect(result.reputation).toBeCloseTo(50 - 0.5 * result.customersMissed);
+    expect(result.reputation).toBeCloseTo(50 - 0.2 * result.customersMissed);
+    expect(result.reputationChange).toBeCloseTo(-0.2 * result.customersMissed);
     expect(result.coinsEarned).toBe(0);
   });
 

@@ -12,7 +12,10 @@ catálogo `MISSIONS`). Regras do jogo: GDD seção 7.
 - Missão só tem linha em `progression.mission_progress` quando está ativa.
   Ativas no início: as sem `requires`. Resgatar a missão K ativa as que têm
   `requires === K`.
-- Metas por evento contam só eventos recebidos enquanto a missão está ativa;
+- `progression.event_tallies` guarda o total de cada evento desde o começo
+  (por tipo e assunto: receita, tipo de móvel), haja ou não missão ativa.
+- Metas por evento leem esses totais: o que foi feito antes de a missão abrir
+  conta, e ela pode abrir já concluída (o `recordEvents` depois do resgate avalia);
   `reach_level` e `expand_cafe` espelham `WorldFacts` (avaliados mesmo sem
   eventos). Progresso é limitado ao alvo e nunca diminui.
 - Concluída (`completed_at`) → aguarda resgate manual. Resgatada
@@ -27,6 +30,7 @@ Server (`@/modules/progression`): `progression(db)` →
 - `recordEvents({ playerId, events: ProgressEvent[], facts: WorldFacts, now }): Promise<{ completedMissionKeys }>`
 - `claimMission({ playerId, missionKey, now }): Promise<{ reward: { coins, premium, xp } }>`
 - `getProgressView(playerId): Promise<ProgressView>`
+- `listLevels(playerIds): Promise<PlayerLevel[]>` (só quem tem progresso; usado na lista de vizinhos)
 
 Client (`@/modules/progression/client`): tipos (`ProgressView`,
 `MissionView`, `ProgressEvent`, `WorldFacts`, `XpGain`), `levelForXp`,

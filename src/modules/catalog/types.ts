@@ -30,9 +30,8 @@ export type Recipe = {
   servings: number;
   /** Coins a customer pays for one serving. */
   pricePerServing: number;
-  /** XP granted when the dish is moved from the stove to a counter. */
-  xp: number;
-  visual: { color: number };
+  /** `sprite`: dish art under /public, e.g. "/sprites/dishes/cafe_coado.png"; `color` is the fallback. */
+  visual: { color: number; sprite?: string };
 };
 
 // -------------------------------------------------------------- furniture
@@ -52,26 +51,49 @@ export type Furniture = {
   /** Adds to the café attractiveness (see GDD "Reputação"). */
   decorScore: number;
   /**
-   * Placeholder visual. `sprite` will point to a real asset later; until
-   * then the scene draws a box with this color and height (in px).
+   * `height` (px) is the top of the piece in the scene: hit area, status
+   * bubbles and where plates rest. Without `sprite`, the scene draws a box
+   * with this color and height.
    */
-  visual: { color: number; height: number; sprite?: string };
+  visual: { color: number; height: number; sprite?: FurnitureSprite };
 };
+
+/**
+ * Isometric art under /public, drawn at 6x the scene scale. The image is as
+ * wide as the footprint and ends at its front corner; pieces smaller than
+ * their tile (chairs, tables, plants) are centered inside it.
+ * `front` is rotation 0 (90 mirrors it); `back` is rotation 180 (270 mirrors
+ * it), for pieces whose back looks different (chairs). Defaults to `front`.
+ */
+export type FurnitureSprite = { front: string; back?: string };
 
 export type Rotation = 0 | 90 | 180 | 270;
 
-// ------------------------------------------------------- floors and walls
+// ------------------------------------------------ floors, walls and doors
 
-export type SurfaceKind = "floor" | "wall";
+type Style = { key: string; name: string; unlockLevel: number; price: Price };
 
-export type Surface = {
-  key: string;
-  name: string;
-  kind: SurfaceKind;
-  unlockLevel: number;
-  price: Price;
+export type PaintSurface = Style & {
+  kind: "floor" | "wall";
   visual: { color: number; accent: number };
 };
+
+export type DoorStyle = Style & {
+  kind: "door";
+  /** Counts only while it is the café's door. */
+  decorScore: number;
+  /**
+   * `sprite`: flat front views under /public, which the scene skews onto the
+   * wall (measures in play/ui/scene/door/door-shape.ts). The colors paint
+   * the sides the art does not show, and stand in for it when it is missing.
+   */
+  visual: { color: number; frame: number; edge: number; mat: number; sprite: { leaf: string; frame: string } };
+};
+
+/** What covers the whole café: bought once, then swapped freely. */
+export type Surface = PaintSurface | DoorStyle;
+
+export type SurfaceKind = Surface["kind"];
 
 // ------------------------------------------------------------ progression
 

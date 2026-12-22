@@ -1,5 +1,4 @@
 import { Container, Graphics, type Text } from "pixi.js";
-import { findRecipe } from "@/modules/catalog";
 import {
   cookProgress,
   currentPrepStep,
@@ -10,35 +9,57 @@ import {
   type StoveView,
 } from "@/modules/kitchen/client";
 import { SCENE_COLORS } from "./colors";
+import { dishView } from "./dish-art";
 import type { Point } from "./iso";
 import { sceneText } from "./text-style";
 
 const BAR_WIDTH = 46;
+const DISH_WIDTH = 26;
+const BADGE = { x: 13, y: 11 };
 
-/** Status bubble floating over one stove. Purely derived from the view + clock. */
+/**
+ * Status bubble floating over one stove, always showing which dish is on it.
+ * Purely derived from the view + clock.
+ */
 export class StoveIndicator {
   readonly container = new Container();
   private readonly shape = new Graphics();
   private readonly label: Text;
+  private readonly dish = new Container();
+  /** Drawn over the dish, unlike `shape`. */
+  private readonly badge = new Graphics();
+  private dishKey: string | null = null;
   private status: StoveStatus | null = null;
+  private call: string | undefined;
 
   constructor(anchor: Point) {
     this.container.position.set(anchor.x, anchor.y - 18);
     this.container.eventMode = "none";
     this.label = sceneText("");
-    this.container.addChild(this.shape, this.label);
+    this.container.addChild(this.shape, this.dish, this.badge, this.label);
   }
 
-  update(stove: StoveView, nowMs: number): void {
+  /** With a `call`, a button-like pill with that text replaces the status. */
+  update(stove: StoveView, nowMs: number, call?: string): void {
     const status = stoveStatusAt(stove, nowMs);
-    const statusChanged = status !== this.status;
+    const statusChanged = status !== this.status || call !== this.call;
     this.status = status;
+    this.call = call;
     if (statusChanged) this.container.scale.set(1);
 
-    const dish = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
-    const dishColor = dish?.visual.color ?? SCENE_COLORS.terracotta;
+    this.showDish(stove.recipeKey);
     this.shape.clear();
+    this.badge.clear();
+    this.dish.tint = 0xffffff;
     this.container.alpha = 1;
+
+    if (call) {
+      this.pill(76, SCENE_COLORS.terracotta);
+      this.placeDish(16, -27, 0);
+      if (status === "spoiled") this.dish.tint = SCENE_COLORS.spoiled;
+      this.setLabel(call, 12, 0xffffff, 9);
+      return;
+    }
 
     switch (status) {
       case "empty":
@@ -48,13 +69,14 @@ export class StoveIndicator {
         return;
       case "preparing": {
         const step = currentPrepStep(stove);
-        this.pill(62, SCENE_COLORS.cream, SCENE_COLORS.terracotta);
-        this.shape.circle(-22, 0, 4).fill(dishColor);
-        this.setLabel(step ? `etapa ${step.number}/${step.total}` : "preparar", 10, SCENE_COLORS.text, 5);
+        this.pill(76, SCENE_COLORS.cream);
+        this.placeDish(16, -27, 0);
+        this.setLabel(step ? `etapa ${step.number}/${step.total}` : "preparar", 10, SCENE_COLORS.text, 9);
         return;
       }
       case "cooking": {
         const progress = cookProgress(stove, nowMs) ?? 0;
+        this.placeDish(26, 0, -25);
         this.shape
           .roundRect(-BAR_WIDTH / 2 - 2, 2, BAR_WIDTH + 4, 10, 5)
           .fill(SCENE_COLORS.barTrack)
@@ -64,19 +86,20 @@ export class StoveIndicator {
         return;
       }
       case "ready":
-        this.bubble(SCENE_COLORS.ready, 12);
-        this.setLabel("✓", 15, 0xffffff);
+        this.dishBubble(SCENE_COLORS.ready);
+        this.setLabel("✓", 10, 0xffffff, BADGE.x, BADGE.y);
         return;
       case "spoiled":
-        this.bubble(SCENE_COLORS.spoiled, 12);
-        this.setLabel("✕", 13, 0x2b2b2b);
+        this.dishBubble(SCENE_COLORS.spoiled);
+        this.dish.tint = SCENE_COLORS.spoiled;
+        this.setLabel("✕", 10, 0x2b2b2b, BADGE.x, BADGE.y);
         return;
     }
   }
 
-  /** Ready dishes pulse to call the player's attention. */
+  /** Ready dishes and calls pulse to get the player's attention. */
   tick(elapsedMs: number): void {
-    if (this.status !== "ready") return;
+    if (this.status !== "ready" && !this.call) return;
     this.container.scale.set(1 + 0.1 * Math.sin(elapsedMs / 160));
   }
 
@@ -84,12 +107,33 @@ export class StoveIndicator {
     this.container.destroy({ children: true });
   }
 
-  private bubble(color: number, radius: number): void {
-    this.shape.circle(0, 0, radius).fill(color).stroke({ width: 2, color: 0xffffff });
+  /** Icon of the dish on the stove, rebuilt only when the recipe changes. */
+  private showDish(recipeKey: string | null): void {
+    if (recipeKey === this.dishKey) return;
+    this.dishKey = recipeKey;
+    for (const child of this.dish.removeChildren()) child.destroy();
+    if (!recipeKey) return;
+    this.dish.addChild(dishView(recipeKey, DISH_WIDTH));
   }
 
-  private pill(width: number, fill: number, border: number): void {
-    this.shape.roundRect(-width / 2, -9, width, 18, 9).fill(fill).stroke({ width: 2, color: border });
+  private placeDish(width: number, x: number, y: number): void {
+    this.dish.scale.set(width / DISH_WIDTH);
+    this.dish.position.set(x, y);
+  }
+
+  /** The dish on a plate-like bubble, with the status as a small badge in its corner. */
+  private dishBubble(color: number): void {
+    this.shape.circle(0, 0, 17).fill(SCENE_COLORS.cream).stroke({ width: 3, color });
+    this.placeDish(DISH_WIDTH, 0, 0);
+    this.badge.circle(BADGE.x, BADGE.y, 7).fill(color).stroke({ width: 1.5, color: SCENE_COLORS.text });
+  }
+
+  private bubble(color: number, radius: number): void {
+    this.shape.circle(0, 0, radius).fill(color).stroke({ width: 2, color: SCENE_COLORS.text });
+  }
+
+  private pill(width: number, fill: number): void {
+    this.shape.roundRect(-width / 2, -9, width, 18, 9).fill(fill).stroke({ width: 2, color: SCENE_COLORS.text });
   }
 
   private setLabel(text: string, size: number, fill: number, dx = 0, dy = 0): void {

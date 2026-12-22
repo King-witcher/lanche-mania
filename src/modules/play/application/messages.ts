@@ -4,6 +4,7 @@ import { messages as economyMessages } from "@/modules/economy/client";
 import { identityMessages } from "@/modules/identity/client";
 import { messages as kitchenMessages } from "@/modules/kitchen/client";
 import { messages as progressionMessages } from "@/modules/progression/client";
+import { messages as socialMessages } from "@/modules/social/client";
 
 /** Codes raised by `play` itself (the edge and the orchestration). */
 export const PlayError = {
@@ -23,6 +24,7 @@ const allMessages: Record<string, string> = {
   ...diningMessages,
   ...economyMessages,
   ...progressionMessages,
+  ...socialMessages,
   ...playMessages,
 };
 

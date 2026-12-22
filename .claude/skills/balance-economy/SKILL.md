@@ -36,7 +36,7 @@ Ajuste `pattern` e os caminhos absolutos para o repo.
 
 ```ts
 // <scratchpad>/balance.ts — rodar da raiz do repo: npx tsx <scratchpad>/balance.ts
-import { RECIPES, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/catalog/index.ts";
+import { RECIPES, XP_PER_CUSTOMER_SERVED, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/catalog/index.ts";
 import { customersPerHour } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/dining/domain/rules.ts";
 
 const H = 3_600_000;
@@ -54,7 +54,8 @@ function perHour(r: Recipe) {
     key: r.key, lvl: r.unlockLevel, estraga: spoils, "porções/h": +servingsH.toFixed(1),
     "clientes/h": +customersH.toFixed(1), gargalo: servingsH < customersH ? "fogão" : "salão",
     "moedas/h": Math.round(Math.min(servingsH, customersH) * r.pricePerServing - dishesH * r.cost),
-    "xp/h": +(dishesH * r.xp).toFixed(1),
+    // XP comes from customers who eat (GDD §7), so the hall caps it too.
+    "xp/h": +(Math.min(servingsH, customersH) * XP_PER_CUSTOMER_SERVED).toFixed(1),
   };
 }
 

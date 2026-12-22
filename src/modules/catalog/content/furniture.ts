@@ -1,4 +1,4 @@
-import type { Furniture, Surface } from "../types";
+import type { Furniture, PaintSurface } from "../types";
 
 export const FURNITURE: readonly Furniture[] = [
   // stoves
@@ -6,11 +6,11 @@ export const FURNITURE: readonly Furniture[] = [
     key: "fogao_simples",
     name: "Fogão simples",
     kind: "stove",
-    unlockLevel: 1,
+    unlockLevel: 3,
     price: { currency: "coins", amount: 200 },
     size: { width: 1, depth: 1 },
     decorScore: 0,
-    visual: { color: 0x9aa5b1, height: 28 },
+    visual: { color: 0x9aa5b1, height: 34, sprite: { front: "/sprites/furniture/fogao_simples.png" } },
   },
   {
     key: "fogao_industrial",
@@ -20,18 +20,18 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 1200 },
     size: { width: 1, depth: 1 },
     decorScore: 1,
-    visual: { color: 0x52606d, height: 32 },
+    visual: { color: 0x52606d, height: 40, sprite: { front: "/sprites/furniture/fogao_industrial.png" } },
   },
   // counters
   {
     key: "balcao_madeira",
     name: "Balcão de madeira",
     kind: "counter",
-    unlockLevel: 1,
-    price: { currency: "coins", amount: 150 },
+    unlockLevel: 2,
+    price: { currency: "coins", amount: 100 },
     size: { width: 1, depth: 1 },
     decorScore: 0,
-    visual: { color: 0xa0703c, height: 24 },
+    visual: { color: 0xa0703c, height: 34, sprite: { front: "/sprites/furniture/balcao_madeira.png" } },
   },
   {
     key: "balcao_marmore",
@@ -41,7 +41,7 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 600 },
     size: { width: 1, depth: 1 },
     decorScore: 2,
-    visual: { color: 0xe4e7eb, height: 24 },
+    visual: { color: 0xe4e7eb, height: 32, sprite: { front: "/sprites/furniture/balcao_marmore.png" } },
   },
   // tables
   {
@@ -49,10 +49,10 @@ export const FURNITURE: readonly Furniture[] = [
     name: "Mesa quadrada",
     kind: "table",
     unlockLevel: 1,
-    price: { currency: "coins", amount: 80 },
+    price: { currency: "coins", amount: 50 },
     size: { width: 1, depth: 1 },
     decorScore: 0,
-    visual: { color: 0xc08a52, height: 18 },
+    visual: { color: 0xc08a52, height: 32, sprite: { front: "/sprites/furniture/mesa_quadrada.png" } },
   },
   {
     key: "mesa_redonda",
@@ -62,7 +62,7 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 160 },
     size: { width: 1, depth: 1 },
     decorScore: 1,
-    visual: { color: 0x8d5a2b, height: 18 },
+    visual: { color: 0x8d5a2b, height: 32, sprite: { front: "/sprites/furniture/mesa_redonda.png" } },
   },
   // chairs
   {
@@ -70,10 +70,14 @@ export const FURNITURE: readonly Furniture[] = [
     name: "Cadeira de madeira",
     kind: "chair",
     unlockLevel: 1,
-    price: { currency: "coins", amount: 40 },
+    price: { currency: "coins", amount: 25 },
     size: { width: 1, depth: 1 },
     decorScore: 0,
-    visual: { color: 0xb07d48, height: 14 },
+    visual: {
+      color: 0xb07d48,
+      height: 44,
+      sprite: { front: "/sprites/furniture/cadeira_madeira_frente.png", back: "/sprites/furniture/cadeira_madeira_costas.png" },
+    },
   },
   {
     key: "cadeira_estofada",
@@ -83,7 +87,11 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 110 },
     size: { width: 1, depth: 1 },
     decorScore: 1,
-    visual: { color: 0x9b2c2c, height: 14 },
+    visual: {
+      color: 0x9b2c2c,
+      height: 44,
+      sprite: { front: "/sprites/furniture/cadeira_estofada_frente.png", back: "/sprites/furniture/cadeira_estofada_costas.png" },
+    },
   },
   // decor
   {
@@ -94,7 +102,7 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 60 },
     size: { width: 1, depth: 1 },
     decorScore: 2,
-    visual: { color: 0x3f9142, height: 22 },
+    visual: { color: 0x3f9142, height: 34, sprite: { front: "/sprites/furniture/vaso_planta.png" } },
   },
   {
     key: "luminaria_piso",
@@ -104,7 +112,7 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 120 },
     size: { width: 1, depth: 1 },
     decorScore: 3,
-    visual: { color: 0xf7d070, height: 36 },
+    visual: { color: 0xf7d070, height: 50, sprite: { front: "/sprites/furniture/luminaria_piso.png" } },
   },
   {
     key: "estante_livros",
@@ -114,7 +122,7 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "coins", amount: 400 },
     size: { width: 2, depth: 1 },
     decorScore: 6,
-    visual: { color: 0x7c5e3c, height: 40 },
+    visual: { color: 0x7c5e3c, height: 48, sprite: { front: "/sprites/furniture/estante_livros.png" } },
   },
   {
     key: "jukebox",
@@ -124,7 +132,7 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "premium", amount: 8 },
     size: { width: 1, depth: 1 },
     decorScore: 12,
-    visual: { color: 0xd64545, height: 38 },
+    visual: { color: 0xd64545, height: 43, sprite: { front: "/sprites/furniture/jukebox.png" } },
   },
   {
     key: "aquario",
@@ -134,11 +142,12 @@ export const FURNITURE: readonly Furniture[] = [
     price: { currency: "premium", amount: 12 },
     size: { width: 2, depth: 1 },
     decorScore: 18,
-    visual: { color: 0x2f80ed, height: 30 },
+    visual: { color: 0x2f80ed, height: 50, sprite: { front: "/sprites/furniture/aquario.png" } },
   },
 ];
 
-export const SURFACES: readonly Surface[] = [
+/** Floors and walls. */
+export const PAINTS: readonly PaintSurface[] = [
   {
     key: "piso_xadrez",
     name: "Piso xadrez",

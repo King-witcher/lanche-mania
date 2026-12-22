@@ -2,7 +2,7 @@ import type { Recipe, RecipeKey } from "@/modules/catalog";
 import { addMs, ensure } from "@/shared/kernel";
 import type { Dish } from "./dish";
 import { requireRecipe } from "./recipe";
-import { rushCostFor, statusFromTimeline, type StoveStatus } from "./stove-status";
+import { isDiscardable, rushCostFor, statusFromTimeline, type StoveStatus } from "./stove-status";
 
 export type Stove = {
   id: string;
@@ -106,7 +106,6 @@ export function collect(stove: Stove, now: Date): { stove: Stove; dish: Dish } {
       recipeKey: recipe.key,
       servings: recipe.servings,
       pricePerServing: recipe.pricePerServing,
-      xp: recipe.xp,
     },
   };
 }
@@ -114,6 +113,12 @@ export function collect(stove: Stove, now: Date): { stove: Stove; dish: Dish } {
 /** Throws away a spoiled dish. The recipe cost is not refunded. */
 export function clean(stove: Stove, now: Date): Stove {
   ensureStatus(stove, now, "spoiled", "kitchen.not_spoiled");
+  return emptyStove(stove.id);
+}
+
+/** Gives up on a dish that is cooking or ready. Nothing is refunded. */
+export function discard(stove: Stove, now: Date): Stove {
+  ensure(isDiscardable(stoveStatus(stove, now)), "kitchen.nothing_to_discard", { stoveId: stove.id });
   return emptyStove(stove.id);
 }
 

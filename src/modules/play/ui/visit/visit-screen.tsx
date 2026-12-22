@@ -1,0 +1,103 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useRef, useState } from "react";
+import type { VisitSnapshot } from "../../application/visit-snapshot";
+import { useBackgroundMusic } from "../audio/use-background-music";
+import { ToastStack } from "../hud/toast-stack";
+import { NeighborsPanel } from "../panels/neighbors-panel";
+import { SceneCanvas } from "../scene/scene-canvas";
+import type { SceneHandle, SceneView } from "../scene/types";
+import { cx } from "../theme";
+import { visitHref } from "../visit-href";
+import { OrderDialog } from "./order-dialog";
+import { stoveCallsAt } from "./stove-help";
+import { useOverlayDismiss } from "./use-overlay-dismiss";
+import { useVisit } from "./use-visit";
+import { useVisitActions } from "./use-visit-actions";
+import { useVisitHandlers } from "./use-visit-handlers";
+import { VisitBottomBar } from "./visit-bottom-bar";
+import { VisitItemTip } from "./visit-item-tip";
+import type { VisitOverlay } from "./visit-overlay";
+import { VisitTopBar } from "./visit-top-bar";
+
+/** Read-only: no editing, no ghost, nothing selected. Module-level so its identity never changes. */
+const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [] };
+
+/** A neighbor's café (GDD §12): the same scene, where the visitor eats at counters and helps at stoves. */
+export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapshot }) {
+  const { snapshot, scene, nowMs, pending, run, toasts, pushToast, dismissToast } = useVisit(initialSnapshot);
+  const music = useBackgroundMusic();
+  const [overlay, setOverlay] = useState<VisitOverlay>(null);
+  const sceneRef = useRef<SceneHandle | null>(null);
+
+  const closeOverlay = useCallback(() => setOverlay(null), []);
+  const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
+  const actions = useVisitActions(run, snapshot.host.username, sceneRef);
+  const router = useRouter();
+  const goTo = (neighborId: string) => {
+    const isHome = neighborId === snapshot.visitor.player.id;
+    const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
+    if (!isHome && !neighbor) return;
+    notify(neighbor ? `Indo até ${neighbor.displayName}...` : "Voltando para casa...");
+    router.push(neighbor ? visitHref(neighbor.username) : "/play");
+  };
+  const handlers = useVisitHandlers({ snapshot, nowMs, pending, actions, setOverlay, notify, goTo });
+  const onSceneReady = useCallback((handle: SceneHandle | null) => {
+    sceneRef.current = handle;
+  }, []);
+  useOverlayDismiss(overlay, closeOverlay);
+
+  const { helpsLeft } = snapshot.allowance;
+  const stoveCalls = stoveCallsAt(snapshot.kitchen.stoves, nowMs);
+  // Without helps left the stoves show their plain status: a call would only lead to a refusal.
+  const view: SceneView = helpsLeft > 0 ? { ...VISIT_VIEW, stoveCalls } : VISIT_VIEW;
+
+  const orderCounter =
+    overlay?.kind === "order" ? snapshot.kitchen.counters.find((c) => c.id === overlay.counterId) : undefined;
+  const order = async (counterId: string, servings: number) => {
+    if (await actions.order(counterId, servings)) closeOverlay();
+  };
+
+  return (
+    <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && "cursor-progress")}>
+      <SceneCanvas snapshot={scene} nowMs={nowMs} view={view} onReady={onSceneReady} {...handlers} />
+      <VisitTopBar snapshot={snapshot} nowMs={nowMs} pending={pending} music={music} />
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
+        <VisitBottomBar
+          helpsLeft={helpsLeft}
+          canHelp={Object.keys(stoveCalls).length > 0}
+          neighborsOpen={overlay?.kind === "neighbors"}
+          onToggleNeighbors={() => setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
+        />
+      </div>
+
+      {overlay?.kind === "neighbors" && (
+        <NeighborsPanel
+          neighbors={snapshot.neighbors}
+          currentUsername={snapshot.host.username}
+          pending={pending}
+          onFavorite={(id, favorite) => void actions.setFavorite(id, favorite)}
+          onClose={closeOverlay}
+        />
+      )}
+      {orderCounter && (
+        <OrderDialog
+          counter={orderCounter}
+          hostName={snapshot.host.displayName}
+          allowance={snapshot.allowance}
+          coins={snapshot.visitor.wallet.coins}
+          nowMs={nowMs}
+          pending={pending}
+          onOrder={(servings) => void order(orderCounter.id, servings)}
+          onClose={closeOverlay}
+        />
+      )}
+      {overlay?.kind === "item-tip" && (
+        <VisitItemTip snapshot={snapshot} itemId={overlay.itemId} nowMs={nowMs} at={overlay.screen} />
+      )}
+    </div>
+  );
+}

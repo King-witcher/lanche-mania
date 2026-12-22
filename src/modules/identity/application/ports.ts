@@ -5,6 +5,8 @@ export type NewUser = { username: string; displayName: string };
 export interface UserRepository {
   findById(id: string): Promise<CurrentUser | null>;
   findByUsername(username: string): Promise<CurrentUser | null>;
+  /** Every account, ordered by display name. Home game: a handful of rows. */
+  listAll(): Promise<CurrentUser[]>;
   /** Throws DomainError("identity.username_taken") on a unique violation. */
   insert(user: NewUser): Promise<CurrentUser>;
 }

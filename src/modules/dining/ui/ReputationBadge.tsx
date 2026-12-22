@@ -11,22 +11,27 @@ type ReputationBadgeProps = {
 
 export function ReputationBadge({ reputation }: ReputationBadgeProps) {
   const percent = Math.round(clampReputation(reputation));
-  const filledStars = Math.round((percent / MAX_REPUTATION) * STAR_COUNT);
 
   return (
-    <div
-      className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-900 shadow-sm ring-1 ring-amber-200"
-      title="Reputação da lanchonete"
-      aria-label={`Reputação: ${percent}%`}
-    >
-      <span aria-hidden className="tracking-tight">
-        {Array.from({ length: STAR_COUNT }, (_, i) => (
-          <span key={i} className={i < filledStars ? "text-amber-500" : "text-amber-200"}>
-            ★
-          </span>
-        ))}
+    <span className="gm-chip h-9 px-2 text-sm sm:h-10 sm:px-3 sm:text-base" aria-label={`Reputação: ${percent}%`}>
+      <span aria-hidden className="relative flex">
+        <Stars className="opacity-60 grayscale" />
+        {/* Same row on top, cut at the exact percentage. */}
+        <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${(percent / MAX_REPUTATION) * 100}%` }}>
+          <Stars />
+        </span>
       </span>
       <span className="tabular-nums">{percent}%</span>
-    </div>
+    </span>
+  );
+}
+
+function Stars({ className = "" }: { className?: string }) {
+  return (
+    <span className={`flex w-max ${className}`}>
+      {Array.from({ length: STAR_COUNT }, (_, i) => (
+        <span key={i} className="gm-icon gm-icon-star size-4 sm:size-5" />
+      ))}
+    </span>
   );
 }

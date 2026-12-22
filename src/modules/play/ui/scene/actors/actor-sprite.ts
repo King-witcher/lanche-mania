@@ -1,56 +1,129 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { SCENE_COLORS } from "../colors";
+import { dishView } from "../dish-art";
 import { depthOf, tileToWorld, type Point } from "../iso";
+import type { ActorArt, ActorPoses } from "../actor-art";
+import { SPRITE_SCALE, spriteTexture } from "../sprites";
 
-/** `order`: the dish the customer is waiting for, in that dish's color. */
-export type Bubble = { kind: "sad" } | { kind: "order"; color: number } | { kind: "happy" } | null;
+/** `order`: the dish the customer is waiting for. */
+export type Bubble = { kind: "sad" } | { kind: "order"; recipeKey: string | null } | { kind: "happy" } | null;
 
-/** Placeholder person: shadow, body and head. `pos` is in fractional tiles. */
+/** `art` when its sprites loaded; otherwise a placeholder person in these colors. */
+export type ActorLook = { art: ActorArt; bodyColor: number; headColor?: number; apron?: boolean };
+
+const BODY_HEIGHT = 64;
+const BUBBLE_Y = -BODY_HEIGHT - 16;
+const TRAY_Y = -26;
+/** Each step is two pictures (stride, then feet together); two steps cover about one tile. */
+const WALK_FRAME_MS = 115;
+
+export type Motion = "idle" | "walk" | "sit";
+
+type PoseTextures = { idle: Texture; walk: Texture[]; sit: Texture };
+
+/** A person: shadow, body and an optional bubble or carried dish. `pos` is in fractional tiles. */
 export class ActorSprite {
   readonly container = new Container();
-  private readonly bubble = new Graphics();
-  private readonly tray = new Graphics();
+  private readonly body: Sprite | null = null;
+  private readonly art: { front: PoseTextures; back: PoseTextures } | null = null;
+  private readonly shadow = new Graphics().ellipse(0, 0, 10, 5).fill({ color: 0x000000, alpha: 0.18 });
+  private readonly bubble = new Container();
+  private readonly tray = new Container();
   private bubbleKey = "";
-  private trayColor: number | null = null;
+  private trayKey = "";
+  private walkedMs = 0;
 
-  constructor(bodyColor: number, headColor = 0xf1c9a5, apron = false) {
+  constructor(look: ActorLook) {
     this.container.eventMode = "none";
-    const body = new Graphics()
-      .ellipse(0, 0, 10, 5).fill({ color: 0x000000, alpha: 0.18 })
-      .roundRect(-6, -24, 12, 20, 5).fill(bodyColor)
-      .circle(0, -29, 6).fill(headColor);
-    if (apron) body.roundRect(-4, -18, 8, 12, 2).fill(0xffffff);
-    this.container.addChild(body, this.tray, this.bubble);
-  }
-
-  place(pos: Point, lift = 0): void {
-    const world = tileToWorld(pos.x, pos.y);
-    this.container.position.set(world.x, world.y - lift);
-    // +5 so a person in a tile is drawn over the furniture of that same tile (a seated customer).
-    this.container.zIndex = depthOf(Math.floor(pos.x), Math.floor(pos.y)) * 10 + 5;
-  }
-
-  setBubble(bubble: Bubble): void {
-    const key = bubble ? `${bubble.kind}:${"color" in bubble ? bubble.color : ""}` : "";
-    if (key === this.bubbleKey) return;
-    this.bubbleKey = key;
-    this.bubble.clear();
-    if (!bubble) return;
-    this.bubble.roundRect(-9, -56, 18, 16, 6).fill(0xffffff).stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.4 });
-    if (bubble.kind === "sad") this.bubble.rect(-1.5, -53, 3, 7).fill(SCENE_COLORS.ghostBad).circle(0, -44, 1.5).fill(SCENE_COLORS.ghostBad);
-    if (bubble.kind === "order") drawPlate(this.bubble, 0, -48, bubble.color);
-    if (bubble.kind === "happy") {
-      this.bubble.circle(-2.5, -50, 2.5).circle(2.5, -50, 2.5).fill(SCENE_COLORS.terracotta);
-      this.bubble.poly([-5, -49, 5, -49, 0, -43]).fill(SCENE_COLORS.terracotta);
+    const front = poseTextures(look.art.front);
+    const back = poseTextures(look.art.back);
+    if (front && back) {
+      this.art = { front, back };
+      this.body = new Sprite({ texture: front.idle, anchor: { x: 0.5, y: 0.96 } });
+      this.body.scale.set(SPRITE_SCALE);
+      this.container.addChild(this.shadow, this.body, this.tray, this.bubble);
+    } else {
+      this.container.addChild(this.shadow, placeholderBody(look), this.tray, this.bubble);
     }
   }
 
-  /** A plate held in front of the body (waiter bringing a dish), or nothing. */
-  setCarrying(color: number | null): void {
-    if (color === this.trayColor) return;
-    this.trayColor = color;
-    this.tray.clear();
-    if (color !== null) drawPlate(this.tray, 0, -16, color);
+  /**
+   * `outdoors`: on the street, where things are sorted by their exact position.
+   * `behind`: drawn before the furniture of its own tile (someone sitting with the backrest toward us).
+   */
+  place(pos: Point, { lift = 0, behind = false, outdoors = false } = {}): void {
+    const world = tileToWorld(pos.x, pos.y);
+    this.container.position.set(world.x, world.y - lift);
+    // Furniture of a tile is at depth * 10: +5 draws the person over it, −1 under it.
+    // Two people on the same tile: the fraction (under 1) puts the closer one in front.
+    const cell = { x: Math.floor(pos.x), y: Math.floor(pos.y) };
+    const within = (pos.x - cell.x + pos.y - cell.y) * 0.45;
+    this.container.zIndex = outdoors ? depthOf(pos.x, pos.y) * 10 : depthOf(cell.x, cell.y) * 10 + (behind ? -1 : 5 + within);
+  }
+
+  /**
+   * Turns toward a direction in tiles and advances the walk. The art looks to
+   * +y (screen bottom-left) or −y (top-right, from behind); mirroring covers ±x.
+   */
+  animate(direction: Point, motion: Motion, deltaMs: number): void {
+    this.walkedMs = motion === "walk" ? this.walkedMs + deltaMs : 0;
+    this.shadow.visible = motion !== "sit";
+    if (!this.body || !this.art || (direction.x === 0 && direction.y === 0)) return;
+    const alongX = Math.abs(direction.x) > Math.abs(direction.y);
+    const away = alongX ? direction.x < 0 : direction.y < 0;
+    this.body.texture = this.frame(away ? this.art.back : this.art.front, motion);
+    this.body.scale.x = alongX ? -SPRITE_SCALE : SPRITE_SCALE;
+    // Seen from behind, the body hides what the hands carry.
+    this.tray.visible = !away;
+  }
+
+  private frame(poses: PoseTextures, motion: Motion): Texture {
+    if (motion !== "walk") return poses[motion];
+    const step = Math.floor(this.walkedMs / WALK_FRAME_MS) % 4;
+    return step % 2 === 0 ? poses.walk[step / 2] : poses.idle;
+  }
+
+  /** Returns whether the bubble changed. */
+  setBubble(bubble: Bubble): boolean {
+    const key = bubble ? `${bubble.kind}:${"recipeKey" in bubble ? bubble.recipeKey : ""}` : "";
+    if (key === this.bubbleKey) return false;
+    this.bubbleKey = key;
+    for (const child of this.bubble.removeChildren()) child.destroy();
+    if (!bubble) return true;
+    const y = BUBBLE_Y;
+    const g = new Graphics()
+      .roundRect(-12, y - 11, 24, 22, 7)
+      .fill(0xffffff)
+      .stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.4 });
+    if (bubble.kind === "sad") g.rect(-1.5, y - 6, 3, 7).fill(SCENE_COLORS.ghostBad).circle(0, y + 4, 1.5).fill(SCENE_COLORS.ghostBad);
+    if (bubble.kind === "happy") {
+      g.circle(-2.5, y - 2, 2.5).circle(2.5, y - 2, 2.5).fill(SCENE_COLORS.terracotta);
+      g.poly([-5, y - 1, 5, y - 1, 0, y + 5]).fill(SCENE_COLORS.terracotta);
+    }
+    this.bubble.addChild(g);
+    if (bubble.kind === "order") {
+      const dish = dishView(bubble.recipeKey, 18);
+      dish.position.set(0, y);
+      this.bubble.addChild(dish);
+    }
+    return true;
+  }
+
+  /** A dish held in front of the body (waiter bringing it), or nothing. */
+  setCarrying(dish: { recipeKey: string | null } | null): void {
+    const key = dish ? `dish:${dish.recipeKey}` : "";
+    if (key === this.trayKey) return;
+    this.trayKey = key;
+    for (const child of this.tray.removeChildren()) child.destroy();
+    if (!dish) return;
+    const view = dishView(dish.recipeKey, 16);
+    view.position.set(0, TRAY_Y);
+    this.tray.addChild(view);
+  }
+
+  /** Just above the bubble, in the world: where what they pay rises from. */
+  get overhead(): Point {
+    return { x: this.container.x, y: this.container.y + BUBBLE_Y - 20 };
   }
 
   set alpha(value: number) {
@@ -62,8 +135,23 @@ export class ActorSprite {
   }
 }
 
-/** Small plate seen from above with the dish's color on it. */
-export function drawPlate(g: Graphics, x: number, y: number, color: number): void {
-  g.ellipse(x, y, 7, 3.5).fill(0xffffff).stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.5 });
-  g.ellipse(x, y - 1, 4, 2).fill(color);
+/** Poses that did not load fall back to `idle`; without `idle` there is no art. */
+function poseTextures(poses: ActorPoses): PoseTextures | null {
+  const idle = spriteTexture(poses.idle);
+  if (!idle) return null;
+  return {
+    idle,
+    walk: poses.walk.map((url) => spriteTexture(url) ?? idle),
+    sit: spriteTexture(poses.sit) ?? idle,
+  };
+}
+
+function placeholderBody({ bodyColor, headColor = 0xf1c9a5, apron = false }: ActorLook): Graphics {
+  const body = new Graphics()
+    .roundRect(-6, -24, 12, 20, 5)
+    .fill(bodyColor)
+    .circle(0, -29, 6)
+    .fill(headColor);
+  if (apron) body.roundRect(-4, -18, 8, 12, 2).fill(0xffffff);
+  return body;
 }

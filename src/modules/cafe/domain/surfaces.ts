@@ -1,4 +1,4 @@
-import { findSurface, type Surface } from "@/modules/catalog";
+import { findSurface, type Surface, type SurfaceKind } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireSurface(key: string): Surface {
@@ -30,11 +30,11 @@ export function ensureSurfaceOwned(surface: Surface, ownedKeys: readonly string[
   }
 }
 
-export type AppliedSurfaces = { floorKey: string; wallKey: string };
+export type AppliedSurfaces = { floorKey: string; wallKey: string; doorKey: string };
+
+const SLOT = { floor: "floorKey", wall: "wallKey", door: "doorKey" } as const satisfies Record<SurfaceKind, keyof AppliedSurfaces>;
 
 /** Floor and wall are global styles: applying one replaces the current of its kind. */
-export function applySurfaceTo(current: AppliedSurfaces, surface: Surface): AppliedSurfaces {
-  return surface.kind === "floor"
-    ? { ...current, floorKey: surface.key }
-    : { ...current, wallKey: surface.key };
+export function applySurfaceTo({ floorKey, wallKey, doorKey }: AppliedSurfaces, surface: Surface): AppliedSurfaces {
+  return { floorKey, wallKey, doorKey, [SLOT[surface.kind]]: surface.key };
 }

@@ -1,1 +1,1 @@
-export { sql, withTransaction, createSql, type Db } from "./client";
+export { sql, withTransaction, withRollback, createSql, type Db } from "./client";

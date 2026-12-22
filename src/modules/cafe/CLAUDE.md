@@ -1,7 +1,7 @@
 # Módulo `cafe`: layout da lanchonete
 
 Dono da **grade** (tier de ampliação → tamanho), dos **móveis posicionados**
-(posição e rotação), do **piso/parede** aplicados e das **superfícies
+(posição e rotação), do **piso, parede e porta** aplicados e das **superfícies
 compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 
 ## Invariantes
@@ -12,13 +12,21 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   `footprint(móvel, rotação)`: 90/270 trocam `width`/`depth`.
 - Nenhum móvel sai da grade nem se sobrepõe a outro (`canPlace`). Mover
   ignora o próprio item (`ignoreItemId`).
-- Lugar = cadeira ortogonalmente vizinha de qualquer tile de mesa; cada
-  cadeira conta uma vez.
-- `decorScore` = soma do `decorScore` do catálogo de todos os móveis.
+- Lugar (`seating`, `countSeats`, GDD §6) = cadeira virada para uma mesa
+  que ela toca (`FACING` por rotação) e com passagem: uma casa livre ao lado
+  da cadeira ou da mesa alcançável, só por casas livres, a partir de uma casa
+  ao lado de um balcão. Precisa do `size` da grade. Cada cadeira conta uma
+  vez; `seating` também diz o motivo (`no_table`, `not_facing`, `no_access`)
+  e a casa de onde o garçom serve (a cena usa a mesma conta).
+- `decorScore` = soma do `decorScore` do catálogo de todos os móveis e da
+  porta em uso (as outras compradas não contam).
 - Superfície é comprada uma vez (`cafe.owned_surfaces`) e aplicada à
-  vontade; aplicar exige posse e troca o piso ou a parede conforme o `kind`.
+  vontade; aplicar exige posse e troca o piso, a parede ou a porta conforme o `kind`.
 - Regras de nível: o caso de uso recebe `playerLevel` e compara com o
   `unlockLevel` do catálogo (`cafe.locked_by_level`).
+- O último fogão e o último balcão não podem ser removidos
+  (`ensureNotLastAppliance`): os extras têm nível mínimo, e sem eles o
+  jogador novo ficaria preso.
 - `createCafe` é idempotente (`on conflict do nothing`).
 
 ## API pública
@@ -29,7 +37,7 @@ Server (`@/modules/cafe`): `cafe(db)` →
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `decorScore`, `ROTATIONS`, `isRotation`, tipos de
+`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
@@ -37,7 +45,8 @@ view e `messages` (pt-BR por código de erro).
 `cafe.not_found`, `cafe.item_not_found`, `cafe.unknown_furniture`,
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
 `cafe.overlap`, `cafe.locked_by_level`, `cafe.max_size`,
-`cafe.surface_owned`, `cafe.surface_not_owned`. Ao criar um código novo,
+`cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
+`cafe.last_counter`. Ao criar um código novo,
 adicione a mensagem em `client.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)

@@ -1,0 +1,40 @@
+import type { Graphics } from "pixi.js";
+import { findFurniture } from "@/modules/catalog";
+import { FACING } from "@/modules/cafe/client";
+import { SCENE_COLORS } from "./colors";
+import { furnitureShape, type FurniturePlacement } from "./draw-furniture";
+import { areaPolygon, tileToWorld } from "./iso";
+import type { SceneView } from "./types";
+
+/** Everything painted on the floor while editing: grid, chairs that count, selection and ghost. */
+export function drawFloorMarks(g: Graphics, size: number, view: SceneView, selected: FurniturePlacement | null): void {
+  g.clear();
+  if (view.mode === "play") return;
+  for (let x = 0; x < size; x++) {
+    for (let y = 0; y < size; y++) g.poly(areaPolygon(x, y)).stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.18 });
+  }
+  for (const { x, y, isSeat } of view.seatMarks) {
+    const color = isSeat ? SCENE_COLORS.seatOk : SCENE_COLORS.seatBad;
+    g.poly(areaPolygon(x + 0.06, y + 0.06, 0.88, 0.88)).fill({ color, alpha: 0.4 }).stroke({ width: 1.5, color, alpha: 0.9 });
+  }
+  if (selected) drawPiece(g, selected, SCENE_COLORS.selection);
+  if (view.ghost) drawPiece(g, view.ghost, view.ghost.valid ? SCENE_COLORS.ghostOk : SCENE_COLORS.ghostBad);
+}
+
+function drawPiece(g: Graphics, piece: FurniturePlacement, color: number): void {
+  const bounds = furnitureShape(piece)?.bounds;
+  if (!bounds) return;
+  g.poly(areaPolygon(bounds.x, bounds.y, bounds.width, bounds.depth)).fill({ color, alpha: 0.4 }).stroke({ width: 3, color });
+  if (findFurniture(piece.furnitureKey)?.kind === "chair") drawFacing(g, piece, color);
+}
+
+/** An arrow on the tile in front of a chair: where whoever sits there looks. */
+function drawFacing(g: Graphics, { x, y, rotation }: FurniturePlacement, color: number): void {
+  const ahead = FACING[rotation];
+  const side = { x: ahead.y, y: ahead.x };
+  const at = (forward: number, sideways: number) => {
+    const p = tileToWorld(x + 0.5 + ahead.x * forward + side.x * sideways, y + 0.5 + ahead.y * forward + side.y * sideways);
+    return [p.x, p.y];
+  };
+  g.poly([...at(0.95, 0), ...at(0.62, 0.24), ...at(0.62, -0.24)]).fill(color).stroke({ width: 1.5, color: SCENE_COLORS.outline });
+}

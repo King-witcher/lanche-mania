@@ -17,15 +17,19 @@ import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/ch
 import { claimMission as claimMissionUseCase } from "../application/use-cases/claim-mission";
 import { cleanStove as cleanStoveUseCase } from "../application/use-cases/clean-stove";
 import { completePrepStep as completePrepStepUseCase } from "../application/use-cases/complete-prep-step";
+import { discardDish as discardDishUseCase } from "../application/use-cases/discard-dish";
+import { discardServings as discardServingsUseCase } from "../application/use-cases/discard-servings";
 import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
 import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
 import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
+import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
 
-const id = z.uuid();
+// Lowercase like the database writes them: ids are also compared as text.
+const id = z.uuid().toLowerCase();
 const key = z.string().min(1).max(64);
 const tile = z.number().int().min(0).max(100);
 const rotation = z.literal([0, 90, 180, 270]);
@@ -78,6 +82,14 @@ export async function cleanStove(stoveId: string): Promise<ActionResult> {
   return perform(stoveArgs, { stoveId }, (args) => (ctx) => cleanStoveUseCase(ctx, args));
 }
 
+export async function discardDish(stoveId: string): Promise<ActionResult> {
+  return perform(stoveArgs, { stoveId }, (args) => (ctx) => discardDishUseCase(ctx, args));
+}
+
+export async function discardServings(counterId: string): Promise<ActionResult> {
+  return perform(z.object({ counterId: id }), { counterId }, (args) => (ctx) => discardServingsUseCase(ctx, args));
+}
+
 // layout / shop
 export async function buyFurniture(
   furnitureKey: string,
@@ -114,6 +126,13 @@ export async function expandCafe(): Promise<ActionResult> {
 /** Buys the surface if not owned yet, then applies it. */
 export async function applySurface(surfaceKey: string): Promise<ActionResult> {
   return perform(z.object({ surfaceKey: key }), { surfaceKey }, (args) => (ctx) => applySurfaceStyle(ctx, args));
+}
+
+// neighbors
+export async function setFavoriteNeighbor(neighborId: string, favorite: boolean): Promise<ActionResult> {
+  return perform(z.object({ neighborId: id, favorite: z.boolean() }), { neighborId, favorite }, (args) => (ctx) =>
+    setFavoriteNeighborUseCase(ctx, args),
+  );
 }
 
 // staff / missions

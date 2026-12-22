@@ -11,30 +11,34 @@ type ToolbarProps = {
 };
 
 export function Toolbar({ openPanel, claimableMissions, onToggle, onEdit }: ToolbarProps) {
-  const tab = (panel: PanelKind, label: string, badge = 0) => (
-    <button
-      type="button"
-      onClick={() => onToggle(panel)}
-      aria-pressed={openPanel === panel}
-      className={cx(ui.button, "relative px-4 py-2", openPanel === panel ? ui.primary : ui.wood)}
-    >
-      {label}
+  const panelTool = (panel: PanelKind, label: string, badge = 0) => (
+    <Tool icon={`gm-icon-${panel}`} label={label} badge={badge} pressed={openPanel === panel} onClick={() => onToggle(panel)} />
+  );
+
+  return (
+    <nav className={cx(ui.panel, "pointer-events-auto flex justify-center sm:gap-1")} aria-label="Ferramentas">
+      {panelTool("shop", "Loja")}
+      <Tool icon="gm-icon-edit" label="Editar" onClick={onEdit} />
+      {panelTool("missions", "Missões", claimableMissions)}
+      {panelTool("staff", "Equipe")}
+      {panelTool("neighbors", "Vizinhos")}
+    </nav>
+  );
+}
+
+type ToolProps = { icon: string; label: string; badge?: number; pressed?: boolean; onClick: () => void };
+
+/** The icon rises above the wooden sign; the label sits on the paper. */
+export function Tool({ icon, label, badge = 0, pressed, onClick }: ToolProps) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={pressed} className="gm-tool relative w-16 px-1 pb-0.5 sm:w-20">
+      <span aria-hidden className={cx("gm-icon -mt-5 size-12 sm:-mt-7 sm:size-15", icon)} />
+      <span className="text-sm leading-tight sm:text-base">{label}</span>
       {badge > 0 && (
-        <span className="absolute -top-2 -right-2 grid min-w-5 place-items-center rounded-full bg-[#2f9e6e] px-1 text-xs text-white ring-2 ring-white">
+        <span className="absolute -top-6 right-0 grid size-6 place-items-center rounded-full border-2 border-[#3b2414] bg-[#d9534f] text-sm leading-none text-white">
           {badge}
         </span>
       )}
     </button>
-  );
-
-  return (
-    <nav className={cx(ui.panel, "pointer-events-auto flex flex-wrap justify-center gap-2 p-2")} aria-label="Ferramentas">
-      {tab("shop", "Loja")}
-      <button type="button" onClick={onEdit} className={cx(ui.button, ui.wood, "px-4 py-2")}>
-        Editar
-      </button>
-      {tab("missions", "Missões", claimableMissions)}
-      {tab("staff", "Equipe")}
-    </nav>
   );
 }

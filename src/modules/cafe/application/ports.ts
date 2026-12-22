@@ -5,6 +5,7 @@ export type CafeRecord = {
   expansionTier: number;
   floorKey: string;
   wallKey: string;
+  doorKey: string;
 };
 
 export interface CafeRepository {

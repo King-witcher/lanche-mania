@@ -46,12 +46,28 @@ export function takeServings(counter: Counter, count: number): Counter {
   return servings === 0 ? emptyCounter(counter.id) : { ...counter, servings };
 }
 
+/** Throws away every serving on the counter. Nothing is refunded. */
+export function discardServings(counter: Counter): Counter {
+  ensure(!isCounterEmpty(counter), "kitchen.counter_empty", { counterId: counter.id });
+  return emptyCounter(counter.id);
+}
+
+type CounterContent = Pick<Counter, "recipeKey" | "servings">;
+
 /** Stacking on a counter with the same dish beats opening an empty one. */
-export function chooseCounterFor(counters: readonly Counter[], dish: Dish): Counter {
-  const sameDish = counters.find(
-    (c) => !isCounterEmpty(c) && c.recipeKey === dish.recipeKey,
+function findCounterFor<T extends CounterContent>(counters: readonly T[], recipeKey: RecipeKey): T | undefined {
+  return (
+    counters.find((c) => c.servings > 0 && c.recipeKey === recipeKey) ?? counters.find((c) => c.servings === 0)
   );
-  const target = sameDish ?? counters.find(isCounterEmpty);
+}
+
+/** Also used by the client, to explain why a ready dish cannot be served. */
+export function hasCounterFor(counters: readonly CounterContent[], recipeKey: RecipeKey): boolean {
+  return findCounterFor(counters, recipeKey) !== undefined;
+}
+
+export function chooseCounterFor(counters: readonly Counter[], dish: Dish): Counter {
+  const target = findCounterFor(counters, dish.recipeKey);
   if (!target) throw new DomainError("kitchen.no_counter_available");
   return target;
 }

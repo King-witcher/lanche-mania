@@ -1,9 +1,13 @@
 "use client";
 
 import { MAX_LEVEL, maxWaitersForLevel, waiterHirePrice } from "@/modules/catalog";
+import { WAITER_CAPACITY_PER_HOUR } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { PriceTag } from "../hud/currency";
+import { Portrait } from "../hud/portrait";
+import { ACTOR_ART } from "../scene/actor-art";
+import { hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
 import { PanelShell } from "./panel-shell";
 
@@ -16,26 +20,37 @@ export function StaffPanel({ snapshot, pending, onClose, onHire }: StaffPanelPro
   const price = waiterHirePrice(count);
   const atLimit = count >= limit;
   const nextLevel = levelThatRaisesLimit(progress.level, limit);
+  const facts = hallFacts(snapshot);
 
   return (
     <PanelShell title="Equipe" onClose={onClose}>
       <p className="text-sm text-[#4a2e1b]/70">
-        Garçons levam as porções do balcão até as mesas. Mais garçons, mais clientes atendidos por hora.
+        Garçons levam as porções do balcão até as mesas. Cada um atende até {WAITER_CAPACITY_PER_HOUR} clientes por
+        hora.
       </p>
-      <p className="mt-3 font-semibold">
+      <p className="gm-title mt-3 text-lg">
         Garçons: {count}/{limit} · {formatCoins(Math.round(dining.customersPerHour))} clientes/h
       </p>
-      <ul className="mt-2 divide-y divide-[#8a5a33]/10">
+      <p className="mt-1 text-sm">
+        Os garçons dão conta de {formatCoins(Math.round(facts.waiterCapacity))} clientes/h e a procura agora é de{" "}
+        {formatCoins(Math.round(facts.demand))}/h.{" "}
+        {facts.limitedBy === "waiters" ? (
+          <strong className="text-[#c2403c]">Faltam garçons: contratar mais traz mais clientes.</strong>
+        ) : (
+          <span className="text-[#4a2e1b]/70">
+            Sobram garçons: mais um não traz clientes. Para isso, aumente lugares, decoração ou reputação.
+          </span>
+        )}
+      </p>
+      <ul className="mt-3 flex flex-col gap-2">
         {dining.waiters.map((waiter) => (
-          <li key={waiter.id} className="flex items-center gap-3 py-2">
-            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-[#3b2414] text-xs font-bold text-white">
-              {waiter.name.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="font-medium">{waiter.name}</span>
+          <li key={waiter.id} className="gm-slot flex items-center gap-3 px-2 pt-1">
+            <Portrait art={ACTOR_ART.waiter} />
+            <span className="gm-title">{waiter.name}</span>
           </li>
         ))}
       </ul>
-      <div className="mt-4 rounded-xl bg-[#f1e2cc]/60 p-4">
+      <div className="gm-note mt-4 p-4">
         {atLimit ? (
           <p className="text-sm">
             {nextLevel ? `Suba para o nível ${nextLevel} para contratar mais um garçom.` : "Sua equipe está completa."}

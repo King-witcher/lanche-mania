@@ -14,8 +14,9 @@ cliente.
 empty ──chooseRecipe──▶ preparing ──completePrepStep (última)──▶ cooking
 cooking ──now >= readyAt──▶ ready ──now >= spoilsAt──▶ spoiled
 cooking ──rush (Grãos de Ouro)──▶ ready     (readyAt = now, spoilsAt = now + freshMs)
-ready ──collect / serveToCounter──▶ empty    (+XP, porções no balcão)
+ready ──collect / serveToCounter──▶ empty    (porções no balcão)
 spoiled ──clean──▶ empty                     (sem reembolso)
+cooking | ready ──discard──▶ empty           (sem reembolso)
 ```
 
 Fronteiras: em `readyAt` exato já está `ready`; em `spoilsAt` exato já
@@ -40,9 +41,9 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 - Server (`@/modules/kitchen`): `kitchen(db)` com `registerAppliance`,
   `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`),
   `completePrepStep` (→ `{ cookingStarted }`), `rushCooking`
-  (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, xp, counterId }`),
-  `cleanStove`, `consumeServings`, `getKitchenView`.
-- Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`,
+  (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, counterId }`),
+  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
+- Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
   `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker`, `StovePanel`.
 
@@ -62,5 +63,6 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 `not_preparing`, `not_cooking`, `not_ready`, `not_spoiled`,
 `unknown_recipe`, `recipe_locked`, `counter_occupied`,
 `no_counter_available`, `invalid_servings`, `not_enough_servings`,
-`stove_not_empty`, `counter_not_empty`. Textos em `ui/messages.ts`: ao criar
+`stove_not_empty`, `counter_not_empty`, `nothing_to_discard`,
+`counter_empty`. Textos em `ui/messages.ts`: ao criar
 um código novo, adicione a mensagem.

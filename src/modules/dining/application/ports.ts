@@ -8,10 +8,13 @@ export type DiningState = {
   coinsEarnedTotal: number;
 };
 
+export type LastActive = { playerId: string; lastSimulatedAt: Date };
+
 export type Waiter = { id: string; name: string; hiredAt: Date };
 
 export interface DiningStateRepository {
   find(playerId: string): Promise<DiningState | undefined>;
+  listLastActive(playerIds: readonly string[]): Promise<LastActive[]>;
   /** Returns false when the player already had a state (nothing written). */
   insertIfAbsent(state: DiningState, now: Date): Promise<boolean>;
   save(state: DiningState, now: Date): Promise<void>;

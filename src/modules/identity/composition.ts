@@ -1,5 +1,7 @@
 import "server-only";
 import type { Db } from "@/shared/db";
+import { findUserByUsername } from "./application/find-user-by-username";
+import { listUsers } from "./application/list-users";
 import { loginWithPassword, type LoginWithPasswordInput } from "./application/login-with-password";
 import { logout, type LogoutInput } from "./application/logout";
 import type { IdentityDeps } from "./application/ports";
@@ -32,5 +34,9 @@ export function identity(db: Db) {
     loginWithPassword: (input: LoginWithPasswordInput) => loginWithPassword(deps, input),
     logout: (input: LogoutInput) => logout(deps, input),
     resolveSession: (input: ResolveSessionInput) => resolveSession(deps, input),
+    findUserByUsername: (username: string) => findUserByUsername(deps, username),
+    listUsers: () => listUsers(deps),
   };
 }
+
+export type IdentityApi = ReturnType<typeof identity>;

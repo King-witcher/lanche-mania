@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { GameSnapshot } from "../../application/snapshot";
 import type { CafeScene } from "./cafe-scene";
-import type { SceneCallbacks, SceneHandle, SceneView } from "./types";
+import type { SceneCallbacks, SceneHandle, SceneSnapshot, SceneView } from "./types";
 
 type SceneCanvasProps = SceneCallbacks & {
-  snapshot: GameSnapshot;
+  snapshot: SceneSnapshot;
   nowMs: number;
   view: SceneView;
   /** Receives the live scene (or null on unmount) to trigger floating texts. */
@@ -36,7 +35,9 @@ export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: Sc
     const stableCallbacks: SceneCallbacks = {
       onTileClick: (cell, screen) => latest.current.callbacks.onTileClick(cell, screen),
       onItemClick: (id, screen) => latest.current.callbacks.onItemClick(id, screen),
-      onPointerTile: (cell) => latest.current.callbacks.onPointerTile(cell),
+      onNeighborClick: (id) => latest.current.callbacks.onNeighborClick?.(id),
+      onGuestSettled: (id) => latest.current.callbacks.onGuestSettled?.(id),
+      onEdit: (event) => latest.current.callbacks.onEdit?.(event),
     };
 
     void import("./cafe-scene").then(async ({ CafeScene }) => {

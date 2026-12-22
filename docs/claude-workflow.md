@@ -24,6 +24,7 @@ estão em [GDD.md](GDD.md), [architecture.md](architecture.md) e
 | `cross-module-use-case` | Ação do jogador que envolve 2+ módulos (sempre no `play`) |
 | `balance-economy` | Jogo rápido/lento demais; antes de mexer em números em lote |
 | `record-decision` | Escolha entre alternativas, regra nova, algo deixado de fora |
+| `generate-art` | Qualquer imagem nova (sprite, textura, cenário, ícone), feita com o Codex; também dentro de outra skill |
 
 ## Subagentes
 

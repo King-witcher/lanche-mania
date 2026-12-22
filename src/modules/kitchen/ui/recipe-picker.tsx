@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { RECIPES, type Recipe, type RecipeKey } from "@/modules/catalog";
 import { formatDuration } from "./format-duration";
 
@@ -12,19 +13,13 @@ export type RecipePickerProps = {
 
 export function RecipePicker({ playerLevel, coins, onChoose, onClose }: RecipePickerProps) {
   return (
-    <div className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-xl bg-white text-stone-800 shadow-xl">
-      <header className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
-        <h2 className="text-lg font-semibold">Escolha uma receita</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded px-2 py-1 text-stone-500 hover:bg-stone-100"
-          aria-label="Fechar"
-        >
-          ✕
-        </button>
-      </header>
-      <ul className="divide-y divide-stone-100 overflow-y-auto">
+    <div className="gm-frame-chalk gm-pop relative flex max-h-[82dvh] w-full max-w-2xl flex-col">
+      <h2 className="gm-ribbon gm-sign-title">Cardápio</h2>
+      <button type="button" onClick={onClose} aria-label="Fechar" className="gm-icon-btn gm-sign-close">
+        <span aria-hidden className="gm-icon gm-icon-close block size-10" />
+      </button>
+      <p className="px-2 pt-6 pb-2 text-center text-sm text-[#fff6e3]/80">Escolha o que vai para o fogão.</p>
+      <ul className="overflow-y-auto px-1 pb-1">
         {RECIPES.map((recipe) => (
           <RecipeRow
             key={recipe.key}
@@ -49,32 +44,53 @@ type RecipeRowProps = {
 function RecipeRow({ recipe, locked, affordable, onChoose }: RecipeRowProps) {
   const disabled = locked || !affordable;
   const swatch = `#${recipe.visual.color.toString(16).padStart(6, "0")}`;
+  const revenue = recipe.servings * recipe.pricePerServing;
 
   return (
-    <li className={locked ? "opacity-50" : undefined}>
+    <li className="border-t-2 border-dashed border-[#fff6e3]/20 first:border-t-0">
       <button
         type="button"
         disabled={disabled}
         onClick={() => onChoose(recipe.key)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left enabled:hover:bg-amber-50 disabled:cursor-not-allowed"
+        className="gm-row flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left enabled:cursor-pointer enabled:hover:bg-[#fff6e3]/12 disabled:cursor-not-allowed"
       >
-        <span className="size-10 shrink-0 rounded-lg" style={{ backgroundColor: swatch }} />
-        <span className="flex-1">
-          <span className="block font-medium">{recipe.name}</span>
-          <span className="block text-sm text-stone-500">
-            {formatDuration(recipe.cookMs)} · {recipe.servings} porções · {recipe.pricePerServing}{" "}
-            moedas cada
+        {recipe.visual.sprite ? (
+          <Image
+            src={recipe.visual.sprite}
+            alt=""
+            width={64}
+            height={64}
+            unoptimized
+            className={`size-16 shrink-0 object-contain ${locked ? "opacity-60 grayscale" : ""}`}
+          />
+        ) : (
+          <span className="size-16 shrink-0 rounded-xl" style={{ backgroundColor: swatch }} />
+        )}
+        <span className={`min-w-0 flex-1 ${locked ? "opacity-60" : ""}`}>
+          <span className="gm-title block text-lg leading-tight">{recipe.name}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm font-semibold text-[#fff6e3]/90">
+            <span className="inline-flex items-center gap-1">
+              <span aria-hidden className="gm-icon gm-icon-clock size-5" />
+              {formatDuration(recipe.cookMs)}
+            </span>
+            <span>
+              {recipe.servings} porções a {recipe.pricePerServing} moedas
+            </span>
+          </span>
+          <span className="block text-xs text-[#fff6e3]/75">
+            Vendido inteiro: {revenue} moedas (lucro {revenue - recipe.cost}). Pronto, espera {formatDuration(recipe.freshMs)} no
+            fogão; no balcão não estraga.
           </span>
         </span>
-        <span className="text-right text-sm">
-          {locked ? (
-            <span className="font-medium text-stone-500">Nível {recipe.unlockLevel}</span>
-          ) : (
-            <span className={affordable ? "font-semibold" : "font-semibold text-red-600"}>
-              {recipe.cost} moedas
-            </span>
-          )}
-        </span>
+        {locked ? (
+          <span className="gm-title shrink-0 text-sm text-[#fff6e3]/80">Nível {recipe.unlockLevel}</span>
+        ) : (
+          <span className={`gm-title inline-flex shrink-0 items-center gap-1 text-lg ${affordable ? "text-[#f8c945]" : "text-[#ff9d8a]"}`}>
+            <span aria-hidden className="gm-icon gm-icon-coin size-6" />
+            {recipe.cost}
+            <span className="sr-only">moedas</span>
+          </span>
+        )}
       </button>
     </li>
   );

@@ -1,8 +1,10 @@
 import { cafe, type CafeApi } from "@/modules/cafe";
 import { dining, type DiningApi } from "@/modules/dining";
 import { economy, type Economy } from "@/modules/economy";
+import { identity, type IdentityApi } from "@/modules/identity";
 import { kitchen, type Kitchen } from "@/modules/kitchen";
 import { progression, type Progression } from "@/modules/progression";
+import { social, type SocialApi } from "@/modules/social";
 import type { Db } from "@/shared/db";
 
 /**
@@ -21,6 +23,9 @@ export type PlayContext = {
   dining: DiningApi;
   economy: Economy;
   progression: Progression;
+  social: SocialApi;
+  /** Only to look players up (neighbors); auth stays at the edge. */
+  identity: IdentityApi;
   /** pt-BR celebration texts (level-ups, missions) shown by the game screen. */
   notices: string[];
 };
@@ -35,6 +40,8 @@ export function createPlayContext(tx: Db, playerId: string, now: Date): PlayCont
     dining: dining(tx),
     economy: economy(tx),
     progression: progression(tx),
+    social: social(tx),
+    identity: identity(tx),
     notices: [],
   };
 }

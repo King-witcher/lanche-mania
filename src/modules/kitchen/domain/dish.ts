@@ -5,5 +5,4 @@ export type Dish = {
   recipeKey: RecipeKey;
   servings: number;
   pricePerServing: number;
-  xp: number;
 };

@@ -1,6 +1,6 @@
 import "server-only";
 
-export { identity } from "./composition";
+export { identity, type IdentityApi } from "./composition";
 export { getCurrentUser, requireUser } from "./current-user";
 export type { CurrentUser } from "./domain/user";
 export type { AuthResult, RegisterWithPasswordInput } from "./application/register-with-password";

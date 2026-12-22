@@ -26,3 +26,8 @@ export function statusFromTimeline(timeline: StoveTimeline, nowMs: number): Stov
 export function rushCostFor(readyAtMs: number, nowMs: number): number {
   return Math.max(1, Math.ceil(Math.max(0, readyAtMs - nowMs) / HOUR));
 }
+
+/** Food the player may throw away; a spoiled dish is cleaned instead. */
+export function isDiscardable(status: StoveStatus): boolean {
+  return status === "cooking" || status === "ready";
+}

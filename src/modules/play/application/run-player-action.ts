@@ -5,6 +5,7 @@ import { buildSnapshot } from "./build-snapshot";
 import { createPlayContext, type PlayWork } from "./context";
 import { ensurePlayerInitialized } from "./ensure-player-initialized";
 import { messageFor, PlayError } from "./messages";
+import { announceNeighborActions } from "./neighbors/neighbor-notices";
 import type { ActionResult, GameSnapshot } from "./snapshot";
 import { syncWorld } from "./sync-world";
 
@@ -12,7 +13,7 @@ const noAction: PlayWork = async () => {};
 
 /**
  * The action pipeline inside an open transaction:
- * init (idempotent) → lock the café → sync the world → work → snapshot.
+ * init (idempotent) → lock the café → sync the world → work → neighbors' notices → snapshot.
  * Exported separately so it can run in any transaction (e.g. a test one).
  */
 export async function playInTransaction(
@@ -26,6 +27,8 @@ export async function playInTransaction(
   await ctx.cafe.lockCafe(ctx.playerId);
   const lastSync = await syncWorld(ctx);
   await work(ctx);
+  // Marks them seen: committed with the action, rolled back with it.
+  await announceNeighborActions(ctx);
   return buildSnapshot(ctx, user, lastSync);
 }
 

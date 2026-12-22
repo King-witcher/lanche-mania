@@ -12,7 +12,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | Arquivo | Conteúdo |
 |---|---|
 | `content/recipes.ts` | `RECIPES` |
-| `content/furniture.ts` | `FURNITURE`, `SURFACES` |
+| `content/furniture.ts` | `FURNITURE`, `PAINTS` (pisos e paredes) |
+| `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, `MISSIONS`, fórmulas de XP/nível/garçom |
 | `content/starting-state.ts` | `STARTING_STATE` (jogador novo) |
 
@@ -24,7 +25,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Chave nova: `snake_case` em pt-BR sem acento (`torta_de_limao`), única
       no seu array. `name`/`title` em pt-BR com acento.
 - [ ] Referências por chave precisam existir: `MISSIONS[].goal.recipeKey`,
-      `MISSIONS[].requires`, `STARTING_STATE.furniture[].key`, `floorKey`, `wallKey`.
+      `MISSIONS[].requires`, `STARTING_STATE.furniture[].key`, `floorKey`, `wallKey`, `doorKey`.
 
 ## Coerência
 
@@ -34,8 +35,13 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
       `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
-      `size` em tiles, `decorScore` coerente com preço, `visual` placeholder.
-      Preço premium só para itens especiais (Grãos de Ouro são escassos: +1 por nível).
+      `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
+      altura de reserva. Preço premium só para itens especiais (Grãos de Ouro são escassos: +1 por nível).
+- [ ] Porta: `decorScore` só conta na porta em uso e não ocupa piso, então
+      custa mais que móveis com os mesmos pontos; desbloqueio a partir do nível 5.
+- [ ] Arte: item novo sem `visual.sprite` aparece como placeholder. Para
+      gerar o sprite (móvel ou prato), use a skill `generate-art` (Codex) e
+      ajuste `visual.height` ao topo da arte.
 - [ ] Missão: nova missão entra na corrente via `requires` (cuidado ao inserir
       no meio: a seguinte deve apontar para a nova). Recompensa proporcional
       ao esforço.
@@ -58,7 +64,6 @@ console.table(RECIPES.map((r) => {
     key: r.key, lvl: r.unlockLevel, cookH: +(r.cookMs / H).toFixed(2),
     freshH: +(r.freshMs / H).toFixed(2), "moedas/check-in": profit,
     "moedas/h/fogão": Math.round(profit / (r.cookMs / H)),
-    "xp/h/fogão": +(r.xp / (r.cookMs / H)).toFixed(1),
     "porções/h/fogão": +(r.servings / (r.cookMs / H)).toFixed(1),
   };
 }));

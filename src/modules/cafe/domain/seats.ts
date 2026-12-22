@@ -1,33 +1,97 @@
+import type { Rotation } from "@/modules/catalog";
 import { requireFurniture } from "./furniture";
-import { occupiedCells } from "./grid";
-import type { Cell, PlacedItem } from "./types";
-
-const cellId = (cell: Cell) => `${cell.x},${cell.y}`;
-
-function orthogonalNeighbors(cell: Cell): Cell[] {
-  return [
-    { x: cell.x + 1, y: cell.y },
-    { x: cell.x - 1, y: cell.y },
-    { x: cell.x, y: cell.y + 1 },
-    { x: cell.x, y: cell.y - 1 },
-  ];
-}
-
-const isKind = (kind: "table" | "chair") => (item: PlacedItem) =>
-  requireFurniture(item.furnitureKey).kind === kind;
+import { isInside, occupiedCells } from "./grid";
+import type { Cell, Layout, PlacedItem } from "./types";
 
 /**
- * A seat is a chair touching (not diagonally) any table. Each chair counts
- * once, even when it touches several tables.
+ * Seats (GDD §6). A chair is a seat when it faces a table it touches and
+ * the waiter can walk from a counter to a free tile next to the chair or to
+ * that table. Chairs, tables and every other piece of furniture block the way.
  */
-export function countSeats(items: readonly PlacedItem[]): number {
-  const tableCells = new Set(items.filter(isKind("table")).flatMap((t) => occupiedCells(t).map(cellId)));
 
-  return items
-    .filter(isKind("chair"))
-    .filter((chair) =>
-      occupiedCells(chair).some((cell) =>
-        orthogonalNeighbors(cell).some((n) => tableCells.has(cellId(n))),
-      ),
-    ).length;
+/** Where a chair faces (the scene draws its back on the other side). */
+export const FACING: Record<Rotation, Cell> = {
+  0: { x: 0, y: 1 },
+  90: { x: 1, y: 0 },
+  180: { x: 0, y: -1 },
+  270: { x: -1, y: 0 },
+};
+
+export type SeatProblem = "no_table" | "not_facing" | "no_access";
+
+export type ChairSeat =
+  | { chairId: string; seat: true; tableId: string; tableCell: Cell; serviceCell: Cell }
+  | { chairId: string; seat: false; problem: SeatProblem };
+
+export type Seating = {
+  /** Every chair of the layout, by id. */
+  chairs: ReadonlyMap<string, ChairSeat>;
+  /** Tables with at least one seat. */
+  servedTableIds: ReadonlySet<string>;
+};
+
+const cellId = (cell: Cell) => `${cell.x},${cell.y}`;
+const shift = (cell: Cell, step: Cell): Cell => ({ x: cell.x + step.x, y: cell.y + step.y });
+const STEPS = Object.values(FACING);
+const neighbors = (cell: Cell) => STEPS.map((step) => shift(cell, step));
+
+export function seating({ size, items }: Layout): Seating {
+  const itemAt = new Map<string, PlacedItem>();
+  for (const item of items) for (const cell of occupiedCells(item)) itemAt.set(cellId(cell), item);
+  const kindOf = (item: PlacedItem) => requireFurniture(item.furnitureKey).kind;
+  const isFree = (cell: Cell) => isInside(cell, size) && !itemAt.has(cellId(cell));
+  const reachable = reachableFromCounters(items, kindOf, isFree);
+  const firstReachable = (cells: Cell[]) => cells.flatMap(neighbors).find((cell) => reachable.has(cellId(cell)));
+
+  const chairs = new Map<string, ChairSeat>();
+  const servedTableIds = new Set<string>();
+  for (const chair of items.filter((item) => kindOf(item) === "chair")) {
+    const chairCells = occupiedCells(chair);
+    const tableAt = (cell: Cell) => {
+      const item = itemAt.get(cellId(cell));
+      return item && kindOf(item) === "table" ? item : undefined;
+    };
+    const tableCell = chairCells.map((cell) => shift(cell, FACING[chair.rotation])).find(tableAt);
+    const table = tableCell && tableAt(tableCell);
+
+    if (!table || !tableCell) {
+      const touchesTable = chairCells.flatMap(neighbors).some(tableAt);
+      chairs.set(chair.id, { chairId: chair.id, seat: false, problem: touchesTable ? "not_facing" : "no_table" });
+      continue;
+    }
+    // Served from beside the chair when possible, otherwise from beside the table.
+    const serviceCell = firstReachable(chairCells) ?? firstReachable(occupiedCells(table));
+    if (!serviceCell) {
+      chairs.set(chair.id, { chairId: chair.id, seat: false, problem: "no_access" });
+      continue;
+    }
+    chairs.set(chair.id, { chairId: chair.id, seat: true, tableId: table.id, tableCell, serviceCell });
+    servedTableIds.add(table.id);
+  }
+  return { chairs, servedTableIds };
+}
+
+export function countSeats(layout: Layout): number {
+  return [...seating(layout).chairs.values()].filter((chair) => chair.seat).length;
+}
+
+/** Free tiles a waiter reaches walking from any counter (breadth-first). */
+function reachableFromCounters(
+  items: readonly PlacedItem[],
+  kindOf: (item: PlacedItem) => string,
+  isFree: (cell: Cell) => boolean,
+): Set<string> {
+  const queue = items
+    .filter((item) => kindOf(item) === "counter")
+    .flatMap((counter) => occupiedCells(counter).flatMap(neighbors))
+    .filter(isFree);
+  const seen = new Set(queue.map(cellId));
+  for (let head = 0; head < queue.length; head++) {
+    for (const next of neighbors(queue[head])) {
+      if (seen.has(cellId(next)) || !isFree(next)) continue;
+      seen.add(cellId(next));
+      queue.push(next);
+    }
+  }
+  return seen;
 }

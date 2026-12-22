@@ -1,4 +1,7 @@
 import type { XpState } from "../domain/levels";
+import type { EventTally } from "../domain/tallies";
+
+export type PlayerLevel = { playerId: string; level: number };
 
 export type MissionRecord = {
   missionKey: string;
@@ -11,9 +14,16 @@ export interface ProgressRepository {
   /** Returns true when the row was created now. */
   createIfMissing(playerId: string, now: Date): Promise<boolean>;
   find(playerId: string): Promise<XpState | null>;
+  /** Levels of the given players; players without progress are left out. */
+  listLevels(playerIds: readonly string[]): Promise<PlayerLevel[]>;
   /** Same as find, but locks the row until the transaction ends. */
   lock(playerId: string): Promise<XpState | null>;
   save(playerId: string, state: XpState, now: Date): Promise<void>;
+
+  /** Adds to the player's totals. `tallies` has at most one entry per type and subject. */
+  addTallies(playerId: string, tallies: readonly EventTally[]): Promise<void>;
+  /** The player's totals since the start. */
+  listTallies(playerId: string): Promise<EventTally[]>;
 
   /** Activates missions; already active (or finished) ones are left untouched. */
   activateMissions(playerId: string, missionKeys: string[], now: Date): Promise<void>;

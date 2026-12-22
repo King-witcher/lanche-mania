@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { sql } from "@/shared/db";
 import { systemNow } from "@/shared/kernel";
@@ -15,6 +16,9 @@ import { readSessionToken } from "./ui/session-cookie";
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = await readSessionToken();
   if (!token) return null;
+  // With partialPrefetching, cookies() is available during prefetch, so it no
+  // longer marks the render as per-request; reading the clock needs connection().
+  await connection();
   const session = await identity(sql).resolveSession({ token, now: systemNow() });
   return session?.user ?? null;
 });

@@ -1,12 +1,12 @@
 /** Scene palette: warm "lanchonete" tones of our own. */
 export const SCENE_COLORS = {
-  background: 0xf3e6d3,
   outline: 0x5a3a22,
-  door: 0x7a4b2a,
-  doorFrame: 0x4e2f1a,
   ghostOk: 0x4fbf8a,
   ghostBad: 0xd9534f,
   selection: 0xffc857,
+  hover: 0xfff8ec,
+  seatOk: 0x4fbf8a,
+  seatBad: 0xd9534f,
   cream: 0xfff8ec,
   terracotta: 0xc8603a,
   mint: 0x8fd6b9,

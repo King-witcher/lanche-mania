@@ -18,28 +18,28 @@ export function ExpansionTab({ snapshot, pending, onExpand }: ExpansionTabProps)
         Tamanho atual: <strong>{cafe.size}×{cafe.size}</strong>
       </p>
       {next ? (
-        <div className="rounded-xl bg-[#f1e2cc]/60 p-4">
-          <p className="text-lg font-bold">
+        <div className="gm-board-card p-4">
+          <p className="gm-title text-xl">
             Ampliar para {next.size}×{next.size}
           </p>
           <p className="mt-1 text-sm">
             <PriceTag {...next.price} /> · nível {next.unlockLevel}
           </p>
           {progress.level < next.unlockLevel && (
-            <p className="mt-2 text-sm text-[#8a2a1f]">Chegue ao nível {next.unlockLevel} para ampliar.</p>
+            <p className="mt-2 text-sm text-[#ffb3a3]">Chegue ao nível {next.unlockLevel} para ampliar.</p>
           )}
           <button
             type="button"
             onClick={onExpand}
             disabled={pending || progress.level < next.unlockLevel || !canAfford(wallet, next.price)}
-            className={cx(ui.button, ui.primary, "mt-3 w-full py-2")}
+            className={cx(ui.button, ui.gold, "mt-3 w-full py-2")}
           >
             Ampliar a lanchonete
           </button>
-          <p className="mt-2 text-xs text-[#4a2e1b]/70">Os móveis continuam onde estão.</p>
+          <p className="mt-2 text-xs text-[#fff6e3]/75">Os móveis continuam onde estão.</p>
         </div>
       ) : (
-        <p className="rounded-xl bg-[#bfe8d6]/60 p-4 font-semibold text-[#1f4d3d]">
+        <p className="rounded-xl bg-[#c4ecd8] p-4 font-semibold text-[#1f4d3d]">
           Sua lanchonete já está no tamanho máximo.
         </p>
       )}

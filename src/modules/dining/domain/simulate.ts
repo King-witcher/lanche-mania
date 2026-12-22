@@ -42,6 +42,8 @@ export type DiningSimulationResult = {
   customersMissed: number;
   coinsEarned: number;
   reputation: number;
+  /** reputation − the (clamped) input reputation, for the "why did it change" toast. */
+  reputationChange: number;
   arrivalCarry: number;
   /** Only whole steps are simulated; the remainder is left for the next call. */
   simulatedUntilMs: number;
@@ -56,7 +58,8 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   const steps = Math.max(0, Math.floor((input.toMs - startMs) / SIMULATION_STEP_MS));
 
   const counters = input.counters.map((c) => ({ ...c, eaten: 0 }));
-  let reputation = clampReputation(input.reputation);
+  const startReputation = clampReputation(input.reputation);
+  let reputation = startReputation;
   let carry = input.arrivalCarry;
   let customersServed = 0;
   let customersMissed = 0;
@@ -96,6 +99,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     customersMissed,
     coinsEarned,
     reputation,
+    reputationChange: reputation - startReputation,
     arrivalCarry: carry,
     simulatedUntilMs: startMs + steps * SIMULATION_STEP_MS,
   };

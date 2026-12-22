@@ -3,11 +3,19 @@
 import { useCallback, type RefObject } from "react";
 import { findRecipe } from "@/modules/catalog";
 import { currentPrepStep, type StoveView } from "@/modules/kitchen/client";
-import { chooseRecipe, cleanStove, completePrepStep, rushCooking, serveDish } from "../actions";
+import {
+  chooseRecipe,
+  cleanStove,
+  completePrepStep,
+  discardDish,
+  discardServings,
+  rushCooking,
+  serveDish,
+} from "../actions";
 import type { SceneHandle } from "../scene/types";
 import type { RunAction } from "../state/use-game";
 
-/** Stove actions with the floating feedback shown over the stove on success. */
+/** Stove and counter actions with the floating feedback shown over the item on success. */
 export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle | null>) {
   const float = useCallback(
     (stoveId: string, text: string, tone: "good" | "info" | "bad" = "good") =>
@@ -40,7 +48,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     async (stove: StoveView) => {
       const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
       const result = await run(() => serveDish(stove.id));
-      if (result?.ok && recipe) float(stove.id, `+${recipe.servings} porções  +${recipe.xp} XP`);
+      if (result?.ok && recipe) float(stove.id, `+${recipe.servings} porções`);
       return result?.ok ?? false;
     },
     [run, float],
@@ -64,7 +72,16 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { choose, prepStep, serve, clean, rush };
+  const discard = useCallback(
+    async (itemId: string, from: "stove" | "counter") => {
+      const result = await run(() => (from === "stove" ? discardDish(itemId) : discardServings(itemId)));
+      if (result?.ok) float(itemId, "Jogado fora", "info");
+      return result?.ok ?? false;
+    },
+    [run, float],
+  );
+
+  return { choose, prepStep, serve, clean, rush, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

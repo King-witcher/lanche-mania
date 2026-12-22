@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../shared/theme/game-ui.css";
 
 :root {
   --background: #fdf6ec;
@@ -8,7 +9,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-fredoka), ui-rounded, "Segoe UI", system-ui, sans-serif;
 }
 
 body {

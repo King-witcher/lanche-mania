@@ -1,0 +1,158 @@
+import { findFurniture } from "@/modules/catalog";
+import { footprint } from "@/modules/cafe/client";
+import type { CameraHandlers, PointerKind } from "./camera";
+import { isInsideGrid, worldToFloor, worldToTile, type Cell, type Point } from "./iso";
+import { isOnItem, itemAt, type ItemView } from "./item-views";
+import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
+import type { SceneCallbacks, SceneGhost, SceneView } from "./types";
+
+/** What the input needs to know about the scene at the moment of an event. */
+export type InputTarget = {
+  view: () => SceneView | null;
+  size: () => number;
+  items: () => readonly ItemView[];
+  isOnGhost: (point: Point) => boolean;
+  /** The neighbor whose café in the city is under a world point. */
+  neighborAt: (point: Point) => string | null;
+  setHovered: (itemId: string | null) => void;
+  setHoveredNeighbor: (neighborId: string | null) => void;
+  setCursor: (cursor: string) => void;
+};
+
+type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
+
+/**
+ * Turns pointer gestures into scene events, by mode:
+ * - play: click an item, the floor or a neighbor's café in the city;
+ * - edit: click selects, right click turns, drag carries an item. With a finger
+ *   only the selected item is carried, so dragging elsewhere still pans;
+ * - place: the ghost follows the mouse and a click confirms. With a finger, a
+ *   tap or a drag moves it and a tap on the ghost confirms.
+ */
+export class SceneInput implements CameraHandlers {
+  /** What the current press would carry if it becomes a drag. */
+  private candidate: ItemView | null = null;
+  private grabbed: Grabbed | null = null;
+  private pointerKind: PointerKind = "mouse";
+  private grabOffset: Point = { x: 0, y: 0 };
+  private lastHover: Point | null = null;
+
+  constructor(
+    private readonly target: InputTarget,
+    private readonly callbacks: SceneCallbacks,
+  ) {}
+
+  onTap = (screen: Point, world: Point, kind: PointerKind): void => {
+    if (this.mode === "place") return this.tapWhilePlacing(world, kind);
+    const item = this.itemUnder(world);
+    const cell = worldToTile(world);
+    const neighborId = item ? null : this.neighborUnder(world);
+    if (neighborId) this.callbacks.onNeighborClick?.(neighborId);
+    else if (item) this.callbacks.onItemClick(item.item.id, screen);
+    else if (this.mode === "edit" || isInsideGrid(cell, this.target.size())) this.callbacks.onTileClick(cell, screen);
+  };
+
+  onSecondaryTap = (world: Point): void => {
+    if (this.mode === "place") this.callbacks.onEdit?.({ type: "rotate", itemId: null });
+    if (this.mode !== "edit") return;
+    const item = this.itemUnder(world);
+    if (item) this.callbacks.onEdit?.({ type: "rotate", itemId: item.item.id });
+  };
+
+  canGrab = (world: Point, kind: PointerKind): boolean => {
+    this.pointerKind = kind;
+    this.candidate = null;
+    if (this.mode === "place") return kind === "touch" && this.target.isOnGhost(world);
+    if (this.mode !== "edit") return false;
+    this.candidate = kind === "touch" ? this.selectedUnder(world) : this.itemUnder(world);
+    return this.candidate !== null;
+  };
+
+  onGrabStart = (world: Point): void => {
+    const ghost = this.target.view()?.ghost ?? null;
+    const item = ghost ? null : this.candidate;
+    this.grabbed = ghost ?? item?.item ?? null;
+    if (!this.grabbed) return;
+    const floor = worldToFloor(world);
+    const center = footprintCenter(this.grabbed, sidesOf(this.grabbed));
+    this.grabOffset = { x: floor.x - center.x, y: floor.y - center.y };
+    this.target.setHovered(null);
+    this.target.setCursor("grabbing");
+    if (item) this.callbacks.onEdit?.({ type: "grab", itemId: item.item.id });
+  };
+
+  onGrabMove = (world: Point): void => {
+    this.lastHover = this.pointerKind === "mouse" ? world : null;
+    if (this.grabbed) this.moveGhost(world, this.grabbed, this.grabOffset);
+  };
+
+  onGrabEnd = (dropped: boolean): void => {
+    if (!this.grabbed) return;
+    this.grabbed = null;
+    this.callbacks.onEdit?.({ type: dropped ? "drop" : "grab-cancel" });
+    this.refresh();
+  };
+
+  onHover = (world: Point | null): void => {
+    this.lastHover = world;
+    const ghost = this.target.view()?.ghost;
+    if (world && ghost && isNearGrid(worldToFloor(world), this.target.size())) this.moveGhost(world, ghost);
+    this.refresh();
+  };
+
+  /** Outline and cursor for what is under the mouse now; also called when the scene changes under it. */
+  refresh = (): void => {
+    if (this.grabbed) return;
+    const item = this.lastHover && this.mode !== "place" ? this.itemUnder(this.lastHover) : null;
+    const neighborId = this.lastHover && !item ? this.neighborUnder(this.lastHover) : null;
+    this.target.setHovered(item?.item.id ?? null);
+    this.target.setHoveredNeighbor(neighborId);
+    if (this.mode === "place") this.target.setCursor("grabbing");
+    else if (!item) this.target.setCursor(neighborId ? "pointer" : "");
+    else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
+  };
+
+  private get mode() {
+    return this.target.view()?.mode ?? "play";
+  }
+
+  private tapWhilePlacing(world: Point, kind: PointerKind): void {
+    const ghost = this.target.view()?.ghost;
+    if (!ghost) return;
+    if (kind === "touch" && this.target.isOnGhost(world)) {
+      this.callbacks.onEdit?.({ type: "ghost-confirm" });
+      return;
+    }
+    if (!isNearGrid(worldToFloor(world), this.target.size())) return;
+    this.moveGhost(world, ghost);
+    if (kind === "mouse") this.callbacks.onEdit?.({ type: "ghost-confirm" });
+  }
+
+  private moveGhost(world: Point, piece: Grabbed, offset?: Point): void {
+    // While dragging, R may have turned the ghost since it was picked up.
+    const current = this.target.view()?.ghost ?? piece;
+    const cell: Cell = snapToGrid(worldToFloor(world), sidesOf(current), this.target.size(), offset);
+    this.callbacks.onEdit?.({ type: "ghost-move", cell });
+  }
+
+  private itemUnder(world: Point): ItemView | null {
+    return itemAt(this.target.items(), world, { bubbles: this.mode === "play" });
+  }
+
+  /** Only while playing: a slip in the editor must not leave the café. */
+  private neighborUnder(world: Point): string | null {
+    if (this.mode !== "play" || isInsideGrid(worldToTile(world), this.target.size())) return null;
+    return this.target.neighborAt(world);
+  }
+
+  private selectedUnder(world: Point): ItemView | null {
+    const selectedId = this.target.view()?.selectedItemId;
+    const selected = this.target.items().find((view) => view.item.id === selectedId);
+    return selected && isOnItem(selected, world) ? selected : null;
+  }
+}
+
+function sidesOf({ furnitureKey, rotation }: Grabbed) {
+  const furniture = findFurniture(furnitureKey);
+  return furniture ? footprint(furniture, rotation) : { width: 1, depth: 1 };
+}

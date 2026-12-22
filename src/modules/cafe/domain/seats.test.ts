@@ -1,37 +1,63 @@
-import { STARTING_STATE } from "@/modules/catalog";
+import { STARTING_STATE, type Rotation } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { countSeats } from "./seats";
+import { countSeats, seating } from "./seats";
 import type { PlacedItem } from "./types";
 
 let nextId = 0;
-const item = (furnitureKey: string, x: number, y: number): PlacedItem => ({
+const item = (furnitureKey: string, x: number, y: number, rotation: Rotation = 0): PlacedItem => ({
   id: String(nextId++),
   furnitureKey,
   x,
   y,
-  rotation: 0,
+  rotation,
 });
+// Chair rotation tells where it faces: 0 → +y, 90 → +x, 180 → −y, 270 → −x.
+const chair = (x: number, y: number, rotation: Rotation) => item("cadeira_madeira", x, y, rotation);
+const counter = item("balcao_madeira", 0, 0);
+const layout = (...items: PlacedItem[]) => ({ size: 10, items: [counter, ...items] });
+const problemOf = (l: ReturnType<typeof layout>, chairId: string) => {
+  const status = seating(l).chairs.get(chairId);
+  return status?.seat ? null : status?.problem;
+};
 
-describe("countSeats", () => {
-  it("counts chairs orthogonally next to a table", () => {
-    const items = [
-      item("mesa_quadrada", 5, 5),
-      item("cadeira_madeira", 4, 5),
-      item("cadeira_madeira", 6, 5),
-      item("cadeira_madeira", 5, 4),
-      item("cadeira_madeira", 5, 6),
-    ];
-    expect(countSeats(items)).toBe(4);
+describe("seating", () => {
+  it("counts all four chairs facing a table with room around them", () => {
+    const l = layout(item("mesa_quadrada", 5, 5), chair(4, 5, 90), chair(6, 5, 270), chair(5, 4, 0), chair(5, 6, 180));
+    expect(countSeats(l)).toBe(4);
   });
 
-  it("ignores diagonal and loose chairs", () => {
-    const items = [item("mesa_quadrada", 5, 5), item("cadeira_madeira", 4, 4), item("cadeira_madeira", 0, 0)];
-    expect(countSeats(items)).toBe(0);
+  it("needs the chair to face the table, not just touch it", () => {
+    const back = chair(4, 5, 270);
+    const l = layout(item("mesa_quadrada", 5, 5), back);
+    expect(problemOf(l, back.id)).toBe("not_facing");
   });
 
-  it("counts a chair between two tables once", () => {
-    const items = [item("mesa_quadrada", 4, 5), item("cadeira_madeira", 5, 5), item("mesa_quadrada", 6, 5)];
-    expect(countSeats(items)).toBe(1);
+  it("ignores loose chairs", () => {
+    const loose = chair(1, 8, 0);
+    expect(problemOf(layout(item("mesa_quadrada", 5, 5), loose), loose.id)).toBe("no_table");
+  });
+
+  it("counts a chair facing one of two tables once", () => {
+    const l = layout(item("mesa_quadrada", 4, 5), chair(5, 5, 90), item("mesa_quadrada", 6, 5));
+    expect(countSeats(l)).toBe(1);
+  });
+
+  it("needs a free path from a counter to beside the chair or its table", () => {
+    // A table and its chair walled in by plants: the waiter cannot get there.
+    const seat = chair(5, 6, 180);
+    const walls = [
+      [4, 5], [6, 5], [5, 4], [4, 6], [6, 6], [5, 7],
+    ].map(([x, y]) => item("vaso_planta", x, y));
+    const l = layout(item("mesa_quadrada", 5, 5), seat, ...walls);
+    expect(problemOf(l, seat.id)).toBe("no_access");
+
+    const open = layout(item("mesa_quadrada", 5, 5), seat, ...walls.slice(1));
+    expect(seating(open).chairs.get(seat.id)).toMatchObject({ seat: true, serviceCell: { x: 4, y: 5 } });
+  });
+
+  it("has no seats without a counter to serve from", () => {
+    const l = { size: 10, items: [item("mesa_quadrada", 5, 5), chair(4, 5, 90)] };
+    expect(countSeats(l)).toBe(0);
   });
 
   it("gives the starting café 4 seats", () => {
@@ -42,6 +68,6 @@ describe("countSeats", () => {
       y: f.y,
       rotation: f.rotation,
     }));
-    expect(countSeats(items)).toBe(4);
+    expect(countSeats({ size: 10, items })).toBe(4);
   });
 });

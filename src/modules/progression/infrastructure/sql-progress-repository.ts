@@ -1,6 +1,7 @@
 import type { Db } from "@/shared/db";
-import type { MissionRecord, ProgressRepository } from "../application/ports";
+import type { MissionRecord, PlayerLevel, ProgressRepository } from "../application/ports";
 import type { XpState } from "../domain/levels";
+import type { EventTally } from "../domain/tallies";
 
 export class SqlProgressRepository implements ProgressRepository {
   constructor(private readonly db: Db) {}
@@ -22,6 +23,14 @@ export class SqlProgressRepository implements ProgressRepository {
     return row ?? null;
   }
 
+  async listLevels(playerIds: readonly string[]): Promise<PlayerLevel[]> {
+    if (playerIds.length === 0) return [];
+    return this.db<PlayerLevel[]>`
+      select player_id, level from progression.player_progress
+       where player_id = any(${playerIds as string[]}::uuid[])
+    `;
+  }
+
   async lock(playerId: string): Promise<XpState | null> {
     const [row] = await this.db<XpState[]>`
       select xp, level from progression.player_progress
@@ -35,6 +44,24 @@ export class SqlProgressRepository implements ProgressRepository {
     await this.db`
       update progression.player_progress
          set xp = ${state.xp}, level = ${state.level}, updated_at = ${now}
+       where player_id = ${playerId}
+    `;
+  }
+
+  async addTallies(playerId: string, tallies: readonly EventTally[]): Promise<void> {
+    if (tallies.length === 0) return;
+    const rows = tallies.map(({ eventType, subject, total }) => ({ playerId, eventType, subject, total }));
+    await this.db`
+      insert into progression.event_tallies as t ${this.db(rows, "playerId", "eventType", "subject", "total")}
+      on conflict (player_id, event_type, subject) do update
+         set total = t.total + excluded.total
+    `;
+  }
+
+  async listTallies(playerId: string): Promise<EventTally[]> {
+    return this.db<EventTally[]>`
+      select event_type, subject, total
+        from progression.event_tallies
        where player_id = ${playerId}
     `;
   }

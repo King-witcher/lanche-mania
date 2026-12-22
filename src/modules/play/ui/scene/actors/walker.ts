@@ -5,6 +5,8 @@ const TILES_PER_SECOND = 2.2;
 /** Moves a point through tile centers at a constant speed. */
 export class Walker {
   private path: Point[] = [];
+  /** Direction of the last step, in tiles; actors turn to it. */
+  heading: Point = { x: 0, y: 1 };
 
   constructor(public pos: Point) {}
 
@@ -14,6 +16,12 @@ export class Walker {
 
   get arrived(): boolean {
     return this.path.length === 0;
+  }
+
+  /** The tile it is going to, or standing on. */
+  get destination(): Cell {
+    const last = this.path.at(-1) ?? this.pos;
+    return { x: Math.floor(last.x), y: Math.floor(last.y) };
   }
 
   get cell(): Cell {
@@ -27,6 +35,7 @@ export class Walker {
       const dx = target.x - this.pos.x;
       const dy = target.y - this.pos.y;
       const distance = Math.hypot(dx, dy);
+      if (distance > 0) this.heading = { x: dx, y: dy };
       if (distance <= budget) {
         this.pos = target;
         this.path.shift();

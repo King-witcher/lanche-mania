@@ -7,15 +7,17 @@ export async function getCafeView(deps: CafeDeps, playerId: string): Promise<Caf
   const cafe = await requireCafe(deps, playerId);
   const items = await deps.items.listByPlayer(playerId);
   const ownedSurfaceKeys = await deps.surfaces.listKeys(playerId);
+  const size = sizeForTier(cafe.expansionTier);
 
   return {
     tier: cafe.expansionTier,
-    size: sizeForTier(cafe.expansionTier),
+    size,
     floorKey: cafe.floorKey,
     wallKey: cafe.wallKey,
+    doorKey: cafe.doorKey,
     ownedSurfaceKeys,
     items: items.map(toPlacedItemView),
-    seats: countSeats(items),
-    decorScore: decorScore(items),
+    seats: countSeats({ size, items }),
+    decorScore: decorScore(items, cafe.doorKey),
   };
 }

@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 
 export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="w-full max-w-sm rounded-3xl border border-amber-200 bg-white/90 p-8 shadow-lg shadow-amber-900/10">
-      <h2 className="mb-6 text-center text-xl font-semibold text-amber-900">{title}</h2>
+    <div className="gm-frame-wood relative w-full max-w-sm px-4 pt-8 pb-4">
+      <h2 className="gm-ribbon gm-sign-title">{title}</h2>
       {children}
     </div>
   );
@@ -24,23 +24,23 @@ type FieldProps = {
 
 export function Field({ label, name, type = "text", hint, required = true, ...input }: FieldProps) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium text-amber-950">
+    <label className="flex flex-col gap-1 text-sm font-bold">
       {label}
       <input
         name={name}
         type={type}
         required={required}
-        className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-base font-normal outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300"
+        className="gm-input px-3 py-2 text-base font-semibold"
         {...input}
       />
-      {hint && <span className="text-xs font-normal text-amber-800/70">{hint}</span>}
+      {hint && <span className="text-xs font-normal text-[#4a2e1b]/75">{hint}</span>}
     </label>
   );
 }
 
 export function FormError({ message }: { message?: string }) {
   return (
-    <p aria-live="polite" className="min-h-5 text-sm text-red-700">
+    <p aria-live="polite" className="min-h-5 text-sm font-semibold text-[#a93632]">
       {message}
     </p>
   );
@@ -51,7 +51,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="rounded-xl bg-amber-600 px-4 py-2.5 font-semibold text-white shadow transition hover:bg-amber-700 disabled:cursor-wait disabled:opacity-60"
+      className="gm-btn gm-btn-primary py-2 text-lg"
     >
       {pending ? "Um momento..." : children}
     </button>
@@ -60,9 +60,9 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
 
 export function SwitchLink({ question, href, label }: { question: string; href: string; label: string }) {
   return (
-    <p className="mt-6 text-center text-sm text-amber-900/80">
+    <p className="mt-5 text-center text-sm">
       {question}{" "}
-      <Link href={href} className="font-semibold text-amber-700 underline-offset-2 hover:underline">
+      <Link href={href} className="font-bold text-[#b0502c] underline underline-offset-2">
         {label}
       </Link>
     </p>

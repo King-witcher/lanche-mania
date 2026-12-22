@@ -46,13 +46,15 @@ Banco de dev: `mania_de_cafe` local (veja `.env.local` / `.env.example`).
 9. Arquivos curtos e legíveis: um caso de uso por arquivo, nomes descritivos,
    comentários só para o "porquê".
 10. Jogo original: não copie nome, arte, personagens ou visual de jogos existentes.
+11. **Imagens saem do Codex**: precisou de sprite, textura ou ícone, mesmo no
+    meio de outra skill, use a skill `generate-art` (tem o estilo e a referência).
 
 ## Fluxo de trabalho com Claude
 
 - Guia completo (quando usar cada skill/subagente, loop de uma feature):
   [docs/claude-workflow.md](docs/claude-workflow.md).
 - Skills em `.claude/skills/`: novo módulo, migração SQL, conteúdo de
-  catálogo, caso de uso entre módulos, balanceamento, registrar decisão.
+  catálogo, caso de uso entre módulos, balanceamento, registrar decisão, gerar arte.
 - Subagentes em `.claude/agents/`: `architecture-reviewer`,
   `game-design-keeper`, `sql-reviewer`, `domain-test-writer`.
 - Mudou regra de jogo: atualize o GDD e registre em `docs/decisions.md`.

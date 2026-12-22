@@ -2,24 +2,40 @@
  * Public API of the catalog module. Pure data + lookups: safe to import
  * from any module, on server or client.
  */
-import { FURNITURE, SURFACES } from "./content/furniture";
+import { DOORS } from "./content/doors";
+import { FURNITURE, PAINTS } from "./content/furniture";
 import { EXPANSIONS, MISSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
 import type { Expansion, Furniture, Mission, Recipe, Surface } from "./types";
 
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
-export { FURNITURE, SURFACES } from "./content/furniture";
+export { DOORS } from "./content/doors";
+export { FURNITURE } from "./content/furniture";
 export {
   EXPANSIONS,
+  MAX_CAFE_SIZE,
   MAX_LEVEL,
   MISSIONS,
   levelRewardFor,
   maxWaitersForLevel,
   waiterHirePrice,
+  XP_PER_CUSTOMER_SERVED,
   xpToReachLevel,
 } from "./content/progression";
 export { STARTING_STATE } from "./content/starting-state";
+export {
+  CITY_LOTS,
+  HELPS_PER_NEIGHBOR,
+  NEIGHBOR_WINDOW_MS,
+  neighborAppetite,
+  neighborHelpReward,
+  neighborOrderLimit,
+  XP_PER_NEIGHBOR_SERVING,
+} from "./content/neighbors";
+
+/** Everything bought once and applied to the whole café. */
+export const SURFACES: readonly Surface[] = [...PAINTS, ...DOORS];
 
 function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<string, T> {
   return new Map(items.map((item) => [item.key, item]));

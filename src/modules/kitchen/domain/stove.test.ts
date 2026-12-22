@@ -6,6 +6,7 @@ import {
   clean,
   collect,
   completePrepStep,
+  discard,
   emptyStove,
   rush,
   rushCost,
@@ -70,7 +71,6 @@ describe("stove lifecycle", () => {
       recipeKey: recipe.key,
       servings: recipe.servings,
       pricePerServing: recipe.pricePerServing,
-      xp: recipe.xp,
     });
     expect(after).toEqual(emptyStove("s1"));
   });
@@ -85,6 +85,22 @@ describe("stove lifecycle", () => {
     const cooking = cookingStove(t0);
     expectCode(() => chooseRecipe(cooking, recipe.key, 1, t0), "kitchen.stove_busy");
     expectCode(() => completePrepStep(cooking, t0), "kitchen.not_preparing");
+  });
+});
+
+describe("discard", () => {
+  it("empties a stove that is cooking or ready", () => {
+    const stove = cookingStove(t0);
+    expect(discard(stove, t0)).toEqual(emptyStove("s1"));
+    expect(discard(stove, stove.readyAt!)).toEqual(emptyStove("s1"));
+  });
+
+  it("refuses an empty, preparing or spoiled stove", () => {
+    const preparing = chooseRecipe(emptyStove("s1"), recipe.key, 1, t0);
+    const spoiled = cookingStove(t0);
+    expectCode(() => discard(emptyStove("s1"), t0), "kitchen.nothing_to_discard");
+    expectCode(() => discard(preparing, t0), "kitchen.nothing_to_discard");
+    expectCode(() => discard(spoiled, spoiled.spoilsAt!), "kitchen.nothing_to_discard");
   });
 });
 

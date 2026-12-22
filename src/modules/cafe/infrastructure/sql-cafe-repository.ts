@@ -7,8 +7,8 @@ export class SqlCafeRepository implements CafeRepository {
 
   async insertIfMissing(cafe: CafeRecord, now: Date): Promise<boolean> {
     const rows = await this.db`
-      insert into cafe.cafes (player_id, expansion_tier, floor_key, wall_key, created_at, updated_at)
-      values (${cafe.playerId}, ${cafe.expansionTier}, ${cafe.floorKey}, ${cafe.wallKey}, ${now}, ${now})
+      insert into cafe.cafes (player_id, expansion_tier, floor_key, wall_key, door_key, created_at, updated_at)
+      values (${cafe.playerId}, ${cafe.expansionTier}, ${cafe.floorKey}, ${cafe.wallKey}, ${cafe.doorKey}, ${now}, ${now})
       on conflict (player_id) do nothing
       returning player_id`;
     return rows.length > 0;
@@ -16,7 +16,7 @@ export class SqlCafeRepository implements CafeRepository {
 
   async find(playerId: string): Promise<CafeRecord | null> {
     const [row] = await this.db<CafeRecord[]>`
-      select player_id, expansion_tier, floor_key, wall_key
+      select player_id, expansion_tier, floor_key, wall_key, door_key
       from cafe.cafes
       where player_id = ${playerId}`;
     return row ?? null;
@@ -24,7 +24,7 @@ export class SqlCafeRepository implements CafeRepository {
 
   async lock(playerId: string): Promise<CafeRecord | null> {
     const [row] = await this.db<CafeRecord[]>`
-      select player_id, expansion_tier, floor_key, wall_key
+      select player_id, expansion_tier, floor_key, wall_key, door_key
       from cafe.cafes
       where player_id = ${playerId}
       for update`;
@@ -40,7 +40,7 @@ export class SqlCafeRepository implements CafeRepository {
   async updateSurfaces(playerId: string, surfaces: AppliedSurfaces, now: Date): Promise<void> {
     await this.db`
       update cafe.cafes
-      set floor_key = ${surfaces.floorKey}, wall_key = ${surfaces.wallKey}, updated_at = ${now}
+      set floor_key = ${surfaces.floorKey}, wall_key = ${surfaces.wallKey}, door_key = ${surfaces.doorKey}, updated_at = ${now}
       where player_id = ${playerId}`;
   }
 

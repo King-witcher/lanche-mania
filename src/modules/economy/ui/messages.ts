@@ -16,9 +16,12 @@ export const ledgerReasonLabels: Record<LedgerReason, string> = {
   furniture_purchase: "Compra de móvel",
   furniture_refund: "Venda de móvel",
   expansion: "Ampliação da lanchonete",
-  surface_purchase: "Compra de piso/parede",
+  surface_purchase: "Compra de piso, parede ou porta",
   waiter_hire: "Contratação de garçom",
   rush: "Apressar prato",
   level_reward: "Recompensa de nível",
   mission_reward: "Recompensa de missão",
+  neighbor_order: "Pedido na lanchonete de um vizinho",
+  neighbor_sale: "Venda para um vizinho",
+  neighbor_help: "Ajuda a um vizinho",
 };

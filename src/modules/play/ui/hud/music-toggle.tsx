@@ -1,7 +1,7 @@
 "use client";
 
 import { MUSIC_TOGGLE_ATTR } from "../audio/use-background-music";
-import { cx, ui } from "../theme";
+import { cx } from "../theme";
 
 export function MusicToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
   const label = enabled ? "Desligar música" : "Ligar música";
@@ -13,9 +13,10 @@ export function MusicToggle({ enabled, onToggle }: { enabled: boolean; onToggle:
       aria-pressed={enabled}
       aria-label={label}
       title={label}
-      className={cx(ui.chip, "cursor-pointer hover:bg-[#f1e2cc]", !enabled && "line-through opacity-60")}
+      className="gm-chip gm-icon-btn relative size-11 justify-center"
     >
-      ♫ Música
+      <span aria-hidden className={cx("gm-icon gm-icon-music size-7", !enabled && "opacity-35")} />
+      {!enabled && <span aria-hidden className="absolute h-1 w-8 -rotate-45 rounded-full bg-[#d9534f]" />}
     </button>
   );
 }

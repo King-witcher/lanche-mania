@@ -19,10 +19,17 @@ export function tileCenter(cell: Cell): Point {
   return tileToWorld(cell.x + 0.5, cell.y + 0.5);
 }
 
+/** The point of the floor under a world point, in fractional tiles. */
+export function worldToFloor(point: Point): Point {
+  return {
+    x: (point.y / HALF_H + point.x / HALF_W) / 2,
+    y: (point.y / HALF_H - point.x / HALF_W) / 2,
+  };
+}
+
 export function worldToTile(point: Point): Cell {
-  const fx = (point.y / HALF_H + point.x / HALF_W) / 2;
-  const fy = (point.y / HALF_H - point.x / HALF_W) / 2;
-  return { x: Math.floor(fx), y: Math.floor(fy) };
+  const { x, y } = worldToFloor(point);
+  return { x: Math.floor(x), y: Math.floor(y) };
 }
 
 /** Painter's order: higher x + y is closer to the viewer. */

@@ -1,13 +1,26 @@
 import type { Container } from "pixi.js";
 import type { Point } from "./iso";
 
-const DRAG_THRESHOLD_PX = 6;
-const MIN_ZOOM = 0.35;
+/** How far a press may slip and still be a tap: fingers are less steady than a mouse. */
+const TAP_SLOP_PX = { mouse: 5, touch: 12 };
 const MAX_ZOOM = 3;
+/** Zooming out stops here, relative to the zoom that fits the `widest` bounds. */
+const MIN_ZOOM_OF_WIDEST = 0.45;
+
+/** Pens behave like fingers: no hover to rely on. */
+export type PointerKind = "mouse" | "touch";
 
 export type CameraHandlers = {
   /** A click/tap that did not turn into a drag. Points are canvas CSS pixels. */
-  onTap: (screen: Point, world: Point) => void;
+  onTap: (screen: Point, world: Point, kind: PointerKind) => void;
+  /** Right click (or Ctrl+click on a Mac). */
+  onSecondaryTap: (world: Point) => void;
+  /** Whether a drag starting here carries something (`onGrab*`) instead of panning the camera. */
+  canGrab: (world: Point, kind: PointerKind) => boolean;
+  onGrabStart: (world: Point) => void;
+  onGrabMove: (world: Point) => void;
+  /** `dropped` is false when the gesture was interrupted (second finger, system gesture). */
+  onGrabEnd: (dropped: boolean) => void;
   /** Mouse hover (no button pressed); null when the pointer leaves the canvas. */
   onHover: (world: Point | null) => void;
 };
@@ -23,7 +36,11 @@ export class Camera {
   private readonly pointers = new Map<number, Point>();
   private dragStart: Point | null = null;
   private dragging = false;
+  /** This press may carry something; it does once `dragging`. */
+  private grabbing = false;
   private pinchDistance: number | null = null;
+  private limits: WorldBounds | null = null;
+  private minZoom = 0;
   private readonly abort = new AbortController();
 
   constructor(
@@ -38,6 +55,7 @@ export class Camera {
     canvas.addEventListener("pointerup", this.onPointerUp, options);
     canvas.addEventListener("pointercancel", this.onPointerCancel, options);
     canvas.addEventListener("pointerleave", () => this.handlers.onHover(null), options);
+    canvas.addEventListener("contextmenu", (event) => event.preventDefault(), options);
     canvas.addEventListener("wheel", this.onWheel, { ...options, passive: false });
   }
 
@@ -46,17 +64,31 @@ export class Camera {
     return { x: (screen.x - this.world.x) / scale, y: (screen.y - this.world.y) / scale };
   }
 
-  /** Centers the room and zooms so it fits the viewport (minus the HUD band). */
-  fit(bounds: WorldBounds, viewport: { width: number; height: number }, topInset = 72): void {
-    const width = bounds.maxX - bounds.minX;
-    const height = bounds.maxY - bounds.minY;
+  /** The camera never shows anything outside these bounds. */
+  setLimits(limits: WorldBounds): void {
+    this.limits = limits;
+  }
+
+  /**
+   * Centers the room and zooms so it fits the viewport (minus the HUD band).
+   * `widest` sets how far out one may zoom: see `MIN_ZOOM_OF_WIDEST`.
+   */
+  fit(bounds: WorldBounds, viewport: { width: number; height: number }, { widest = bounds, topInset = 72 } = {}): void {
     const usableHeight = Math.max(100, viewport.height - topInset);
-    const zoom = clamp(Math.min(viewport.width / width, usableHeight / height) * 0.9, MIN_ZOOM, MAX_ZOOM);
+    const zoomFor = ({ minX, maxX, minY, maxY }: WorldBounds) =>
+      Math.min(viewport.width / (maxX - minX), usableHeight / (maxY - minY)) * 0.9;
+    this.minZoom = zoomFor(widest) * MIN_ZOOM_OF_WIDEST;
+    const zoom = this.clampZoom(zoomFor(bounds));
     this.world.scale.set(zoom);
-    this.world.position.set(
+    this.moveTo(
       viewport.width / 2 - ((bounds.minX + bounds.maxX) / 2) * zoom,
       topInset + usableHeight / 2 - ((bounds.minY + bounds.maxY) / 2) * zoom,
     );
+  }
+
+  toScreen(world: Point): Point {
+    const scale = this.world.scale.x;
+    return { x: this.world.x + world.x * scale, y: this.world.y + world.y * scale };
   }
 
   destroy(): void {
@@ -70,12 +102,19 @@ export class Camera {
   }
 
   private onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType === "mouse" && (event.button === 2 || (event.button === 0 && event.ctrlKey))) {
+      this.handlers.onSecondaryTap(this.toWorld(this.local(event)));
+      return;
+    }
     this.canvas.setPointerCapture(event.pointerId);
     this.pointers.set(event.pointerId, this.local(event));
     if (this.pointers.size === 1) {
       this.dragStart = this.local(event);
       this.dragging = false;
+      // The middle button always pans.
+      this.grabbing = event.button === 0 && this.handlers.canGrab(this.toWorld(this.dragStart), kindOf(event));
     } else {
+      this.endGrab(false);
       this.pinchDistance = this.currentPinchDistance();
       this.dragging = true;
     }
@@ -95,26 +134,41 @@ export class Camera {
       return;
     }
     if (this.dragStart && !this.dragging) {
-      this.dragging = Math.hypot(point.x - this.dragStart.x, point.y - this.dragStart.y) > DRAG_THRESHOLD_PX;
+      const slipped = Math.hypot(point.x - this.dragStart.x, point.y - this.dragStart.y);
+      this.dragging = slipped > TAP_SLOP_PX[kindOf(event)];
+      if (this.dragging && this.grabbing) this.handlers.onGrabStart(this.toWorld(this.dragStart));
     }
-    if (this.dragging) {
-      this.world.x += point.x - previous.x;
-      this.world.y += point.y - previous.y;
+    if (this.dragging && this.grabbing) {
+      this.handlers.onGrabMove(this.toWorld(point));
+    } else if (this.dragging) {
+      this.moveTo(this.world.x + point.x - previous.x, this.world.y + point.y - previous.y);
     } else if (event.pointerType === "mouse") {
       this.handlers.onHover(this.toWorld(point));
     }
   };
 
   private onPointerUp = (event: PointerEvent) => {
-    const wasTap = this.pointers.size === 1 && !this.dragging && this.dragStart !== null;
+    // The release of a press that never started here (right click) is not a tap.
+    if (!this.pointers.has(event.pointerId)) return;
+    const wasTap = this.pointers.size === 1 && !this.dragging && this.dragStart !== null && event.button === 0;
+    this.endGrab(true);
     this.release(event.pointerId);
     if (wasTap) {
       const screen = this.local(event);
-      this.handlers.onTap(screen, this.toWorld(screen));
+      this.handlers.onTap(screen, this.toWorld(screen), kindOf(event));
     }
   };
 
-  private onPointerCancel = (event: PointerEvent) => this.release(event.pointerId);
+  private onPointerCancel = (event: PointerEvent) => {
+    this.endGrab(false);
+    this.release(event.pointerId);
+  };
+
+  private endGrab(dropped: boolean): void {
+    const carried = this.grabbing && this.dragging;
+    this.grabbing = false;
+    if (carried) this.handlers.onGrabEnd(dropped);
+  }
 
   private release(pointerId: number): void {
     this.pointers.delete(pointerId);
@@ -146,11 +200,33 @@ export class Camera {
 
   private zoomAround(screen: Point, factor: number): void {
     const before = this.toWorld(screen);
-    const zoom = clamp(this.world.scale.x * factor, MIN_ZOOM, MAX_ZOOM);
+    const zoom = this.clampZoom(this.world.scale.x * factor);
     this.world.scale.set(zoom);
-    this.world.position.set(screen.x - before.x * zoom, screen.y - before.y * zoom);
+    this.moveTo(screen.x - before.x * zoom, screen.y - before.y * zoom);
+  }
+
+  /** Never so far out that the view is bigger than the limits. */
+  private clampZoom(zoom: number): number {
+    const { clientWidth, clientHeight } = this.canvas;
+    const covers = this.limits
+      ? Math.max(clientWidth / (this.limits.maxX - this.limits.minX), clientHeight / (this.limits.maxY - this.limits.minY))
+      : 0;
+    return clamp(zoom, Math.max(covers, this.minZoom), MAX_ZOOM);
+  }
+
+  /** Moves the world's origin to a canvas point, stopping at the limits. */
+  private moveTo(x: number, y: number): void {
+    const { limits } = this;
+    const zoom = this.world.scale.x;
+    const { clientWidth, clientHeight } = this.canvas;
+    this.world.position.set(
+      limits ? clamp(x, clientWidth - limits.maxX * zoom, -limits.minX * zoom) : x,
+      limits ? clamp(y, clientHeight - limits.maxY * zoom, -limits.minY * zoom) : y,
+    );
   }
 }
+
+const kindOf = (event: PointerEvent): PointerKind => (event.pointerType === "mouse" ? "mouse" : "touch");
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

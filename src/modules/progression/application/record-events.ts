@@ -1,5 +1,6 @@
 import { findMission } from "@/modules/catalog";
-import { applyEvents, isComplete, type ProgressEvent, type WorldFacts } from "../domain/missions";
+import { isComplete, missionProgress, type ProgressEvent, type WorldFacts } from "../domain/missions";
+import { tallyEvents } from "../domain/tallies";
 import type { ProgressionDeps } from "./ports";
 
 export type RecordEventsInput = {
@@ -12,14 +13,18 @@ export type RecordEventsInput = {
 export type RecordEventsResult = { completedMissionKeys: string[] };
 
 /**
- * Advances every active mission. Call it with an empty `events` list to
- * re-evaluate fact goals (level, expansion), e.g. after a level up or a
- * mission claim.
+ * Adds the events to the player's totals and re-evaluates every active
+ * mission against them. Call it with an empty `events` list after a level
+ * up, an expansion or a mission claim: a mission that just became active may
+ * already be done.
  */
 export async function recordEvents(
   { progress }: ProgressionDeps,
   input: RecordEventsInput,
 ): Promise<RecordEventsResult> {
+  await progress.addTallies(input.playerId, tallyEvents(input.events));
+  const tallies = await progress.listTallies(input.playerId);
+
   const completedMissionKeys: string[] = [];
   const open = await progress.listOpenMissions(input.playerId);
 
@@ -27,7 +32,7 @@ export async function recordEvents(
     const mission = findMission(record.missionKey);
     if (!mission || record.completedAt) continue;
 
-    const next = applyEvents(mission, record.progress, input.events, input.facts);
+    const next = missionProgress(mission, record.progress, tallies, input.facts);
     const completed = isComplete(mission, next);
     if (next === record.progress && !completed) continue;
 

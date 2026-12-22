@@ -5,7 +5,7 @@ import { logoutAction } from "./actions";
 
 function Label() {
   const { pending } = useFormStatus();
-  return <>{pending ? "Saindo..." : "Sair"}</>;
+  return <span className="sr-only sm:not-sr-only">{pending ? "Saindo..." : "Sair"}</span>;
 }
 
 export function LogoutButton({ className }: { className?: string }) {
@@ -13,11 +13,9 @@ export function LogoutButton({ className }: { className?: string }) {
     <form action={logoutAction}>
       <button
         type="submit"
-        className={
-          className ??
-          "rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100"
-        }
+        className={className ?? "gm-btn"}
       >
+        <span aria-hidden className="gm-icon gm-icon-logout size-7" />
         <Label />
       </button>
     </form>

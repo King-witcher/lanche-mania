@@ -4,7 +4,8 @@ import type { Recipe } from "../types";
 /**
  * Balancing rules (see docs/decisions.md, 2026-12-21 balanceamento):
  * - cost ≈ 30% of gross (servings × pricePerServing): every dish that sells
- *   out is profitable, even when the dining room is the bottleneck;
+ *   out is profitable, even when the dining room is the bottleneck. Café
+ *   coado is cheaper on purpose (~17%), to speed up the first hours;
  * - longer cook time = better profit per check-in, worse profit per hour;
  * - freshMs is generous for casual home play: everything survives a ~4 h
  *   check-in, and from misto quente up a dish survives a night (~10 h).
@@ -19,9 +20,8 @@ export const RECIPES: readonly Recipe[] = [
     cookMs: 1 * MINUTE,
     freshMs: 4 * HOUR,
     servings: 10,
-    pricePerServing: 2,
-    xp: 1,
-    visual: { color: 0x6f4e37 },
+    pricePerServing: 3,
+    visual: { color: 0x6f4e37, sprite: "/sprites/dishes/cafe_coado.png" },
   },
   {
     key: "pao_de_queijo",
@@ -33,8 +33,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 6 * HOUR,
     servings: 20,
     pricePerServing: 2,
-    xp: 3,
-    visual: { color: 0xf2d16b },
+    visual: { color: 0xf2d16b, sprite: "/sprites/dishes/pao_de_queijo.png" },
   },
   {
     key: "brigadeiro",
@@ -46,8 +45,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 8 * HOUR,
     servings: 25,
     pricePerServing: 3,
-    xp: 5,
-    visual: { color: 0x4a2c2a },
+    visual: { color: 0x4a2c2a, sprite: "/sprites/dishes/brigadeiro.png" },
   },
   {
     key: "misto_quente",
@@ -59,8 +57,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 10 * HOUR,
     servings: 30,
     pricePerServing: 3,
-    xp: 7,
-    visual: { color: 0xe0a458 },
+    visual: { color: 0xe0a458, sprite: "/sprites/dishes/misto_quente.png" },
   },
   {
     key: "bolo_de_cenoura",
@@ -72,8 +69,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 12 * HOUR,
     servings: 50,
     pricePerServing: 4,
-    xp: 14,
-    visual: { color: 0xf28c28 },
+    visual: { color: 0xf28c28, sprite: "/sprites/dishes/bolo_de_cenoura.png" },
   },
   {
     key: "coxinha",
@@ -85,8 +81,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 16 * HOUR,
     servings: 60,
     pricePerServing: 5,
-    xp: 22,
-    visual: { color: 0xc9772b },
+    visual: { color: 0xc9772b, sprite: "/sprites/dishes/coxinha.png" },
   },
   {
     key: "pudim",
@@ -98,8 +93,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 18 * HOUR,
     servings: 60,
     pricePerServing: 6,
-    xp: 30,
-    visual: { color: 0xd9a441 },
+    visual: { color: 0xd9a441, sprite: "/sprites/dishes/pudim.png" },
   },
   {
     key: "lasanha",
@@ -111,8 +105,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 80,
     pricePerServing: 7,
-    xp: 40,
-    visual: { color: 0xb5342b },
+    visual: { color: 0xb5342b, sprite: "/sprites/dishes/lasanha.png" },
   },
   {
     key: "torta_de_limao",
@@ -124,8 +117,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 90,
     pricePerServing: 8,
-    xp: 55,
-    visual: { color: 0xc6e377 },
+    visual: { color: 0xc6e377, sprite: "/sprites/dishes/torta_de_limao.png" },
   },
   {
     key: "feijoada",
@@ -137,7 +129,6 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 140,
     pricePerServing: 9,
-    xp: 90,
-    visual: { color: 0x2b1d1a },
+    visual: { color: 0x2b1d1a, sprite: "/sprites/dishes/feijoada.png" },
   },
 ];

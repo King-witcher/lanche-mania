@@ -1,6 +1,7 @@
 import { MISSIONS, findMission, type Mission } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { applyEvents, initialMissions, isComplete, missionsUnlockedBy, type WorldFacts } from "./missions";
+import { initialMissions, isComplete, missionProgress, missionsUnlockedBy, type WorldFacts } from "./missions";
+import { tallyEvents } from "./tallies";
 
 const facts: WorldFacts = { level: 1, expansionTier: 0 };
 
@@ -23,43 +24,51 @@ describe("mission chain", () => {
   });
 });
 
-describe("applyEvents", () => {
+describe("missionProgress", () => {
   it("counts only matching recipes", () => {
     const m = mission({ type: "cook_recipe", recipeKey: "pao_de_queijo", count: 3 });
-    const progress = applyEvents(
-      m,
-      0,
-      [
-        { type: "recipe_cooked", recipeKey: "pao_de_queijo", count: 2 },
-        { type: "recipe_cooked", recipeKey: "cafe_coado", count: 5 },
-        { type: "customers_served", count: 4 },
-      ],
-      facts,
-    );
+    const tallies = tallyEvents([
+      { type: "recipe_cooked", recipeKey: "pao_de_queijo", count: 1 },
+      { type: "recipe_cooked", recipeKey: "cafe_coado", count: 5 },
+      { type: "recipe_cooked", recipeKey: "pao_de_queijo", count: 1 },
+      { type: "customers_served", count: 4 },
+    ]);
+    const progress = missionProgress(m, 0, tallies, facts);
     expect(progress).toBe(2);
     expect(isComplete(m, progress)).toBe(false);
   });
 
-  it("accumulates across calls and clamps at the target", () => {
+  it("counts every recipe or kind when the goal names none", () => {
+    const tallies = tallyEvents([
+      { type: "furniture_bought", kind: "chair", count: 2 },
+      { type: "furniture_bought", kind: "table", count: 1 },
+    ]);
+    expect(missionProgress(mission({ type: "buy_furniture", count: 5 }), 0, tallies, facts)).toBe(3);
+    expect(missionProgress(mission({ type: "buy_furniture", kind: "table", count: 5 }), 0, tallies, facts)).toBe(1);
+  });
+
+  it("starts a new mission from what was done before it", () => {
+    const decor = findMission("ambiente_agradavel")!;
+    const twoBought = tallyEvents([{ type: "decor_placed", count: 2 }]);
+    expect(missionProgress(decor, 0, twoBought, facts)).toBe(2);
+
+    const hire = findMission("reforco_na_equipe")!;
+    const hired = tallyEvents([{ type: "waiter_hired", count: 1 }]);
+    expect(isComplete(hire, missionProgress(hire, 0, hired, facts))).toBe(true);
+  });
+
+  it("clamps at the target and never goes down", () => {
     const m = mission({ type: "serve_customers", count: 10 });
-    const once = applyEvents(m, 0, [{ type: "customers_served", count: 6 }], facts);
-    const twice = applyEvents(m, once, [{ type: "customers_served", count: 6 }], facts);
-    expect(twice).toBe(10);
-    expect(isComplete(m, twice)).toBe(true);
+    expect(missionProgress(m, 0, tallyEvents([{ type: "customers_served", count: 77 }]), facts)).toBe(10);
+    expect(missionProgress(m, 6, [], facts)).toBe(6);
   });
 
-  it("filters furniture by kind when the goal has one", () => {
-    const m = mission({ type: "buy_furniture", kind: "table", count: 1 });
-    const events = [{ type: "furniture_bought", kind: "chair", count: 2 }] as const;
-    expect(applyEvents(m, 0, events, facts)).toBe(0);
-  });
-
-  it("uses world facts for level and expansion goals, even without events", () => {
+  it("uses world facts for level and expansion goals", () => {
     const level = findMission("nivel_tres")!;
-    expect(applyEvents(level, 0, [], { level: 2, expansionTier: 0 })).toBe(2);
-    expect(isComplete(level, applyEvents(level, 2, [], { level: 4, expansionTier: 0 }))).toBe(true);
+    expect(missionProgress(level, 0, [], { level: 2, expansionTier: 0 })).toBe(2);
+    expect(isComplete(level, missionProgress(level, 2, [], { level: 4, expansionTier: 0 }))).toBe(true);
 
     const expand = mission({ type: "expand_cafe", tier: 1 });
-    expect(applyEvents(expand, 0, [], { level: 1, expansionTier: 1 })).toBe(1);
+    expect(missionProgress(expand, 0, [], { level: 1, expansionTier: 1 })).toBe(1);
   });
 });

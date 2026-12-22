@@ -10,6 +10,8 @@ import {
   consumeServings,
   type ConsumeServingsInput,
 } from "./application/use-cases/consume-servings";
+import { discardDish, type DiscardDishInput } from "./application/use-cases/discard-dish";
+import { discardServings, type DiscardServingsInput } from "./application/use-cases/discard-servings";
 import { ensureRemovable, type ApplianceRef } from "./application/use-cases/ensure-removable";
 import { getKitchenView } from "./application/use-cases/get-kitchen-view";
 import {
@@ -41,6 +43,8 @@ export function kitchen(db: Db) {
     rushCooking: (input: RushCookingInput) => rushCooking(deps, input),
     serveToCounter: (input: ServeToCounterInput) => serveToCounter(deps, input),
     cleanStove: (input: CleanStoveInput) => cleanStove(deps, input),
+    discardDish: (input: DiscardDishInput) => discardDish(deps, input),
+    discardServings: (input: DiscardServingsInput) => discardServings(deps, input),
     consumeServings: (input: ConsumeServingsInput) => consumeServings(deps, input),
     getKitchenView: (playerId: string) => getKitchenView(deps, playerId),
   };
@@ -56,6 +60,8 @@ export type {
   CleanStoveInput,
   CompletePrepStepInput,
   ConsumeServingsInput,
+  DiscardDishInput,
+  DiscardServingsInput,
   RegisterApplianceInput,
   RushCookingInput,
   ServeToCounterInput,
