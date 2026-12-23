@@ -10,7 +10,7 @@ import { placeBuilding } from "./place-props";
 
 type CafeView = { neighbor: SceneNeighbor; building: Sprite; plate: Container; bounds: Rectangle; outline: Sprite | null };
 
-const NAME_LENGTH = 14;
+const NAME_LENGTH = 18;
 /** Plates grow as the camera moves away, up to this much, so names stay readable. */
 const PLATE = { readableZoom: 0.95, maxScale: 2 };
 

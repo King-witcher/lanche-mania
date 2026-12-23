@@ -26,6 +26,7 @@ import { OpenOverlay } from "./overlays/open-overlay";
 import { LoyaltyDialog } from "./panels/loyalty-dialog";
 import { SceneCanvas } from "./scene/scene-canvas";
 import type { SceneHandle } from "./scene/types";
+import { useVisitors } from "./presence/use-visitors";
 import { cityNeighbors } from "./state/city-neighbors";
 import { useDailyCard } from "./state/use-daily-card";
 import { useGame } from "./state/use-game";
@@ -58,9 +59,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const onSceneReady = useCallback((scene: SceneHandle | null) => {
     sceneRef.current = scene;
   }, []);
+  const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
+  const people = useVisitors(notify);
   const sceneSnapshot = useMemo(
-    () => ({ ...snapshot, cafe, guests, missed, city: cityNeighbors(snapshot.neighbors) }),
-    [snapshot, cafe, guests, missed],
+    () => ({ ...snapshot, cafe, guests, missed, people, city: cityNeighbors(snapshot.neighbors) }),
+    [snapshot, cafe, guests, missed, people],
   );
 
   const visit = (neighborId: string) => {
@@ -105,7 +108,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       />
       {guide && balloonAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-        <TopBar snapshot={snapshot} pending={pending} music={music} />
+        <TopBar snapshot={snapshot} pending={pending} music={music} onProfile={() => setOverlay({ kind: "profile" })} />
         {guide && mode.kind === "play" && (
           <div className="flex px-2 sm:px-3">
             <MissionCard

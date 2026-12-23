@@ -7,12 +7,16 @@ import { FRAME } from "./door-shape";
 
 const HEIGHT = 20;
 const ABOVE_FRAME = 4;
+/** Room for the name of whoever waits at the door. */
+const NAME_HEIGHT = 26;
 
 /** Over the door of a café that is closed, or set to close when the food runs out, in the style of the stoves' bubbles. */
 export class DoorSign {
   readonly container = new Container({ eventMode: "none" });
   private readonly closed = pill("Fechado", 66, SCENE_COLORS.terracotta, 0xffffff);
   private readonly closing = pill("Fecha ao acabar", 116, SCENE_COLORS.cream, SCENE_COLORS.text);
+
+  private restingY = 0;
 
   constructor() {
     this.container.addChild(this.closed.view, this.closing.view);
@@ -32,7 +36,12 @@ export class DoorSign {
 
   place(door: Cell): void {
     const { x, y } = tileToWorld(0, door.y + 0.5);
-    this.container.position.set(x, y - FRAME.height - ABOVE_FRAME - HEIGHT / 2);
+    this.restingY = y - FRAME.height - ABOVE_FRAME - HEIGHT / 2;
+    this.container.position.set(x, this.restingY);
+  }
+
+  makeRoomForName(isSomeoneWaiting: boolean): void {
+    this.container.y = this.restingY - (isSomeoneWaiting ? NAME_HEIGHT : 0);
   }
 }
 

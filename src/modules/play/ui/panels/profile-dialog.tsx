@@ -1,0 +1,95 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+import { CAFE_NAME_MAX_LENGTH } from "@/modules/cafe/client";
+import { CUSTOMERS } from "@/modules/catalog";
+import { DISPLAY_NAME_MAX_LENGTH } from "@/modules/identity/client";
+import { cafeTitle } from "../../application/cafe-title";
+import type { PlayerView } from "../../application/snapshot";
+import { Portrait } from "../hud/portrait";
+import { avatarArt } from "../scene/actor-art";
+import { cx, ui } from "../theme";
+import { PanelShell } from "./panel-shell";
+
+export type ProfileChanges = { displayName: string; cafeName: string; avatarKey: string };
+
+type ProfileDialogProps = {
+  player: PlayerView;
+  pending: boolean;
+  onSave: (changes: ProfileChanges) => void;
+  onClose: () => void;
+};
+
+/** Who the player is for the neighbors: the café's name, their own and the avatar who walks around on visits (GDD §10). */
+export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialogProps) {
+  const [cafeName, setCafeName] = useState(player.cafeName ?? "");
+  const [displayName, setDisplayName] = useState(player.displayName);
+  const [avatarKey, setAvatarKey] = useState(player.avatarKey);
+  const chosen = CUSTOMERS.find(({ key }) => key === avatarKey);
+
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    onSave({ displayName, cafeName, avatarKey });
+  };
+
+  return (
+    <PanelShell title="Seu perfil" onClose={onClose}>
+      <form onSubmit={save} className="flex flex-col gap-3">
+        <label className="flex flex-col gap-1 text-sm font-bold">
+          Nome da lanchonete
+          <input
+            value={cafeName}
+            onChange={(event) => setCafeName(event.target.value)}
+            maxLength={CAFE_NAME_MAX_LENGTH}
+            placeholder={cafeTitle({ cafeName: null, displayName: displayName.trim() || player.username })}
+            autoComplete="off"
+            className="gm-input px-3 py-2 text-base font-semibold"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-bold">
+          Seu nome
+          <input
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            maxLength={DISPLAY_NAME_MAX_LENGTH}
+            required
+            autoComplete="nickname"
+            className="gm-input px-3 py-2 text-base font-semibold"
+          />
+        </label>
+
+        <fieldset>
+          <legend className="text-sm font-bold">Seu avatar</legend>
+          <p className={cx("text-xs", ui.muted)}>É quem anda pela lanchonete dos vizinhos quando você faz uma visita.</p>
+          <div className="mt-2 grid max-h-[34dvh] grid-cols-4 gap-1.5 overflow-y-auto p-1 sm:grid-cols-6">
+            {CUSTOMERS.map((character) => (
+              <label
+                key={character.key}
+                className={cx(
+                  "gm-slot flex cursor-pointer flex-col items-center px-1 pt-1 has-focus-visible:outline-3 has-focus-visible:outline-[#f2a541]",
+                  character.key === avatarKey && "bg-[#f8c945]!",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="avatar"
+                  value={character.key}
+                  checked={character.key === avatarKey}
+                  onChange={() => setAvatarKey(character.key)}
+                  className="sr-only"
+                />
+                <Portrait art={avatarArt(character.key)} />
+                <span className="w-full truncate pb-1 text-center text-xs font-semibold">{character.name}</span>
+              </label>
+            ))}
+          </div>
+          <p className={cx("mt-1 min-h-10 text-sm", ui.muted)}>{chosen?.personality}</p>
+        </fieldset>
+
+        <button type="submit" disabled={pending} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>
+          Salvar
+        </button>
+      </form>
+    </PanelShell>
+  );
+}

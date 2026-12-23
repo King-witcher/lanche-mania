@@ -460,8 +460,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Gala | azul-marinho, dourado e mármore | 22 a 30 |
 
   Todas as peças estão na loja. Têm arte provisória, em SVG: portas industrial e indiana,
-  tapeçaria do elefante, espelho de gala, relógio de sol e 12 níveis de fogão (o 2 e o 3 do
-  simples, o 1 e o 3 dos outros). Peça nova só entra na loja com
+  tapeçaria do elefante, espelho de gala e relógio de sol. Peça nova só entra na loja com
   a arte pronta; até lá, espera em `catalog/content/awaiting-art.ts`.
 
 - **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas

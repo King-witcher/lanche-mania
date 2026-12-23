@@ -67,10 +67,11 @@ Outro fogão simples, por 200, ainda costuma render mais enquanto houver espaço
 **Como:** números em `catalog/content/stove-levels.ts`, modelos e preços em
 `catalog/content/furniture/stoves.ts`. O vizinho Claude ainda não evolui os dele.
 
-**Arte:** provisória em SVG (`art/draw/stoves.mjs` e `stoves-top.mjs`), a refazer no Codex. O nível 1 tem
-2 bocas e corpo liso; o 2, 4 bocas e o acabamento do modelo; o 3 é o corpo do 2, intacto, com
-forno aceso e um móvel útil atrás (prateleira, painel ou nicho), no mesmo material. A primeira versão do 3
-redesenhava o corpo e perdia o mármore e os cantos redondos, e foi descartada a pedido do usuário.
+**Arte:** definitiva desde 2026-12-23, no Codex, aprovada pelo usuário (`jobs-fogoes.mjs` e `process-fogoes.mjs`, em
+`asset-drafts/_ferramentas/`). O nível 1 tem 2 bocas e acabamento simples; o 2, 4 bocas e o acabamento do modelo; o 3 é o
+corpo do 2 com forno aceso e um móvel útil atrás (prateleira, painel ou nicho), no mesmo material. Uma versão do 3 que
+redesenhava o corpo e perdia o mármore e os cantos redondos foi descartada a pedido do usuário: confira isso ao refazer.
+O corpo dos três níveis tem a mesma altura, para o fogão não encolher ao evoluir. Só o simples nível 1 é mais baixo.
 
 ## 2026-12-22 — Cartão fidelidade: o bônus diário melhora a cada cartão e estabiliza
 

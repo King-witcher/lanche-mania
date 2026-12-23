@@ -1,3 +1,5 @@
+export { cellKey } from "@/modules/cafe/client";
+
 /**
  * Isometric projection with 64x32 tiles. "World" coordinates are pixels
  * before camera pan/zoom; tile (0, 0) has its top corner at world (0, 0).
@@ -36,8 +38,6 @@ export function depthOf(x: number, y: number): number {
 /** Between one tile and the next there are 10 steps, to layer what shares a tile (a plate on its table). */
 export const zIndexOf = (depth: number) => depth * 10;
 export const zIndexAt = (x: number, y: number) => zIndexOf(depthOf(x, y));
-
-export { cellKey } from "@/modules/cafe/client";
 
 export function isInsideGrid(cell: Cell, size: number): boolean {
   return cell.x >= 0 && cell.y >= 0 && cell.x < size && cell.y < size;

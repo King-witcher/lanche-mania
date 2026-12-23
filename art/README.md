@@ -1,8 +1,7 @@
 # Arte em SVG
 
 Fonte dos PNGs que foram desenhados em SVG: uma cliente (Letícia), as portas industrial e indiana,
-a tapeçaria do elefante, o espelho de gala, o relógio de sol e 12 níveis de fogão (o 2 e o 3 do
-simples, o 1 e o 3 dos outros). O resto da arte veio do Codex e só
+a tapeçaria do elefante, o espelho de gala e o relógio de sol. O resto da arte veio do Codex e só
 existe em PNG.
 
 ```
@@ -15,12 +14,12 @@ svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 | Quero | Faça |
 |---|---|
 | Mudar cor, roupa ou cabelo em todas as poses | Edite `draw/people/<chave>.mjs` e rode `npm run art:draw -- <chave>` |
-| Mudar uma porta, fogão ou enfeite | Edite `draw/doors.mjs`, `draw/stoves.mjs` ou `draw/wall.mjs` e rode `npm run art:draw -- <arquivo>` |
-| Mudar o nível 3 de um fogão | Edite `draw/stoves-top.mjs`. O corpo é o PNG do nível 2, embutido no SVG: mudou o nível 2, rode o 3 de novo |
+| Mudar uma porta ou enfeite | Edite `draw/doors.mjs` ou `draw/wall.mjs` e rode `npm run art:draw -- <arquivo>` |
 | Retocar um SVG à mão | Edite em `svg/` e rode `npm run art:png -- <arquivo>` |
 
 - `art:draw` **reescreve os SVGs** do que foi pedido: um retoque feito à mão se perde.
 - Os dois comandos reescrevem os PNGs. Se um deles já foi trocado pela arte do Codex, não rode para ele:
-  Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley e Ivo já foram, e os SVGs deles ficam só como histórico.
+  Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley, Ivo
+  e todos os fogões já foram, e os SVGs deles ficam só como histórico.
 - `npm run art:draw`, sem nome, lista o que existe.
 - Mudou o visual de alguém? Atualize [docs/characters.md](../docs/characters.md).

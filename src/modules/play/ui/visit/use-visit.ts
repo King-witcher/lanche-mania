@@ -2,18 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { VisitActionResult, VisitSnapshot } from "../../application/visit-snapshot";
-import type { SceneSnapshot } from "../scene/types";
 import { useServerClock } from "../state/use-server-clock";
 import { useToasts } from "../state/use-toasts";
 import { syncVisit } from "../visit-actions";
-import { visitSceneSnapshot } from "./scene-snapshot";
+import { type VisitScene, visitSceneSnapshot } from "./scene-snapshot";
 
 const SYNC_EVERY_MS = 15_000;
 const OFFLINE_MESSAGE = "Sem conexão com o servidor. Tentando de novo em instantes.";
 
 export type RunVisitAction = (action: () => Promise<VisitActionResult>) => Promise<VisitActionResult | null>;
 
-type Adopted = { snapshot: VisitSnapshot; scene: SceneSnapshot };
+type Adopted = { snapshot: VisitSnapshot; scene: VisitScene };
 
 const celebrate = (snapshot: VisitSnapshot) => snapshot.notices.map((text) => ({ text, tone: "celebrate" as const }));
 
@@ -77,10 +76,13 @@ export function useVisit(initialSnapshot: VisitSnapshot) {
     [request],
   );
 
+  const refresh = useCallback(() => {
+    if (!pendingRef.current) void request(() => syncVisit(hostUsername));
+  }, [request, hostUsername]);
+
   useEffect(() => {
     const sync = () => {
-      if (pendingRef.current || document.visibilityState !== "visible") return;
-      void request(() => syncVisit(hostUsername));
+      if (document.visibilityState === "visible") refresh();
     };
     // Back from another page: Next kept this one, with the snapshot it had when it was left.
     if (shownBefore.current) sync();
@@ -91,7 +93,7 @@ export function useVisit(initialSnapshot: VisitSnapshot) {
       clearInterval(timer);
       window.removeEventListener("focus", sync);
     };
-  }, [request, hostUsername]);
+  }, [refresh]);
 
   return {
     snapshot: adopted.snapshot,
@@ -99,6 +101,7 @@ export function useVisit(initialSnapshot: VisitSnapshot) {
     nowMs: clock.nowMs,
     pending,
     run,
+    refresh,
     toasts,
     pushToast: push,
     dismissToast: dismiss,

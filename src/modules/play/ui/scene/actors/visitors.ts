@@ -17,6 +17,9 @@ import { Walker } from "./walker";
 const MAX_HURRY = 1.8;
 /** The leaf opens before they reach it, in tiles from the doorway. */
 const DOOR_REACH = { outside: -1.4, inside: 1 };
+/** Waiting at a closed café they step to the middle of the doorway, or the wall would hide half of them. */
+const WAITING_STEP: Point = { x: 0.2, y: -0.2 };
+const WAITING_STEP_MS = 250;
 
 type Visitor = {
   person: ScenePerson;
@@ -25,6 +28,8 @@ type Visitor = {
   /** No longer at the café: on the way out, then fading. */
   leaving: boolean;
   alpha: number;
+  /** How much of `WAITING_STEP` they took, 0 to 1. */
+  waiting: number;
 };
 
 /**
@@ -50,6 +55,10 @@ export class Visitors {
 
   get isAnyoneInside(): boolean {
     return this.everyone.some(({ walker }) => walker.pos.x >= 0);
+  }
+
+  get isAnyoneWaiting(): boolean {
+    return this.everyone.some(({ waiting }) => waiting > 0);
   }
 
   setMood(mood: HallMood): void {
@@ -92,7 +101,7 @@ export class Visitors {
     sprite.container.visible = !this.hidden;
     const walker = new Walker(centerOf(person.isFresh ? person.path[0] : destinationOf(person)));
     if (person.isFresh) walk(walker, person.path, person);
-    this.everyone.push({ person, sprite, walker, leaving: false, alpha: 0 });
+    this.everyone.push({ person, sprite, walker, leaving: false, alpha: 0, waiting: 0 });
     this.speech.pinName(sprite, person.name);
   }
 
@@ -129,8 +138,11 @@ export class Visitors {
     if (isGone && visitor.alpha === 0) return this.remove(visitor);
 
     // Waiting at the door, they look in.
-    if (walker.arrived && isOnStreet(walker.cell)) walker.heading = { x: 1, y: 0 };
-    sprite.place(walker.pos, { outdoors });
+    const isWaiting = !visitor.leaving && walker.arrived && isOnStreet(walker.cell);
+    if (isWaiting) walker.heading = { x: 1, y: 0 };
+    visitor.waiting = Math.min(1, Math.max(0, visitor.waiting + (isWaiting ? deltaMs : -deltaMs) / WAITING_STEP_MS));
+    const { x, y } = walker.pos;
+    sprite.place({ x: x + WAITING_STEP.x * visitor.waiting, y: y + WAITING_STEP.y * visitor.waiting }, { outdoors });
     sprite.animate(walker.heading, walker.arrived ? "idle" : "walk", deltaMs);
   }
 

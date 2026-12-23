@@ -5,8 +5,8 @@ import type { SceneNeighbor } from "../scene/types";
 
 /** Neighbors whose cafés are drawn around the player's own. */
 export function cityNeighbors(neighbors: readonly NeighborView[]): SceneNeighbor[] {
-  return neighbors.flatMap(({ id, displayName, level, favorite, cityLot }) =>
-    cityLot === null ? [] : [{ id, name: displayName, level, favorite, lot: cityLot }],
+  return neighbors.flatMap(({ id, cafeName, displayName, level, favorite, cityLot }) =>
+    cityLot === null ? [] : [{ id, name: cafeName ?? displayName, level, favorite, lot: cityLot }],
   );
 }
 
@@ -18,7 +18,7 @@ export function cityDuringVisit({ neighbors, host, visitor }: VisitSnapshot): Sc
   const homeLot = host.cityLot ?? CITY_LOTS - 1;
   const home: SceneNeighbor = {
     id: visitor.player.id,
-    name: "Seu café",
+    name: visitor.player.cafeName ?? "Seu café",
     level: visitor.level,
     favorite: false,
     lot: homeLot,

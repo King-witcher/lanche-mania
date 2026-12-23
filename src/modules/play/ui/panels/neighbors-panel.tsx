@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { CITY_LOTS } from "@/modules/catalog";
+import { cafeTitle } from "../../application/cafe-title";
 import type { NeighborView } from "../../application/snapshot";
 import { Portrait } from "../hud/portrait";
-import { customerArtFor } from "../scene/actor-art";
+import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { visitHref } from "../visit-href";
 import { PanelShell } from "./panel-shell";
@@ -39,11 +40,11 @@ export function NeighborsPanel({ neighbors, currentUsername, pending, onFavorite
         <ul className="mt-3 flex flex-col gap-2">
           {favoritesFirst.map((neighbor) => (
             <li key={neighbor.id} className="gm-slot flex items-center gap-3 px-2 py-1">
-              <Portrait art={customerArtFor(neighbor.id)} />
+              <Portrait art={avatarArt(neighbor.avatarKey)} />
               <div className="min-w-0 flex-1 leading-tight">
-                <p className="gm-title truncate">{neighbor.displayName}</p>
+                <p className="gm-title truncate">{cafeTitle(neighbor)}</p>
                 <p className={cx("truncate text-xs", ui.muted)}>
-                  @{neighbor.username} · Nível {neighbor.level}
+                  {neighbor.displayName} · Nível {neighbor.level}
                 </p>
               </div>
               <button

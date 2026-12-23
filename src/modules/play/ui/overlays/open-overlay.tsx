@@ -1,12 +1,13 @@
 "use client";
 
-import { scheduleClosing, setCafeOpen } from "../actions";
+import { scheduleClosing, setCafeOpen, updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
 import { DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
 import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
 import type { Overlay } from "../interaction/overlay";
 import { DiscardDialog } from "../panels/discard-dialog";
+import { ProfileDialog, type ProfileChanges } from "../panels/profile-dialog";
 import { StoveModal } from "../panels/stove-modal";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
@@ -90,6 +91,12 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           />
         </FollowItem>
       );
+    }
+
+    case "profile": {
+      const save = ({ displayName, cafeName, avatarKey }: ProfileChanges) =>
+        void run(() => updateProfile(displayName, cafeName, avatarKey)).then((result) => result?.ok && close());
+      return <ProfileDialog player={snapshot.player} pending={pending} onSave={save} onClose={close} />;
     }
 
     case "discard": {

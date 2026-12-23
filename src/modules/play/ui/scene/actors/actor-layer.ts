@@ -80,6 +80,11 @@ export class ActorLayer {
     this.visitors.setPeople(people);
   }
 
+  /** A player at the door of the closed café. */
+  get isAnyoneWaiting(): boolean {
+    return this.visitors.isAnyoneWaiting;
+  }
+
   /** The lights stay on until the last person is out of the closed café. */
   get needsLight(): boolean {
     if (!this.mood || this.mood.isOpen) return true;

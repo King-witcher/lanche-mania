@@ -21,7 +21,7 @@ export function RegisterForm({ asksInvite }: { asksInvite: boolean }) {
           hint={`${USERNAME_MIN_LENGTH} a ${USERNAME_MAX_LENGTH} caracteres: letras, números e _`}
         />
         <Field
-          label="Nome na lanchonete"
+          label="Seu nome"
           name="displayName"
           autoComplete="nickname"
           defaultValue={state.displayName}

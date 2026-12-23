@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { levelRewardFor } from "@/modules/catalog";
 import { formatStars, ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import { LogoutButton } from "@/modules/identity/client";
 import { XpBar } from "@/modules/progression/client";
-import { GAME_TITLE } from "@/shared/config/game";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { CurrencyIcon } from "./currency";
@@ -16,6 +14,7 @@ import { NextLevelExplainer } from "./explain/next-level-explainer";
 import { ReputationExplainer } from "./explain/reputation-explainer";
 import { InfoPopover } from "./info-popover";
 import { MusicToggle } from "./music-toggle";
+import { PlayerCard } from "./player-card";
 
 const chipButton = "gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:pr-3 sm:text-lg tabular-nums hover:brightness-105";
 
@@ -23,20 +22,18 @@ type TopBarProps = {
   snapshot: GameSnapshot;
   pending: boolean;
   music: { enabled: boolean; toggle: () => void };
+  onProfile: () => void;
 };
 
-export function TopBar({ snapshot, pending, music }: TopBarProps) {
+export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
   const { wallet, progress, dining, xpBoost } = snapshot;
   const boosted = xpBoost.servingsLeft > 0 && progress.xpForNextLevel !== null;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
   return (
     <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
-      <div data-hud className={cx(ui.panel, "gm-frame-thin pointer-events-auto flex items-center gap-x-3 px-1")}>
-        <div className="hidden sm:block">
-          <h1>
-            <Image src="/ui/logo.png" alt={GAME_TITLE} width={104} height={64} unoptimized preload className="h-16 w-auto" />
-          </h1>
-        </div>
+      <h1 className="sr-only">Lanche Mania</h1>
+      <PlayerCard player={snapshot.player} onOpen={onProfile} />
+      <div data-hud className={cx(ui.panel, "gm-frame-thin pointer-events-auto px-1 max-sm:order-1")}>
         <InfoPopover
           label={xpLabel(progress, boosted)}
           triggerClassName="rounded-xl text-left hover:brightness-95"
@@ -54,7 +51,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
         </InfoPopover>
       </div>
 
-      <div data-hud className="pointer-events-auto order-1 flex flex-wrap items-center gap-1 sm:order-none sm:gap-2">
+      <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-sm:order-2 sm:gap-2">
         <InfoPopover
           label={`Moedas: ${formatCoins(wallet.coins)}. Como funcionam`}
           triggerClassName={chipButton}

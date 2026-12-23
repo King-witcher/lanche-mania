@@ -236,6 +236,7 @@ export class CafeScene implements SceneHandle {
     // Editing needs to show the real colors.
     if (this.view) this.lights.step(this.view.mode !== "play" || this.actors.needsLight, delta);
     this.speech.tick(this.world.scale.x);
+    this.doorSign.makeRoomForName(this.actors.isAnyoneWaiting);
     // While editing, the people are away and the leaf would cover the floor.
     this.doorView.setOpenness(this.view?.mode === "play" ? this.door.openness : 0);
     this.ghost.tick(delta);

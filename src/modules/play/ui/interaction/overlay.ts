@@ -14,6 +14,8 @@ export type Overlay =
   | { kind: "item-tip"; itemId: string }
   /** Closing or opening the café. */
   | { kind: "door" }
+  /** The player's names and avatar. */
+  | { kind: "profile" }
   | { kind: "sell"; itemId: string }
   /** Offers the next level of a stove. */
   | { kind: "upgrade"; stoveId: string }

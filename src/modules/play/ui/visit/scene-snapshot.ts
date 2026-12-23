@@ -3,7 +3,9 @@ import { cityDuringVisit } from "../state/city-neighbors";
 import { MAX_GUESTS_PER_SYNC, MAX_HOLD_MS, type HallGuest } from "../state/hall-guests";
 import type { SceneSnapshot } from "../scene/types";
 
-type Shown = { snapshot: VisitSnapshot; scene: SceneSnapshot };
+/** Who is there comes apart, every second (`useStroll`). */
+export type VisitScene = Omit<SceneSnapshot, "people">;
+type Shown = { snapshot: VisitSnapshot; scene: VisitScene };
 
 /**
  * Scene input for a neighbor's café. A plain read never saves the host's
@@ -11,7 +13,7 @@ type Shown = { snapshot: VisitSnapshot; scene: SceneSnapshot };
  * scene gets only the growth of the host's customer totals, so customers
  * walk in once instead of on every sync.
  */
-export function visitSceneSnapshot(next: VisitSnapshot, previous: Shown | null): SceneSnapshot {
+export function visitSceneSnapshot(next: VisitSnapshot, previous: Shown | null): VisitScene {
   const { cafe, kitchen, dining, lastSync, serverNow } = next;
   const before = previous?.snapshot.dining;
   const served = before ? dining.customersServedTotal - before.customersServedTotal : lastSync.customersServed;

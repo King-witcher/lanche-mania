@@ -29,7 +29,7 @@ const MODELS: readonly StoveModel[] = [
     invested: { 1: 200, 2: 2_700, 3: 14_700 },
     decorScore: { 1: 0, 2: 3, 3: 5 },
     color: 0x9aa5b1,
-    height: { 1: 34, 2: 40, 3: 40 },
+    height: { 1: 34, 2: 41, 3: 41 },
   },
   {
     key: "fogao_industrial",
@@ -39,7 +39,7 @@ const MODELS: readonly StoveModel[] = [
     invested: { 1: 450, 2: 3_400, 3: 15_400 },
     decorScore: { 1: 2, 2: 5, 3: 7 },
     color: 0x3f424b,
-    height: { 1: 36, 2: 40, 3: 40 },
+    height: { 1: 40, 2: 40, 3: 40 },
   },
   {
     key: "fogao_retro",
@@ -49,7 +49,7 @@ const MODELS: readonly StoveModel[] = [
     invested: { 1: 900, 2: 4_300, 3: 16_300 },
     decorScore: { 1: 3, 2: 6, 3: 8 },
     color: 0x5cc4b8,
-    height: { 1: 36, 2: 43, 3: 40 },
+    height: { 1: 43, 2: 43, 3: 43 },
   },
   {
     key: "fogao_tandoor",
@@ -59,7 +59,7 @@ const MODELS: readonly StoveModel[] = [
     invested: { 1: 1_500, 2: 5_500, 3: 17_500 },
     decorScore: { 1: 4, 2: 7, 3: 9 },
     color: 0xca5834,
-    height: { 1: 36, 2: 41, 3: 40 },
+    height: { 1: 41, 2: 41, 3: 41 },
   },
   {
     key: "fogao_esmaltado",
@@ -69,7 +69,7 @@ const MODELS: readonly StoveModel[] = [
     invested: { 1: 10_000, 2: 22_500, 3: 34_500 },
     decorScore: { 1: 5, 2: 8, 3: 10 },
     color: 0x2f6b4f,
-    height: { 1: 36, 2: 43, 3: 40 },
+    height: { 1: 43, 2: 43, 3: 43 },
   },
   {
     key: "fogao_gala",
@@ -79,7 +79,7 @@ const MODELS: readonly StoveModel[] = [
     invested: { 1: 12_500, 2: 27_500, 3: 39_500 },
     decorScore: { 1: 6, 2: 9, 3: 12 },
     color: 0x27365f,
-    height: { 1: 36, 2: 43, 3: 40 },
+    height: { 1: 43, 2: 43, 3: 43 },
   },
 ];
 
