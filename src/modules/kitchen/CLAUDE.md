@@ -45,7 +45,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos e porções desse fogão), `StovePanel`.
+  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos e porções desse fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
 

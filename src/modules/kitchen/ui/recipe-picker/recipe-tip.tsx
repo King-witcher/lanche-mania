@@ -5,11 +5,13 @@ import { xpPerServing, type Recipe } from "@/modules/catalog";
 import { formatDuration } from "../format-duration";
 import { Coins } from "./coins";
 import { placeTip } from "./place-tip";
-import { batchEarnings } from "./recipe-menu";
+import { batchEarnings, batchLastsMs } from "./recipe-menu";
 
 type RecipeTipProps = {
   id: string;
   recipe: Recipe;
+  /** Usual flow of the hall, to tell how long the batch lasts. */
+  customersPerHour: number;
   /** The card it explains. */
   anchor: HTMLElement;
   pinned: boolean;
@@ -21,9 +23,10 @@ type RecipeTipProps = {
  * layer, so neither the scrolling board nor its frame can clip it. Mount one
  * per card (`key`): it opens on mount.
  */
-export function RecipeTip({ id, recipe, anchor, pinned, onClose }: RecipeTipProps) {
+export function RecipeTip({ id, recipe, customersPerHour, anchor, pinned, onClose }: RecipeTipProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { gross, profit } = batchEarnings(recipe);
+  const lastsMs = batchLastsMs(recipe, customersPerHour);
 
   useLayoutEffect(() => {
     const tip = ref.current;
@@ -74,8 +77,11 @@ export function RecipeTip({ id, recipe, anchor, pinned, onClose }: RecipeTipProp
           <strong>Preparo:</strong> {recipe.prepSteps.join(", ").toLocaleLowerCase("pt-BR")}.
         </p>
         <p className="mt-1">
-          <strong>Depois de pronto:</strong> espera {formatDuration(recipe.freshMs)} no fogão antes de estragar. No balcão, não
-          estraga.
+          <strong>Depois de pronto:</strong> espera {formatDuration(recipe.freshMs)} no fogão antes de estragar.
+        </p>
+        <p className="mt-1">
+          <strong>No balcão:</strong> não estraga.
+          {lastsMs !== null && ` Dura cerca de ${formatDuration(lastsMs)} no seu salão, se for o único prato à venda.`}
         </p>
       </div>
     </div>

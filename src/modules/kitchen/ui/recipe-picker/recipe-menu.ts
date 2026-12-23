@@ -1,4 +1,5 @@
 import { xpPerServing, type Recipe, type RecipeKey, type RecipeStyle } from "@/modules/catalog";
+import { HOUR, MINUTE } from "@/shared/kernel";
 
 export type StyleFilter = RecipeStyle | "all";
 
@@ -31,4 +32,11 @@ export function batchEarnings(recipe: Recipe) {
   const { servings, pricePerServing, cost } = recipe;
   const gross = servings * pricePerServing;
   return { gross, profit: gross - cost, xp: servings * xpPerServing(recipe) };
+}
+
+/** How long a batch feeds the hall as the only dish for sale, in whole minutes; null when nobody comes. */
+export function batchLastsMs({ servings }: Pick<Recipe, "servings">, customersPerHour: number): number | null {
+  if (customersPerHour <= 0) return null;
+  const minutes = ((servings / customersPerHour) * HOUR) / MINUTE;
+  return Math.max(1, Math.round(minutes)) * MINUTE;
 }

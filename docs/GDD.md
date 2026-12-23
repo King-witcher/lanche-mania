@@ -111,7 +111,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
   menos 30 h entre o fim do preparo e estragar, para quem entra uma vez por dia.
 - **Cardápio**: cards com a arte do prato, tempo, XP, por quanto vende e
-  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (lucro, porções, prazo no fogão) ficam numa tooltip. Só
+  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (lucro, porções, prazo no fogão e quanto tempo a fornada dura no salão do jogador, no movimento normal e como único prato) ficam numa tooltip. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
   Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra; por ele, o

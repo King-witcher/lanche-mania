@@ -10,6 +10,8 @@ export type HallFacts = HallBreakdown & {
   /** Chairs that are not seats, by reason. */
   chairProblems: Record<SeatProblem, number>;
   servingsOnCounters: number;
+  /** Customers per hour on an ordinary day, even while closed or just reopened. */
+  usualFlow: number;
   /** How long the counters last at the usual flow (reopening, the current one is still growing); null when nobody comes. */
   foodLastsMs: number | null;
   isOpen: boolean;
@@ -24,7 +26,7 @@ export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): H
   const capacity = hallCapacityOf(cafe, dining, serverNow);
   const breakdown = hallBreakdown(capacity);
   const { isOpen, reopenedAtMs, closesWhenEmpty } = dining.opening;
-  const usualFlow = isOpen ? customersPerHour({ ...capacity, movement: 1 }) : 0;
+  const usualFlow = customersPerHour({ ...capacity, movement: 1 });
   const chairStatuses = [...seating(cafe).chairs.values()];
   const chairProblems: Record<SeatProblem, number> = { no_table: 0, not_facing: 0, no_access: 0 };
   for (const status of chairStatuses) if (!status.seat) chairProblems[status.problem] += 1;
@@ -34,7 +36,8 @@ export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): H
     chairs: chairStatuses.length,
     chairProblems,
     servingsOnCounters: servings,
-    foodLastsMs: usualFlow > 0 ? (servings / usualFlow) * HOUR : null,
+    usualFlow,
+    foodLastsMs: isOpen && usualFlow > 0 ? (servings / usualFlow) * HOUR : null,
     isOpen,
     closesWhenEmpty,
     warmUpLeftMs: isOpen && reopenedAtMs !== null ? Math.max(0, reopenedAtMs + WARM_UP_MS - serverNow) : 0,

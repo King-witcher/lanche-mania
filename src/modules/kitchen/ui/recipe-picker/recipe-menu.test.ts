@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Recipe, RecipeStyle } from "@/modules/catalog";
-import { recipeMenu } from "./recipe-menu";
+import { HOUR, MINUTE } from "@/shared/kernel";
+import { batchLastsMs, recipeMenu } from "./recipe-menu";
 
 const dish = (key: string, unlockLevel: number, style: RecipeStyle): Recipe => ({
   key,
@@ -43,5 +44,17 @@ describe("recipeMenu", () => {
 
   it("puts the dish the mission wants first", () => {
     expect(keys({ playerLevel: 2, filter: "all", wantedRecipeKey: "bread" })[0]).toBe("bread");
+  });
+});
+
+describe("batchLastsMs", () => {
+  it("is how long the hall takes to eat the batch, in whole minutes", () => {
+    expect(batchLastsMs({ servings: 260 }, 130)).toBe(2 * HOUR);
+    expect(batchLastsMs({ servings: 260 }, 252)).toBe(HOUR + 2 * MINUTE);
+    expect(batchLastsMs({ servings: 1 }, 500)).toBe(MINUTE);
+  });
+
+  it("has no answer for a hall nobody comes to", () => {
+    expect(batchLastsMs({ servings: 260 }, 0)).toBeNull();
   });
 });

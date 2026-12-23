@@ -4,6 +4,7 @@ import { findFurniture, stoveUpgradeOf, type RecipeKey } from "@/modules/catalog
 import { hasCounterFor, RecipePicker, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
+import { hallFacts } from "../state/hall-facts";
 import { Modal } from "./panel-shell";
 import { stoveBonus } from "./stove-bonus";
 
@@ -55,6 +56,7 @@ export function StoveModal({
           hint={bonus ? `Fogão nível ${stoveLevel}: ${bonus}.` : undefined}
           playerLevel={snapshot.progress.level}
           coins={snapshot.wallet.coins}
+          customersPerHour={hallFacts(snapshot).usualFlow}
           wantedRecipeKey={wantedRecipeKey}
           servedRecipeKeys={snapshot.progress.servedRecipeKeys}
           onChoose={(recipeKey) => void kitchen.choose(stoveId, recipeKey).then(closeOnSuccess)}

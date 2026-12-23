@@ -5,6 +5,7 @@ import { RecipePicker, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { stoveLevelIn } from "../../application/stove-level";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
+import { hallFacts } from "../state/hall-facts";
 import { Modal } from "./panel-shell";
 import { stoveBonus } from "./stove-bonus";
 
@@ -34,6 +35,7 @@ export function MenuModal({ snapshot, nowMs, wantedRecipeKey, kitchen, onClose }
         stoveLevel={stoveLevel}
         playerLevel={snapshot.progress.level}
         coins={snapshot.wallet.coins}
+        customersPerHour={hallFacts(snapshot).usualFlow}
         wantedRecipeKey={wantedRecipeKey}
         servedRecipeKeys={snapshot.progress.servedRecipeKeys}
         hint={

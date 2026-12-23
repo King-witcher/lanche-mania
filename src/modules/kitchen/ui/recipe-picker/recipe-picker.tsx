@@ -14,6 +14,8 @@ export type RecipePickerProps = {
   stoveLevel: StoveLevel;
   playerLevel: number;
   coins: number;
+  /** Usual flow of the hall: the details of a dish tell how long a batch lasts. */
+  customersPerHour: number;
   /** Dish the current mission asks for: it comes first, with a "Missão" tag. */
   wantedRecipeKey?: RecipeKey;
   /** Dishes served before; the other unlocked ones get a "Novo" tag. */
@@ -34,6 +36,7 @@ export function RecipePicker({
   stoveLevel,
   playerLevel,
   coins,
+  customersPerHour,
   wantedRecipeKey,
   servedRecipeKeys,
   onChoose,
@@ -123,7 +126,7 @@ export function RecipePicker({
           )}
         </div>
       )}
-      {tip && <RecipeTip key={tip.recipe.key} id={tipId} {...tip} onClose={close} />}
+      {tip && <RecipeTip key={tip.recipe.key} id={tipId} {...tip} customersPerHour={customersPerHour} onClose={close} />}
     </div>
   );
 }
