@@ -26,7 +26,7 @@ export type BotAction =
   | { type: "rush"; stoveId: string }
   | { type: "move"; itemId: string; x: number; y: number; rotation: Rotation }
   | { type: "buy"; furnitureKey: string; x: number; y: number; rotation: Rotation }
-  | { type: "change_door"; surfaceKey: string }
+  | { type: "use_surface"; surfaceKey: string }
   | { type: "hire" }
   | { type: "expand" };
 
@@ -53,7 +53,7 @@ export function workFor(action: BotAction): PlayWork {
       return (ctx) => moveFurniture(ctx, action);
     case "buy":
       return (ctx) => buyFurniture(ctx, action);
-    case "change_door":
+    case "use_surface":
       return (ctx) => applySurfaceStyle(ctx, action);
     case "hire":
       return hireWaiter;

@@ -11,22 +11,22 @@ import { SurfaceCard } from "./surfaces-tab";
 type LinesTabProps = {
   snapshot: GameSnapshot;
   pending: boolean;
-  /** Line open at first; without it, the one this level just unlocked. */
+  /** Collection open at first; without it, the one this level just unlocked. */
   initialLine?: StyleLineKey;
   onBuyFurniture: (furnitureKey: string) => void;
   onUseSurface: (surfaceKey: string) => void;
 };
 
-/** Every piece that matches, together: from the stove to the door. */
+/** Every piece of a collection, together: from the furniture to the door. */
 export function LinesTab({ snapshot, pending, initialLine, onBuyFurniture, onUseSurface }: LinesTabProps) {
   const [current, setCurrent] = useState<StyleLineKey>(() => initialLine ?? newLineAt(snapshot.progress.level) ?? STYLE_LINES[0].key);
 
   return (
     <>
-      <div role="group" aria-label="Linhas" className="mb-2 flex flex-wrap gap-1">
+      <div role="group" aria-label="Coleções" className="mb-2 flex flex-wrap gap-1">
         {STYLE_LINES.map(({ key, name }) => (
           <button key={key} type="button" aria-pressed={key === current} onClick={() => setCurrent(key)} className="gm-board-tab px-2.5 py-1">
-            {name.replace("Linha ", "")}
+            {name.replace("Coleção ", "")}
           </button>
         ))}
       </div>

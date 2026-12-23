@@ -14,7 +14,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/recipes.ts` | `RECIPES` |
 | `content/furniture/<tipo>.ts` | `FURNITURE`, um arquivo por tipo (`wall-decor.ts`: enfeites de parede) |
 | `content/paints.ts` | `PAINTS` (pisos e paredes) |
-| `content/style-lines.ts` | `STYLE_LINES`: as linhas de estilo e a paleta de cada uma |
+| `content/style-lines.ts` | `STYLE_LINES`: as coleções (no código, `line`) e a paleta de cada uma |
+| `content/decor-sets.ts` | `DECOR_SETS`: conjuntos de enfeites que valem mais juntos |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, fórmulas de XP/nível/garçom |
 | `content/missions.ts` | `MISSIONS`, na ordem do jogo, e `MISSION_SLOTS` |
@@ -52,10 +53,11 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço, decoração e arte dos 3 níveis
       (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo.
 - [ ] `decorScore` de fogão, balcão, mesa e cadeira é o que o **conjunto inteiro** vale (a sala usa a média); de
-      decoração, parede e porta, o que a peça soma. Peça avulsa: `line: null` e ~25% mais pontos.
-- [ ] Peça de linha tem `line`, e a arte segue os materiais e as cores dela.
-      Linha nova precisa de uma peça de cada tipo (`style-lines.test.ts`). No máximo 2
-      peças da linha por nível, que contam como uma novidade; cadeira nova chega com uma mesa da linha.
+      decoração, enfeite de parede, piso, parede e porta, o que a peça soma. Peça avulsa (visual próprio): `line: null`.
+- [ ] Conjunto: 2 ou 3 peças só de `decor` e `wall_decor`, de 3 a 6 pontos. Todos juntos somam até 40 (`decor-sets.test.ts`).
+- [ ] Peça de coleção tem `line`, e a arte segue os materiais e as cores dela.
+      Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). No máximo 2
+      peças da coleção por nível, que contam como uma novidade; cadeira nova chega com uma mesa da coleção.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de
       parede; `visual.height` é a altura do topo da arte (a parede tem 96). Não ocupa
       piso, então custa mais que um móvel com os mesmos pontos.

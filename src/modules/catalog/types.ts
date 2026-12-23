@@ -47,16 +47,25 @@ export type Recipe = {
   visual: { color: number; sprite?: string };
 };
 
-// ----------------------------------------------------------- style lines
+// ----------------------------------------- style lines ("coleções") and sets
 
 export type StyleLineKey = "caseira" | "classica" | "retro" | "industrial" | "indiana" | "gala";
 
-/** Furniture, wall pieces, floor, wall and door made to go together: every line has at least one of each, and matching brings customers (GDD §6). */
+/** Pieces drawn to go together. It helps to find them in the shop and gives no points: mixing is free (GDD §8). */
 export type StyleLine = {
   key: StyleLineKey;
   name: string;
   /** The materials and colors all its pieces share. */
   description: string;
+};
+
+/** A few pieces of decor that are worth more together (GDD §6). */
+export type DecorSet = {
+  key: string;
+  name: string;
+  pieces: readonly FurnitureKey[];
+  /** Added once when the room has every piece. */
+  points: number;
 };
 
 // -------------------------------------------------------------- furniture
@@ -73,7 +82,7 @@ export type Furniture = {
   key: FurnitureKey;
   name: string;
   kind: FurnitureKind;
-  /** null: a loose piece. It never counts for matching a line, so it is worth about 25% more on its own. */
+  /** null: a loose piece, with a look of its own. */
   line: StyleLineKey | null;
   unlockLevel: number;
   price: Price;
@@ -111,7 +120,15 @@ export type Rotation = 0 | 90 | 180 | 270;
 
 // ------------------------------------------------ floors, walls and doors
 
-type Style = { key: string; name: string; line: StyleLineKey | null; unlockLevel: number; price: Price };
+type Style = {
+  key: string;
+  name: string;
+  line: StyleLineKey | null;
+  unlockLevel: number;
+  price: Price;
+  /** Counts only while it is the one in use. */
+  decorScore: number;
+};
 
 export type PaintSurface = Style & {
   kind: "floor" | "wall";
@@ -126,8 +143,6 @@ export type PaintSurface = Style & {
 
 export type DoorStyle = Style & {
   kind: "door";
-  /** Counts only while it is the café's door. */
-  decorScore: number;
   /**
    * `sprite`: flat front views under /public, which the scene skews onto the
    * wall (measures in play/ui/scene/door/door-shape.ts). The colors paint

@@ -7,7 +7,7 @@ import { TABLES } from "./furniture/tables";
 import { WALL_DECOR } from "./furniture/wall-decor";
 
 /**
- * What the shop sells. Most pieces belong to a style line (content/style-lines.ts); the others are loose. Pieces of a line
+ * What the shop sells. Most pieces belong to a collection (content/style-lines.ts); the others are loose. Pieces of one
  * that unlock together count as one novelty of that level.
  *
  * From level 21 on, prices are luxury prices: the coins pile up after the last

@@ -25,7 +25,7 @@ type Section =
   | { type: "xp_boost"; key: "xp_boost"; label: string; hint: string }
   | { type: "chest"; key: "chest"; label: string; hint: string };
 
-const MATCH_HINT = "Peças da mesma linha valem mais pontos juntas.";
+const SET_HINT = "Alguns enfeites formam conjuntos e valem mais juntos: o card diz quais.";
 const averageHint = (kind: string) => `A decoração vale a média de ${kind} da sala.`;
 const SURFACE_HINT = "Compre uma vez e troque quando quiser. Não tem reembolso.";
 
@@ -34,29 +34,26 @@ const SECTIONS: Section[] = [
   { type: "furniture", key: "counter", label: "Balcões", hint: `É do balcão que os garçons servem os clientes. ${averageHint("todos os balcões")}` },
   { type: "furniture", key: "table", label: "Mesas", hint: `Encoste cadeiras viradas para a mesa para criar lugares. ${averageHint("todas as mesas")}` },
   { type: "furniture", key: "chair", label: "Cadeiras", hint: `Cadeira virada para uma mesa, com passagem, vira lugar. Cada garçom cuida de ${SEATS_PER_WAITER}: além disso, cadeira não traz clientes. ${averageHint("todas as cadeiras")}` },
-  { type: "furniture", key: "decor", label: "Decoração", hint: `Uma lanchonete bonita atrai mais clientes. De cada peça, só ${EQUAL_DECOR_LIMIT} iguais contam.` },
+  { type: "furniture", key: "decor", label: "Decoração", hint: `Uma lanchonete bonita atrai mais clientes. De cada peça, só ${EQUAL_DECOR_LIMIT} iguais contam. ${SET_HINT}` },
   {
     type: "furniture",
     key: "wall_decor",
     label: "Quadros",
-    hint: `Quadros, relógios, espelhos e prateleiras: decoram as paredes sem ocupar o chão. De cada um, só ${EQUAL_DECOR_LIMIT} iguais contam.`,
+    hint: `Quadros, relógios, espelhos e prateleiras: decoram as paredes sem ocupar o chão. De cada um, só ${EQUAL_DECOR_LIMIT} iguais contam. ${SET_HINT}`,
   },
-  { type: "surface", key: "floor", label: "Pisos", hint: SURFACE_HINT },
-  { type: "surface", key: "wall", label: "Paredes", hint: SURFACE_HINT },
+  { type: "surface", key: "floor", label: "Pisos", hint: `Só conta o que está em uso. ${SURFACE_HINT}` },
+  { type: "surface", key: "wall", label: "Paredes", hint: `Só conta a que está em uso. ${SURFACE_HINT}` },
   {
     type: "surface",
     key: "door",
     label: "Portas",
     hint: `É a primeira coisa que o cliente vê: uma porta bonita atrai bem mais gente. Só conta a que está em uso. ${SURFACE_HINT}`,
   },
-  { type: "lines", key: "lines", label: "Linhas", hint: "Aqui aparecem todas as peças, até as dos últimos níveis. Cadeiras, mesas, balcões e fogões contam pela média de cada tipo." },
+  { type: "lines", key: "lines", label: "Coleções", hint: "Peças que ficam bem juntas, até as dos últimos níveis. Misturar é livre: não muda os pontos. Cadeiras, mesas, balcões e fogões contam pela média de cada tipo." },
   { type: "expansion", key: "expansion", label: "Ampliação", hint: "Mais espaço para mesas, fogões e decoração." },
   { type: "xp_boost", key: "xp_boost", label: "XP em dobro", hint: "Para subir de nível mais rápido. Um pacote por dia." },
   { type: "chest", key: "chest", label: "Baú", hint: "O que você guardou. Colocar de volta na sala é grátis. Cadeiras, mesas, balcões e fogões contam pela média de cada tipo." },
 ];
-
-/** Sections that sell pieces of a line. */
-const MATCHING_SECTIONS: readonly Section["type"][] = ["furniture", "surface", "lines"];
 
 type ShopPanelProps = {
   snapshot: GameSnapshot;
@@ -65,7 +62,7 @@ type ShopPanelProps = {
   pending: boolean;
   /** Section open at first. */
   initialSection?: ShopSection;
-  /** Line open at first in "Linhas". */
+  /** Collection open at first in "Coleções". */
   initialLine?: StyleLineKey;
   /** Section with what the current mission asks for: its items get a "Missão" tag. */
   wantedSection: ShopSection | null;
@@ -132,7 +129,7 @@ export function ShopPanel({
 
         <div role="tabpanel" aria-label={section.label} className="min-h-0 flex-1 overflow-y-auto pr-1 pb-2">
           <h3 className="gm-title text-2xl leading-tight text-[#f8c945]">{section.label}</h3>
-          <p className="mb-3 text-sm text-[#fff6e3]/80">{MATCHING_SECTIONS.includes(section.type) ? `${section.hint} ${MATCH_HINT}` : section.hint}</p>
+          <p className="mb-3 text-sm text-[#fff6e3]/80">{section.hint}</p>
           {section.type === "furniture" && (
             <FurnitureTab snapshot={snapshot} kind={section.key} wanted={wanted} onBuy={onBuyFurniture} />
           )}

@@ -14,7 +14,6 @@ const cafe = (...items: PlacedItemView[]): CafeView => ({
   items,
   seats: 0,
   decorScore: 0,
-  matchPoints: 0,
 });
 const move = (opId: number, itemId: string, x: number, y = 0): LayoutOp => ({ opId, type: "move", itemId, x, y, rotation: 0 });
 const buy = (opId: number, x: number): LayoutOp => ({ opId, type: "buy", furnitureKey: "cadeira_madeira", x, y: 0, rotation: 0 });

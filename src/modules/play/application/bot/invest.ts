@@ -127,11 +127,11 @@ class Shop {
       const steps = this.place(piece, this.count("decor"));
       if (steps) yield { gain: this.gain(looksOf({ ...cafe, items: [...cafe.items, { furnitureKey: piece.key }] })), steps };
     }
-    for (const door of SURFACES) {
-      if (door.kind !== "door" || door.unlockLevel > this.level) continue;
-      const gain = this.gain(looksOf({ ...cafe, doorKey: door.key }));
-      const price = cafe.ownedSurfaceKeys.includes(door.key) ? coins(0) : door.price;
-      yield { gain, steps: [{ price, action: { type: "change_door", surfaceKey: door.key } }] };
+    for (const surface of SURFACES) {
+      if (surface.unlockLevel > this.level) continue;
+      const gain = this.gain(looksOf({ ...cafe, [`${surface.kind}Key`]: surface.key }));
+      const price = cafe.ownedSurfaceKeys.includes(surface.key) ? coins(0) : surface.price;
+      yield { gain, steps: [{ price, action: { type: "use_surface", surfaceKey: surface.key } }] };
     }
   }
 

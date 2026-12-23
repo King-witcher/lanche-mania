@@ -1,4 +1,4 @@
-import { countSeats, decorScore, matchPoints, sizeForTier } from "../domain";
+import { countSeats, decorScore, sizeForTier } from "../domain";
 import { requireCafe } from "./load-cafe";
 import type { CafeDeps } from "./ports";
 import { toPlacedItemView, type CafeView } from "./views";
@@ -24,6 +24,5 @@ export async function getCafeView(deps: CafeDeps, playerId: string): Promise<Caf
     stored,
     seats: countSeats({ size, items }),
     decorScore: decorScore(room),
-    matchPoints: matchPoints(room),
   };
 }

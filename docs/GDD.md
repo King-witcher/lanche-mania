@@ -152,31 +152,19 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - fogões, balcões, mesas e cadeiras pela **média** de cada tipo: o que conta é
     a qualidade do conjunto, não quantos há;
   - decoração e enfeites de parede pela **soma**, só as **4 primeiras peças iguais**;
-  - a **porta em uso** (§8);
-  - os pontos de **combinar**.
-- **Combinar**: cada linha de estilo (§8) vale o **quadrado de quantos tipos de peça ela
-  preenche** na sala, e os pontos de todas as linhas se somam. São 9 tipos: fogão, balcão,
-  mesa, cadeira, decoração, enfeite de parede, piso, parede e porta.
-
-  | Tipos completos da mesma linha | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-  |---|---|---|---|---|---|---|---|---|---|
-  | Pontos | 1 | 4 | 9 | 16 | 25 | 36 | 49 | 64 | 81 |
-
-  - Um tipo pode estar preenchido em parte: com 7 de 28 cadeiras da linha, conta 0,25. Cada
-    peça trocada já ajuda, e ajuda mais quanto mais o resto da sala combina.
-  - É o mesmo que 81 pontos vezes o quadrado da fração da sala em cada linha. Por isso uma sala
-    dividida entre duas linhas vale metade de uma inteira, e entre três, um terço.
-  - Decoração e enfeites de parede têm **4 vagas** cada; 4 peças da linha preenchem o tipo. As
-    vagas ficam com as peças que dão mais pontos, e as que sobram não contam para combinar. Por isso
-    **colocar um enfeite nunca tira pontos; trocar uma peça, ou acrescentar uma cadeira, mesa, balcão
-    ou fogão de outra linha, pode tirar**.
-  - As peças simples do começo (sem pontos ou grátis) entram na divisão, mas não combinam. As
-    **avulsas** não ajudam nem atrapalham.
-- A loja mostra em **pontos inteiros** o que cada peça vale sozinha. Enfeite e porta somam direto
-  ("+3 pontos"; a porta, a diferença para a que está em uso). Cadeira, mesa, balcão e fogão mostram a
-  nota da peça ("Decoração 8"), e a aba avisa que vale a média de todos. Os pontos de combinar só
-  aparecem no card de clientes/h, dentro do total e na dica. A loja só avisa que peças da mesma linha
-  valem mais juntas e marca com "Combina com a sua sala" as da linha que mais preenche a sala.
+  - o **piso, a parede e a porta em uso** (§8);
+  - os **conjuntos** completos.
+- **Conjuntos**: 2 ou 3 enfeites que contam uma historinha juntos (estante + luminária =
+  "Cantinho da leitura") somam alguns pontos a mais quando estão todos na sala. Cada conjunto vale
+  **uma vez**, não importa quantas cópias haja. São só de decoração e enfeites de parede, que não
+  tomam o lugar de outra peça. Lista em `catalog/content/decor-sets.ts`.
+- **Trocar fogão, balcão, mesa, cadeira, piso, parede ou porta por outro de nota maior nunca tira pontos**, e
+  misturar coleções (§8) é livre. Enfeite novo também nunca tira. O que baixa os pontos é tirar um enfeite (o que pode
+  desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
+- A loja mostra em **pontos inteiros** o que cada peça vale. Enfeite soma direto ("+3 pontos"); piso, parede e
+  porta mostram a diferença para o que está em uso; cadeira, mesa, balcão e fogão mostram a nota da peça
+  ("Decoração 8"), e a aba avisa que vale a média de todos. O card do enfeite diz de que conjunto ele faz parte, quais são
+  as outras peças e quanto soma, com um ✓ quando está completo. O card de clientes/h lista os conjuntos completos.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
 - **Fluxo** (clientes/hora) = `lugares com garçom × 5 × multiplicador da
@@ -270,7 +258,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   no saldo na hora, e quantos foram embora sem comer.
 - A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
   reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
-  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o XP em dobro ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e quantos pontos vêm de combinar (e
+  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o XP em dobro ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e os conjuntos completos (e
   quantos lugares estão sem garçom); o de Moedas e Diamantes, de onde vêm; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
   vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
@@ -305,8 +293,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Poucas novidades por nível**: cerca de 4 em média, somando pratos, loja, vaga de
   garçom, ampliação, nível de fogão e XP em dobro. Um nível pode ter mais quando fizer sentido, se os vizinhos
   compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,5). Duas ou mais peças da
-  mesma linha (§8) que liberam juntas contam como uma novidade só e aparecem
-  assim nos parabéns: "Linha Retrô: 2 peças".
+  mesma coleção (§8) que liberam juntas contam como uma novidade só e aparecem
+  assim nos parabéns: "Coleção Retrô: 2 peças".
 - **Parabéns**: ao subir de nível, uma janela mostra o nível novo, a recompensa
   e o que liberou no cardápio e na loja. Cada lista tem uma linha só; se passar
   de 3, mostra 2 e "+N". Vários níveis de uma vez (ex.: de volta depois da noite)
@@ -370,11 +358,11 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Difícil | ~10 h, com mais de uma visita; pratos de até 8 h | `30 × nível` moedas |
 
 - **Meta com prazo**: uma por vez, de 4 a 7 dias inteiros além do dia em que surge. Pede ~20 h de salão cheio, muitas
-  horas de fogão, visitar vizinhos em 4 dias diferentes, uma compra de luxo ou 5 peças de uma linha no salão. Paga `100 × nível` moedas e 5 Diamantes. A próxima surge 2 dias depois do prazo da
+  horas de fogão, visitar vizinhos em 4 dias diferentes, uma compra de luxo ou 5 peças de uma coleção no salão. Paga `100 × nível` moedas e 5 Diamantes. A próxima surge 2 dias depois do prazo da
   anterior, mesmo que esta tenha sido concluída antes.
   - A compra só pede o que o jogador ainda não tem e já liberou, entre `200 × nível` e `1.500 × nível` moedas; o bônus em
     moedas é no máximo 1/4 do preço, para não valer a pena comprar e revender.
-  - A linha sorteada é uma de que ainda faltam pelo menos 2 das 5 peças, contando sala e baú.
+  - A coleção sorteada é uma de que ainda faltam pelo menos 2 das 5 peças, contando sala e baú.
 - **Missões especiais**: lançadas à mão no catálogo (`content/special-challenges.ts`), com início e fim iguais para todos
   e tamanho conforme o nível. Podem aparecer junto com a meta com prazo.
 - **Regras comuns aos desafios e metas**:
@@ -448,28 +436,28 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - Balcão extra libera no nível 4 e fogão extra no nível 5: antes disso, o
   que aumenta a renda são lugares, decoração e o segundo garçom (§7).
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
-  trocados à vontade entre os já comprados.
+  trocados à vontade entre os já comprados. Todos começam com o piso de madeira e a parede
+  creme (+0); os outros somam mais quanto mais custam (piso de +3 a +22, parede de +4 a +18).
 - **Porta**: é a primeira coisa que o cliente vê, então a que está em uso soma
   bastante decoração (de +6 a +25) sem ocupar
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
   o último é pago em Diamantes.
-- **Linhas de estilo**: quase toda peça da loja, do fogão à porta, é de uma linha, e cada
-  linha tem pelo menos uma peça de cada tipo (fogão, balcão, mesa, cadeira,
-  decoração, enfeite de parede, piso, parede e porta), para montar a sala inteira no mesmo
-  estilo. A loja mostra as peças por tipo ou por linha. **Por tipo**, só o que já liberou, o que o
+- **Coleções**: quase toda peça da loja é de uma coleção, desenhada para ficar bem junto das
+  outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão pontos**: misturar
+  é livre. A loja mostra as peças por tipo ou por coleção. **Por tipo**, só o que já liberou, o que o
   jogador já comprou e a próxima novidade daquele tipo, mesmo que falte mais de um nível (o cardápio
-  faz igual, com os pratos do próximo nível). **Por linha**, todas, para planejar. Combinar
-  atrai clientes (§6), e misturar é livre.
-- **Cada linha aparece aos poucos**, no máximo 2 peças por nível: a mesa e a cadeira chegam juntas, e as
-  peças que mais decoram, no fim. As linhas se sobrepõem, para sempre haver mais de uma crescendo.
-- **Peças avulsas** (vaso, estante, aquário, fonte): sem linha, valem uns 25% a mais de decoração.
+  faz igual, com os pratos do próximo nível). **Por coleção**, todas, para planejar.
+- **Uma coleção não precisa ter peça de todo tipo**, só mesa, cadeira, decoração, piso e parede. Uma peça pode ter visual
+  próprio e ser **avulsa**: vaso, estante, aquário, fonte, fogão simples e fogão esmaltado.
+- **Cada coleção aparece aos poucos**, no máximo 2 peças por nível: a mesa e a cadeira chegam juntas, e as
+  peças que mais decoram, no fim. As coleções se sobrepõem, para sempre haver mais de uma crescendo.
 
-  | Linha | Estilo | Peças novas nos níveis |
+  | Coleção | Estilo | Peças novas nos níveis |
   |---|---|---|
   | Caseira | madeira clara, verde-sálvia e creme | 1 a 14 |
   | Clássica | mogno, veludo vermelho, mármore e latão | 4 a 27 |
-  | Retrô | turquesa, creme e cromado | 7 a 17 |
+  | Retrô | turquesa, creme e cromado | 2 a 17 |
   | Industrial | ferro preto, madeira bruta e tijolo | 9 a 20 |
   | Indiana | madeira entalhada, latão, açafrão, magenta e índigo | 18 a 27 |
   | Gala | azul-marinho, dourado e mármore | 22 a 30 |
@@ -480,7 +468,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   a arte pronta; até lá, espera em `catalog/content/awaiting-art.ts`.
 
 - **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas
-  (290 mil ao todo), e do 24 em diante também a linha Gala. É o destino das moedas depois da última
+  (290 mil ao todo), e do 24 em diante também a coleção Gala. É o destino das moedas depois da última
   ampliação: cada uma ainda atrai clientes, mas pouco, e quase não acelera o jogo. O fogão esmaltado cozinha como
   os outros do mesmo nível. Em cada tipo, a peça paga em Diamantes continua a que mais decora.
 

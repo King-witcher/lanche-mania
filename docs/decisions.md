@@ -13,7 +13,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | [Salão, cozinha e reputação](decisions/salao.md) | clientes, garçons, lugares, balcões, fechar |
 | [Economia e balanceamento](decisions/economia.md) | preços, moedas, Diamantes, cartão fidelidade |
 | [Progressão](decisions/progressao.md) | XP, níveis, desbloqueios, missões, desafios |
-| [Móveis, decoração e editor](decisions/decoracao.md) | loja, linhas de estilo, portas, montar o salão |
+| [Móveis, decoração e editor](decisions/decoracao.md) | loja, coleções, conjuntos, portas, montar o salão |
 | [Personagens](decisions/personagens.md) | elenco, garçons, conversas |
 | [Vizinhos](decisions/vizinhos.md) | visitas, pedidos, ajuda, cidade |
 | [Cena](decisions/cena.md) | animação dos clientes, porta, fundo |
@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Cada peça vale a sua nota: sai o combinar, entram os conjuntos](decisions/decoracao.md#2026-12-23--cada-peça-vale-a-sua-nota-sai-o-combinar-entram-os-conjuntos) | Móveis, decoração e editor |
 | 2026-12-23 | [Fechar quando a comida acabar](decisions/salao.md#2026-12-23--fechar-quando-a-comida-acabar) | Salão, cozinha e reputação |
 | 2026-12-22 | [Menos idas ao banco por ação](decisions/fundacao.md#2026-12-22--menos-idas-ao-banco-por-ação) | Fundação e organização |
 | 2026-12-22 | [Só Biome, sem ESLint nem Prettier](decisions/fundacao.md#2026-12-22--só-biome-sem-eslint-nem-prettier) | Fundação e organização |

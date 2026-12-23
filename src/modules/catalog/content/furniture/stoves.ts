@@ -8,7 +8,8 @@ import { STOVE_LEVELS } from "../stove-levels";
 type StoveModel = {
   key: string;
   name: string;
-  line: StyleLineKey;
+  /** null: its look is its own, and matches no collection. */
+  line: StyleLineKey | null;
   /** Level that puts it on sale. */
   unlockLevel: number;
   /** Coins put into it to have each level, all in all: the first one is what the shop asks. */
@@ -23,7 +24,7 @@ const MODELS: readonly StoveModel[] = [
   {
     key: "fogao_simples",
     name: "Fogão simples",
-    line: "caseira",
+    line: null,
     unlockLevel: 5,
     invested: { 1: 200, 2: 2_700, 3: 14_700 },
     decorScore: { 1: 0, 2: 3, 3: 5 },
@@ -63,7 +64,7 @@ const MODELS: readonly StoveModel[] = [
   {
     key: "fogao_esmaltado",
     name: "Fogão esmaltado",
-    line: "classica",
+    line: null,
     unlockLevel: 23,
     invested: { 1: 10_000, 2: 22_500, 3: 34_500 },
     decorScore: { 1: 5, 2: 8, 3: 10 },

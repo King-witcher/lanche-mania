@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { ALL_FURNITURE, FURNITURE, STYLE_LINES, SURFACES, type Furniture, type Surface } from "..";
 import { DOORS_AWAITING_ART, FURNITURE_AWAITING_ART } from "./awaiting-art";
 
-const KINDS = ["stove", "counter", "table", "chair", "decor", "wall_decor", "floor", "wall", "door"];
 const pieces = [...FURNITURE, ...SURFACES];
 /** The improved stoves too: they are never on sale, but they are in the room. */
 const everyPiece = [...ALL_FURNITURE, ...SURFACES];
@@ -24,10 +23,11 @@ const artOf = (piece: Furniture | Surface): string[] => {
 const hasFile = (url: string) => existsSync(path.join(process.cwd(), "public", url));
 
 describe("style lines", () => {
-  it("have at least one piece of every kind, counting those that only wait for their art", () => {
-    for (const line of STYLE_LINES) {
-      const kinds = new Set<string>([...pieces, ...awaitingArt].filter((piece) => piece.line === line.key).map((piece) => piece.kind));
-      expect(KINDS.filter((kind) => !kinds.has(kind)), line.name).toEqual([]);
+  // Not every kind: a stove, for one, may have a look of its own.
+  it("have at least a table, a chair, decor, a floor and a wall", () => {
+    for (const { key, name } of STYLE_LINES) {
+      const kinds = new Set<string>(pieces.filter((piece) => piece.line === key).map((piece) => piece.kind));
+      expect(["table", "chair", "decor", "floor", "wall"].filter((kind) => !kinds.has(kind)), name).toEqual([]);
     }
   });
 });

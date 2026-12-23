@@ -4,7 +4,7 @@ import { SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
 import type { RoomPieces } from "@/modules/cafe/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
-import { decorPoints, matchesRoom } from "./decor-points";
+import { decorPoints } from "./decor-points";
 import { SurfaceArt } from "./item-art";
 import { lineName } from "./line-name";
 import { shopShelf } from "./shelf";
@@ -39,7 +39,6 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pen
       name={surface.name}
       line={lineName(surface.line)}
       detail={detailOf(surface, isOwned && !inUse, cafe)}
-      matches={!inUse && matchesRoom(surface, cafe)}
       art={<SurfaceArt surface={surface} />}
       price={surface.price}
       unlockLevel={surface.unlockLevel}

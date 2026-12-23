@@ -1,24 +1,26 @@
 import type { PaintSurface } from "../types";
 
-/** Floors and walls. */
+/** Floors and walls. Their decorScore follows the price; the ones everybody starts with are free and worth nothing. */
 export const PAINTS: readonly PaintSurface[] = [
-  {
-    key: "piso_xadrez",
-    name: "Piso xadrez",
-    kind: "floor",
-    line: "retro",
-    unlockLevel: 1,
-    price: { currency: "coins", amount: 0 },
-    visual: { color: 0xf5f5f5, accent: 0x3e4c59 },
-  },
   {
     key: "piso_madeira",
     name: "Piso de madeira",
     kind: "floor",
     line: "caseira",
+    unlockLevel: 1,
+    price: { currency: "coins", amount: 0 },
+    decorScore: 0,
+    visual: { color: 0xd4a767, accent: 0xb6884e, texture: "/sprites/surfaces/piso_madeira.png" },
+  },
+  {
+    key: "piso_xadrez",
+    name: "Piso xadrez",
+    kind: "floor",
+    line: "retro",
     unlockLevel: 2,
     price: { currency: "coins", amount: 300 },
-    visual: { color: 0xd4a767, accent: 0xb6884e, texture: "/sprites/surfaces/piso_madeira.png" },
+    decorScore: 3,
+    visual: { color: 0xf5f5f5, accent: 0x3e4c59 },
   },
   {
     key: "piso_assoalho",
@@ -27,6 +29,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "classica",
     unlockLevel: 11,
     price: { currency: "coins", amount: 1_500 },
+    decorScore: 8,
     visual: { color: 0x95452b, accent: 0x883c26, texture: "/sprites/surfaces/piso_assoalho.png" },
   },
   {
@@ -36,6 +39,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "caseira",
     unlockLevel: 14,
     price: { currency: "coins", amount: 800 },
+    decorScore: 6,
     visual: { color: 0x88b3a6, accent: 0xd6d8c3, texture: "/sprites/surfaces/piso_ladrilho.png" },
   },
   {
@@ -45,6 +49,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "industrial",
     unlockLevel: 16,
     price: { currency: "coins", amount: 1_200 },
+    decorScore: 7,
     visual: { color: 0xa9a6a4, accent: 0x9e9b98, texture: "/sprites/surfaces/piso_cimento.png" },
   },
   {
@@ -54,6 +59,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "indiana",
     unlockLevel: 19,
     price: { currency: "coins", amount: 2_500 },
+    decorScore: 10,
     visual: { color: 0xd5a986, accent: 0xc3825c, texture: "/sprites/surfaces/piso_indiano.png" },
   },
   {
@@ -63,6 +69,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "classica",
     unlockLevel: 21,
     price: { currency: "coins", amount: 15_000 },
+    decorScore: 16,
     visual: { color: 0x8a5230, accent: 0x6e3d22, texture: "/sprites/surfaces/piso_taco.png" },
   },
   {
@@ -72,6 +79,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "gala",
     unlockLevel: 29,
     price: { currency: "coins", amount: 40_000 },
+    decorScore: 22,
     visual: { color: 0xf1ece3, accent: 0xd9a63a, texture: "/sprites/surfaces/piso_marmore.png" },
   },
   {
@@ -81,6 +89,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "caseira",
     unlockLevel: 1,
     price: { currency: "coins", amount: 0 },
+    decorScore: 0,
     visual: { color: 0xf3e5c4, accent: 0xd9c49a },
   },
   {
@@ -90,6 +99,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "retro",
     unlockLevel: 7,
     price: { currency: "coins", amount: 400 },
+    decorScore: 4,
     visual: { color: 0xf8c8c8, accent: 0xfff9f4, texture: "/sprites/surfaces/parede_listrada.png" },
   },
   {
@@ -99,6 +109,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "classica",
     unlockLevel: 14,
     price: { currency: "coins", amount: 1_500 },
+    decorScore: 8,
     visual: { color: 0x91424a, accent: 0xf5ddb9, texture: "/sprites/surfaces/parede_lambri.png" },
   },
   {
@@ -108,6 +119,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "industrial",
     unlockLevel: 16,
     price: { currency: "coins", amount: 900 },
+    decorScore: 7,
     visual: { color: 0xae523a, accent: 0xc8876e, texture: "/sprites/surfaces/parede_tijolo.png" },
   },
   {
@@ -117,6 +129,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "indiana",
     unlockLevel: 19,
     price: { currency: "coins", amount: 2_500 },
+    decorScore: 10,
     visual: { color: 0xf8e6c1, accent: 0xefaa64, texture: "/sprites/surfaces/parede_indiana.png" },
   },
   {
@@ -126,6 +139,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "gala",
     unlockLevel: 25,
     price: { currency: "coins", amount: 25_000 },
+    decorScore: 18,
     visual: { color: 0xf4f3ec, accent: 0x2f5fa8, texture: "/sprites/surfaces/parede_azulejo.png" },
   },
 ];

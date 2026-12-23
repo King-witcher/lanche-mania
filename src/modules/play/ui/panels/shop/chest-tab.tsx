@@ -5,6 +5,8 @@ import type { RoomPieces, StoredFurniture } from "@/modules/cafe/client";
 import { cx, ui } from "../../theme";
 import { furnitureDetail } from "./furniture-tab";
 import { FurnitureArt } from "./item-art";
+import { setLines } from "./set-lines";
+import { SetList } from "./set-list";
 import { ShopGrid } from "./shop-card";
 
 type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; onPlace: (furnitureKey: string) => void };
@@ -30,7 +32,10 @@ export function ChestTab({ stored, room, onPlace }: ChestTabProps) {
               <FurnitureArt furniture={furniture} />
             </div>
             <p className="gm-title mt-2 leading-tight">{furniture.name}</p>
-            <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">{furnitureDetail(furniture, room)}</p>
+            <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">
+              {furnitureDetail(furniture, room)}
+              <SetList sets={setLines(furnitureKey, room)} />
+            </p>
             <button
               type="button"
               onClick={() => onPlace(furnitureKey)}

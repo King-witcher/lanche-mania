@@ -8,6 +8,8 @@ import { cx, ui } from "../theme";
 import { PriceTag } from "./currency";
 import { SEAT_PROBLEM_TEXT } from "../format";
 import { copiesOf, isAveraged, pointsText } from "../panels/shop/decor-points";
+import { setLines } from "../panels/shop/set-lines";
+import { SetList } from "../panels/shop/set-list";
 import { hallFacts } from "../state/hall-facts";
 
 type ItemTooltipProps = {
@@ -91,6 +93,7 @@ function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; 
         ? `Você tem mais de ${EQUAL_DECOR_LIMIT} iguais: as que passam disso não somam decoração.`
         : `Decoração: ${pointsText(decorScore)}.`}
       {averaged && ` ${AVERAGE_TEXT[kind as keyof typeof AVERAGE_TEXT]}`}
+      <SetList sets={setLines(furniture.key, cafe)} className="block" />
     </p>
   );
 }

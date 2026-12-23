@@ -5,7 +5,7 @@ export * from "./grid";
 export * from "./seats";
 export * from "./room-pieces";
 export * from "./decor";
-export * from "./matching";
+export * from "./decor-sets";
 export * from "./expansion";
 export * from "./surfaces";
 export * from "./wall";

@@ -6,7 +6,7 @@ export const STARTING_STATE = {
   premium: 5,
   reputation: 50,
   waiters: 1,
-  floorKey: "piso_xadrez",
+  floorKey: "piso_madeira",
   wallKey: "parede_creme",
   doorKey: "porta_simples",
   furniture: [

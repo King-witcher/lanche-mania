@@ -2,6 +2,32 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Cada peça vale a sua nota: sai o combinar, entram os conjuntos
+
+Depois de uma revisão adversarial da mecânica, pedida pelo usuário. Substitui a linha "Fórmula" e as demais regras de combinar de
+[Combinar pelo quadrado da fração de cada linha](#2026-12-22--combinar-pelo-quadrado-da-fração-de-cada-linha), as linhas "Enfeites de outra linha" e
+"Avisar que combinar vale mais" de [Enfeite nunca tira pontos](#2026-12-22--enfeite-nunca-tira-pontos-e-a-loja-mostra-a-nota-da-peça), e a linha
+"Avulsas" de [Linhas aos poucos](#2026-12-22--linhas-aos-poucos-decoração-sem-teto-e-bônus-de-combinar).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Combinar | Sai | Castigava quem mistura por gosto (cadeiras alternadas, uma mesa diferente no meio), e a loja enganava: a porta retrô dizia "+4" e tirava 8. Em salas de uma linha só, 116 de 132 trocas por uma peça de nota maior tiravam pontos. E rendia pouco: a linha inteira trazia de 0% a 3,3% mais clientes que a mistura das melhores peças. Descartado: +6 pontos por tipo da linha principal, mais simples, mas que ainda castiga a mistura (91 de 132) |
+| Conjuntos | 8 conjuntos de 2 ou 3 enfeites, de +3 a +6 (38 ao todo), uma vez por sala, escritos no card da peça | Ideia do usuário (peças com "passivas"). Só enfeites, porque não tomam o lugar de outra peça: trocar uma cadeira nunca desfaz um conjunto. Descartado: bônus por comprar várias iguais, que premia a repetição. Adiado: cadeira ligada a uma mesa certa, porque a decoração não olha a posição |
+| Piso e parede | Ganham nota, na ordem do preço: piso de 0 a 22, parede de 0 a 18 | Só valiam por combinar |
+| Piso inicial | Madeira (grátis, 0). O xadrez vai para a loja: nível 2, 300 moedas, +3 | O usuário acha o xadrez mais bonito, então ele é a melhoria. Quem já jogava fica com os dois |
+| Nome | "Linha" → **"Coleção"** na tela. No código segue `line` | Palavra de loja de móveis. `line` está gravado nos desafios |
+| Para que servem | Achar peças que ficam bem juntas, planejar e o desafio "Sala com estilo" | Não dão pontos |
+| Coleção incompleta | Não precisa ter fogão, balcão, enfeite de parede nem porta. Fogão simples e esmaltado viram avulsos | O simples é cinza-azulado, e o esmaltado, verde: bonitos, mas não se parecem com a Caseira nem com a Clássica. Retrô, tandoor, industrial e Gala continuam nas delas |
+| Vizinho Claude | Passa a comprar piso e parede também, não só porta | Agora eles dão pontos, e regra nova vale para ele |
+| Curva | Continua `p / (p + 80)`, sem teto | 80 pontos dão +50%, e o bônus nunca chega a +100%. Um teto de +50% encheria por volta do nível 10, e daí em diante peça nova não valeria nada |
+
+**Simulação** (robô, 12 sementes), dias até o nível 30, antes → depois: 1× por dia, 58,5 → 58,7; 2× por dia, 23,0 → 23,3; a cada 3 h,
+15,5 → 15,5; a cada 1 h, 10,8 → 10,8; à noite, 13,1 → 13,3. Bônus de quem joga de hora em hora: nível 5, +27%; 10, +51%; 20, +69%; 30, +80%.
+Com conjuntos 4 vezes mais fortes, a maior diferença foi de 5% (1× por dia).
+
+**Custo aceito:** a Gala tem as maiores notas e, no fim do jogo, é a sala que mais rende. E uma sala simples com 4 de cada enfeite ainda passa
+de uma sala inteira bem montada; ocupa muito piso, e nenhuma sala real chegou lá.
+
 ## 2026-12-22 — Enfeite nunca tira pontos, e a loja mostra a nota da peça
 
 Pedido do usuário. Substitui as linhas "Decoração e parede" e "Loja" e o "Custo aceito" dos enfeites em

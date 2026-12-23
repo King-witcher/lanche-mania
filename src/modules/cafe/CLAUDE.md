@@ -24,10 +24,9 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   vez; `seating` também diz o motivo (`no_table`, `not_facing`, `no_access`)
   e a casa de onde o garçom serve (a cena usa a mesma conta).
 - `decorScore` (`domain/decor.ts`): média por tipo em `AVERAGED_KINDS` (fogão, balcão, mesa, cadeira) +
-  soma de decoração e enfeites, até `EQUAL_DECOR_LIMIT` iguais + porta em uso + pontos de combinar. Sempre inteiro.
-  `piecePoints` é a parte sem combinar.
-- `matchPoints` (`domain/matching.ts`): soma, por linha, do quadrado de quantos tipos ela preenche (0..9, com frações).
-  Decoração e parede têm 4 vagas cada, que ficam com as peças que dão mais pontos: um enfeite a mais nunca tira pontos. Avulsas (`line: null`) ficam fora da conta e peças simples não pontuam.
+  soma de decoração e enfeites, até `EQUAL_DECOR_LIMIT` iguais + piso, parede e porta em uso + conjuntos completos. Sempre inteiro.
+  Trocar móvel, piso, parede ou porta por outro de nota maior nunca tira pontos: a loja mostra a nota contando com isso. Tirar um enfeite pode desfazer um conjunto.
+- `completeSets` (`domain/decor-sets.ts`): conjuntos (`DECOR_SETS` do catálogo) com todas as peças na sala. Cada um conta uma vez.
 - **Baú** (`cafe.stored_furniture`): peças do jogador fora da sala, só chave e
   quantidade (a peça volta com outro id). `storeItem` segue as regras de `removeItem`;
   `placeStoredItem` não checa nível. Guardado não conta em `seats` nem `decorScore`.
@@ -50,7 +49,7 @@ Server (`@/modules/cafe`): `cafe(db)` →
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `mainLine` (linha que mais preenche a sala), `isPlainPiece`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
+`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)

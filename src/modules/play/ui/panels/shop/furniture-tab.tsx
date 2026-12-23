@@ -4,9 +4,10 @@ import type { RoomPieces } from "@/modules/cafe/client";
 import { FURNITURE, stoveUpgradeOf, type Furniture, type FurnitureKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
-import { decorPoints, matchesRoom } from "./decor-points";
+import { decorPoints } from "./decor-points";
 import { FurnitureArt } from "./item-art";
 import { lineName } from "./line-name";
+import { setLines } from "./set-lines";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 
@@ -37,7 +38,7 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
       name={furniture.name}
       line={lineName(furniture.line)}
       detail={furnitureDetail(furniture, snapshot.cafe)}
-      matches={matchesRoom(furniture, snapshot.cafe)}
+      sets={setLines(furniture.key, snapshot.cafe)}
       art={<FurnitureArt furniture={furniture} />}
       price={furniture.price}
       unlockLevel={furniture.unlockLevel}

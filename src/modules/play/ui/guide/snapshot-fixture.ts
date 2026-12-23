@@ -48,7 +48,6 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
       items: [...furniture("table", "mesa_quadrada", 2), ...furniture("chair", "cadeira_madeira", chairs)],
       seats: chairs,
       decorScore: 0,
-      matchPoints: 0,
     },
     kitchen: {
       stoves: stoves.map((stove, i) => ({

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { formatStars, SEATS_PER_WAITER } from "@/modules/dining/client";
-import type { SeatProblem } from "@/modules/cafe/client";
+import { completeSets, type SeatProblem } from "@/modules/cafe/client";
 import { findFurniture, maxWaitersForLevel } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { formatDuration } from "@/modules/kitchen/client";
@@ -16,6 +16,7 @@ const plural = (count: number, one: string, many: string) => `${formatCoins(coun
 export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
   const facts = hallFacts(snapshot);
   const { cafe, dining } = snapshot;
+  const sets = completeSets(cafe);
   const idleSeats = facts.seats - facts.attendedSeats;
   const canHire = dining.waiters.length < maxWaitersForLevel(snapshot.progress.level);
 
@@ -78,9 +79,9 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
         Para atrair mais gente:{" "}
         {facts.seats < facts.waiterSeats && `mais cadeiras nas mesas (os garçons cuidam de até ${facts.waiterSeats}), `}
         uma reputação alta e mais decoração.
-        {cafe.matchPoints > 0
-          ? ` Peças do mesmo estilo combinam: ${formatCoins(cafe.matchPoints)} dos seus pontos de decoração ${cafe.matchPoints === 1 ? "vem" : "vêm"} daí.`
-          : " Peças do mesmo estilo combinam e valem mais juntas."}
+        {sets.length > 0
+          ? ` Conjuntos completos: ${sets.map(({ name, points }) => `${name} (+${points})`).join(", ")}.`
+          : " Alguns enfeites formam conjuntos e valem mais juntos: a Loja diz quais."}
       </ExplainTip>
     </>
   );

@@ -2,14 +2,16 @@ import type { ReactNode } from "react";
 import type { Price } from "@/modules/catalog";
 import { PriceTag } from "../../hud/currency";
 import { cx, ui } from "../../theme";
+import type { SetLine } from "./set-lines";
+import { SetList } from "./set-list";
 
 type ShopCardProps = {
   name: string;
-  /** Style line it belongs to. */
+  /** Collection it belongs to. */
   line: string;
   detail?: string;
-  /** Of the line the player's room has the most of. */
-  matches?: boolean;
+  /** Sets it is part of. */
+  sets?: readonly SetLine[];
   art: ReactNode;
   price: Price;
   unlockLevel: number;
@@ -26,7 +28,7 @@ type ShopCardProps = {
 };
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
-export function ShopCard({ name, line, detail, matches, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
+export function ShopCard({ name, line, detail, sets = [], art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
   // What was bought before its level went up can still be used.
   const locked = !owned && unlockLevel > playerLevel;
   const missionTag = wanted && !locked;
@@ -39,7 +41,7 @@ export function ShopCard({ name, line, detail, matches, art, price, unlockLevel,
       <p className="text-xs text-[#f8c945]/90">{line}</p>
       <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">
         {detail}
-        {matches && <span className="block font-bold text-[#a9dfc6]">Combina com a sua sala</span>}
+        <SetList sets={sets} />
       </p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (

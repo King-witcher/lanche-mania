@@ -4,6 +4,7 @@
  */
 import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
+import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
 import { ALL_FURNITURE } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
@@ -14,13 +15,14 @@ import { SPECIAL_CHALLENGES } from "./content/special-challenges";
 import { STYLE_LINES } from "./content/style-lines";
 import { XP_BOOST_PACKS } from "./content/xp-boost";
 import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
-import type { Character, Expansion, Furniture, Mission, Price, Recipe, StyleLine, StyleLineKey, Surface, XpBoostPack } from "./types";
+import type { Character, DecorSet, Expansion, Furniture, Mission, Price, Recipe, StyleLine, StyleLineKey, Surface, XpBoostPack } from "./types";
 
 export type * from "./challenge-types";
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
 export { CUSTOMERS, WAITERS } from "./content/characters";
 export { DIALOGUES } from "./content/dialogues";
+export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
 export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 export {
@@ -82,6 +84,8 @@ export const findRecipe = (key: string): Recipe | undefined => recipesByKey.get(
 export const findFurniture = (key: string): Furniture | undefined => furnitureByKey.get(key);
 /** The piece the shop sells for this one: itself, or the first level of an improved stove. */
 export const shopKeyOf = (key: string): string => findFurniture(key)?.stove?.modelKey ?? key;
+/** The sets a piece is part of. */
+export const setsWith = (furnitureKey: string): DecorSet[] => DECOR_SETS.filter(({ pieces }) => pieces.includes(furnitureKey));
 /** The next level of a stove and what it takes to get there; undefined at the last one, and for any other piece. */
 export function stoveUpgradeOf({ stove, price }: Furniture): { to: Furniture; price: Price } | undefined {
   const to = stove && ALL_FURNITURE.find((f) => f.stove?.modelKey === stove.modelKey && f.stove.level === stove.level + 1);

@@ -1,12 +1,12 @@
 import type { RoomPieces } from "@/modules/cafe/client";
 import { findFurniture, findSurface } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { decorPoints, matchesRoom } from "./decor-points";
+import { decorPoints } from "./decor-points";
 
 const furniture = (key: string) => findFurniture(key)!;
 const room = (...keys: string[]): RoomPieces => ({
   items: keys.map((furnitureKey) => ({ furnitureKey })),
-  floorKey: "piso_xadrez",
+  floorKey: "piso_madeira",
   wallKey: "parede_creme",
   doorKey: "porta_simples",
 });
@@ -31,21 +31,12 @@ describe("decorPoints", () => {
     expect(decorPoints(furniture("cadeira_madeira"), room("cadeira_gala"))).toBe("Decoração 0");
   });
 
-  it("shows only what the piece is worth by itself, not what it adds by matching", () => {
-    const classic = { ...room("cadeira_estofada", "mesa_marmore"), floorKey: "piso_assoalho" };
-    const door = findSurface("porta_vermelha")!;
-    expect(decorPoints(findSurface("parede_lambri")!, classic)).toBeNull();
-    expect(decorPoints(door, classic)).toBe(`+${door.kind === "door" && door.decorScore} pontos`);
-  });
-});
-
-describe("matchesRoom", () => {
-  it("marks the pieces of the line the room has the most of", () => {
-    const retro = room("cadeira_retro", "mesa_retro", "balcao_marmore");
-    expect(matchesRoom(furniture("jukebox"), retro)).toBe(true);
-    expect(matchesRoom(findSurface("parede_lambri")!, retro)).toBe(false);
-    expect(matchesRoom(furniture("jukebox"), room("jukebox", "jukebox", "jukebox", "jukebox"))).toBe(false);
-    expect(matchesRoom(furniture("vaso_planta"), retro)).toBe(false);
-    expect(matchesRoom(furniture("luminaria_piso"), room("cadeira_madeira"))).toBe(false);
+  it("shows what a floor, a wall or a door changes, compared to the one in use", () => {
+    const checkered = { ...room("cadeira_estofada", "mesa_marmore"), floorKey: "piso_xadrez" };
+    expect(decorPoints(findSurface("piso_assoalho")!, checkered)).toBe("+5 pontos");
+    expect(decorPoints(findSurface("piso_madeira")!, checkered)).toBe("−3 pontos");
+    expect(decorPoints(findSurface("piso_xadrez")!, checkered)).toBeNull();
+    expect(decorPoints(findSurface("parede_lambri")!, checkered)).toBe("+8 pontos");
+    expect(decorPoints(findSurface("porta_vermelha")!, checkered)).toBe("+10 pontos");
   });
 });
