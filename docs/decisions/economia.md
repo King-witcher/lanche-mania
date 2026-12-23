@@ -9,11 +9,12 @@ não; no lucro dos outros dois estilos, sim. A feijoada (nível 10) era a fornad
 dois (19) e a bacalhoada (25) só somavam 8% e 7%. Nos especiais, torta de limão e pizza pagavam por porção o mesmo que
 a panqueca (9).
 
-**Decisão:** só preço e custo mudam (custo segue em 30% do bruto). Tempo, porções, prazo e XP ficam iguais.
+**Decisão:** só preço e custo mudam. O custo segue em 30% do bruto, menos na feijoada (29%, escolha do usuário). Tempo,
+porções, prazo e XP ficam iguais.
 
 | Prato | Nível | Preço | Custo | Lucro por fornada |
 |---|---|---|---|---|
-| Feijoada | 10 | 8 → 7 | 624 → 546 | 1.456 → 1.274 |
+| Feijoada | 10 | 8 → 7 | 624 → 526 | 1.456 → 1.294 |
 | Pizza | 14 | 12 → 13 | 144 → 156 | 336 → 364 |
 | Estrogonofe | 16 | 8 → 9 | 552 → 621 | 1.288 → 1.449 |
 | Moqueca | 17 | 14 → 15 | 210 → 225 | 490 → 525 |
@@ -22,20 +23,20 @@ a panqueca (9).
 | Cuscuz paulista | 22 | 10 → 11 | 600 → 660 | 1.400 → 1.540 |
 | Bacalhoada | 25 | 10 → 12 | 720 → 864 | 1.680 → 2.016 |
 
-A melhor fornada para quem entra 1× por dia cresce 14% no nível 16, 21% no 19, 15% no 25 e 22% no 28.
+A melhor fornada para quem entra 1× por dia cresce 12% no nível 16, 21% no 19, 15% no 25 e 22% no 28.
 
 **Simulação** (robô, 16 sementes por ritmo, sem vizinhos nem peças de 10 mil ou mais), antes → depois:
 
 | Ritmo | Dias até o nível 30, 10 fogões | Saldo no nível 30, 10 fogões | Dias, até 40 fogões | Saldo, até 40 fogões |
 |---|---|---|---|---|
-| 1× por dia | 24,9 → 24,8 | 56 → 78 mil | 21,0 → 21,1 | 127 → 149 mil |
-| 2× por dia | 16,3 → 16,3 | 74 → 105 mil | 14,8 → 14,8 | 165 → 181 mil |
-| A cada 3 h | 11,4 → 11,5 | 125 → 146 mil | 10,7 → 10,6 | 192 → 194 mil |
-| A cada 1 h | 9,4 → 9,4 | 117 → 134 mil | 8,4 → 8,4 | 196 → 211 mil |
-| A cada 15 min | 7,1 → 7,1 | 102 → 113 mil | 7,2 → 7,3 | 184 → 200 mil |
-| 2 h por noite | 13,5 → 13,3 | 64 → 77 mil | 12,0 → 12,2 | 126 → 127 mil |
+| 1× por dia | 25,0 → 24,9 | 58 → 74 mil | 21,1 → 21,2 | 120 → 150 mil |
+| 2× por dia | 16,4 → 16,2 | 74 → 102 mil | 14,8 → 14,8 | 157 → 192 mil |
+| A cada 3 h | 11,4 → 11,4 | 122 → 149 mil | 10,6 → 10,5 | 193 → 202 mil |
+| A cada 1 h | 9,3 → 9,4 | 115 → 137 mil | 8,3 → 8,4 | 197 → 209 mil |
+| A cada 15 min | 7,1 → 7,1 | 97 → 111 mil | 7,2 → 7,2 | 179 → 198 mil |
+| 2 h por noite | 13,2 → 13,3 | 61 → 72 mil | 12,2 → 12,1 | 122 → 118 mil |
 
-**Custo aceito:** a feijoada perde 12,5% do lucro, e quem já a cozinha vai notar. Sobram de 1 a 31 mil moedas a mais no
+**Custo aceito:** a feijoada perde 11% do lucro, e quem já a cozinha vai notar. Sobram até 35 mil moedas a mais no
 nível 30; as peças de 10 mil ou mais somam 411 mil, então há onde gastar.
 
 | Alternativa descartada | Motivo |
