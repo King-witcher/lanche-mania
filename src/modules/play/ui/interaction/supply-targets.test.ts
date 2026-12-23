@@ -20,6 +20,14 @@ describe("supplyTargets", () => {
     expect(targets("cheiro_verde", { counters })).toEqual({ "counter-0": "+1", "counter-1": "+2" });
   });
 
+  it("points a sweet seasoning to the drinks it suits", () => {
+    const counters = [
+      { recipeKey: "milk_shake", servings: 9 },
+      { recipeKey: "limonada_suica", servings: 9 },
+    ];
+    expect(targets("canela", { counters })).toEqual({ "counter-0": "+1" });
+  });
+
   it("shows on each stove what the potion takes off, without the seconds", () => {
     const stoves = [cooking(0, 8 * HOUR), cooking(7 * HOUR, 5 * MINUTE + SECOND), cooking(0, 8 * HOUR, "pocao_ligeira"), cooking(HOUR, -MINUTE), {}];
     expect(targets("pocao_ligeira", { stoves })).toEqual({ "stove-0": "−1 h", "stove-1": "−6 min" });
@@ -30,7 +38,10 @@ describe("whyNoTarget", () => {
   it("tells a missing dish from one that already took it", () => {
     const seasoned = { recipeKey: "lasanha", servings: 9, seasoningKey: "pimenta", seasonedServings: 9 };
     expect(why("cheiro_verde", { counters: [seasoned] })).toBe("já temperado");
-    expect(why("canela", { counters: [seasoned] })).toBe("sem doce");
+    expect(why("cheiro_verde", { counters: [{ recipeKey: "milk_shake", servings: 9 }] })).toBe("sem salgado");
+    expect(why("canela", { counters: [seasoned, { recipeKey: "limonada_suica", servings: 9 }] })).toBe("sem prato certo");
+    const shake = { recipeKey: "milk_shake", servings: 9, seasoningKey: "canela", seasonedServings: 9 };
+    expect(why("canela", { counters: [shake] })).toBe("já temperado");
     expect(why("pocao_ligeira", { stoves: [cooking(0, 8 * HOUR, "pocao_ligeira"), {}] })).toBe("já tem poção");
     expect(why("pocao_ligeira", { stoves: [cooking(HOUR, -MINUTE), {}] })).toBe("nada no fogo");
   });

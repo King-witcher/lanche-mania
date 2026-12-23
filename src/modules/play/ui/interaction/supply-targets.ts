@@ -1,4 +1,4 @@
-import { findRecipe, type Supply, SUPPLIES } from "@/modules/catalog";
+import { findRecipe, seasoningBonus, type Supply, SUPPLIES } from "@/modules/catalog";
 import { bonusIfSeasoned, formatDuration, type KitchenView, type Pantry, potionSavingAt, quantityOf, stoveStatusAt } from "@/modules/kitchen/client";
 import { MINUTE } from "@/shared/kernel/time";
 
@@ -19,8 +19,10 @@ export function whyNoTarget(supply: Supply, { stoves, counters }: KitchenView, n
   if (supply.kind === "potion") {
     return stoves.some((stove) => stoveStatusAt(stove, nowMs) === "cooking") ? "já tem poção" : "nada no fogo";
   }
-  if (counters.some(({ recipeKey }) => recipeKey && findRecipe(recipeKey)?.course === supply.course)) return "já temperado";
-  return supply.course === "savory" ? "sem salgado" : "sem doce";
+  const dishes = counters.flatMap(({ recipeKey }) => (recipeKey && findRecipe(recipeKey)) || []);
+  if (dishes.some((dish) => seasoningBonus(supply, dish) > 0)) return "já temperado";
+  // The sweet ones also go on some drinks: "no sweet" would not be the whole reason.
+  return supply.course === "savory" ? "sem salgado" : "sem prato certo";
 }
 
 /** Without the seconds, which would not stop changing over the stove. */

@@ -2,7 +2,17 @@
 
 import Image from "next/image";
 import { type ReactNode, useState } from "react";
-import { findRecipe, type Potion, type Recipe, type Seasoning, seasoningBonus, SUPPLIES, type Supply, type SupplyKind } from "@/modules/catalog";
+import {
+  findRecipe,
+  type Potion,
+  type Recipe,
+  type RecipeKey,
+  type Seasoning,
+  seasoningBonus,
+  SUPPLIES,
+  type Supply,
+  type SupplyKind,
+} from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { formatDuration, quantityOf } from "@/modules/kitchen/client";
 import { servingsText } from "../../../application/servings";
@@ -95,7 +105,12 @@ function SupplyCard({ supply, count, snapshot: { progress, wallet, pantry }, pen
       />
       <p className="gm-title mt-2 leading-tight">{name}</p>
       <p className="mt-0.5 text-sm">{effect}</p>
-      {supply.kind === "seasoning" && <Pairs dishes={pairsOf(supply)} level={progress.level} />}
+      {supply.kind === "seasoning" && (
+        <>
+          <DishRow label="Combina com" dishes={recipesOf(supply.pairsWith)} level={progress.level} />
+          {supply.drinks.length > 0 && <DishRow label="Vai também em" dishes={recipesOf(supply.drinks)} level={progress.level} />}
+        </>
+      )}
       <p className="mb-2 min-h-5 text-sm font-semibold text-[#a9dfc6]">{quantity > 0 && stock(quantity)}</p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
@@ -117,13 +132,13 @@ function SupplyCard({ supply, count, snapshot: { progress, wallet, pantry }, pen
   );
 }
 
-const pairsOf = ({ pairsWith }: Seasoning): Recipe[] => pairsWith.flatMap((key) => findRecipe(key) ?? []);
+const recipesOf = (keys: readonly RecipeKey[]): Recipe[] => keys.flatMap((key) => findRecipe(key) ?? []);
 
-/** The dishes the seasoning goes best with, the ones still locked in gray. */
-function Pairs({ dishes, level }: { dishes: readonly Recipe[]; level: number }) {
+/** Dishes the seasoning goes on, the ones still locked in gray. */
+function DishRow({ label, dishes, level }: { label: string; dishes: readonly Recipe[]; level: number }) {
   return (
     <p className="mt-1 flex items-center justify-center gap-1 text-xs">
-      Combina com
+      {label}
       {dishes.map(({ key, name, visual: { sprite }, unlockLevel }) =>
         sprite ? (
           <Image
@@ -144,12 +159,13 @@ function Pairs({ dishes, level }: { dishes: readonly Recipe[]; level: number }) 
   );
 }
 
+const namesOf = (dishes: readonly Recipe[]) => new Intl.ListFormat("pt-BR").format(dishes.map(({ name }) => name));
+
 type SupplyTexts = { effect: ReactNode; details: ReactNode; stock: (quantity: number) => string };
 
 function seasoningTexts(seasoning: Seasoning): SupplyTexts {
-  const { course, bonusPerServing, servings } = seasoning;
-  const pairs = pairsOf(seasoning);
-  const names = new Intl.ListFormat("pt-BR").format(pairs.map(({ name }) => name));
+  const { course, drinks, bonusPerServing, servings } = seasoning;
+  const pairs = recipesOf(seasoning.pairsWith);
   return {
     effect: (
       <>
@@ -159,8 +175,9 @@ function seasoningTexts(seasoning: Seasoning): SupplyTexts {
     ),
     details: (
       <p>
-        Cada pote devolve {formatCoins(bonusPerServing * servings)} moedas no total, conforme as porções são vendidas. Com {names}, são{" "}
-        {formatCoins(seasoningBonus(seasoning, pairs[0]) * servings)}.
+        Cada pote devolve {formatCoins(bonusPerServing * servings)} moedas no total, conforme as porções são vendidas. Com {namesOf(pairs)},
+        são {formatCoins(seasoningBonus(seasoning, pairs[0]) * servings)}.
+        {drinks.length > 0 && ` Vai também em ${namesOf(recipesOf(drinks))}.`}
       </p>
     ),
     stock: (left) => `Você tem para ${servingsText(left)}`,

@@ -133,7 +133,7 @@ describe("nextStep: seasoning dishes", () => {
       text: "Compre um pote de Cheiro-verde na Loja, em Despensa.",
       target: { kind: "shop", section: "seasoning" },
     });
-    // A drink takes no seasoning: it does not count as done.
+    // This seasoning goes on no drink: it does not count as done.
     const drink = [{ recipeKey: "cafe_coado", servings: 8 }];
     expect(at({ pantry, counters: drink })).toEqual({ text: expect.stringMatching(/prato salgado/), target: onStove("stove-0") });
 

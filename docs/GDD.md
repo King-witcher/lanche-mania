@@ -141,13 +141,14 @@ que o nível já liberou continua à venda. Cada item chega em um nível só seu
   | Tempero | Nível | Vale para | Por porção | Porções no pote | Custa | Devolve | Combina com (+1) |
   |---|---|---|---|---|---|---|---|
   | Cheiro-verde | 10 | salgados | +1 | 50 | 30 | 50 | caldo verde, torta de frango, feijoada |
-  | Canela | 12 | doces | +1 | 80 | 40 | 80 | bolo de fubá, churros, banana split |
+  | Canela | 12 | doces, café coado, milk-shake e chocolate quente | +1 | 80 | 40 | 80 | bolo de fubá, churros, banana split |
   | Pimenta | 17 | salgados | +2 | 50 | 60 | 100 | coxinha, moqueca, picanha na chapa |
-  | Cravo | 21 | doces | +2 | 80 | 80 | 160 | pudim de leite, torta de limão, quindim |
+  | Cravo | 21 | doces, suco de laranja e chocolate quente | +2 | 80 | 80 | 160 | pudim de leite, torta de limão, quindim |
   | Açafrão | 23 | salgados | +3 | 50 | 90 | 150 | bobó de camarão, bacalhoada, camarão na moranga |
-  | Baunilha | 27 | doces | +3 | 80 | 120 | 240 | petit gâteau, bolo de festa, torta holandesa |
+  | Baunilha | 27 | doces, milk-shake e chocolate quente | +3 | 80 | 120 | 240 | petit gâteau, bolo de festa, torta holandesa |
 
-  - Os salgados se pagam rápido; os doces demoram mais e devolvem o dobro do que custam. Bebida não leva tempero.
+  - Os salgados se pagam rápido; os doces demoram mais e devolvem o dobro do que custam.
+  - **Bebidas**: cada tempero doce vai só nas que fazem sentido com ele, sem o +1 da combinação. A limonada suíça não leva nenhum.
   - **Combinação**: em 3 pratos, cada tempero paga **1 moeda a mais** por porção. É o que faz valer a pena escolher onde pôr.
   - **Quantidade**: com o tempero na mão, o jogador escolhe quantas porções cada clique tempera: **10, 50 ou Tudo** (o balcão
     inteiro). Clicar de novo soma, e só se gasta o que temperou. O jogo lembra a última escolha, e o cartão do balcão usa a mesma.

@@ -1,5 +1,5 @@
 // art/svg/<folder>/<name>.svg → public/sprites/<folder>/<name>.png, for the names given.
-// A name is a person's key (all the poses) or a single file. usage: npm run art:png -- leticia relogio_sol
+// A name is a person's key (all the poses) or a single file. usage: npm run art:png -- porta_industrial_folha
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

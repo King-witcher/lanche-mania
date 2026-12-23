@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Temperos doces vão em algumas bebidas](decisions/economia.md#2026-12-23--temperos-doces-vão-em-algumas-bebidas) | Economia e balanceamento |
 | 2026-12-23 | [Uma lotação leva a fila inteira](decisions/cena.md#2026-12-23--uma-lotação-leva-a-fila-inteira) | Cena |
 | 2026-12-23 | [O modal de versão só conta novidade que empolga](decisions/interface.md#2026-12-23--o-modal-de-versão-só-conta-novidade-que-empolga) | Interface |
 | 2026-12-23 | [Janela de níveis ao clicar na barra de XP](decisions/interface.md#2026-12-23--janela-de-níveis-ao-clicar-na-barra-de-xp) | Interface |

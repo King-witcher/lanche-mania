@@ -1,6 +1,6 @@
 # Arte em SVG
 
-Fonte dos PNGs que foram desenhados em SVG: uma cliente (Letícia, provisória) e a porta industrial (definitiva).
+Fonte dos PNGs que foram desenhados em SVG. Dos que estão no jogo, só a porta industrial ainda sai daqui.
 O resto da arte veio do Codex e só existe em PNG.
 
 ```
@@ -18,7 +18,7 @@ svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 
 - `art:draw` **reescreve os SVGs** do que foi pedido: um retoque feito à mão se perde.
 - Os dois comandos reescrevem os PNGs. Se um deles já foi trocado pela arte do Codex, não rode para ele:
-  Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley, Ivo,
+  Bianca, Letícia, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley, Ivo,
   a porta indiana e todos os fogões e enfeites de parede já foram, e os SVGs deles ficam só como histórico.
 - `npm run art:draw`, sem nome, lista o que existe.
 - Mudou o visual de alguém? Atualize [docs/characters.md](../docs/characters.md).

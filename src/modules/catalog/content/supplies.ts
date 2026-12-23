@@ -12,6 +12,9 @@ const sprite = (key: string) => `/sprites/pantry/${key}.png`;
  * Savory jars are quick: 50 servings, for 60% of what they give back. Sweet
  * ones take longer, since few dishes are sweet and the jar has 80 servings, but
  * they give back twice their price. Checked in docs/decisions/economia.md, 2026-12-23.
+ *
+ * Coffee takes only cinnamon: vanilla would double its price, and coffee would
+ * beat every quick dish for who cooks it again each minute.
  */
 export const SEASONINGS: readonly Seasoning[] = [
   {
@@ -19,6 +22,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "cheiro_verde",
     name: "Cheiro-verde",
     course: "savory",
+    drinks: [],
     unlockLevel: 10,
     bonusPerServing: 1,
     servings: 50,
@@ -31,6 +35,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "canela",
     name: "Canela",
     course: "sweet",
+    drinks: ["cafe_coado", "milk_shake", "chocolate_quente"],
     unlockLevel: 12,
     bonusPerServing: 1,
     servings: 80,
@@ -43,6 +48,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "pimenta",
     name: "Pimenta",
     course: "savory",
+    drinks: [],
     unlockLevel: 17,
     bonusPerServing: 2,
     servings: 50,
@@ -55,6 +61,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "cravo",
     name: "Cravo",
     course: "sweet",
+    drinks: ["suco_de_laranja", "chocolate_quente"],
     unlockLevel: 21,
     bonusPerServing: 2,
     servings: 80,
@@ -67,6 +74,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "acafrao",
     name: "Açafrão",
     course: "savory",
+    drinks: [],
     unlockLevel: 23,
     bonusPerServing: 3,
     servings: 50,
@@ -79,6 +87,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "baunilha",
     name: "Baunilha",
     course: "sweet",
+    drinks: ["milk_shake", "chocolate_quente"],
     unlockLevel: 27,
     bonusPerServing: 3,
     servings: 80,
@@ -92,8 +101,11 @@ export const SEASONINGS: readonly Seasoning[] = [
 const PAIR_BONUS = 1;
 
 /** What a seasoning adds to the price of each serving of this dish; 0 when it does not go on it. */
-export function seasoningBonus({ course, bonusPerServing, pairsWith }: Seasoning, dish: { key: RecipeKey; course: Course }): number {
-  if (dish.course !== course) return 0;
+export function seasoningBonus(
+  { course, drinks, bonusPerServing, pairsWith }: Seasoning,
+  dish: { key: RecipeKey; course: Course },
+): number {
+  if (dish.course !== course && !drinks.includes(dish.key)) return 0;
   return bonusPerServing + (pairsWith.includes(dish.key) ? PAIR_BONUS : 0);
 }
 

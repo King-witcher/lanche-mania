@@ -9,12 +9,12 @@
 | Tema | Decisão | Motivo / alternativa descartada |
 |---|---|---|
 | Processo | Uma imagem de frente por pessoa; só depois do "sim" do usuário saem as outras poses, com ela como referência | Pedido do usuário. Errar o visual custa 1 imagem, não 8 |
-| Trocados | Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley e Ivo | Aprovados pelo usuário |
+| Trocados | Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley, Ivo e, por último, a Letícia | Aprovados pelo usuário |
 | Pose parada | A redesenhada na folha de poses, não a imagem aprovada | A cabeça da aprovada tinha tamanho até 9% diferente: pulsaria a cada passo |
 | Farid | Barba lisa, sem fios | Com fios virava ruído no tamanho do jogo, e destoava do Samir |
 | Porta industrial | Fica a de SVG, agora definitiva: não refazer | O usuário viu a do Codex ao lado e preferiu a que já estava no jogo |
 | Outras peças | Tapeçaria, espelho de gala, relógio de sol e porta indiana trocados pela arte do Codex | Aprovados pelo usuário |
-| Letícia | Fica com a provisória | O usuário vai trazer outra descrição |
+| Letícia | Visual novo: estudante de Sistemas de Informação, com camiseta e calça pretas lisas, franja para o lado e corpo médio. Saem a jaqueta, a saia, as botas e o coração | Nova descrição do usuário. O cabelo longo quase preto e as pulseirinhas ficam |
 
 **Como:** em `asset-drafts/_ferramentas/`, `jobs-elenco-padrao.mjs` (imagem única), `jobs-elenco-poses.mjs` e
 `process-elenco-3.mjs`; imagens em `v19-elenco-definitivo`.
@@ -45,7 +45,7 @@ prontos no código estavam parados, só à espera do desenho.
 
 **A refazer no Codex**, quando a cota voltar (jobs e preparo em `asset-drafts/_ferramentas/`):
 
-- Clientes: Letícia. Os outros e os garçons já foram trocados (ver Elenco definitivo, acima).
+- Nada: clientes, garçons e peças já foram resolvidos (ver Elenco definitivo, acima).
 
 Os SVGs ficam guardados em `art/` mesmo depois da troca (ver a decisão acima).
 

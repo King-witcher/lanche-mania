@@ -15,6 +15,19 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 4,
+    date: "2026-12-23",
+    title: "Um toque de canela",
+    notes: [
+      {
+        kind: "new",
+        title: "Tempero também vai na bebida",
+        text: "Canela no milk-shake, cravo no suco de laranja: os temperos doces agora fazem algumas bebidas pagarem mais.",
+        items: ["cafe_coado", "milk_shake", "suco_de_laranja"],
+      },
+    ],
+  },
+  {
     version: 3,
     date: "2026-12-23",
     title: "Uma pitada de tempero",

@@ -10,10 +10,12 @@ type SupplyBase = {
   visual: { sprite: string };
 };
 
-/** A jar the player puts on a dish of its course, on a counter: each serving pays a few more coins (GDD §4). */
+/** A jar the player puts on a dish of its course, or on one of its drinks, on a counter: each serving pays a few more coins (GDD §4). */
 export type Seasoning = SupplyBase & {
   kind: "seasoning";
   course: Extract<Course, "savory" | "sweet">;
+  /** The drinks it also goes on: one by one, since cinnamon suits a milkshake but not a lemonade. */
+  drinks: readonly RecipeKey[];
   /** Coins added to the price of each serving. */
   bonusPerServing: number;
   /** Servings one jar seasons. */

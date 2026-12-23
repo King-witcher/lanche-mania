@@ -2,6 +2,34 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Temperos doces vão em algumas bebidas
+
+**Pedido do usuário:** canela no milk-shake sim, na limonada não, e assim por diante, conforme fizer sentido. Substitui a regra
+"bebida não leva tempero" do GDD §4.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quais | Canela: café coado, milk-shake, chocolate quente. Cravo: suco de laranja, chocolate quente. Baunilha: milk-shake, chocolate quente | Uma lista por tempero (`drinks`). Valer para toda bebida descartado: canela na limonada não faz sentido |
+| Limonada suíça | Não leva nenhum | Nenhum dos três combina com limão gelado |
+| Café | Só canela | Com baunilha (+3) o preço dele dobraria: 2.400 moedas/h por fogão para quem refaz a cada minuto, contra 1.713 do petit gâteau |
+| Bônus | O normal do tempero, sem o +1 | A combinação continua sendo o motivo de guardar o pote para certos doces |
+| Salgados | Não vão em bebida | Pedido só para os doces |
+| Preço dos potes | Sem mudança | Ver abaixo |
+
+**Conta por fogão** (lucro por hora já sem o custo do prato e do pote, sem limite do salão; não é a simulação completa). Com o
+melhor tempero do nível, antes → depois:
+
+| Bebida | Nível | Volta a cada | Moedas/h |
+|---|---|---|---|
+| Café coado | 12 | 1 min | 1.500 → 1.800 |
+| Milk-shake | 12 | 15 min | 548 → 604 (esfiha: 722) |
+| Suco de laranja | 21 | 1 min | 920 → 1.320 (churros: 1.496) |
+| Milk-shake | 27 | 15 min | 548 → 716 (churros: 1.496) |
+| Chocolate quente | 35 | 8 h | 216 → 252 (baião de dois: 256) |
+
+- Com volta a cada 15 min ou mais, nenhuma bebida vira o prato que mais rende. O café já liderava a cada minuto até o nível 21; do
+  27 em diante passa o petit gâteau por 5%, mas segue rendendo só 3 moedas por porção, e aí quem limita é o salão.
+
 ## 2026-12-23 — O jogador escolhe quantas porções temperar
 
 **Pedido do usuário:** dividir o tempero entre as receitas do balcão, para ter o retorno mais rápido. Substitui "Quanto cobre" de

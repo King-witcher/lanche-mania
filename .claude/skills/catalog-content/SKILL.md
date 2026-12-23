@@ -18,7 +18,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/decor-sets.ts` | `DECOR_SETS`: conjuntos de enfeites que valem mais juntos |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, fórmulas de XP/nível/garçom |
-| `content/supplies.ts` | `SEASONINGS` e `POTIONS` (juntos, `SUPPLIES`): o que se compra na Despensa e se gasta. `pairsWith`: os pratos em que o tempero rende mais |
+| `content/supplies.ts` | `SEASONINGS` e `POTIONS` (juntos, `SUPPLIES`): o que se compra na Despensa e se gasta. `pairsWith`: os pratos em que o tempero rende mais; `drinks`: as bebidas em que ele também vai (bebida nova: decida quais temperos doces servem) |
 | `content/missions.ts` | `MISSIONS`, na ordem do jogo, e `MISSION_SLOTS` |
 | `content/challenges.ts` | `CHALLENGES` (modelos dos desafios), esforço e prêmio de cada tamanho |
 | `content/special-challenges.ts` | `SPECIAL_CHALLENGES`: missões com data, lançadas à mão |

@@ -42,6 +42,17 @@ describe("supplies", () => {
     expect(new Set(paired).size).toBe(paired.length);
   });
 
+  it("go on the drinks they suit, without the extra of the best dishes, and on no other", () => {
+    const bonusesOn = (recipeKey: string) =>
+      Object.fromEntries(
+        SEASONINGS.map((jar) => [jar.key, seasoningBonus(jar, findRecipe(recipeKey)!)]).filter(([, bonus]) => bonus !== 0),
+      );
+    expect(bonusesOn("milk_shake")).toEqual({ canela: 1, baunilha: 3 });
+    expect(bonusesOn("cafe_coado")).toEqual({ canela: 1 });
+    expect(bonusesOn("limonada_suica")).toEqual({});
+    for (const { key, drinks } of SEASONINGS) for (const drink of drinks) expect(findRecipe(drink)?.course, key).toBe("drink");
+  });
+
   it("add more to the dishes they go best with, and nothing to the other course", () => {
     const [herbs] = of("savory");
     const bonusOn = (recipeKey: string) => seasoningBonus(herbs, findRecipe(recipeKey)!);

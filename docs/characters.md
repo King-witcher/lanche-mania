@@ -28,9 +28,6 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 
 ## Clientes
 
-Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descrição do usuário
-([decisions/arte.md](decisions/arte.md)). Para mudá-la: [art/](../art/README.md).
-
 ### Téo (`teo`)
 - **Quem é**: estudante sonolento que escreve poemas em guardanapos.
 - **Voz**: devagar, distraído, vê rima em tudo. Tímido quando o assunto é a Nina.
@@ -206,14 +203,15 @@ Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descriçã
 - **Evitar**: tristeza ou coisa mórbida. O gótico dela é gosto de moda.
 
 ### Letícia (`leticia`)
-- **Quem é**: muito fã de Taylor Swift e de One Direction. Faz pulseirinhas para trocar.
-- **Voz**: entusiasmada. Tem uma música para cada situação.
+- **Quem é**: estuda Sistemas de Informação. Muito fã de Taylor Swift e de One Direction, faz pulseirinhas para trocar.
+- **Voz**: entusiasmada. Tem uma música para cada situação e, de vez em quando, uma piada de computação.
 - **Relações**: melhor amiga da Bianca. Fez uma pulseira para a Joana.
 - **Favoritos**: pão de queijo, pizza, banana split.
-- **Visual**: branca, cabelo preto longo ondulado com franja reta, **roupa toda preta**: jaqueta bomber
-  com friso prateado, camiseta com coração vermelho, saia de pregas e botas. A cor fica no coração e nas
-  pulseirinhas. Pedidos pelo usuário: cabelo preto, franja e roupa preta não mudam.
-  O preto dela é casual; renda, correntes e gargantilha são da Bianca.
+- **Visual**: pele clara bege, rosto arredondado, bochechas rosadas, batom vermelho, cabelo quase preto bem longo e
+  ondulado com **franja jogada para o lado**, argolinha dourada, unhas vermelhas. Corpo médio: nem magra nem gorda.
+  Roupa simples de quem é da computação: camiseta preta lisa, calça jeans preta, tênis preto de sola branca. A cor
+  fica nas pulseirinhas turquesa e amarela. Pedidos pelo usuário: cabelo, corpo, camiseta e calça pretas não mudam.
+  O preto dela é básico; renda, correntes e gargantilha são da Bianca.
 - **Evitar**: desenhá-la parecida com a cantora.
 
 **Artistas reais** (Bianca e Letícia): só o nome e o carinho de fã. Nada de trecho de letra,

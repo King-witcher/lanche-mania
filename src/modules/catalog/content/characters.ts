@@ -241,12 +241,16 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     key: "leticia",
     name: "Letícia",
     role: "customer",
-    personality: "Faz pulseirinhas e tem uma música da Taylor Swift para cada situação.",
+    personality: "Faz Sistemas de Informação, pulseirinhas e playlists da Taylor Swift.",
     favorites: ["pao_de_queijo", "pizza", "banana_split"],
     lines: {
-      arrive: ["Vim cantando Taylor Swift o caminho inteiro.", "Trouxe pulseirinhas! Quem quer trocar?"],
+      arrive: [
+        "Vim cantando Taylor Swift o caminho inteiro.",
+        "Trouxe pulseirinhas! Quem quer trocar?",
+        "Meu código rodou de primeira. Vim comemorar!",
+      ],
       enjoy: ["Esse lanche merecia uma turnê mundial.", "Minha franja e este prato: tudo no lugar."],
-      noFood: ["Tenho uma playlist inteira para este momento."],
+      noFood: ["Tenho uma playlist inteira para este momento.", "Erro 404: lanche não encontrado."],
     },
   },
   {
