@@ -1,4 +1,4 @@
-import { SURFACES } from "@/modules/catalog";
+import { FURNITURE, SURFACES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { decorScore } from "./decor";
 import { requireFurniture } from "./furniture";
@@ -49,6 +49,28 @@ describe("decorScore", () => {
     const plain = decorScore(room([...pieces("mesa_marmore"), ...pieces("cadeira_estofada", 28)]));
     const mixed = decorScore(room([...pieces("mesa_marmore"), ...pieces("cadeira_estofada", 14), ...pieces("cadeira_industrial", 14)]));
     expect(mixed).toBeGreaterThan(plain);
+  });
+
+  it("values a well furnished room over a plain one full of cheap decor", () => {
+    const LUXURY = 5_000;
+    const cheap = (level: number) =>
+      FURNITURE.filter(
+        ({ kind, price, unlockLevel }) =>
+          (kind === "decor" || kind === "wall_decor") && price.currency === "coins" && price.amount < LUXURY && unlockLevel <= level,
+      ).flatMap(({ key }) => pieces(key, EQUAL_DECOR_LIMIT));
+    const one = (...keys: string[]) => keys.flatMap((key) => pieces(key));
+
+    const classic = room(
+      one("fogao_retro", "balcao_marmore", "mesa_marmore", "cadeira_estofada", "arandela_latao", "quadro_paisagem", "vaso_planta", "estante_livros"),
+      { floorKey: "piso_assoalho", wallKey: "parede_lambri", doorKey: "porta_vermelha" },
+    );
+    const gala = room(one("fogao_gala", "balcao_gala", "mesa_gala", "cadeira_gala", "xicara_ouro", "espelho_gala", "relogio_sol"), {
+      floorKey: "piso_marmore",
+      wallKey: "parede_azulejo",
+      doorKey: "porta_dourada",
+    });
+    expect(decorScore(classic)).toBeGreaterThan(decorScore(room(cheap(14))));
+    expect(decorScore(gala)).toBeGreaterThan(decorScore(room(cheap(30))));
   });
 
   it("adds a set once, and only with all its pieces", () => {

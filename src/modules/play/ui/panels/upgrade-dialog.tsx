@@ -41,7 +41,7 @@ export function UpgradeDialog({ snapshot, stoveId, pending, onConfirm, onClose }
         <p className="gm-title mt-2 text-center text-lg">{to.name}</p>
         <ul className="mt-1 list-disc pl-5 text-sm">
           <li>Cada prato: {stoveBonus(level)} que no fogão simples. Os ingredientes acompanham as porções.</li>
-          {to.decorScore !== from.decorScore && <li>Decoração: de {from.decorScore} para {to.decorScore}.</li>}
+          {to.decorScore !== from.decorScore && <li>Decoração: de {from.decorScore} para {to.decorScore}, na média de todos os fogões.</li>}
           {busy && <li>O prato que está nele continua. Se já está cozinhando, o tempo dele não muda.</li>}
         </ul>
         {locked && <p className="mt-2 text-sm font-semibold text-[#8a2a24]">Libera quando você chegar ao nível {to.unlockLevel}.</p>}

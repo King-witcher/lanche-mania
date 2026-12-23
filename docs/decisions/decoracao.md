@@ -2,6 +2,38 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Mobiliar bem vale mais que repetir enfeite barato
+
+Depois de outra revisão adversarial, pedida pelo usuário. Substitui a linha "Peças iguais" de
+[Linhas aos poucos](#2026-12-22--linhas-aos-poucos-decoração-sem-teto-e-bônus-de-combinar) e a parte do "Custo aceito" sobre a sala simples cheia de
+enfeites de [Cada peça vale a sua nota](#2026-12-23--cada-peça-vale-a-sua-nota-sai-o-combinar-entram-os-conjuntos).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Curva | Continua `p / (p + 80)` | Com 7 curvas (outras constantes, raiz, teto de 50%), o nível 30 mudou no máximo 1,2 dia. O problema era a soma dos pontos |
+| Peças iguais | Só as 4 primeiras → só as **2** primeiras | Móveis simples com 4 de cada enfeite barato (284 pontos, ~46 mil moedas) ganhavam da Gala completa (169 pontos, ~546 mil e 20 Diamantes), em só 24 das 400 casas de piso. Cópias valendo 1, ½, ¼ descartado: a nota do card deixaria de ser fixa |
+| Cadeira, mesa e balcão | O dobro da nota: cadeira de gala 22 → 44, mesa 20 → 40, balcão 14 → 28 | São o que mais se vê e o que mais custa, e um conjunto novo quase não mudava a sala |
+| Luxo | Cafeteira 10 → 14, pêndulo 12 → 16, piano 16 → 18, xícara 20 → 21, espelho de gala 10 → 12, relógio de sol 12 → 14, porta entalhada 21 → 23, fogão esmaltado 5 → 8, de gala 6 → 10 (evoluir soma o mesmo) | A cafeteira, de 20 mil, valia 1 ponto a mais que o urli, de 1.500. O que é pago em Diamantes continua no topo do seu tipo |
+| Ajustes | Luminária 3 → 4, lousa 6 → 7, letreiro 7 → 8 | Outra peça valia o mesmo por menos moedas |
+| Card da loja | Diz "média" em fogão, balcão, mesa e cadeira, e as janelas de trocar e evoluir fogão também | Com o mesmo ícone, a cadeira de gala (22) parecia melhor que a xícara de ouro (20), mas uma sozinha soma menos de 1 ponto |
+| Outra mecânica | Não: gorjeta, degraus de beleza ou só visual | Nenhuma ficou melhor no conjunto. Gorjeta segue descartada em [Salão](salao.md); degrau faz a peça do meio não valer nada |
+
+Sala Gala completa: 169 → 234 pontos; sala simples cheia de enfeites baratos: 284 → 189. No nível 14, a Clássica completa passa de 69 para 90, e a
+simples cheia, de 135 para 73. Um teste em `decor.test.ts` guarda essa ordem.
+
+**Simulação** (robô, 16 sementes, 14 fogões, fecha quando a comida acaba), dias até o nível 30, antes → depois:
+
+| Ritmo | 1 de cada enfeite | Até o limite de iguais |
+|---|---|---|
+| A cada 5 min | 9,9 → 9,8 | 9,5 → 9,6 |
+| A cada 1 h | 10,5 → 10,5 | 10,2 → 10,2 |
+| A cada 4 h | 12,4 → 12,4 | 13,3 → 12,4 |
+| 1× por dia | 25,9 → 25,8 | 31,3 → 27,6 |
+| 2 h por noite | 14,1 → 14,5 | 15,6 → 15,3 |
+
+**Custo aceito:** quem já repete enfeites perde clientes na hora (nas 3 salas do banco de dev, o bônus vai de +34% a +33%, de +25% a +22% e de +46% a
++36%). Ninguém perde peça nem moeda. Quem entra 1× por dia continua quase sem sentir a decoração, porque o limite dele é a comida.
+
 ## 2026-12-23 — Cada peça vale a sua nota: sai o combinar, entram os conjuntos
 
 Depois de uma revisão adversarial da mecânica, pedida pelo usuário. Substitui a linha "Fórmula" e as demais regras de combinar de

@@ -21,7 +21,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 3,
     price: { currency: "coins", amount: 120 },
     size: { width: 1, depth: 1 },
-    decorScore: 3,
+    decorScore: 4,
     visual: { color: 0xf7d070, height: 50, sprite: { front: "/sprites/furniture/luminaria_piso.png" } },
   },
   {
@@ -87,7 +87,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 22,
     price: { currency: "coins", amount: 20_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 10,
+    decorScore: 14,
     visual: { color: 0xc46a3a, height: 59, sprite: { front: "/sprites/furniture/cafeteira_cobre.png" } },
   },
   {
@@ -98,7 +98,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 25,
     price: { currency: "coins", amount: 30_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 12,
+    decorScore: 16,
     visual: { color: 0x7a3f22, height: 60, sprite: { front: "/sprites/furniture/relogio_pendulo.png" } },
   },
   {
@@ -109,7 +109,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 26,
     price: { currency: "coins", amount: 30_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 16,
+    decorScore: 18,
     visual: { color: 0x5a2a1e, height: 51, sprite: { front: "/sprites/furniture/piano_armario.png" } },
   },
   {
@@ -131,7 +131,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 30,
     price: { currency: "coins", amount: 50_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 20,
+    decorScore: 21,
     visual: { color: 0xf2b632, height: 51, sprite: { front: "/sprites/furniture/xicara_ouro.png" } },
   },
 ];

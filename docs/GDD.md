@@ -156,7 +156,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   +24%; 80, +50%; 150, +65%; 240, +75%). O total é sempre inteiro. Os pontos da sala são:
   - fogões, balcões, mesas e cadeiras pela **média** de cada tipo: o que conta é
     a qualidade do conjunto, não quantos há;
-  - decoração e enfeites de parede pela **soma**, só as **4 primeiras peças iguais**;
+  - decoração e enfeites de parede pela **soma**, só as **2 primeiras peças iguais**. Um par, pela
+    simetria: mobiliar bem a sala vale mais que encher uma sala simples de enfeites baratos;
   - o **piso, a parede e a porta em uso** (§8);
   - os **conjuntos** completos.
 - **Conjuntos**: 2 ou 3 enfeites que contam uma historinha juntos (estante + luminária =
@@ -167,7 +168,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   misturar coleções (§8) é livre. Enfeite novo também nunca tira. O que baixa os pontos é tirar um enfeite (o que pode
   desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
 - A loja mostra, ao lado de uma flor, **quanto vale cada peça**, em pontos inteiros. É sempre a nota dela, nunca a
-  diferença para o que está em uso. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
+  diferença para o que está em uso. Em fogão, balcão, mesa e cadeira o card diz **"média"**, porque a sala só ganha
+  aquela nota com o conjunto inteiro; trocar ou evoluir um fogão avisa o mesmo. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
   as outras peças e quanto soma, com um ✓ quando está completo.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.

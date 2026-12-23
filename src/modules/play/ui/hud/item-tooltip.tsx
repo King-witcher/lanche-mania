@@ -7,7 +7,7 @@ import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { PriceTag } from "./currency";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { copiesOf, isAveraged } from "../panels/shop/decor-points";
+import { AVERAGE_TEXT, copiesOf } from "../panels/shop/decor-points";
 import { DecorValue } from "../panels/shop/decor-value";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
@@ -86,8 +86,8 @@ function CounterLines({ snapshot, counterId }: { snapshot: GameSnapshot; counter
 
 function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
   const { kind, decorScore } = furniture;
-  const averaged = isAveraged(kind);
-  const tooMany = !averaged && copiesOf(furniture, cafe) > EQUAL_DECOR_LIMIT;
+  const average = AVERAGE_TEXT[kind];
+  const tooMany = !average && copiesOf(furniture, cafe) > EQUAL_DECOR_LIMIT;
   return (
     <div className={ui.muted}>
       {tooMany ? (
@@ -95,18 +95,11 @@ function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; 
       ) : (
         <DecorValue points={{ score: decorScore }} />
       )}
-      {averaged && ` ${AVERAGE_TEXT[kind as keyof typeof AVERAGE_TEXT]}`}
+      {average && ` ${average}`}
       <SetList sets={setLines(furniture.key, cafe)} />
     </div>
   );
 }
-
-const AVERAGE_TEXT = {
-  stove: "Conta a média de todos os fogões.",
-  counter: "Conta a média de todos os balcões.",
-  table: "Conta a média de todas as mesas.",
-  chair: "Conta a média de todas as cadeiras.",
-} as const;
 
 function TableLines({ snapshot, tableId }: { snapshot: GameSnapshot; tableId: string }) {
   const seats = [...seating(snapshot.cafe).chairs.values()].filter((c) => c.seat && c.tableId === tableId).length;

@@ -85,7 +85,7 @@ export const DOORS: readonly DoorStyle[] = [
     line: "classica",
     unlockLevel: 27,
     price: { currency: "coins", amount: 35_000 },
-    decorScore: 21,
+    decorScore: 23,
     visual: { color: 0x8a3d28, frame: 0x6b2c1c, edge: 0x5a2417, mat: 0x4f7a4a, sprite: doorArt("porta_entalhada") },
   },
   {

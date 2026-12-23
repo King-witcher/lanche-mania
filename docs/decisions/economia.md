@@ -2,6 +2,48 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Pratos do nível 10 ao 25: o lucro volta a crescer
+
+**Problema** (levantado pelo usuário): os pratos pareciam melhorar devagar conforme o nível. No XP e nos pratos rápidos,
+não; no lucro dos outros dois estilos, sim. A feijoada (nível 10) era a fornada mais lucrativa até o 18, e o baião de
+dois (19) e a bacalhoada (25) só somavam 8% e 7%. Nos especiais, torta de limão e pizza pagavam por porção o mesmo que
+a panqueca (9).
+
+**Decisão:** só preço e custo mudam (custo segue em 30% do bruto). Tempo, porções, prazo e XP ficam iguais.
+
+| Prato | Nível | Preço | Custo | Lucro por fornada |
+|---|---|---|---|---|
+| Feijoada | 10 | 8 → 7 | 624 → 546 | 1.456 → 1.274 |
+| Pizza | 14 | 12 → 13 | 144 → 156 | 336 → 364 |
+| Estrogonofe | 16 | 8 → 9 | 552 → 621 | 1.288 → 1.449 |
+| Moqueca | 17 | 14 → 15 | 210 → 225 | 490 → 525 |
+| Baião de dois | 19 | 9 → 10 | 675 → 750 | 1.575 → 1.750 |
+| Picanha na chapa | 20 | 14 → 16 | 235 → 269 | 549 → 627 |
+| Cuscuz paulista | 22 | 10 → 11 | 600 → 660 | 1.400 → 1.540 |
+| Bacalhoada | 25 | 10 → 12 | 720 → 864 | 1.680 → 2.016 |
+
+A melhor fornada para quem entra 1× por dia cresce 14% no nível 16, 21% no 19, 15% no 25 e 22% no 28.
+
+**Simulação** (robô, 16 sementes por ritmo, sem vizinhos nem peças de 10 mil ou mais), antes → depois:
+
+| Ritmo | Dias até o nível 30, 10 fogões | Saldo no nível 30, 10 fogões | Dias, até 40 fogões | Saldo, até 40 fogões |
+|---|---|---|---|---|
+| 1× por dia | 24,9 → 24,8 | 56 → 78 mil | 21,0 → 21,1 | 127 → 149 mil |
+| 2× por dia | 16,3 → 16,3 | 74 → 105 mil | 14,8 → 14,8 | 165 → 181 mil |
+| A cada 3 h | 11,4 → 11,5 | 125 → 146 mil | 10,7 → 10,6 | 192 → 194 mil |
+| A cada 1 h | 9,4 → 9,4 | 117 → 134 mil | 8,4 → 8,4 | 196 → 211 mil |
+| A cada 15 min | 7,1 → 7,1 | 102 → 113 mil | 7,2 → 7,3 | 184 → 200 mil |
+| 2 h por noite | 13,5 → 13,3 | 64 → 77 mil | 12,0 → 12,2 | 126 → 127 mil |
+
+**Custo aceito:** a feijoada perde 12,5% do lucro, e quem já a cozinha vai notar. Sobram de 1 a 31 mil moedas a mais no
+nível 30; as peças de 10 mil ou mais somam 411 mil, então há onde gastar.
+
+| Alternativa descartada | Motivo |
+|---|---|
+| Manter a feijoada em 8 | O estrogonofe só empataria com ela, e os pratos seguintes teriam de subir mais, com mais moedas sobrando |
+| Subir também bolo de chocolate, torta de limão, costela e salmão, e pizza, cuscuz e bacalhoada 1 a mais | Sobrariam até 46 mil moedas a mais no nível 30, sem mudar o ritmo dos níveis |
+| Aumentar porções | Daria mais XP e mexeria no ritmo dos níveis, que está bom |
+
 ## 2026-12-23 — Todo modelo de fogão rende mais que o simples, e evoluir rende mais
 
 **Problema** (levantado pelo usuário): evoluir um fogão quase nunca compensava, e o modelo caro só

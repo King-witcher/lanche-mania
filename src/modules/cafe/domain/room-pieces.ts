@@ -8,8 +8,11 @@ export type RoomPieces = {
   doorKey: string;
 };
 
-/** Equal pieces of decor beyond this many add nothing: variety, not a hundred vases. */
-export const EQUAL_DECOR_LIMIT = 4;
+/**
+ * Equal pieces of decor beyond this many add nothing. A pair, for symmetry: with four,
+ * piling up cheap pieces in a plain room was worth more than furnishing it well.
+ */
+export const EQUAL_DECOR_LIMIT = 2;
 
 /**
  * The hall needs dozens of these, so what counts is how good they are on average

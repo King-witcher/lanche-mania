@@ -56,7 +56,7 @@ function ModelRow({ model, price, affordable, pending, onChoose }: ModelRowProps
       <FurnitureArt furniture={model} />
       <span className="flex flex-1 flex-col items-start gap-1">
         <span className="gm-title leading-tight">{model.name}</span>
-        <span className="text-xs">Decoração {model.decorScore}</span>
+        <span className="text-xs">Decoração {model.decorScore}, na média dos fogões</span>
         <button
           type="button"
           onClick={onChoose}

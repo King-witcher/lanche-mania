@@ -20,7 +20,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 4,
     price: { currency: "coins", amount: 160 },
     size: { width: 1, depth: 1 },
-    decorScore: 3,
+    decorScore: 6,
     visual: { color: 0x8d5a2b, height: 32, sprite: { front: "/sprites/furniture/mesa_redonda.png" } },
   },
   {
@@ -31,7 +31,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 10,
     price: { currency: "coins", amount: 320 },
     size: { width: 1, depth: 1 },
-    decorScore: 8,
+    decorScore: 16,
     visual: { color: 0xe7e3ea, height: 32, sprite: { front: "/sprites/furniture/mesa_marmore.png" } },
   },
   {
@@ -42,7 +42,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 12,
     price: { currency: "coins", amount: 380 },
     size: { width: 1, depth: 1 },
-    decorScore: 10,
+    decorScore: 20,
     visual: { color: 0xf5e0c1, height: 32, sprite: { front: "/sprites/furniture/mesa_retro.png" } },
   },
   {
@@ -53,7 +53,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 15,
     price: { currency: "coins", amount: 420 },
     size: { width: 1, depth: 1 },
-    decorScore: 12,
+    decorScore: 24,
     visual: { color: 0xab6c41, height: 32, sprite: { front: "/sprites/furniture/mesa_industrial.png" } },
   },
   {
@@ -64,7 +64,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 18,
     price: { currency: "coins", amount: 600 },
     size: { width: 1, depth: 1 },
-    decorScore: 15,
+    decorScore: 30,
     visual: { color: 0x79341e, height: 32, sprite: { front: "/sprites/furniture/mesa_indiana.png" } },
   },
   {
@@ -75,7 +75,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 24,
     price: { currency: "coins", amount: 4_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 20,
+    decorScore: 40,
     visual: { color: 0xe9e5ec, height: 32, sprite: { front: "/sprites/furniture/mesa_gala.png" } },
   },
 ];

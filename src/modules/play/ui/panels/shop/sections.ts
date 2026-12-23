@@ -21,8 +21,8 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     label: "Cozinha",
     icon: "gm-icon-kitchen",
     sections: [
-      { type: "furniture", key: "stove", label: "Fogões" },
-      { type: "furniture", key: "counter", label: "Balcões" },
+      { type: "furniture", key: "stove", label: "Fogões", hint: "A decoração vale a média de todos os fogões." },
+      { type: "furniture", key: "counter", label: "Balcões", hint: "A decoração vale a média de todos os balcões." },
     ],
   },
   {

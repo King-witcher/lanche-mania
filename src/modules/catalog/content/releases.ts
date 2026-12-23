@@ -15,6 +15,31 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 2,
+    date: "2026-12-23",
+    title: "Sala bonita, prato caprichado",
+    notes: [
+      {
+        kind: "balance",
+        title: "Móveis bonitos valem mais que enfeite repetido",
+        text: "Cadeiras, mesas e balcões agora dão o dobro de decoração, e quase todo enfeite de luxo vale mais. De cada enfeite, só 2 iguais contam (antes eram 4): troque os repetidos por outros diferentes.",
+        items: ["cadeira_estofada", "mesa_marmore", "balcao_marmore"],
+      },
+      {
+        kind: "balance",
+        title: "Pratos do nível 14 ao 25 pagam mais",
+        text: "Pizza, estrogonofe, moqueca, baião de dois, picanha, cuscuz e bacalhoada vendem mais caro e dão mais lucro. A feijoada foi de 8 para 7 moedas por porção, e os ingredientes dela também baixaram.",
+        items: ["estrogonofe", "baiao_de_dois", "bacalhoada"],
+      },
+      {
+        kind: "improvement",
+        title: "Desenhos novos na lanchonete",
+        text: "Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley e Ivo estão de cara nova. Os fogões e as cadeiras industrial, retrô, indiana e gala também foram redesenhados.",
+        items: ["cadeira_indiana", "cadeira_gala", "fogao_retro"],
+      },
+    ],
+  },
+  {
     version: 1,
     date: "2026-12-23",
     title: "Fogões de outro nível",

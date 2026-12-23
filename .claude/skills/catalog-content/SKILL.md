@@ -54,7 +54,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço, decoração e arte dos 3 níveis
       (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo; só o simples (`PLAIN_STOVE`) rende menos e não evolui.
 - [ ] `decorScore` de fogão, balcão, mesa e cadeira é o que o **conjunto inteiro** vale (a sala usa a média); de
-      decoração, enfeite de parede, piso, parede e porta, o que a peça soma. Peça avulsa (visual próprio): `line: null`.
+      decoração, enfeite de parede, piso, parede e porta, o que a peça soma. No mesmo tipo e moeda, mais caro nunca vale
+      menos, a não ser que ocupe menos casas. Peça avulsa (visual próprio): `line: null`.
 - [ ] Conjunto: 2 ou 3 peças só de `decor` e `wall_decor`, de 3 a 6 pontos. Todos juntos somam até 40 (`decor-sets.test.ts`).
 - [ ] Peça de coleção tem `line`, e a arte segue os materiais e as cores dela.
       Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). No máximo 2

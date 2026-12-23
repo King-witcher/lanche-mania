@@ -24,7 +24,7 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 10,
     price: { currency: "coins", amount: 110 },
     size: { width: 1, depth: 1 },
-    decorScore: 8,
+    decorScore: 16,
     visual: {
       color: 0x9b2c2c,
       height: 44,
@@ -39,7 +39,7 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 12,
     price: { currency: "coins", amount: 180 },
     size: { width: 1, depth: 1 },
-    decorScore: 10,
+    decorScore: 20,
     visual: {
       color: 0x60c1b9,
       height: 44,
@@ -54,7 +54,7 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 15,
     price: { currency: "coins", amount: 200 },
     size: { width: 1, depth: 1 },
-    decorScore: 12,
+    decorScore: 24,
     visual: {
       color: 0xa76a3f,
       height: 44,
@@ -69,7 +69,7 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 18,
     price: { currency: "coins", amount: 350 },
     size: { width: 1, depth: 1 },
-    decorScore: 15,
+    decorScore: 30,
     visual: {
       color: 0xbb2257,
       height: 44,
@@ -84,7 +84,7 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 24,
     price: { currency: "coins", amount: 1_500 },
     size: { width: 1, depth: 1 },
-    decorScore: 22,
+    decorScore: 44,
     visual: {
       color: 0x293661,
       height: 44,

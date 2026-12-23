@@ -25,6 +25,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Mobiliar bem vale mais que repetir enfeite barato](decisions/decoracao.md#2026-12-23--mobiliar-bem-vale-mais-que-repetir-enfeite-barato) | Móveis, decoração e editor |
+| 2026-12-23 | [Pratos do nível 10 ao 25: o lucro volta a crescer](decisions/economia.md#2026-12-23--pratos-do-nível-10-ao-25-o-lucro-volta-a-crescer) | Economia e balanceamento |
 | 2026-12-23 | [Notas de versão em um modal ao abrir o jogo](decisions/interface.md#2026-12-23--notas-de-versão-em-um-modal-ao-abrir-o-jogo) | Interface |
 | 2026-12-23 | [Todo modelo de fogão rende mais que o simples, e evoluir rende mais](decisions/economia.md#2026-12-23--todo-modelo-de-fogão-rende-mais-que-o-simples-e-evoluir-rende-mais) | Economia e balanceamento |
 | 2026-12-23 | [Cards de moedas, diamantes, reputação e pratos mais curtos](decisions/interface.md#2026-12-23--cards-de-moedas-diamantes-reputação-e-pratos-mais-curtos) | Interface |

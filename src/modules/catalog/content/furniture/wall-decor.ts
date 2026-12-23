@@ -69,7 +69,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 16,
     price: { currency: "coins", amount: 1_400 },
     size: { width: 2, depth: 1 },
-    decorScore: 7,
+    decorScore: 8,
     visual: { color: 0x2c2f45, height: 90, sprite: { front: "/sprites/wall/letreiro_xicara.png" } },
   },
   {
@@ -91,7 +91,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 17,
     price: { currency: "coins", amount: 1_200 },
     size: { width: 2, depth: 1 },
-    decorScore: 6,
+    decorScore: 7,
     visual: { color: 0x2f3a36, height: 90, sprite: { front: "/sprites/wall/lousa_cardapio.png" } },
   },
   {
@@ -124,7 +124,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 27,
     price: { currency: "coins", amount: 8_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 10,
+    decorScore: 12,
     visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/espelho_gala.png" } },
   },
   {
@@ -135,7 +135,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 28,
     price: { currency: "coins", amount: 12_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 12,
+    decorScore: 14,
     visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/relogio_sol.png" } },
   },
 ];
