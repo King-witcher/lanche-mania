@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applySurfaceTo, ensureCanAcquireSurface, requireSurface } from "./surfaces";
+import { applySurfaceTo, ensureCanAcquireSurface, ensureSurfaceOwned, requireSurface } from "./surfaces";
 
 const applied = { floorKey: "piso_xadrez", wallKey: "parede_creme", doorKey: "porta_simples" };
 
@@ -18,5 +18,15 @@ describe("doors", () => {
       expect.objectContaining({ code: "cafe.locked_by_level" }),
     );
     expect(() => ensureCanAcquireSurface(door, [], door.unlockLevel)).not.toThrow();
+  });
+});
+
+describe("colors", () => {
+  const green = requireSurface("piso_xadrez_verde");
+
+  it("come all with the surface, so none is paid for twice", () => {
+    expect(() => ensureSurfaceOwned(green, ["piso_xadrez"])).not.toThrow();
+    expect(() => ensureCanAcquireSurface(green, ["piso_xadrez"], 30)).toThrow(expect.objectContaining({ code: "cafe.surface_owned" }));
+    expect(() => ensureSurfaceOwned(green, ["piso_xadrez_miudo"])).toThrow(expect.objectContaining({ code: "cafe.surface_not_owned" }));
   });
 });

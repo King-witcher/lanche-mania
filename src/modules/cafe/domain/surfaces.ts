@@ -1,4 +1,4 @@
-import { findSurface, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { findSurface, shopKeyOf, type Surface, type SurfaceKind } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireSurface(key: string): Surface {
@@ -7,13 +7,16 @@ export function requireSurface(key: string): Surface {
   return surface;
 }
 
+/** `ownedKeys` has what the shop sells: whoever has a surface has it in every color. */
+export const ownsSurface = (key: string, ownedKeys: readonly string[]): boolean => ownedKeys.includes(shopKeyOf(key));
+
 /** Surfaces are bought once and then swapped freely. */
 export function ensureCanAcquireSurface(
   surface: Surface,
   ownedKeys: readonly string[],
   playerLevel: number,
 ): void {
-  if (ownedKeys.includes(surface.key)) {
+  if (ownsSurface(surface.key, ownedKeys)) {
     throw new DomainError("cafe.surface_owned", undefined, { key: surface.key });
   }
   if (playerLevel < surface.unlockLevel) {
@@ -25,7 +28,7 @@ export function ensureCanAcquireSurface(
 }
 
 export function ensureSurfaceOwned(surface: Surface, ownedKeys: readonly string[]): void {
-  if (!ownedKeys.includes(surface.key)) {
+  if (!ownsSurface(surface.key, ownedKeys)) {
     throw new DomainError("cafe.surface_not_owned", undefined, { key: surface.key });
   }
 }

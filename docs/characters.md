@@ -78,7 +78,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Quem é**: marceneiro de cara fechada e coração mole.
 - **Voz**: frases curtas que começam com "Hum.". A emoção escapa no fim.
 - **Relações**: fã secreto da banda do Alex, para quem fez um banquinho.
-- **Favoritos**: lasanha, baião de dois, costela assada.
+- **Favoritos**: lasanha, baião de dois, filé ao molho madeira (madeira é com ele).
 - **Visual**: robusto, barba escura cheia, gorro vermelho, camisa xadrez vermelha, botas.
 
 ### Aurora (`aurora`)
@@ -90,7 +90,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Relações**: todo mundo tem muito respeito por ela: o Seu Waldir guarda a melhor cadeira,
   a Dona Cida briga para ela não recolher o prato. Teima com o Seu Osvaldo e a Oksana
   sobre a chuva. O Dudu pergunta das viagens.
-- **Favoritos**: caldo verde, torta de limão, camarão na moranga.
+- **Favoritos**: caldo verde, torta de limão, paella.
 - **Visual**: ruiva de cabelo longo ondulado, sardas, capa de chuva amarela, galochas vermelhas.
   É a preferida do usuário: não redesenhe sem pedido.
 - **Evitar**: fala formal ou teatral, "querida", citar preço ou marca, dar lição de vida.
@@ -115,14 +115,14 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
   palavras no masculino ou no feminino para falar de Alex.
 - **Relações**: amizade improvável com o Rubens. Zé Carlos é fã da banda. Dona
   Teresa quer um baixo no coral.
-- **Favoritos**: pastel de queijo, torta de frango, churros.
+- **Favoritos**: pastel de queijo, torta de frango, acarajé.
 - **Visual**: cabelo verde-menta bagunçado, colete preto, camisa listrada, calça vinho.
 
 ### Seu Waldir (`waldir`)
 - **Quem é**: rei do dominó da praça, segundo ele mesmo.
 - **Voz**: de campeão, contando vantagem. Tudo é placar e partida.
 - **Relações**: rival e grande amigo do Seu Osvaldo. A Dalva mede a pressão dele.
-- **Favoritos**: x-salada, torta de frango, picanha na chapa.
+- **Favoritos**: x-salada, torta de frango, barreado.
 - **Visual**: negro, gordinho, careca, bigode preto cheio, polo branca de gola laranja, sandálias.
 
 ### Kenji (`kenji`)
@@ -155,7 +155,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Quem é**: coreana, ilustradora que desenha os outros clientes escondido.
 - **Voz**: brincalhona, sempre com um prazo. Pensa em cores e páginas.
 - **Relações**: amiga da Bia, com quem troca livros de mistério.
-- **Favoritos**: pão na chapa, quindim, banana split.
+- **Favoritos**: pão na chapa, quindim, frapê de café.
 - **Visual**: cabelo castanho longo com franja, boina rosa, blazer cinza largo, saia preta plissada.
 
 ### Dona Teresa (`teresa`)
@@ -163,7 +163,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: serena, "meu bem", elogia como quem corrige prova. Abençoa ao chegar e
   ao sair: "Deus abençoe", "Fique com Deus", "Que Deus esteja com vocês".
 - **Relações**: amiga da Dalva. Foi professora do Dudu. Canta com a Marlene. Quer o Alex no coral.
-- **Favoritos**: bolo de fubá, estrogonofe, cuscuz paulista.
+- **Favoritos**: bolo de fubá, estrogonofe, arroz-doce.
 - **Visual**: morena clara, cabelo ondulado escuro com fios brancos, vestido azul-claro de gola
   branca, crucifixo pequeno, bolsa bege.
 
@@ -195,7 +195,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Voz**: dramática e divertida. Elogia comida como quem avalia um tecido.
 - **Relações**: melhor amiga da Letícia, com quem disputa a playlist. Pede croquis
   à Min-ji. Faz o figurino da banda do Alex.
-- **Favoritos**: brigadeiro, bolo de chocolate, petit gâteau (tudo escuro, como o guarda-roupa).
+- **Favoritos**: brigadeiro, bolo de chocolate, floresta negra (tudo escuro, como o guarda-roupa).
 - **Visual**: parda, cabelo azul-vivo cacheado curto, na altura do ombro, pinta na bochecha, batom
   preto, argola prateada, blazer preto sobre blusa de renda, saia preta com correntes prateadas, gargantilha
   com lua, polainas e botas pretas de plataforma. **Nada de roxo**: só preto, cinza e prata.

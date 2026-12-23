@@ -2,6 +2,80 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Clássica vira a coleção mais rica; entram Moderna, Bistrô e Jardim
+
+**Problema** (levantado pelo usuário): faltam mesas e cadeiras, baratas no começo e ricas depois. E o clássico, gosto de quem tem dinheiro,
+era uma das primeiras coleções.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Peças clássicas de antes | Viram a coleção **Bistrô**, com o mesmo nível, preço e nota | Já tinham cara de bistrô, e o lugar delas na loja segue preenchido. Subir o nível delas descartado: seria preciso preencher do 8 ao 16, e quem já as tem as veria trancadas |
+| Clássica | A mais rica, do 21 ao 42. Ficam taco, pêndulo, piano, porta entalhada e marchetaria; entram mármore xadrez, mesa, cadeira, balcão, parede e porta | Pedido do usuário. Do 36 em diante, porque o jogo não tem fim: apertar tudo até o 35 descartado |
+| Moderna | A mais barata, do 1 ao 6: tudo reto, em MDF, plástico branco e tons neutros, com o vaso de planta | Ideia do usuário, como crítica à casa atual. Só em cinza, branco e preto descartado por ele: faltavam o MDF e a cadeira de plástico. É barata, mas não feia: a graça é ser comum. A Industrial no lugar da Clássica descartada: o Bistrô já resolve |
+| Parede com MDF | Do nível 1 para o 6, com o balcão moderno: 100 → 500 moedas, 1 → 5 pontos | O usuário achou que ela merecia mais |
+| Parede listrada | Do nível 7 para o 2, com o piso xadrez: 400 → 250 moedas, 4 → 3 pontos, como a de bolinhas | É simples demais para decorar mais que elas (usuário). No 8, com a jukebox, descartado: esvaziava o 7 |
+| Cadeira clássica | A primeira versão, só com a frente corrigida: o medalhão centrado entre as duas colunas | De frente, ele pendia para um lado e cobria uma coluna, que parecia um chifre. Sem as colunas descartada pelo usuário: ficava feia |
+| Jardim | Mesa e cadeira no 29 e porta no 30, com fonte, calçada, jardim vertical e ipês, que eram avulsos | Mais uma opção de mesa e cadeira, e as avulsas já combinavam |
+| Madeira pintada | Cadeira e mesa do começo em 5 cores, desde o nível 1, com pintura grátis | Pedido do usuário: opções baratas no começo |
+| Mesa redonda | Vai para a Caseira e desce do nível 4 para o 3 | Abre espaço para a Moderna no 4 |
+| Limite de novidades | Média de 4,5 → 4,6 em 5 níveis seguidos | Para caber o balcão moderno no 6 |
+| Peça paga em Diamantes | Decora mais que as do seu tipo até alguns níveis depois, e não para sempre. A porta de palácio (28, no nível 42) passa a de gala (25, no 22) | Sem fim de jogo, uma peça do nível 22 não pode ser o teto de todas as que vierem |
+| Preços do 36 em diante | Piso 85 mil, parede 90 mil, porta 110 mil | Cada um custa menos do que o nível dele rende, com os pratos de hoje (88, 111 e 123 mil) |
+| Desafio "Sala com estilo" | Quem tinha o da Clássica passa a ter o do Bistrô, por migração. Cores da mesma peça contam uma vez | Senão pediria peças que o jogador ainda não pode comprar, ou se cumpriria só pintando cadeiras |
+
+**Custo aceito:** os pratos vão até o nível 35, então do 36 em diante estas peças são a única novidade até a próxima leva de receitas.
+
+## 2026-12-23 — Oito estilos novos de parede
+
+**Problema** (levantado pelo usuário): parede chega devagar, e cor não basta: faltam estilos diferentes. Eram 5 além da creme.
+
+| Parede | Nível | Moedas | Pontos | Coleção | Cores |
+|---|---|---|---|---|---|
+| Papel de bolinhas | 4 | 250 | 3 | Caseira | 3 |
+| Papel de raminhos | 11 | 700 | 6 | Caseira | 2 |
+| Parede com molduras | 13 | 2.000 | 9 | Clássica | 4 |
+| Azulejo de metrô | 20 | 5.000 | 12 | Industrial | 3 |
+| Arcos anos 70 | 22 | 15.000 | 15 | Retrô | 3 |
+| Painel ripado | 28 | 35.000 | 20 | avulsa | 3 |
+| Jardim vertical | 30 | 45.000 | 22 | Jardim | 2 |
+| Ipês em flor | 33 | 60.000 | 24 | Jardim | 1 |
+
+- **Níveis:** até o 20, cada uma forma par com uma peça da mesma coleção, porque ali já se chega ao limite de novidades.
+  Depois, enchem os níveis sem piso novo.
+- **Preço:** a mesma regra dos pisos. Mais cara decora mais, contando as que já existiam, e nenhuma custa mais do que o nível dela rende.
+- **Arte:** todas em SVG, com cores por código.
+- **Plantas miúdas:** a primeira versão tinha folhas grandes (Papel de folhagens, Mata tropical e Ipês em flor), e o usuário achou enfeitada demais. Viraram
+  raminhos discretos, um muro de folhas pequenas e uma copa de ipê de flores miúdas, os três com lambri embaixo. Trocadas antes de publicar; as
+  duas primeiras com chave nova. Ipê cobrindo a parede toda descartado: ficava poluído.
+- **Cimento queimado:** é uma cor da "Parede com MDF", da Moderna. A parede inteira de cimento puxava a sala para a Industrial, e na
+  própria Industrial, com o piso de cimento, ficava tudo cinza.
+- **Arcos:** com um véu da cor do papel. Na força total, chamavam mais atenção do que os móveis.
+
+**Custo aceito:** a parede de maior nota deixa de ser a da Gala, como já aconteceu com o piso.
+
+## 2026-12-23 — Mais pisos, cores para escolher e a revisão dos preços
+
+**Problema** (levantado pelo usuário): pouca coisa para personalizar em alguns níveis, e quase nada de decoração depois do 30.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pisos novos | 9, nos níveis 5, 8, 17, 24, 27, 31, 32, 34 e 35. Os mais trabalhados no fim, com as maiores notas | Pedido do usuário. Nos níveis 5, 8 e 17 cada um forma par com uma peça da mesma coleção, porque ali já se chega ao limite de novidades |
+| Cor | Só gosto: mesmo nível, preço e nota. Um card na loja, com bolinhas | Um card por cor encheria a loja e o "Novo" de cada nível |
+| Cor de piso e parede | Comprou uma, tem todas | Cobrar por cor desanima experimentar, e experimentar é a graça |
+| Cor da cadeira | Pintar é grátis, uma ou todas de uma vez | Recomprar até 56 cadeiras só pela cor seria castigo |
+| Enfeites | Sem cores | Só contam as 2 primeiras iguais: cada cor passaria por peça diferente e renderia mais pontos |
+| Preço dos pisos do fim | 50, 55, 65 e 80 mil (colmeia, calçada, marchetaria e mosaico). A proposta era 50, 60, 70 e 85 | Teto novo: nenhum custa mais do que o nível dele rende. Com 60 e 85 mil, dois passavam |
+| Preço de antes | Nenhum mudou | Do nível 11 ao 20, piso e parede custam só de 5% a 18% do que o nível rende, mas é quando as ampliações levam 12, 30 e 80 mil. Depois, o taco, o mármore e o azulejo ficam entre 59% e 86%, como os enfeites de luxo (64% a 100%) |
+| Xadrez na diagonal | Fora | Na perspectiva da sala os losangos viram retângulos |
+| Piso xadrez | Ganha rejunte | Para combinar com as cores novas dele |
+
+**Conta:** moedas por nível = clientes para subir × lucro mediano por porção dos 10 pratos mais novos, mais a recompensa do nível. É
+aproximada, e não depende de quantas vezes por dia se joga: 25 mil no nível 21, 50 mil no 30, 58 mil no 32 e 83 mil no 35. Não foi simulado com o robô.
+
+**Efeito nos clientes:** trocar o mármore (22) pelo mosaico (28) em uma sala Gala completa traz +0,3%.
+
+**Custo aceito:** o piso de maior nota deixa de ser o da Gala.
+
 ## 2026-12-23 — Coleções de evento: um lugar só na loja, que some com elas
 
 Pedido do usuário, a começar pelo Natal.

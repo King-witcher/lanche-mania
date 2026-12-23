@@ -29,6 +29,7 @@ export {
   occupiedCells,
   onOtherWall,
   orthogonalNeighbors,
+  ownsSurface,
   seating,
   shortestPath,
   streetCell,

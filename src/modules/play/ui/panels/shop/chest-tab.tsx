@@ -9,6 +9,7 @@ import { DecorValue } from "./decor-value";
 import { FurnitureDetails } from "./furniture-tab";
 import { FurnitureArt } from "./item-art";
 import { ShopGrid } from "./shop-card";
+import { StoveBenefit } from "./stove-benefit";
 
 type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; nowMs: number; onPlace: (furnitureKey: string) => void };
 
@@ -16,7 +17,7 @@ type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; now
 export function ChestTab({ stored, room, nowMs, onPlace }: ChestTabProps) {
   if (stored.length === 0) {
     return (
-      <p className="py-10 text-center text-[#fff6e3]/80">
+      <p className="py-10 text-center text-[#4a2e1b]/80">
         O baú está vazio. Para guardar um móvel, clique nele, escolha “Editar móvel” e depois “Guardar”.
       </p>
     );
@@ -28,16 +29,17 @@ export function ChestTab({ stored, room, nowMs, onPlace }: ChestTabProps) {
         if (!furniture) return null;
         return (
           <BoardCard key={furnitureKey} name={furniture.name} details={<FurnitureDetails furniture={furniture} room={room} nowMs={nowMs} />}>
-            <span className="gm-title absolute top-2 left-3 text-lg text-[#f8c945]">×{quantity}</span>
+            <span className="gm-title absolute top-2 left-3 text-lg">×{quantity}</span>
             <div className="grid h-24 place-items-center">
               <FurnitureArt furniture={furniture} />
             </div>
             <p className="gm-title mt-2 leading-tight">{furniture.name}</p>
             <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={decorPoints(furniture, room, nowMs)} /></p>
+            <StoveBenefit furniture={furniture} />
             <button
               type="button"
               onClick={() => onPlace(furnitureKey)}
-              aria-label={`Colocar ${furniture.name} na sala`}
+              aria-label={`Colocar ${furniture.name}${furniture.color ? ` (${furniture.color.name.toLowerCase()})` : ""} na sala`}
               className={cx(ui.button, ui.mint, "mt-auto w-full max-w-36")}
             >
               Colocar

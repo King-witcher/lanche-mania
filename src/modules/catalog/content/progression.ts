@@ -26,8 +26,12 @@ export function xpPerServing({ unlockLevel }: Pick<Recipe, "unlockLevel">): numb
   return Math.ceil(unlockLevel / LEVELS_PER_EXTRA_XP);
 }
 
+/** Every this many levels, a landmark: more Diamonds, the price of a small XP boost. */
+const LANDMARK_EVERY = 5;
+
+/** The square takes over at level 10. Without it the coins would be pocket money later: by then a level earns a hundred times more. */
 export function levelRewardFor(level: number): LevelReward {
-  return { coins: 50 * level, premium: 1 };
+  return { coins: Math.max(50 * level, 5 * level ** 2), premium: level % LANDMARK_EVERY === 0 ? 3 : 1 };
 }
 
 export const EXPANSIONS: readonly Expansion[] = [

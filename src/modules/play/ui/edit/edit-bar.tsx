@@ -1,8 +1,10 @@
 "use client";
 
-import { findFurniture } from "@/modules/catalog";
+import { colorsOf, findFurniture } from "@/modules/catalog";
 import { seating, type CafeView, type PlacedItemView } from "@/modules/cafe/client";
+import { ColorSwatches } from "../color-swatches";
 import { SEAT_PROBLEM_TEXT } from "../format";
+import { isInAnotherColor } from "../interaction/use-layout-actions";
 import { cx, ui } from "../theme";
 
 type EditBarProps = {
@@ -14,6 +16,9 @@ type EditBarProps = {
   idleSeats: number;
   onRotate: () => void;
   onStore: () => void;
+  onPaint: (furnitureKey: string) => void;
+  /** The color of the selected piece, on all of its kind. */
+  onPaintAll: () => void;
   onSell: () => void;
   onShop: () => void;
   onChest: () => void;
@@ -27,6 +32,8 @@ type EditBarProps = {
 export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onDone, ...on }: EditBarProps) {
   const furniture = selected ? findFurniture(selected.furnitureKey) : undefined;
   const chair = selected?.kind === "chair" ? seating(cafe).chairs.get(selected.id) : undefined;
+  const colors = furniture ? colorsOf(furniture) : [];
+  const isMixed = furniture !== undefined && cafe.items.some((item) => isInAnotherColor(item.furnitureKey, furniture.key));
   const inChest = cafe.stored.reduce((sum, { quantity }) => sum + quantity, 0);
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
@@ -51,6 +58,16 @@ export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onDone, ..
       <button type="button" onClick={onUndo} disabled={!canUndo} title="Atalho: Ctrl+Z" className={cx(ui.button, ui.wood)}>
         Desfazer
       </button>
+      {furniture && colors.length > 0 && (
+        <div className="flex items-center gap-1.5">
+          <ColorSwatches pieces={colors} current={furniture.key} label={furniture.name} onChoose={({ key }) => on.onPaint(key)} />
+          {isMixed && (
+            <button type="button" onClick={on.onPaintAll} title="Pinta as outras iguais a esta" className={cx(ui.button, ui.mint)}>
+              Pintar todas
+            </button>
+          )}
+        </div>
+      )}
       {furniture ? (
         <>
           <button type="button" onClick={on.onRotate} title="Atalho: R ou botão direito" className={cx(ui.button, ui.mint)}>

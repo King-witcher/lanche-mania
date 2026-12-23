@@ -12,6 +12,8 @@ export type LayoutChange =
   | { type: "buy"; furnitureKey: string; x: number; y: number; rotation: Rotation }
   | { type: "sell"; itemId: string }
   | { type: "store"; itemId: string }
+  /** The same pieces in another color. */
+  | { type: "paint"; itemIds: string[]; furnitureKey: string }
   /** From the chest back to the room. */
   | { type: "take-out"; furnitureKey: string; x: number; y: number; rotation: Rotation };
 
@@ -33,6 +35,11 @@ function applyOp(cafe: CafeView, op: LayoutOp): CafeView {
       return {
         ...cafe,
         items: items.map((item) => (item.id === op.itemId ? { ...item, x: op.x, y: op.y, rotation: op.rotation } : item)),
+      };
+    case "paint":
+      return {
+        ...cafe,
+        items: items.map((item) => (op.itemIds.includes(item.id) ? { ...item, furnitureKey: op.furnitureKey } : item)),
       };
     case "sell":
     case "store": {

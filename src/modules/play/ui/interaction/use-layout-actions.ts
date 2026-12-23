@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { findFurniture } from "@/modules/catalog";
+import { findFurniture, shopKeyOf } from "@/modules/catalog";
 import { isWallPiece } from "@/modules/cafe/client";
 import type { WalletView } from "@/modules/economy/client";
 import { applySurface, expandCafe } from "../actions";
@@ -14,6 +14,9 @@ import type { ScreenModeApi } from "./use-screen-mode";
 
 /** A double tap must not place the copy offered right after another one. */
 const DOUBLE_TAP_MS = 400;
+
+/** The same piece, but painted differently. */
+export const isInAnotherColor = (key: string, than: string): boolean => key !== than && shopKeyOf(key) === shopKeyOf(than);
 
 type Deps = {
   run: RunAction;
@@ -154,6 +157,22 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
     [current, push, select],
   );
 
+  const paintItem = useCallback(
+    (itemId: string, furnitureKey: string) => {
+      if (!isUnsaved(itemId)) push({ type: "paint", itemIds: [itemId], furnitureKey });
+    },
+    [push],
+  );
+
+  /** Every piece of this model in the room gets the color of this one. */
+  const paintAllLike = useCallback(
+    (furnitureKey: string) => {
+      const itemIds = cafe.items.filter((item) => isInAnotherColor(item.furnitureKey, furnitureKey) && !isUnsaved(item.id)).map(({ id }) => id);
+      if (itemIds.length > 0) push({ type: "paint", itemIds, furnitureKey });
+    },
+    [cafe.items, push],
+  );
+
   const undo = useCallback(() => {
     const step = undoStep(cafe, history);
     setHistory(step?.rest ?? []);
@@ -178,6 +197,8 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
     rotateItem,
     sellItem,
     storeItem,
+    paintItem,
+    paintAllLike,
     undo,
     clearHistory,
     canUndo: undoStep(cafe, history) !== null,

@@ -13,7 +13,7 @@
     width: 22px;
     height: 22px;
     place-items: center;
-    border: 2px solid rgb(255 246 227 / 0.6);
+    border: 2px solid rgb(74 46 27 / 0.55);
     border-radius: 999px;
     font-family: var(--font-display);
     font-size: 0.875rem;
@@ -22,8 +22,8 @@
   }
   .gm-info:hover > span,
   .gm-info[aria-expanded="true"] > span {
-    background: var(--gm-chalk);
-    color: var(--gm-ink);
+    background: var(--gm-text);
+    color: var(--gm-chalk);
   }
   /* A native popover: undo the browser's centered white box. */
   .gm-tip {

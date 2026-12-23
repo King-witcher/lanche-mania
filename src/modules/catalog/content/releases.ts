@@ -15,6 +15,37 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 6,
+    date: "2026-12-23",
+    title: "A lanchonete com a sua cara",
+    notes: [
+      {
+        kind: "new",
+        title: "Três coleções novas",
+        text: "A Clássica virou um palácio, a Jardim é uma estufa, e a Moderna cabe no começo. As peças clássicas de antes viraram Bistrô.",
+        items: ["cadeira_classica", "cadeira_jardim", "cadeira_moderna"],
+      },
+      {
+        kind: "new",
+        title: "Escolha a cor",
+        text: "Cadeiras, mesas, pisos e paredes em várias cores. Pintar os móveis é grátis, e o piso já vem com todas.",
+        items: ["cadeira_madeira_azul", "cadeira_estofada_verde", "piso_xadrez_vermelho"],
+      },
+      {
+        kind: "new",
+        title: "Onze pisos novos",
+        text: "Da toalha de piquenique ao mármore xadrez: tem piso novo do nível 1 ao 36.",
+        items: ["piso_marmore_xadrez", "piso_mosaico", "piso_calcada"],
+      },
+      {
+        kind: "new",
+        title: "Dez paredes novas",
+        text: "Bolinhas, azulejo de metrô, jardim vertical e até ipês em flor: tem parede nova do nível 4 ao 40.",
+        items: ["parede_ipes", "parede_jardim_vertical", "parede_metro_verde"],
+      },
+    ],
+  },
+  {
     version: 5,
     date: "2026-12-23",
     title: "Natal na lanchonete",

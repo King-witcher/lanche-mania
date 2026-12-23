@@ -52,23 +52,23 @@ export function RecipeCard({ recipe, locked, affordable, wanted, served, tipId, 
         onClick={readOnly ? (event) => on.onTogglePin(cardOf(event.currentTarget)) : disabled ? undefined : on.onChoose}
         onFocus={(event) => event.currentTarget.matches(":focus-visible") && on.onPeek(cardOf(event.currentTarget), "focus")}
         onBlur={on.onUnpeek}
-        className="gm-board-card gm-recipe-card flex w-full flex-col items-center p-1.5 pt-8 text-center sm:p-2 sm:pt-8"
+        className="gm-board-card gm-recipe-card flex w-full flex-col items-center p-1.5 pt-6 text-center sm:p-2 sm:pt-6"
       >
-        <span className={`gm-recipe-style gm-recipe-style-${recipe.style} absolute top-2 left-2`}>
+        <span className={`gm-tag gm-recipe-style-${recipe.style} absolute top-2 left-2`}>
           {STYLE_BADGE[recipe.style]}
         </span>
-        {tag && <span className="gm-recipe-tag absolute -top-4 left-1/2 -translate-x-1/2">{tag}</span>}
+        {tag && <span className={`gm-tag gm-recipe-tag ${wanted ? "" : "gm-tag-new"} absolute -top-5 left-1/2 -translate-x-1/2`}>{tag}</span>}
         <span className={`flex w-full flex-1 flex-col items-center ${locked ? "opacity-60 grayscale" : ""}`}>
           <DishArt recipe={recipe} />
           <span className="my-1.5 flex flex-1 flex-col">
             <span className="gm-title leading-tight">{recipe.name}</span>
-            {!locked && <span className="text-xs text-[#fff6e3]/75">Nível {recipe.unlockLevel}</span>}
+            {!locked && <span className="text-xs text-[#4a2e1b]/75">Nível {recipe.unlockLevel}</span>}
           </span>
           <Stats recipe={recipe} />
         </span>
         <span className="mt-2 flex h-10 w-full">
           {locked ? (
-            <span className="gm-title m-auto text-sm text-[#fff6e3]/80">Libera no nível {recipe.unlockLevel}</span>
+            <span className="gm-title m-auto text-sm text-[#4a2e1b]/80">Libera no nível {recipe.unlockLevel}</span>
           ) : (
             <span className="gm-recipe-cost" data-read-only={readOnly || undefined} data-short={!affordable || undefined}>
               <span className="text-xs">Custa</span>
@@ -105,12 +105,12 @@ function DishArt({ recipe: { visual } }: { recipe: Recipe }) {
   );
 }
 
-/** Time and XP on top; what the batch sells for below, apart from the cost in the footer. */
+/** Time and XP on top; what is left after the cost below, so nobody has to do the math to choose. */
 function Stats({ recipe }: { recipe: Recipe }) {
-  const { gross, xp } = batchEarnings(recipe);
+  const { profit, xp } = batchEarnings(recipe);
   return (
     <span className="flex w-full flex-col items-center gap-0.5 text-sm font-semibold">
-      <span className="flex flex-wrap items-center justify-center gap-x-2 whitespace-nowrap sm:gap-x-3">
+      <span className="flex flex-wrap items-center justify-center gap-x-2 whitespace-nowrap">
         <span className="inline-flex items-center gap-1">
           <span aria-hidden className="gm-icon gm-icon-clock size-5" />
           <span className="sr-only">Cozinha em </span>
@@ -121,8 +121,8 @@ function Stats({ recipe }: { recipe: Recipe }) {
           {xp} XP
         </span>
       </span>
-      <span className="flex flex-wrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[#a9dfc6]">
-        Vende por <Coins amount={gross} />
+      <span className="flex flex-wrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[#1f7a55]">
+        Lucro <Coins amount={profit} />
       </span>
     </span>
   );

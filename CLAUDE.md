@@ -45,6 +45,7 @@ Banco de dev: `mania_de_cafe` local (veja `.env.local` / `.env.example`).
 7. **Idioma**: identificadores em inglês; textos para o jogador e docs em pt-BR.
 8. **Conteúdo do jogo** (receitas, móveis, preços, tempos) vive em
    `src/modules/catalog/content/`. Chaves (`key`) são persistidas: não renomeie.
+   **O jogo não tem fim**: não aperte conteúdo novo até o nível mais alto de hoje, espalhe também para depois dele.
 9. Arquivos curtos e legíveis: um caso de uso por arquivo, nomes descritivos,
    comentários só para o "porquê".
 10. Jogo original: não copie nome, arte, personagens ou visual de jogos existentes.

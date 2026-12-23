@@ -1,6 +1,6 @@
 import { findFurniture } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { ensureForSale, requireStoveSwap, requireStoveUpgrade } from "./furniture";
+import { ensureForSale, ensureSamePiece, requireStoveSwap, requireStoveUpgrade } from "./furniture";
 
 const piece = (key: string) => findFurniture(key)!;
 const code = (expected: string) => expect.objectContaining({ code: expected });
@@ -40,5 +40,18 @@ describe("swapping the plain stove", () => {
 
   it("happens once: a repeated request does not charge for the other model again", () => {
     expect(() => requireStoveSwap(piece("fogao_industrial"), "fogao_industrial", 30)).toThrow(code("cafe.not_swappable"));
+  });
+});
+
+describe("colors", () => {
+  it("are all for sale, unlike an improved stove", () => {
+    expect(() => ensureForSale(piece("cadeira_estofada_azul"))).not.toThrow();
+  });
+
+  it("only turn a piece into itself: painting is free, a better piece is not", () => {
+    expect(() => ensureSamePiece(piece("cadeira_estofada"), piece("cadeira_estofada_azul"))).not.toThrow();
+    expect(() => ensureSamePiece(piece("cadeira_estofada_azul"), piece("cadeira_estofada"))).not.toThrow();
+    expect(() => ensureSamePiece(piece("cadeira_madeira"), piece("cadeira_estofada_azul"))).toThrow(code("cafe.not_a_color"));
+    expect(() => ensureSamePiece(piece("fogao_industrial"), piece("fogao_industrial_2"))).toThrow(code("cafe.not_a_color"));
   });
 });

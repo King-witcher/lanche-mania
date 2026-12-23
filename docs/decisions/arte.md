@@ -2,6 +2,14 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Piso de padrão simples em SVG; cor nova por script
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Piso de padrão geométrico | Desenhado em SVG, por código, sem Codex (`art/draw/floors.mjs`) | Pedido do usuário. Forma reta sai perfeita, sem emenda, e cada cor nova é uma linha. Substitui, só para isso, [Imagens sempre pelo Codex](#2026-12-22--imagens-sempre-pelo-codex-referência-de-estilo) |
+| Outra cor de uma peça pronta | `art/recolor.mjs` troca o matiz do PNG | Gerar de novo no Codex muda o desenho. Só serve quando a cor a trocar é longe das outras da peça (veludo e madeira) |
+| Fonte | Todo SVG usado para gerar uma imagem é versionado em `art/`, mesmo o rascunho ainda sem PNG no jogo | Pedido do usuário: poder modificar e usar de novo |
+
 ## 2026-12-23 — Elenco definitivo: uma imagem aprovada antes das poses
 
 **Problema** (levantado pelo usuário): a cota do Codex voltou, e era hora de trocar a arte provisória em SVG.

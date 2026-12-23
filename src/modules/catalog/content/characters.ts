@@ -85,7 +85,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Rubens",
     role: "customer",
     personality: "Marceneiro de cara fechada e coração mole.",
-    favorites: ["lasanha", "baiao_de_dois", "costela_assada"],
+    favorites: ["lasanha", "baiao_de_dois", "file_ao_molho_madeira"],
     lines: {
       arrive: ["Mesa boa. Madeira de verdade.", "Hum. Oi. Digo... olá, pessoal."],
       enjoy: ["Hum. Bom. Muito bom.", "Não estou chorando. É o vapor do prato."],
@@ -97,7 +97,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Aurora",
     role: "customer",
     personality: "Já rodou o mundo inteiro e conversa com todos como velha amiga.",
-    favorites: ["caldo_verde", "torta_de_limao", "camarao_na_moranga"],
+    favorites: ["caldo_verde", "torta_de_limao", "paella"],
     lines: {
       arrive: ["Cheguei de viagem ontem. Que saudade daqui!", "Oi, gente! Vim de galocha. Vai que hoje eu acerto."],
       enjoy: ["Comi em vinte países e continuo voltando para cá.", "Gente, que delícia! Quem fez merece um abraço."],
@@ -134,7 +134,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Alex",
     role: "customer",
     personality: "Toca baixo numa banda que muda de nome toda semana.",
-    favorites: ["pastel_de_queijo", "torta_de_frango", "churros"],
+    favorites: ["pastel_de_queijo", "torta_de_frango", "acaraje"],
     lines: {
       arrive: ["Esta semana a banda se chama Pão na Chuva.", "Esse sininho da cozinha está em sol maior."],
       enjoy: ["Crocante. Isso aqui tem ritmo.", "Já sei o nome do disco novo: Segunda Porção."],
@@ -146,7 +146,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Seu Waldir",
     role: "customer",
     personality: "Rei do dominó da praça, segundo ele mesmo.",
-    favorites: ["x_salada", "torta_de_frango", "picanha_na_chapa"],
+    favorites: ["x_salada", "torta_de_frango", "barreado"],
     lines: {
       arrive: ["Chegou o campeão! Podem aplaudir.", "Hoje ganhei seis partidas. Ou foram sete?"],
       enjoy: ["Lanche de campeão!", "Bati! Quer dizer, comi."],
@@ -194,7 +194,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Min-ji",
     role: "customer",
     personality: "Ilustradora que desenha os outros clientes escondido.",
-    favorites: ["pao_na_chapa", "quindim", "banana_split"],
+    favorites: ["pao_na_chapa", "quindim", "frape_de_cafe"],
     lines: {
       arrive: ["Hoje o prazo é às seis. Dá tempo de um lanche.", "Ninguém se mexa... brincadeira. Mais ou menos."],
       enjoy: ["Já sei a cor da próxima página: esta aqui.", "Lanche bom conta como inspiração."],
@@ -206,7 +206,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Dona Teresa",
     role: "customer",
     personality: "Professora aposentada, católica e a voz mais afinada do coral.",
-    favorites: ["bolo_de_fuba", "estrogonofe", "cuscuz_paulista"],
+    favorites: ["bolo_de_fuba", "estrogonofe", "arroz_doce"],
     lines: {
       arrive: ["Vim direto da missa. Olá, gente querida!", "O ensaio do coral abriu meu apetite."],
       enjoy: ["Que bênção de lanche!", "Nota dez, com estrelinha."],
@@ -230,7 +230,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Bianca",
     role: "customer",
     personality: "Faz moda, costura tudo em preto e é apaixonada por One Direction.",
-    favorites: ["brigadeiro", "bolo_de_chocolate", "petit_gateau"],
+    favorites: ["brigadeiro", "bolo_de_chocolate", "floresta_negra"],
     lines: {
       arrive: ["Costurei esta renda ouvindo One Direction.", "Só uso preto. O colorido fica no cabelo."],
       enjoy: ["Sombrio por fora, doce por dentro. Como eu.", "Esse prato tem um caimento perfeito."],

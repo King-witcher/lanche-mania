@@ -17,12 +17,13 @@ export function PanelShell({ title, onClose, children, wide = false }: PanelProp
   );
 }
 
-/** Large chalkboard with a fixed height, so switching sections never moves it. */
-export function BoardPanel({ title, onClose, children }: PanelProps) {
+/** The front of the shop: boards behind, an awning on top and a wooden sign instead of the ribbon. */
+export function ShopFront({ title, onClose, children }: PanelProps) {
   return (
     <Modal title={title} onClose={onClose}>
-      <div className="gm-frame-chalk gm-pop relative flex h-[min(35rem,82dvh)] w-full max-w-3xl flex-col">
-        <SignHeader title={title} onClose={onClose} />
+      <div className="gm-frame-shop gm-board gm-pop">
+        <span aria-hidden className="gm-awning" />
+        <SignHeader title={title} onClose={onClose} className="gm-shop-sign" />
         {children}
       </div>
     </Modal>
@@ -54,11 +55,11 @@ export function DialogCard({ title, onClose, children }: { title: string; onClos
   );
 }
 
-/** Ribbon and close button hanging over the top edge of a framed panel. */
-function SignHeader({ title, onClose }: { title: string; onClose: () => void }) {
+/** Title (a ribbon, unless told otherwise) and close button hanging over the top edge of a framed panel. */
+function SignHeader({ title, onClose, className = "gm-ribbon" }: { title: string; onClose: () => void; className?: string }) {
   return (
     <header>
-      <h2 className="gm-ribbon gm-sign-title">{title}</h2>
+      <h2 className={cx(className, "gm-sign-title")}>{title}</h2>
       <button type="button" onClick={onClose} aria-label="Fechar" className="gm-icon-btn gm-sign-close">
         <span aria-hidden className="gm-icon gm-icon-close block size-10" />
       </button>

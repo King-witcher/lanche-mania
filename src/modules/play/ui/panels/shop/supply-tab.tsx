@@ -17,10 +17,11 @@ import { formatCoins } from "@/modules/economy/client";
 import { formatDuration, quantityOf } from "@/modules/kitchen/client";
 import { servingsText } from "../../../application/servings";
 import type { GameSnapshot } from "../../../application/snapshot";
-import { CurrencyIcon, PriceTag } from "../../hud/currency";
-import { cx, ui } from "../../theme";
+import { CurrencyIcon } from "../../hud/currency";
+import { cx } from "../../theme";
 import { canAfford } from "./afford";
 import { BoardCard } from "./board-card";
+import { BuyButton } from "./buy-button";
 import { shopShelf } from "./shelf";
 import { isNewAt, MissionTag, NewTag, ShopGrid } from "./shop-card";
 
@@ -63,7 +64,7 @@ export function SupplyTab({ snapshot, kind, pending, wanted, onBuy }: SupplyTabP
           ))}
         </div>
       )}
-      <ShopGrid>
+      <ShopGrid roomy>
         {shelf.map((supply) => (
           <SupplyCard
             key={supply.key}
@@ -92,7 +93,7 @@ function SupplyCard({ supply, count, snapshot: { progress, wallet, pantry }, pen
   const quantity = quantityOf(pantry, key);
 
   return (
-    <BoardCard name={name} details={details} className={cx(missionTag && "border-[#f8c945]!")}>
+    <BoardCard name={name} details={details} wanted={missionTag}>
       {missionTag && <MissionTag className="absolute top-2 left-2" />}
       {!missionTag && isNewAt(progress.level, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
       <Image
@@ -108,24 +109,15 @@ function SupplyCard({ supply, count, snapshot: { progress, wallet, pantry }, pen
       {supply.kind === "seasoning" && (
         <>
           <DishRow label="Combina com" dishes={recipesOf(supply.pairsWith)} level={progress.level} />
-          {supply.drinks.length > 0 && <DishRow label="Vai também em" dishes={recipesOf(supply.drinks)} level={progress.level} />}
+          {supply.drinks.length > 0 && <DishRow label="Também em" dishes={recipesOf(supply.drinks)} level={progress.level} />}
         </>
       )}
-      <p className="mb-2 min-h-5 text-sm font-semibold text-[#a9dfc6]">{quantity > 0 && stock(quantity)}</p>
+      <p className="mb-2 min-h-5 text-sm font-semibold text-[#1f7a55]">{quantity > 0 && stock(quantity)}</p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
-          <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {unlockLevel}</span>
+          <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {unlockLevel}</span>
         ) : (
-          <button
-            type="button"
-            disabled={pending || !affordable}
-            onClick={onBuy}
-            aria-label={`Comprar ${count} de ${name}`}
-            title={affordable ? undefined : "Saldo insuficiente"}
-            className={cx(ui.button, ui.gold, "w-full max-w-36")}
-          >
-            <PriceTag {...price} />
-          </button>
+          <BuyButton price={price} affordable={affordable} disabled={pending} label={`Comprar ${count} de ${name}`} onBuy={onBuy} />
         )}
       </div>
     </BoardCard>

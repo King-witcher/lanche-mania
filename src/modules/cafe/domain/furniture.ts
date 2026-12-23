@@ -17,8 +17,8 @@ export function ensureFurnitureUnlocked(furniture: Furniture, playerLevel: numbe
 }
 
 /** An improved stove is never bought ready: it comes from one the player has. */
-export function ensureForSale({ key }: Furniture): void {
-  if (shopKeyOf(key) !== key) throw new DomainError("cafe.not_for_sale", undefined, { key });
+export function ensureForSale({ key, stove }: Furniture): void {
+  if (stove && stove.modelKey !== key) throw new DomainError("cafe.not_for_sale", undefined, { key });
 }
 
 /**
@@ -41,4 +41,11 @@ export function requireStoveSwap(furniture: Furniture, toKey: string, playerLeve
   if (!swap) throw new DomainError("cafe.not_for_sale", undefined, { key: toKey });
   ensureFurnitureUnlocked(swap.to, playerLevel);
   return swap;
+}
+
+/** Paint is free, but only turns a piece into the same one in another color. */
+export function ensureSamePiece(furniture: Furniture, painted: Furniture): void {
+  if (!painted.color || shopKeyOf(furniture.key) !== shopKeyOf(painted.key)) {
+    throw new DomainError("cafe.not_a_color", undefined, { key: furniture.key, toKey: painted.key });
+  }
 }

@@ -63,7 +63,8 @@ describe("shop pieces", () => {
   });
 
   it("have all their art in public/", () => {
-    expect(everyPiece.flatMap(artOf).filter((url) => !hasFile(url))).toEqual([]);
+    const urls = [...everyPiece.flatMap(artOf), ...STYLE_LINES.map(({ photo }) => photo)];
+    expect(urls.filter((url) => !hasFile(url))).toEqual([]);
   });
 
   it("go on sale as soon as their art is ready", () => {

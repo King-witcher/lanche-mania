@@ -1,4 +1,4 @@
-import { findFurniture, findRecipe, type ChallengeGoal, type StyleLineKey } from "@/modules/catalog";
+import { findFurniture, findRecipe, shopKeyOf, type ChallengeGoal, type StyleLineKey } from "@/modules/catalog";
 import type { ProgressEvent, WorldFacts } from "../missions";
 
 /** `seen`: what a goal about different things already counted, so nothing counts twice. */
@@ -96,5 +96,5 @@ function withSeen(state: ChallengeState, what: string): ChallengeState {
 
 /** Different pieces: five equal chairs are one. */
 export function piecesOfLine(line: StyleLineKey, furnitureKeys: readonly string[]): number {
-  return [...new Set(furnitureKeys)].filter((key) => findFurniture(key)?.line === line).length;
+  return [...new Set(furnitureKeys.map(shopKeyOf))].filter((key) => findFurniture(key)?.line === line).length;
 }

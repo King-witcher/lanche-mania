@@ -26,29 +26,137 @@
     background: #fffaf0;
     box-shadow: inset 0 -3px 0 #f3dfba;
   }
-  /* On the chalkboard: chalk-drawn cards and section names. */
+  /* On the big boards (menu and shop): cards and section names. */
   .gm-board-card {
-    border: 2px dashed rgb(255 246 227 / 0.25);
+    border: 2px solid #dcbd8c;
     border-radius: 16px;
-    background: rgb(255 246 227 / 0.06);
+    background: #fffaf0;
     transition: background 120ms;
   }
   .gm-board-card:hover {
-    background: rgb(255 246 227 / 0.13);
+    background: #fff;
+  }
+  .gm-board-card[data-wanted] {
+    border: 3px solid #d99a26;
+    background: #fff1c4;
+  }
+  /* A collection in the shop: a photo on paper, pinned a little crooked. It straightens under the mouse. */
+  .gm-pinned {
+    --tilt: -1.2deg;
+    position: relative;
+  }
+  .gm-pinned:nth-child(even) {
+    --tilt: 1deg;
+  }
+  .gm-pinned:nth-child(3n) {
+    --tilt: -0.5deg;
+  }
+  .gm-pinned::after {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin-left: -8px;
+    background: url("/ui/pin.png") center / contain no-repeat;
+    content: "";
+    pointer-events: none;
+  }
+  .gm-pinned-paper {
+    border: 2px solid #cfae7c;
+    border-radius: 3px;
+    background: #fbf0da url("/ui/texture_paper.png") 0 0 / 320px;
+    box-shadow: 3px 5px 0 rgb(59 36 20 / 0.2);
+    padding: 0.5rem 0.5rem 0.625rem;
+    cursor: pointer;
+    transform: rotate(var(--tilt));
+    /* The pin holds it by the top. */
+    transform-origin: 50% 0;
+    transition: transform 140ms ease-out;
+  }
+  .gm-pinned-paper:not(:disabled):is(:hover, :focus-visible) {
+    transform: none;
+  }
+  .gm-pinned-paper:focus-visible {
+    outline: 3px solid #f2a541;
+    outline-offset: 2px;
+  }
+  .gm-pinned-paper:disabled {
+    cursor: not-allowed;
+  }
+  .gm-pinned-photo {
+    overflow: hidden;
+    border: 2px solid var(--gm-ink);
+    border-radius: 2px;
+  }
+  /* A dot of color with a ring around the chosen one. Five fit in a row of a shop card. */
+  .gm-swatch {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .gm-swatch > span {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #3b2414;
+    border-radius: 999px;
+  }
+  .gm-swatch:hover {
+    border-color: rgb(74 46 27 / 0.35);
+  }
+  .gm-swatch[aria-pressed="true"] {
+    border-color: #1f7a55;
   }
   .gm-board-tab {
     border-radius: 10px;
-    color: rgb(255 246 227 / 0.8);
+    color: var(--gm-text);
     font-family: var(--font-display);
     font-weight: 600;
     cursor: pointer;
   }
   .gm-board-tab:hover {
-    background: rgb(255 246 227 / 0.1);
+    background: rgb(74 46 27 / 0.1);
   }
   .gm-board-tab:is([aria-selected="true"], [aria-pressed="true"]) {
     background: #f8c945;
+    box-shadow: inset 0 0 0 2px var(--gm-ink);
     color: var(--gm-ink);
+  }
+  .gm-tag {
+    border-radius: 999px;
+    background: #f8c945;
+    padding: 0 0.5rem;
+    color: var(--gm-ink);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+  .gm-tag-new {
+    background: #b04a28;
+    color: var(--gm-chalk);
+  }
+  /* The same red dot as the toolbar. */
+  .gm-news-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--gm-ink);
+    border-radius: 999px;
+    background: #d9534f;
+    vertical-align: middle;
+  }
+  /* A list that scrolls inside a board, with a bar that belongs to it. */
+  .gm-scroll {
+    overflow-y: auto;
+    scrollbar-color: #b98d5a transparent;
+    scrollbar-width: thin;
   }
   .gm-note {
     border-radius: 12px;

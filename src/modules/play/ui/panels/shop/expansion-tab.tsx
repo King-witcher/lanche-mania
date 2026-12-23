@@ -2,9 +2,8 @@
 
 import { findExpansion } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
-import { PriceTag } from "../../hud/currency";
-import { cx, ui } from "../../theme";
 import { canAfford } from "./afford";
+import { BuyButton } from "./buy-button";
 import { MissionTag } from "./shop-card";
 
 type ExpansionTabProps = {
@@ -31,22 +30,16 @@ export function ExpansionTab({ snapshot, pending, wanted, onExpand }: ExpansionT
           </p>
           <div className="mt-3 flex h-10 w-full items-center justify-center">
             {progress.level < next.unlockLevel ? (
-              <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {next.unlockLevel}</span>
+              <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {next.unlockLevel}</span>
             ) : (
-              <button
-                type="button"
-                onClick={onExpand}
-                disabled={pending || !affordable}
-                title={affordable ? undefined : "Saldo insuficiente"}
-                className={cx(ui.button, ui.gold, "w-full max-w-56")}
-              >
-                Ampliar <PriceTag {...next.price} />
-              </button>
+              <BuyButton price={next.price} affordable={affordable} disabled={pending} label="Ampliar" className="max-w-56" onBuy={onExpand}>
+                Ampliar
+              </BuyButton>
             )}
           </div>
         </>
       ) : (
-        <p className="gm-title mt-3 text-[#a9dfc6]">
+        <p className="gm-title mt-3 text-[#1f7a55]">
           {cafe.size}×{cafe.size}: tamanho máximo
         </p>
       )}

@@ -3,19 +3,25 @@
 import { type ReactNode, useId } from "react";
 import { Tip } from "@/shared/tip/tip";
 import { useTip } from "@/shared/tip/use-tip";
-import { cx } from "../../theme";
 
-type BoardCardProps = { name: string; details: ReactNode; className?: string; children: ReactNode };
+type BoardCardProps = {
+  name: string;
+  details: ReactNode;
+  /** The current mission asks for it. */
+  wanted?: boolean;
+  children: ReactNode;
+};
 
 /** A card of the shop board. Only what helps to choose is on it: the rest shows on hover, or by the "i" button. */
-export function BoardCard({ name, details, className, children }: BoardCardProps) {
+export function BoardCard({ name, details, wanted, children }: BoardCardProps) {
   const { tip, peek, unpeek, togglePin, close } = useTip();
   const tipId = useId();
   const item = { key: name };
 
   return (
     <li
-      className={cx("gm-board-card relative flex flex-col items-center p-3 text-center", className)}
+      data-wanted={wanted || undefined}
+      className="gm-board-card relative flex flex-col items-center p-3 text-center"
       onPointerEnter={(event) => event.pointerType === "mouse" && peek(item, event.currentTarget, "hover")}
       onPointerLeave={unpeek}
     >

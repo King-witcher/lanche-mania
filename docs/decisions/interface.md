@@ -2,6 +2,55 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Coleções da loja em galeria, não em abas
+
+**Problema** (levantado pelo usuário): coleções novas vão continuar chegando, e com 9 as abas já ocupavam três linhas no celular.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Formato | Um cartão por coleção, com foto, o nível em que libera e "4 de 12 peças"; tocar abre as peças, com um botão para voltar | Cabem dezenas. Abas que rolam para o lado descartadas: escondem as últimas, que são as mais ricas |
+| Ordem | As começadas, depois as outras já liberadas. Uma completa passa para trás das começadas | O que interessa agora fica no alto |
+| Trancadas | A coleção libera junto com a sua primeira peça. Das trancadas, só a próxima aparece, em cinza, com cadeado, e não abre | Pedido do usuário: não mostrar tudo de cara. Esconder todas descartado: a próxima dá vontade de subir de nível, como no resto da loja |
+| Visual do cartão | Foto em papel, presa na parede da loja por um alfinete, um pouco torta; endireita com o mouse em cima | Pedido do usuário: não parecer mais um produto |
+| Foto | Montada por `art/line-photos.mjs` com os PNGs do jogo | Mostra as peças de verdade e se refaz sozinha. Foto tirada da tela descartada: traz clientes, números e botões |
+| Coleção que acabou de chegar | A loja abre na galeria, com "Novo" no cartão; vindo dos parabéns de nível, abre direto na coleção | Antes, a aba dela abria sozinha |
+
+**Custo aceito:** um clique a mais para ver as peças.
+
+## 2026-12-23 — Menos texto ao posicionar móveis e na Equipe
+
+**Pedido do usuário:** a explicação mudava a cada quadrado e quebrava a barra; a cor já basta. Substitui, na barra de
+posicionamento e em Equipe, o que diz [A tela explica as mecânicas](#2026-12-21--a-tela-explica-as-mecânicas).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Barra de posicionamento | Só nome, preço, como colocar e botões. Saem "Cabe aqui", o motivo de a cadeira não contar e os lugares ganhos ou perdidos | A barra não muda de tamanho com o móvel na mão. O motivo continua ao clicar na cadeira e no editor |
+| Cadeira na mão | Contorno e piso vermelhos onde não contaria como lugar (antes, verdes: cabia) | Sem o texto, o verde enganaria. O móvel inteiro avermelhado continua só para onde não cabe |
+| Equipe | Uma linha: lugares por garçom, lugares do salão e quantos estão sem garçom. Saem os conselhos e os clientes/h | Os clientes/h já estão no topo da tela |
+| Contratar | O preço vai no botão, como na loja; no limite, só o nível do próximo garçom | Um botão apagado não ajudava |
+
+## 2026-12-23 — Cardápio de couro e papel, Loja com cara de fachada
+
+**Problema** (levantado pelo usuário): ele não gostou do quadro-negro. A revisão das duas janelas também mostrou que a novidade ficava no fim da
+lista, o ganho do fogão só aparecia na tooltip e cabiam 3 cards inteiros por vez na loja. Substitui a lousa de
+[HUD com a mesma arte da cena](#2026-12-22--hud-com-a-mesma-arte-da-cena).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Visual | Cada janela é o seu ícone da barra, aberto: o **Cardápio** é um menu de couro com página de papel; a **Loja**, uma fachada com toldo, placa e parede de tábuas verde-claras | Pedido de textura, diferente em cada uma. Papel nas duas descartado: já é o miolo de todos os outros painéis. Parede de madeira clara testada na loja, e o usuário preferiu a verde |
+| Tamanho | As duas iguais, até 960×752 (eram 768×560 e 768×608). No celular, 88% da altura | Em 1440×900 cabem 8 cards inteiros na loja (eram 3) e 10 pratos no cardápio (eram 4) |
+| Encaixe | Moldura vazada, com a textura repetida atrás em tamanho fixo; o toldo repete listras inteiras | Uma imagem do tamanho da janela esticaria no celular |
+| Ordem da loja | O mais novo primeiro, como no cardápio; o que falta liberar, por último. Coleções e eventos seguem na ordem dos níveis | A bolinha avisava de uma peça que estava no fim da lista |
+| Card do prato | **Lucro** no lugar de "Vende por"; a venda total foi para a tooltip | Ninguém precisa fazer a conta para escolher |
+| Card do fogão | Mostra "−10% de tempo" e "+15% porções" | É o motivo da compra |
+| "Média" | Sai do card; a frase da aba e a tooltip explicam | "16 média" parecia uma nota mediana |
+| Sem saldo | Preço em vermelho, com borda tracejada, nas duas | Botão cinza não dizia o motivo |
+| Amarelo | Só para compra, seleção e missão. "Novo" é terracota, e a bolinha é a vermelha da barra | Tudo era amarelo, e a bolinha rosa sumia na aba escolhida |
+| Celular | As seções da loja ficam em uma linha que desliza | A grade de duas linhas tomava o lugar dos cards |
+
+**Como:** `gm-frame-menu`, `gm-frame-shop`, `gm-awning` e `gm-board` em `game-ui/frames.css`; arte em `asset-drafts/v29-modais`, com
+`jobs-modais.mjs` e `process-modais.mjs`.
+
 ## 2026-12-23 — O modal de versão só conta novidade que empolga
 
 **Pedido do usuário:** o jogador já percebe as melhorias jogando. Completa

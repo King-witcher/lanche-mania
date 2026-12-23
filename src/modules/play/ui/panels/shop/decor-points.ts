@@ -10,7 +10,7 @@ import { lastDayOf } from "./event-dates";
  */
 export type DecorPoints = { score: number; average?: string; note?: string; event?: { until: string; after: number }; stacks?: true };
 
-/** One gala chair among 56 adds less than a point: whoever sees the score has to know. */
+/** One gala chair among 56 adds less than a point: the section and the details say so. */
 export const AVERAGE_TEXT: Partial<Record<Furniture["kind"] | Surface["kind"], string>> = {
   stove: "Conta a média de todos os fogões.",
   counter: "Conta a média de todos os balcões.",

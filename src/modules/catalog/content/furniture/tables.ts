@@ -1,4 +1,5 @@
 import type { Furniture } from "../../types";
+import { otherColors } from "../colors";
 
 export const TABLES: readonly Furniture[] = [
   {
@@ -10,14 +11,26 @@ export const TABLES: readonly Furniture[] = [
     price: { currency: "coins", amount: 50 },
     size: { width: 1, depth: 1 },
     decorScore: 0,
+    color: { modelKey: "mesa_quadrada", name: "Madeira", swatch: 0xf6bf8f },
     visual: { color: 0xc08a52, height: 32, sprite: { front: "/sprites/furniture/mesa_quadrada.png" } },
+  },
+  {
+    key: "mesa_moderna",
+    name: "Mesa reta",
+    kind: "table",
+    line: "moderna",
+    unlockLevel: 4,
+    price: { currency: "coins", amount: 90 },
+    size: { width: 1, depth: 1 },
+    decorScore: 4,
+    visual: { color: 0xf1eee7, height: 32, sprite: { front: "/sprites/furniture/mesa_moderna.png" } },
   },
   {
     key: "mesa_redonda",
     name: "Mesa redonda",
     kind: "table",
-    line: "classica",
-    unlockLevel: 4,
+    line: "caseira",
+    unlockLevel: 3,
     price: { currency: "coins", amount: 160 },
     size: { width: 1, depth: 1 },
     decorScore: 6,
@@ -27,7 +40,7 @@ export const TABLES: readonly Furniture[] = [
     key: "mesa_marmore",
     name: "Mesa de mármore",
     kind: "table",
-    line: "classica",
+    line: "bistro",
     unlockLevel: 10,
     price: { currency: "coins", amount: 320 },
     size: { width: 1, depth: 1 },
@@ -78,4 +91,43 @@ export const TABLES: readonly Furniture[] = [
     decorScore: 40,
     visual: { color: 0xe9e5ec, height: 32, sprite: { front: "/sprites/furniture/mesa_gala.png" } },
   },
+  {
+    key: "mesa_jardim",
+    name: "Mesa de ferro florida",
+    kind: "table",
+    line: "jardim",
+    unlockLevel: 29,
+    price: { currency: "coins", amount: 5_500 },
+    size: { width: 1, depth: 1 },
+    decorScore: 43,
+    visual: { color: 0xcfe3bb, height: 32, sprite: { front: "/sprites/furniture/mesa_jardim.png" } },
+  },
+  {
+    key: "mesa_classica",
+    name: "Mesa de palácio",
+    kind: "table",
+    line: "classica",
+    unlockLevel: 38,
+    price: { currency: "coins", amount: 10_000 },
+    size: { width: 1, depth: 1 },
+    decorScore: 50,
+    visual: { color: 0xf1ede8, height: 32, sprite: { front: "/sprites/furniture/mesa_classica.png" } },
+  },
 ];
+
+const painted = (key: string, name: string, swatch: number) => ({
+  key,
+  name,
+  swatch,
+  visual: { color: swatch, height: 32, sprite: { front: `/sprites/furniture/mesa_quadrada_${key}.png` } },
+});
+
+/** Art by art/recolor.mjs. */
+export const COLORED_TABLES: readonly Furniture[] = TABLES.filter(({ key }) => key === "mesa_quadrada").flatMap((table) =>
+  otherColors(table, [
+    painted("branco", "Branco", 0xf0ece2),
+    painted("azul", "Azul", 0xa9cbe8),
+    painted("verde", "Verde", 0xafd0b5),
+    painted("amarelo", "Amarelo", 0xfbdb8b),
+  ]),
+);

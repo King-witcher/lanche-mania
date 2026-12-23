@@ -41,6 +41,7 @@ ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighb
 ui/visit/                   # tela de visita (cena só leitura, andar, pedido, ajuda)
 ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-visitors (visitas na própria sala)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
+ui/color-swatches.tsx       # bolinhas de cor de uma peça: cards da loja e barra do editor
 ui/game-screen.tsx          # monta a tela: cena, HUD e, por cima, o que estiver aberto
 ui/overlays/                # o que cada overlay aberto mostra: open-overlay (diálogos e cards), open-panel (painéis da barra)
 ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otimista do layout, atalhos
@@ -48,6 +49,7 @@ ui/edit/                    # barra do editor: ações do móvel selecionado, ou
 ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
 ui/panels/shop/sections.ts  # menu da loja: grupos e suas abas; `ShopSection` é sempre a aba, nunca o grupo
                             # `eventGroup`: a seção dos eventos abertos (GDD §8), que a loja e o `EventButton` do HUD usam
+ui/panels/shop/line-shelf.ts   # galeria de coleções: ordem e quantas peças o jogador tem; foto em `StyleLine.photo`
 ui/panels/shop/board-card.tsx  # card da loja e do baú: nome, pontos e botão; o resto vai em `details` (tooltip)
 ui/level-up/                # parabéns ao subir de nível e janela de níveis (`levels-dialog`, clique na barra de XP): o que cada um paga e libera
 ui/whats-new/               # modal "O que mudou": as versões (`RELEASES` do catálogo) que este navegador ainda não mostrou; pelo perfil, a última de novo
@@ -132,7 +134,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. Ações de `useLayoutActions`
   podem rodar nos dois modos: só mexem na seleção quando o modo é a edição.
 - **Fila otimista** (`ui/interaction/use-layout-queue.ts`): só mover, comprar,
-  vender, guardar e tirar móveis do baú aparecem antes da resposta. A tela de edição usa o `cafe` da
+  pintar, vender, guardar e tirar móveis do baú aparecem antes da resposta. A tela de edição usa o `cafe` da
   fila, nunca o `snapshot.cafe`; `unsaved-*` é compra (ou peça do baú) ainda sem id real, não
   pode ser movida, guardada nem vendida. Handlers de gesto leem o modo por `current()`:
   um gesto rápido termina antes de o React renderizar.

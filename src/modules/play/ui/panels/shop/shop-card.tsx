@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
 import type { Price } from "@/modules/catalog";
-import { PriceTag } from "../../hud/currency";
 import { cx, ui } from "../../theme";
 import { BoardCard } from "./board-card";
+import { BuyButton } from "./buy-button";
 import type { DecorPoints } from "./decor-points";
 import { DecorValue } from "./decor-value";
 
 type ShopCardProps = {
   name: string;
   points: DecorPoints;
+  /** What it does besides looking good. */
+  benefit?: ReactNode;
   /** What only shows on the tooltip. */
   details: ReactNode;
   art: ReactNode;
+  /** To choose its color. */
+  colors?: ReactNode;
   price: Price;
   unlockLevel: number;
   playerLevel: number;
@@ -27,33 +31,36 @@ type ShopCardProps = {
 };
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
-export function ShopCard({ name, points, details, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
+export function ShopCard({ name, points, benefit, details, art, colors, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
   // What was bought before its level went up can still be used.
   const locked = !owned && unlockLevel > playerLevel;
   const missionTag = wanted && !locked;
   return (
-    <BoardCard name={name} details={details} className={cx(missionTag && "border-[#f8c945]!")}>
+    <BoardCard name={name} details={details} wanted={missionTag}>
       {missionTag && <MissionTag className="absolute top-2 left-2" />}
       {!missionTag && !owned && isNewAt(playerLevel, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
       <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>{art}</div>
+      {colors && <div className="mt-1.5">{colors}</div>}
       <p className="gm-title mt-2 leading-tight">{name}</p>
       <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={points} /></p>
+      {benefit}
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
-          <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {unlockLevel}</span>
+          <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {unlockLevel}</span>
         ) : inUse ? (
-          <span className="gm-title text-[#a9dfc6]">Em uso</span>
-        ) : (
+          <span className="gm-title text-[#1f7a55]">Em uso</span>
+        ) : owned ? (
           <button
             type="button"
-            disabled={!affordable || disabled}
+            disabled={disabled}
             onClick={onAction}
             aria-label={`${actionLabel} ${name}`}
-            title={affordable ? undefined : "Saldo insuficiente"}
-            className={cx(ui.button, owned ? ui.mint : ui.gold, "w-full max-w-36")}
+            className={cx(ui.button, ui.mint, "w-full max-w-36")}
           >
-            {owned ? actionLabel : <PriceTag {...price} />}
+            {actionLabel}
           </button>
+        ) : (
+          <BuyButton price={price} affordable={affordable} disabled={disabled} label={`${actionLabel} ${name}`} onBuy={onAction} />
         )}
       </div>
     </BoardCard>
@@ -61,18 +68,17 @@ export function ShopCard({ name, points, details, art, price, unlockLevel, playe
 }
 
 export function MissionTag({ className }: { className?: string }) {
-  return (
-    <span className={cx("gm-title rounded-full bg-[#f8c945] px-2 text-xs leading-5 text-[#3b2414]", className)}>Missão</span>
-  );
+  return <span className={cx("gm-tag", className)}>Missão</span>;
 }
 
 /** Unlocked by the level the player is at, so it stands out until the next one. */
 export const isNewAt = (playerLevel: number, unlockLevel: number) => unlockLevel === playerLevel && unlockLevel > 1;
 
 export function NewTag({ className }: { className?: string }) {
-  return <span className={cx("gm-title rounded-full bg-[#fff6e3] px-2 text-xs leading-5 text-[#3b2414]", className)}>Novo</span>;
+  return <span className={cx("gm-tag gm-tag-new", className)}>Novo</span>;
 }
 
-export function ShopGrid({ children }: { children: ReactNode }) {
-  return <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{children}</ul>;
+/** `roomy`: for cards with more to say than a piece of furniture. */
+export function ShopGrid({ roomy = false, children }: { roomy?: boolean; children: ReactNode }) {
+  return <ul className={cx("grid grid-cols-2 gap-2.5 md:grid-cols-3", !roomy && "lg:grid-cols-4")}>{children}</ul>;
 }

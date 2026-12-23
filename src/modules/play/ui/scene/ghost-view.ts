@@ -1,5 +1,5 @@
 import { Container, Sprite } from "pixi.js";
-import { SCENE_COLORS } from "./colors";
+import { ghostColor } from "./colors";
 import { furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
 import { tileToWorld, zIndexOf, type Point } from "./iso";
 import { outlineSprite } from "./sprites";
@@ -10,7 +10,7 @@ const LIFT = 7;
 const GLIDE_MS = 45;
 const BLOCKED_TINT = 0xffa8a0;
 
-/** The piece in the player's hand: lifted from the floor, gliding between tiles, red where it does not fit. */
+/** The piece in the player's hand: lifted from the floor, gliding between tiles. Red outline: a chair that would be no seat; all red: it does not fit. */
 export class GhostView {
   readonly container = new Container();
   private key = "";
@@ -33,7 +33,7 @@ export class GhostView {
 
     const view = furnitureView(ghost, this.shape);
     if (view instanceof Sprite) {
-      const outline = outlineSprite(view, ghost.valid ? SCENE_COLORS.ghostOk : SCENE_COLORS.ghostBad);
+      const outline = outlineSprite(view, ghostColor(ghost));
       if (outline) this.container.addChild(outline);
       if (!ghost.valid) view.tint = BLOCKED_TINT;
     }

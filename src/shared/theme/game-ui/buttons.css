@@ -39,6 +39,16 @@
     filter: grayscale(0.75);
     opacity: 0.6;
   }
+  /* The price is over what the player has: a fact, not a faded button. */
+  .gm-btn-short,
+  .gm-btn-short:disabled {
+    border: 2px dashed rgb(165 53 43 / 0.55);
+    background: none;
+    box-shadow: none;
+    color: #a5352b;
+    filter: none;
+    opacity: 1;
+  }
   /* Confirms or moves on. Red tones are only for what destroys something (danger). */
   .gm-btn-primary {
     --face: #6cc79c;

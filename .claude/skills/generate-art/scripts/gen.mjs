@@ -5,7 +5,7 @@ const jobs = JSON.parse(fs.readFileSync(jobsFile, "utf8")); fs.mkdirSync(outDir,
 const pending = jobs.filter((j) => !fs.existsSync(path.join(outDir, j.name + ".png")));
 const run = (job) => new Promise((resolve) => {
   const dir = path.join(workDir, job.name); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-  const prompt = `${job.prompt}\n\nGenerate exactly one image with your built-in image_gen tool (transparent_background: true), passing the attached image(s) to image_gen as reference image(s). Then copy into the current directory as result.png the exact file path that image_gen returned for THIS call (it is under $CODEX_HOME/generated_images/<this session id>/). Never pick a file by most-recent time and never copy from another session folder or an attached reference. Do not generate more than one image.`;
+  const prompt = `${job.prompt}\n\nGenerate exactly one image with your built-in image_gen tool (transparent_background: ${!job.opaque}), passing the attached image(s) to image_gen as reference image(s). Then copy into the current directory as result.png the exact file path that image_gen returned for THIS call (it is under $CODEX_HOME/generated_images/<this session id>/). Never pick a file by most-recent time and never copy from another session folder or an attached reference. Do not generate more than one image.`;
   const args = ["exec", "--skip-git-repo-check", "--sandbox", "workspace-write", ...(job.images ?? []).map((i) => `--image=${i}`), prompt];
   const p = spawn("codex", args, { cwd: dir, stdio: ["ignore", fs.openSync(path.join(dir, "log.txt"), "w"), "pipe"] });
   let err = ""; p.stderr.on("data", (d) => { err += d; });

@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<polygon points="0,0 128,0 128,128 0,128" fill="#63bcb2"/>
+<polyline points="5,5 123,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,5 123,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,123 5,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,123 5,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,0 128,0 128,128 0,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(0 512)">
+<polygon points="0,0 128,0 128,128 0,128" fill="#63bcb2"/>
+<polyline points="5,5 123,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,5 123,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,123 5,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,123 5,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,0 128,0 128,128 0,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(512 0)">
+<polygon points="0,0 128,0 128,128 0,128" fill="#63bcb2"/>
+<polyline points="5,5 123,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,5 123,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,123 5,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,123 5,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,0 128,0 128,128 0,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(512 512)">
+<polygon points="0,0 128,0 128,128 0,128" fill="#63bcb2"/>
+<polyline points="5,5 123,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,5 123,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,123 5,123" stroke="#5b9e92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,123 5,5" stroke="#95d1cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,0 128,0 128,128 0,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="128,0 256,0 256,128 128,128" fill="#f8f0dd"/>
+<polyline points="133,5 251,5" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,5 251,123" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,123 133,123" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="133,123 133,5" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="128,0 256,0 256,128 128,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(0 512)">
+<polygon points="128,0 256,0 256,128 128,128" fill="#f8f0dd"/>
+<polyline points="133,5 251,5" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,5 251,123" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,123 133,123" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="133,123 133,5" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="128,0 256,0 256,128 128,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="256,0 384,0 384,128 256,128" fill="#66bdb3"/>
+<polyline points="261,5 379,5" stroke="#97d2cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,5 379,123" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,123 261,123" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="261,123 261,5" stroke="#97d2cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="256,0 384,0 384,128 256,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(0 512)">
+<polygon points="256,0 384,0 384,128 256,128" fill="#66bdb3"/>
+<polyline points="261,5 379,5" stroke="#97d2cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,5 379,123" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,123 261,123" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="261,123 261,5" stroke="#97d2cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="256,0 384,0 384,128 256,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-512 0)">
+<polygon points="384,0 512,0 512,128 384,128" fill="#f0e8d4"/>
+<polyline points="389,5 507,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,5 507,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,123 389,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,123 389,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,0 512,0 512,128 384,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-512 512)">
+<polygon points="384,0 512,0 512,128 384,128" fill="#f0e8d4"/>
+<polyline points="389,5 507,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,5 507,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,123 389,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,123 389,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,0 512,0 512,128 384,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="384,0 512,0 512,128 384,128" fill="#f0e8d4"/>
+<polyline points="389,5 507,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,5 507,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,123 389,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,123 389,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,0 512,0 512,128 384,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(0 512)">
+<polygon points="384,0 512,0 512,128 384,128" fill="#f0e8d4"/>
+<polyline points="389,5 507,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,5 507,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,123 389,123" stroke="#ccc1ae" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,123 389,5" stroke="#f5efe2" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,0 512,0 512,128 384,128" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="0,128 128,128 128,256 0,256" fill="#f8f0dc"/>
+<polyline points="5,133 123,133" stroke="#faf5e7" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,133 123,251" stroke="#d2c7b4" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,251 5,251" stroke="#d2c7b4" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,251 5,133" stroke="#faf5e7" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,128 128,128 128,256 0,256" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(512 0)">
+<polygon points="0,128 128,128 128,256 0,256" fill="#f8f0dc"/>
+<polyline points="5,133 123,133" stroke="#faf5e7" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,133 123,251" stroke="#d2c7b4" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,251 5,251" stroke="#d2c7b4" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,251 5,133" stroke="#faf5e7" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,128 128,128 128,256 0,256" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="128,128 256,128 256,256 128,256" fill="#5fb8ae"/>
+<polyline points="133,133 251,133" stroke="#92cfc8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,133 251,251" stroke="#589a8f" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,251 133,251" stroke="#589a8f" stroke-width="5" stroke-linecap="round"/>
+<polyline points="133,251 133,133" stroke="#92cfc8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="128,128 256,128 256,256 128,256" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="256,128 384,128 384,256 256,256" fill="#f4ebd8"/>
+<polyline points="261,133 379,133" stroke="#f8f1e4" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,133 379,251" stroke="#cfc3b1" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,251 261,251" stroke="#cfc3b1" stroke-width="5" stroke-linecap="round"/>
+<polyline points="261,251 261,133" stroke="#f8f1e4" stroke-width="5" stroke-linecap="round"/>
+<polygon points="256,128 384,128 384,256 256,256" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(-512 0)">
+<polygon points="384,128 512,128 512,256 384,256" fill="#64bcb3"/>
+<polyline points="389,133 507,133" stroke="#96d1cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,133 507,251" stroke="#5c9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,251 389,251" stroke="#5c9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,251 389,133" stroke="#96d1cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,128 512,128 512,256 384,256" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="384,128 512,128 512,256 384,256" fill="#64bcb3"/>
+<polyline points="389,133 507,133" stroke="#96d1cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,133 507,251" stroke="#5c9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,251 389,251" stroke="#5c9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,251 389,133" stroke="#96d1cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,128 512,128 512,256 384,256" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="0,256 128,256 128,384 0,384" fill="#62bbb1"/>
+<polyline points="5,261 123,261" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,261 123,379" stroke="#5a9d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,379 5,379" stroke="#5a9d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,379 5,261" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,256 128,256 128,384 0,384" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(512 0)">
+<polygon points="0,256 128,256 128,384 0,384" fill="#62bbb1"/>
+<polyline points="5,261 123,261" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,261 123,379" stroke="#5a9d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,379 5,379" stroke="#5a9d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,379 5,261" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,256 128,256 128,384 0,384" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="128,256 256,256 256,384 128,384" fill="#f7efdb"/>
+<polyline points="133,261 251,261" stroke="#faf4e7" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,261 251,379" stroke="#d1c6b3" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,379 133,379" stroke="#d1c6b3" stroke-width="5" stroke-linecap="round"/>
+<polyline points="133,379 133,261" stroke="#faf4e7" stroke-width="5" stroke-linecap="round"/>
+<polygon points="128,256 256,256 256,384 128,384" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="256,256 384,256 384,384 256,384" fill="#65bdb3"/>
+<polyline points="261,261 379,261" stroke="#96d2cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,261 379,379" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,379 261,379" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="261,379 261,261" stroke="#96d2cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="256,256 384,256 384,384 256,384" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(-512 0)">
+<polygon points="384,256 512,256 512,384 384,384" fill="#f8f0dd"/>
+<polyline points="389,261 507,261" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,261 507,379" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,379 389,379" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,379 389,261" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,256 512,256 512,384 384,384" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="384,256 512,256 512,384 384,384" fill="#f8f0dd"/>
+<polyline points="389,261 507,261" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,261 507,379" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,379 389,379" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,379 389,261" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,256 512,256 512,384 384,384" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(0 -512)">
+<polygon points="0,384 128,384 128,512 0,512" fill="#f8f0dd"/>
+<polyline points="5,389 123,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,389 123,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,507 5,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,507 5,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,384 128,384 128,512 0,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="0,384 128,384 128,512 0,512" fill="#f8f0dd"/>
+<polyline points="5,389 123,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,389 123,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,507 5,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,507 5,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,384 128,384 128,512 0,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(512 -512)">
+<polygon points="0,384 128,384 128,512 0,512" fill="#f8f0dd"/>
+<polyline points="5,389 123,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,389 123,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,507 5,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,507 5,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,384 128,384 128,512 0,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(512 0)">
+<polygon points="0,384 128,384 128,512 0,512" fill="#f8f0dd"/>
+<polyline points="5,389 123,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,389 123,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="123,507 5,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="5,507 5,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="0,384 128,384 128,512 0,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0 -512)">
+<polygon points="128,384 256,384 256,512 128,512" fill="#65bdb3"/>
+<polyline points="133,389 251,389" stroke="#96d2cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,389 251,507" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,507 133,507" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="133,507 133,389" stroke="#96d2cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="128,384 256,384 256,512 128,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="128,384 256,384 256,512 128,512" fill="#65bdb3"/>
+<polyline points="133,389 251,389" stroke="#96d2cb" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,389 251,507" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="251,507 133,507" stroke="#5d9e93" stroke-width="5" stroke-linecap="round"/>
+<polyline points="133,507 133,389" stroke="#96d2cb" stroke-width="5" stroke-linecap="round"/>
+<polygon points="128,384 256,384 256,512 128,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(0 -512)">
+<polygon points="256,384 384,384 384,512 256,512" fill="#f8f0dd"/>
+<polyline points="261,389 379,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,389 379,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,507 261,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="261,507 261,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="256,384 384,384 384,512 256,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="256,384 384,384 384,512 256,512" fill="#f8f0dd"/>
+<polyline points="261,389 379,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,389 379,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="379,507 261,507" stroke="#d2c7b5" stroke-width="5" stroke-linecap="round"/>
+<polyline points="261,507 261,389" stroke="#faf5e8" stroke-width="5" stroke-linecap="round"/>
+<polygon points="256,384 384,384 384,512 256,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+<g transform="translate(-512 -512)">
+<polygon points="384,384 512,384 512,512 384,512" fill="#61bbb1"/>
+<polyline points="389,389 507,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,389 507,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,507 389,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,507 389,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,384 512,384 512,512 384,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(-512 0)">
+<polygon points="384,384 512,384 512,512 384,512" fill="#61bbb1"/>
+<polyline points="389,389 507,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,389 507,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,507 389,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,507 389,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,384 512,384 512,512 384,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<g transform="translate(0 -512)">
+<polygon points="384,384 512,384 512,512 384,512" fill="#61bbb1"/>
+<polyline points="389,389 507,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,389 507,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,507 389,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,507 389,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,384 512,384 512,512 384,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<polygon points="384,384 512,384 512,512 384,512" fill="#61bbb1"/>
+<polyline points="389,389 507,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,389 507,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="507,507 389,507" stroke="#599d92" stroke-width="5" stroke-linecap="round"/>
+<polyline points="389,507 389,389" stroke="#94d1ca" stroke-width="5" stroke-linecap="round"/>
+<polygon points="384,384 512,384 512,512 384,512" fill="none" stroke="#c9c5ac" stroke-width="5" stroke-linejoin="round"/>
+</svg>

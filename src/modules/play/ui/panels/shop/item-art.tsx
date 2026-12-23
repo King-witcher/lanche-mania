@@ -30,7 +30,7 @@ function PaintArt({ surface }: { surface: PaintSurface }) {
   }
   return (
     <span
-      className="h-18 w-24 rounded-md border-[3px] border-[#3b2414]"
+      className="block h-18 w-24 rounded-md border-[3px] border-[#3b2414]"
       style={{ background: texture ?? `repeating-linear-gradient(90deg, ${a} 0 20px, ${b} 20px 23px)` }}
     />
   );

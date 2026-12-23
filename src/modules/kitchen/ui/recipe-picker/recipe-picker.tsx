@@ -31,7 +31,7 @@ export type RecipePickerProps = {
   onClose: () => void;
 };
 
-/** The menu board: a grid of dishes, filtered by style. Fixed height, so switching filters never moves it. */
+/** The menu, on paper: a grid of dishes, filtered by style. */
 export function RecipePicker({
   stoveLevel,
   playerLevel,
@@ -53,13 +53,13 @@ export function RecipePicker({
   const readOnly = !onChoose;
 
   return (
-    <div className="gm-frame-chalk gm-pop relative flex h-[min(38rem,82dvh)] w-full max-w-3xl flex-col">
+    <div className="gm-frame-menu gm-board gm-pop">
       <h2 className="gm-ribbon gm-sign-title">Cardápio</h2>
       <button type="button" onClick={onClose} aria-label="Fechar" className="gm-icon-btn gm-sign-close">
         <span aria-hidden className="gm-icon gm-icon-close block size-10" />
       </button>
 
-      <div className="shrink-0 px-1 pt-6 pb-1">
+      <div className="shrink-0 px-2 pt-5">
         <div role="tablist" aria-label="Estilo do prato" className="flex flex-wrap sm:gap-1">
           {STYLE_FILTERS.map(({ key, label }) => (
             <button
@@ -79,7 +79,7 @@ export function RecipePicker({
         </div>
         {/* Room for two lines on phones, so a longer hint does not push the grid. */}
         <div className="flex min-h-10 items-center justify-between gap-3 px-2 pt-1 sm:min-h-0">
-          <p className="text-sm leading-tight text-[#fff6e3]/80">{filter === "all" && hint ? hint : style.hint}</p>
+          <p className="text-sm leading-tight text-[#4a2e1b]/80">{filter === "all" && hint ? hint : style.hint}</p>
           <p className="gm-title shrink-0">
             <span className="sr-only">Seu saldo: </span>
             <Coins amount={coins} className="size-6" />
@@ -87,9 +87,9 @@ export function RecipePicker({
         </div>
       </div>
 
-      <div role="tabpanel" aria-label={style.label} className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+      <div role="tabpanel" aria-label={style.label} className="gm-scroll min-h-0 flex-1 px-2 pb-1">
         {/* The top padding leaves room for the "Missão" and "Novo" tags, which hang over their card. */}
-        <ul key={filter} className="grid grid-cols-2 gap-2.5 pt-4 sm:grid-cols-3 md:grid-cols-4">
+        <ul key={filter} className="grid grid-cols-2 gap-x-2.5 gap-y-5 pt-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {recipes.map((recipe) => (
             <RecipeCard
               key={recipe.key}
@@ -109,11 +109,11 @@ export function RecipePicker({
           ))}
         </ul>
         {recipes.length === 0 && (
-          <p className="py-10 text-center text-[#fff6e3]/80">Nenhum prato deste estilo ainda. Suba de nível para liberar.</p>
+          <p className="py-10 text-center text-[#4a2e1b]/80">Nenhum prato deste estilo ainda. Suba de nível para liberar.</p>
         )}
       </div>
       {(improveStove || onEditStove) && (
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 pt-1">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 py-1.5">
           {improveStove && (
             <button type="button" onClick={improveStove.onClick} className="gm-btn gm-btn-gold text-sm">
               {improveStove.label}

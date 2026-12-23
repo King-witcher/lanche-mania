@@ -3,34 +3,78 @@
    * --- Frames: 9-slice art. `--gm-frame` is the wood width; the slice is twice
    * as wide because the corner ornament overlaps the center.
    */
-  .gm-frame-wood,
-  .gm-frame-chalk {
+  .gm-frame-wood {
     --gm-frame: 19px;
     border: var(--gm-frame) solid transparent;
-    border-image-slice: 93 fill;
-    border-image-width: calc(var(--gm-frame) * 2);
-    border-image-repeat: stretch;
+    border-image: url("/ui/frame_wood.png") 93 fill / calc(var(--gm-frame) * 2) stretch;
     color: var(--gm-text);
     filter: drop-shadow(0 5px 0 rgb(59 36 20 / 0.22));
   }
-  .gm-frame-wood {
-    border-image-source: url("/ui/frame_wood.png");
+  /*
+   * The two big boards are their toolbar icon, opened: a leather menu around a
+   * paper page, and a shop front with painted boards. Their frames are hollow
+   * and the texture repeats behind them at its own size, so it fits any screen
+   * without stretching.
+   */
+  .gm-frame-menu {
+    border: 19px solid transparent;
+    border-image: url("/ui/frame_menu.png") 104 / 47px stretch;
+    background: #fbf0da url("/ui/texture_paper.png") 0 0 / 320px padding-box;
   }
-  .gm-frame-chalk {
-    border-image-source: url("/ui/frame_chalk.png");
-    color: var(--gm-chalk);
+  .gm-frame-shop {
+    border: 21px solid transparent;
+    border-image: url("/ui/frame_shop.png") 124 / 45px stretch;
+    background: #d3e6d2 url("/ui/texture_boards.png") 0 0 / 320px padding-box;
+  }
+  /* Whole stripes at any width: a cream and a red one repeat between the two ends, which finish the wooden bar. */
+  .gm-awning {
+    position: absolute;
+    top: -32px;
+    right: -32px;
+    left: -32px;
+    z-index: 5;
+    height: 72px;
+    padding: 0 83px 0 45px;
+    background: url("/ui/awning_tile.png") 0 0 / auto 100% round content-box content-box;
+    pointer-events: none;
+  }
+  .gm-awning::before,
+  .gm-awning::after {
+    position: absolute;
+    inset-block: 0;
+    background: url("/ui/awning.png") 0 0 / auto 100% no-repeat;
+    content: "";
+  }
+  .gm-awning::before {
+    left: 0;
+    width: 45px;
+  }
+  .gm-awning::after {
+    right: 0;
+    width: 83px;
+    background-position-x: 100%;
+  }
+  /* Same size for both, fixed, so switching sections never moves them. */
+  .gm-board {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 60rem;
+    height: min(47rem, 88dvh);
+    color: var(--gm-text);
+    filter: drop-shadow(0 5px 0 rgb(59 36 20 / 0.22));
   }
   .gm-frame-thin {
     --gm-frame: 13px;
   }
 
-  /* Title ribbon: the folded tails keep their shape, the band stretches. */
-  .gm-ribbon {
+  /* Title of a panel, a ribbon or a wooden sign: the ends keep their shape, the middle stretches. */
+  .gm-ribbon,
+  .gm-shop-sign {
     border: solid transparent;
     border-width: 0 40px;
-    border-image: url("/ui/ribbon.png") 0 127 fill / 0 60px stretch;
     height: 50px;
-    padding-bottom: 11px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -42,7 +86,16 @@
     text-shadow: 0 2px 0 var(--gm-ink);
   }
 
-  /* Ribbon and close button hanging over the top edge of a frame. */
+  .gm-ribbon {
+    border-image: url("/ui/ribbon.png") 0 127 fill / 0 60px stretch;
+    padding-bottom: 11px;
+  }
+  .gm-shop-sign {
+    border-image: url("/ui/sign.png") 0 100 fill / 0 50px stretch;
+    height: 46px;
+  }
+
+  /* Title and close button hanging over the top edge of a frame. */
   .gm-sign-title {
     position: absolute;
     top: -42px;
@@ -56,5 +109,14 @@
     top: -30px;
     right: -24px;
     z-index: 10;
+  }
+
+  @media (width < 40rem) {
+    .gm-board {
+      height: 88dvh;
+    }
+    .gm-shop-sign {
+      min-width: 9.5rem;
+    }
   }
 }

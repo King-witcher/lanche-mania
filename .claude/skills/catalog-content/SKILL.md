@@ -41,8 +41,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 
 ## Coerência
 
-- [ ] `unlockLevel` a partir de 1 (não há nível máximo; o conteúdo novo
-      continua do último nível que já tem prato); item ligado a um item de missão
+- [ ] `unlockLevel` a partir de 1. Não há nível máximo: receita nova continua do último nível que já tem prato, e móvel,
+      piso ou parede pode ir além dele. Espalhe, em vez de apertar tudo até o nível mais alto de hoje; item ligado a um item de missão
       não pode ser desbloqueado depois da missão que o pede.
 - [ ] Receita: `style` coerente (rápido: minutos; especial: preço alto e poucas
       porções; para render: muitas porções, aguenta a noite). Preço alto **e**
@@ -53,7 +53,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       `docs/characters.md`); `characters.test.ts` confere.
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
       `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
-      altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: +1 por nível).
+      altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: 1 por nível, 3 a cada 5).
 - [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço, decoração e arte dos 3 níveis
       (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo; só o simples (`PLAIN_STOVE`) rende menos e não evolui.
 - [ ] `decorScore` de fogão, balcão, mesa e cadeira é o que o **conjunto inteiro** vale (a sala usa a média); de
@@ -61,7 +61,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       menos, a não ser que ocupe menos casas. Peça avulsa (visual próprio): `line: null`.
 - [ ] Conjunto: 2 ou 3 peças só de `decor` e `wall_decor`, de 3 a 6 pontos. Todos juntos somam até 40 (`decor-sets.test.ts`).
 - [ ] Peça de coleção tem `line`, e a arte segue os materiais e as cores dela.
-      Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). No máximo 2
+      Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). E de uma foto para a loja: acrescente em `art/line-photos.mjs` e rode. No máximo 2
       peças da coleção por nível, que contam como uma novidade; cadeira nova chega com uma mesa da coleção.
 - [ ] Evento: arquivo novo em `content/events/` com início e fim (`-03:00`), ícone `gm-icon-*` e peças com `line: null`. Nunca em
       `FURNITURE`/`SURFACES`. Níveis variados a partir do 7; `decorScore` um pouco acima do de uma permanente do mesmo preço: só vale durante

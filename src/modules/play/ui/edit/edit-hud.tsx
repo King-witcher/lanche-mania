@@ -3,7 +3,6 @@
 import { countSeats, type CafeView } from "@/modules/cafe/client";
 import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
-import { seatPreview } from "../interaction/screen-mode";
 import type { LayoutActions } from "../interaction/use-layout-actions";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
 import { EditBar } from "./edit-bar";
@@ -23,7 +22,6 @@ type EditHudProps = {
 export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSell }: EditHudProps) {
   const { mode } = modeApi;
   if (mode.kind === "play" || mode.kind === "use") return null;
-  const waiterSeats = seatsForWaiters(waiters);
 
   if (mode.kind === "place") {
     return (
@@ -32,8 +30,6 @@ export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSel
           placement={mode.placement}
           held={mode.held}
           valid={modeApi.placementValid}
-          seats={seatPreview(cafe, mode.placement)}
-          waiterSeats={waiterSeats}
           inChest={storedCount(cafe.stored, mode.placement.furnitureKey)}
           onRotate={modeApi.rotatePlacement}
           onConfirm={layout.confirmPlacement}
@@ -52,9 +48,11 @@ export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSel
         canUndo={layout.canUndo}
         onUndo={layout.undo}
         // `cafe.seats` is the server's; this one follows what was just moved.
-        idleSeats={Math.max(0, countSeats(cafe) - waiterSeats)}
+        idleSeats={Math.max(0, countSeats(cafe) - seatsForWaiters(waiters))}
         onRotate={() => selected && layout.rotateItem(selected.id)}
         onStore={() => selected && layout.storeItem(selected.id)}
+        onPaint={(furnitureKey) => selected && layout.paintItem(selected.id, furnitureKey)}
+        onPaintAll={() => selected && layout.paintAllLike(selected.furnitureKey)}
         onSell={() => selected && onSell(selected.id)}
         onShop={onShop}
         onChest={onChest}

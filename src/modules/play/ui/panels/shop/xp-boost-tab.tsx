@@ -3,9 +3,9 @@
 import { XP_BOOST_PACKS, xpBoostServings, type XpBoostPack } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../../application/snapshot";
-import { PriceTag } from "../../hud/currency";
-import { cx, ui } from "../../theme";
+import { cx } from "../../theme";
 import { canAfford } from "./afford";
+import { BuyButton } from "./buy-button";
 import { isNewAt, NewTag } from "./shop-card";
 
 type XpBoostTabProps = { snapshot: GameSnapshot; pending: boolean; onBuy: (packKey: string) => void };
@@ -21,7 +21,7 @@ export function XpBoostTab({ snapshot, pending, onBuy }: XpBoostTabProps) {
           Ligado: {servingsLeft === 1 ? "falta 1 porção" : `faltam ${formatCoins(servingsLeft)} porções`}.
         </p>
       )}
-      {boughtToday && <p className="text-sm text-[#ffb3a3]">Você já comprou o de hoje. O próximo libera às 4 h da manhã.</p>}
+      {boughtToday && <p className="text-sm font-semibold text-[#a5352b]">Você já comprou o de hoje. O próximo libera às 4 h da manhã.</p>}
       <ul className="grid grid-cols-2 gap-2.5">
         {XP_BOOST_PACKS.map((pack) => (
           <PackCard key={pack.key} pack={pack} snapshot={snapshot} disabled={pending || boughtToday} onBuy={() => onBuy(pack.key)} />
@@ -46,22 +46,13 @@ function PackCard({ pack, snapshot: { progress, wallet, xpBoost }, disabled, onB
       </div>
       <p className="gm-title mt-2 leading-tight">{pack.name}</p>
       <p className="mt-0.5 mb-2 text-sm">
-        <strong className="gm-title text-[#f8c945]">{servings}</strong> {xpBoost.servingsLeft > 0 ? "porções a mais" : "porções"}
+        <strong className="gm-title text-[#1f7a55]">{servings}</strong> {xpBoost.servingsLeft > 0 ? "porções a mais" : "porções"}
       </p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
-          <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {pack.unlockLevel}</span>
+          <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {pack.unlockLevel}</span>
         ) : (
-          <button
-            type="button"
-            disabled={disabled || !affordable}
-            onClick={onBuy}
-            aria-label={`Comprar ${pack.name}`}
-            title={affordable ? undefined : "Saldo insuficiente"}
-            className={cx(ui.button, ui.gold, "w-full max-w-36")}
-          >
-            <PriceTag {...pack.price} />
-          </button>
+          <BuyButton price={pack.price} affordable={affordable} disabled={disabled} label={`Comprar ${pack.name}`} onBuy={onBuy} />
         )}
       </div>
     </li>

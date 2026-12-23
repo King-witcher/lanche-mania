@@ -1,3 +1,5 @@
+import type { SceneGhost } from "./types";
+
 /** Scene palette: warm "lanchonete" tones of our own. */
 export const SCENE_COLORS = {
   outline: 0x5a3a22,
@@ -18,6 +20,10 @@ export const SCENE_COLORS = {
   barFill: 0xf2a541,
   text: 0x3b2414,
 } as const;
+
+/** Red both where the piece does not fit and where a chair would be no seat. */
+export const ghostColor = ({ valid, idleChair }: Pick<SceneGhost, "valid" | "idleChair">): number =>
+  valid && !idleChair ? SCENE_COLORS.ghostOk : SCENE_COLORS.ghostBad;
 
 /** Multiplies each RGB channel: < 1 darkens, > 1 lightens (clamped). */
 export function shade(color: number, factor: number): number {

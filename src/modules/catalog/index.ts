@@ -9,7 +9,7 @@ import { DOORS } from "./content/doors";
 import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS } from "./content/event-collections";
 import { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
-import { PAINTS } from "./content/paints";
+import { COLORED_PAINTS, PAINTS } from "./content/paints";
 import { EXPANSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
 import { SPECIAL_CHALLENGES } from "./content/special-challenges";
@@ -86,8 +86,8 @@ export {
 
 /** Everything bought once and applied to the whole café, always on sale. */
 export const SURFACES: readonly Surface[] = [...PAINTS, ...DOORS];
-/** Every floor, wall and door a café can have: the ones of events too. */
-export const ALL_SURFACES: readonly Surface[] = [...SURFACES, ...EVENT_COLLECTIONS.flatMap(({ surfaces }) => surfaces)];
+/** Every floor, wall and door a café can have: the other colors and the ones of events too. */
+export const ALL_SURFACES: readonly Surface[] = [...SURFACES, ...COLORED_PAINTS, ...EVENT_COLLECTIONS.flatMap(({ surfaces }) => surfaces)];
 
 function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<string, T> {
   return new Map(items.map((item) => [item.key, item]));
@@ -107,8 +107,15 @@ export const styleLine = (key: StyleLineKey): StyleLine => linesByKey[key];
 /** Lookups return undefined for unknown keys; callers decide how to fail. */
 export const findRecipe = (key: string): Recipe | undefined => recipesByKey.get(key);
 export const findFurniture = (key: string): Furniture | undefined => furnitureByKey.get(key);
-/** The piece the shop sells for this one: itself, or the first level of an improved stove. */
-export const shopKeyOf = (key: string): string => findFurniture(key)?.stove?.modelKey ?? key;
+export const findSurface = (key: string): Surface | undefined => surfacesByKey.get(key);
+/** The piece the shop sells for this one: itself, the first level of an improved stove or the first color. */
+export const shopKeyOf = (key: string): string =>
+  findFurniture(key)?.stove?.modelKey ?? (findFurniture(key) ?? findSurface(key))?.color?.modelKey ?? key;
+/** A piece in every color it comes in, the first one in front; empty when it has only one. */
+export function colorsOf<Piece extends Furniture | Surface>({ color }: Piece): Piece[] {
+  if (!color) return [];
+  return [...ALL_FURNITURE, ...ALL_SURFACES].filter((piece): piece is Piece => piece.color?.modelKey === color.modelKey);
+}
 /** The event a piece came with; undefined for what is always on sale. */
 export const eventCollectionOf = (key: string): EventCollection | undefined =>
   EVENT_COLLECTIONS.find(({ furniture, surfaces }) => [...furniture, ...surfaces].some((piece) => piece.key === key));
@@ -144,7 +151,6 @@ export function stoveSwapsOf({ stove, price }: Furniture): { to: Furniture; pric
     price: { currency: to.price.currency, amount: to.price.amount - refund },
   }));
 }
-export const findSurface = (key: string): Surface | undefined => surfacesByKey.get(key);
 export const findSupply = (key: string): Supply | undefined => suppliesByKey.get(key);
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);
 /** What a drawn or a launched challenge says. */

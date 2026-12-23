@@ -49,12 +49,14 @@ export type Recipe = {
 
 // ----------------------------------------- style lines ("coleções") and sets
 
-export type StyleLineKey = "caseira" | "classica" | "retro" | "industrial" | "indiana" | "gala";
+export type StyleLineKey = "caseira" | "moderna" | "bistro" | "retro" | "industrial" | "indiana" | "classica" | "gala" | "jardim";
 
 /** Pieces drawn to go together. It helps to find them in the shop and gives no points: mixing is free (GDD §8). */
 export type StyleLine = {
   key: StyleLineKey;
   name: string;
+  /** A corner of a room set with its pieces, for the shop. */
+  photo: string;
   /** The materials and colors all its pieces share. */
   description: string;
 };
@@ -78,6 +80,13 @@ export type FurnitureKey = string;
 /** How well a stove cooks (GDD §4). 0 is the plain one everybody starts with; every other model starts at 1. */
 export type StoveLevel = 0 | 1 | 2 | 3;
 
+/** Last part of the key of a piece in another color ("verde"). */
+export type ColorKey = string;
+/** `swatch`: the dot the player chooses it by. */
+export type ColorOption = { name: string; swatch: number };
+/** On a piece that comes in more than one color. `modelKey` is the piece the shop sells, the same in every color. */
+export type PieceColor = ColorOption & { modelKey: string };
+
 export type Furniture = {
   key: FurnitureKey;
   name: string;
@@ -90,6 +99,7 @@ export type Furniture = {
   size: { width: number; depth: number };
   /** Only on stoves. `modelKey` is the piece the shop sells, the same however improved it is. */
   stove?: { level: StoveLevel; modelKey: FurnitureKey };
+  color?: PieceColor;
   /**
    * Points of looks (GDD §6). Decor and wall pieces add up. Of stoves, counters,
    * tables and chairs the room gets the average: this is what the whole set is worth.
@@ -132,6 +142,8 @@ type Style = {
   price: Price;
   /** Counts only while it is the one in use. */
   decorScore: number;
+  /** Who buys one color has them all. */
+  color?: PieceColor;
 };
 
 export type PaintSurface = Style & {

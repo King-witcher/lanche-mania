@@ -1,3 +1,5 @@
+import { ownsSurface } from "@/modules/cafe/client";
+import { shopKeyOf } from "@/modules/catalog";
 import type { PlayContext } from "../context";
 import { playerLevel } from "../player-level";
 import { recordProgress } from "../record-progress";
@@ -9,7 +11,7 @@ export async function applySurfaceStyle(ctx: PlayContext, { surfaceKey }: ApplyS
   const { playerId, now } = ctx;
   const { ownedSurfaceKeys } = await ctx.cafe.getCafeView(playerId, now);
 
-  if (!ownedSurfaceKeys.includes(surfaceKey)) {
+  if (!ownsSurface(surfaceKey, ownedSurfaceKeys)) {
     const level = await playerLevel(ctx);
     const { price } = await ctx.cafe.acquireSurface({ playerId, surfaceKey, playerLevel: level, now });
     await ctx.economy.debit({
@@ -20,7 +22,7 @@ export async function applySurfaceStyle(ctx: PlayContext, { surfaceKey }: ApplyS
       ref: surfaceKey,
       now,
     });
-    await recordProgress(ctx, [{ type: "item_bought", itemKey: surfaceKey }]);
+    await recordProgress(ctx, [{ type: "item_bought", itemKey: shopKeyOf(surfaceKey) }]);
   }
   await ctx.cafe.applySurface({ playerId, surfaceKey, now });
 }

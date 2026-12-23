@@ -2,6 +2,19 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Bônus de nível que acompanha o jogo
+
+**Problema** (levantado pelo usuário, que perguntou se o ritmo está bom): `50 × N` moedas valiam 13% do que se ganha para chegar ao nível
+10, mas só 2,5% no 35.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Moedas | `50 × N` até o nível 10 e `5 × N²` depois. Substitui o `50 × N` de [Os níveis não acabam](#2026-12-23--os-níveis-não-acabam) | As duas contas se encontram no 10, e o bônus fica entre 7% e 15% do ganho do nível até o 43 |
+| Diamantes | 3 a cada 5 níveis, 1 nos outros | Dá gosto de marco e paga um boost de XP pequeno |
+| Quem já passou dos níveis | Não recebe a diferença | O bônus é pago na hora em que se sobe |
+
+**Custo aceito:** até o nível 42 entram cerca de 84 mil moedas e 16 Diamantes a mais.
+
 ## 2026-12-23 — Os níveis não acabam
 
 **Problema** (levantado pelo usuário): o nível parava no 30 e o jogo tratava isso como fim, mas 30 é só até onde o conteúdo
@@ -11,6 +24,7 @@ foi feito.
 |---|---|---|
 | Nível | Sem máximo: `MAX_LEVEL` saiu do código, e a curva de XP segue a mesma fórmula | Pedido do usuário: o jogo cresce sempre, com conteúdo novo a cada versão. Descartado: parar a barra cheia no 31 até o próximo lançamento |
 | Nível sem novidade | Dá só a recompensa (`50 × N` moedas e 1 Diamante) | O conteúdo de cada nível vem depois |
+| Onde pôr conteúdo novo | Espalhado, inclusive depois do último nível com prato | Lembrete do usuário: não se prender ao nível mais alto de hoje. Peça à frente é motivo para seguir |
 | Boost de XP | À venda em qualquer nível a partir do seu. Substitui o "ao 29" de [XP em dobro em dois tamanhos](#2026-12-22--xp-em-dobro-em-dois-tamanhos-desde-o-nível-3) | Só parava porque não havia próximo nível |
 | Claude, o vizinho que joga sozinho | Dá valor ao XP em todos os níveis | Antes o ignorava no 30 |
 | Aposentar item do catálogo | Campo de "descontinuado", quando for preciso | Subir o `unlockLevel` acima do máximo não esconde mais nada |

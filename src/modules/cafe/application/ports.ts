@@ -29,6 +29,8 @@ export interface PlacedItemRepository {
   findById(playerId: string, itemId: string): Promise<PlacedItem | null>;
   insertMany(playerId: string, items: readonly PlacementCandidate[], now: Date): Promise<PlacedItem[]>;
   update(playerId: string, item: PlacedItem): Promise<void>;
+  /** Many at once: turns them into another piece, on the spot. */
+  changeFurniture(playerId: string, itemIds: readonly string[], furnitureKey: string): Promise<void>;
   delete(playerId: string, itemId: string): Promise<void>;
 }
 

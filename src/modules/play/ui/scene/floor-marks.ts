@@ -1,7 +1,7 @@
 import type { Graphics } from "pixi.js";
 import { findFurniture } from "@/modules/catalog";
 import { FACING, isWallPiece } from "@/modules/cafe/client";
-import { SCENE_COLORS } from "./colors";
+import { ghostColor, SCENE_COLORS } from "./colors";
 import { furnitureShape, type FurniturePlacement } from "./draw-furniture";
 import { areaPolygon, tileToWorld } from "./iso";
 import type { SceneView } from "./types";
@@ -20,7 +20,7 @@ export function drawFloorMarks(g: Graphics, size: number, view: SceneView, selec
     g.poly(areaPolygon(x + 0.06, y + 0.06, 0.88, 0.88)).fill({ color, alpha: 0.4 }).stroke({ width: 1.5, color, alpha: 0.9 });
   }
   if (selected) drawPiece(g, selected, SCENE_COLORS.selection);
-  if (view.ghost) drawPiece(g, view.ghost, view.ghost.valid ? SCENE_COLORS.ghostOk : SCENE_COLORS.ghostBad);
+  if (view.ghost) drawPiece(g, view.ghost, ghostColor(view.ghost));
 }
 
 function drawPiece(g: Graphics, piece: FurniturePlacement, color: number): void {

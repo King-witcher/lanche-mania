@@ -1,7 +1,10 @@
 "use client";
 
-import { ALL_SURFACES, eventCollectionOf, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { useState } from "react";
+import { ALL_SURFACES, colorsOf, eventCollectionOf, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { ownsSurface } from "@/modules/cafe/client";
 import type { GameSnapshot } from "../../../application/snapshot";
+import { ColorSwatches } from "../../color-swatches";
 import { canAfford } from "./afford";
 import { decorPoints, decorText } from "./decor-points";
 import { SurfaceArt } from "./item-art";
@@ -31,9 +34,12 @@ export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
 
 type SurfaceCardProps = Omit<SurfacesTabProps, "kind"> & { surface: Surface };
 
-export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, surface, pending, onUse }: SurfaceCardProps) {
-  const isOwned = cafe.ownedSurfaceKeys.includes(surface.key);
-  const inUse = [cafe.floorKey, cafe.wallKey, cafe.doorKey].includes(surface.key);
+export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, surface: piece, pending, onUse }: SurfaceCardProps) {
+  const applied = [cafe.floorKey, cafe.wallKey, cafe.doorKey];
+  const colors = colorsOf(piece);
+  const [surface, setSurface] = useState(() => colors.find(({ key }) => applied.includes(key)) ?? piece);
+  const isOwned = ownsSurface(surface.key, cafe.ownedSurfaceKeys);
+  const inUse = applied.includes(surface.key);
   const points = decorPoints(surface, cafe, serverNow);
   const event = eventCollectionOf(surface.key);
   return (
@@ -45,9 +51,11 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, s
           {surface.line && <p>{styleLine(surface.line).name}</p>}
           {event && <p>{event.name}</p>}
           <p>{decorText(points)}</p>
+          {colors.length > 0 && <p>Vem com as {colors.length} cores.</p>}
         </>
       }
       art={<SurfaceArt surface={surface} />}
+      colors={colors.length > 0 && <ColorSwatches pieces={colors} current={surface.key} label={surface.name} onChoose={setSurface} />}
       price={surface.price}
       unlockLevel={surface.unlockLevel}
       playerLevel={progress.level}

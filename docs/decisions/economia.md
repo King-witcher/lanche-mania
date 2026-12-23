@@ -2,6 +2,39 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Sete pratos do nível 36 ao 42
+
+**Problema:** do 36 em diante só chegava decoração, e o 37 e o 41 não traziam nada, justo quando cada nível leva de 15 a 22 h de salão cheio.
+
+| Prato | Nível | Estilo | Fogo | Porções × preço | Custo | Lucro |
+|---|---|---|---|---|---|---|
+| Acarajé | 36 | rápido | 22 min | 64 × 13 | 250 | 582 |
+| Barreado | 37 | para render | 16 h | 360 × 13 | 1.404 | 3.276 |
+| Filé ao molho madeira | 38 | especial | 3 h | 72 × 25 | 540 | 1.260 |
+| Arroz-doce | 39 | para render, doce | 7 h | 210 × 14 | 882 | 2.058 |
+| Floresta negra | 40 | especial, doce | 12 h | 150 × 28 | 1.260 | 2.940 |
+| Frapê de café | 41 | rápido, bebida | 24 min | 68 × 15 | 306 | 714 |
+| Paella | 42 | para render | 15 h | 380 × 14 | 1.596 | 3.724 |
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Paella | 380 porções | Com 400, quem entra a cada 12 h ganharia 37% mais |
+| Temperos | Canela e baunilha vão no frapê | É bebida doce, como o milk-shake |
+| Favoritos | Alex, Waldir, Rubens, Teresa, Bianca, Min-ji e Aurora trocam o 3º favorito pelos pratos novos | Todo prato precisa de fã. O marceneiro ficou com o molho madeira |
+
+**Conta** (a mesma dos pratos do 31 ao 35). Moedas por hora, nível 35 → 42:
+
+| Volta a cada | 10 fogões | 20 fogões |
+|---|---|---|
+| 15 min | +13% | +8% |
+| 1 h | +11% | +9% |
+| 3 h | +5% | +17% |
+| 6 h | +18% | +15% |
+| 12 h | +30% | +24% |
+| 24 h | +30% | +30% |
+
+Os rápidos e os especiais curtos dividem o melhor lugar de quem volta sempre; a paella vence para quem volta 1 ou 2 vezes por dia.
+
 ## 2026-12-23 — As duas últimas ampliações ficam mais baratas
 
 **Pergunta do usuário:** o preço das ampliações está justo? As três primeiras, sim. A 4ª custava 3,3 vezes a 3ª, enquanto o

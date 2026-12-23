@@ -16,7 +16,8 @@ jogador offline. O loop é: **escolher receita → esperar
 comprar móveis, receitas e ampliações**.
 
 **O jogo não tem fim**: os níveis sobem para sempre, e receitas, móveis e mecânicas novas chegam aos poucos, em
-cada versão. O último nível com novidades é só até onde o conteúdo foi feito.
+cada versão. O último nível com novidades é só até onde o conteúdo foi feito. Por isso, móveis e coleções podem liberar em
+níveis que ainda não têm prato: a próxima leva de receitas chega até eles.
 
 Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 
@@ -34,7 +35,7 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 | Moeda | Como ganha | Usa para |
 |---|---|---|
 | **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; carimbo do dia (§7) | receitas, móveis, evolução de fogões, pisos, paredes e portas, ampliações, garçons, temperos e poções (§4), pedir comida no vizinho |
-| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, metas com prazo, missões especiais, carimbo do dia (§7), visita da Aurora (§6) | apressar um prato; móveis especiais; boost de XP (§7) |
+| **Diamantes** (premium) | só jogando: +1 por nível (+3 a cada 5), algumas missões, metas com prazo, missões especiais, carimbo do dia (§7), visita da Aurora (§6) | apressar um prato; móveis especiais; boost de XP (§7) |
 
 - Nunca há dinheiro real. Toda alteração de saldo gera uma linha no
   **extrato** (ledger) com motivo, para auditoria e depuração.
@@ -101,7 +102,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 - Clicar num fogão com prato pronto serve direto; se todos os balcões estão
   com outro prato, abre o painel do fogão, que explica e oferece jogar fora.
 - Receitas são liberadas por nível (catálogo): 46 pratos. São 3 no nível 1,
-  2 por nível do 2 ao 10 e 1 por nível do 11 ao 35; os níveis seguintes ganham pratos nas próximas versões. O card mostra o nível de
+  2 por nível do 2 ao 10 e 1 por nível do 11 ao 42; os níveis seguintes ganham pratos nas próximas versões. O card mostra o nível de
   cada prato, e os mais novos vêm primeiro.
 - **Três estilos de prato**, para nenhum ser o melhor em tudo:
   - **Rápido**: fica pronto em minutos e mantém o balcão cheio com o jogador
@@ -119,8 +120,8 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   abaixo de propósito, para acelerar o começo), então todo prato vendido inteiro dá lucro; tudo
   sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
   menos 30 h entre ir para o fogo e estragar, para quem entra uma vez por dia.
-- **Cardápio**: cards com a arte do prato, tempo, XP, por quanto vende e
-  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (porções, preço por porção, lucro, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, sem frases. Só
+- **Cardápio**: cards com a arte do prato, tempo, XP, lucro da fornada e
+  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (porções, preço por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, sem frases. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
   Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra; por ele, o
@@ -218,7 +219,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   misturar coleções (§8) é livre. Enfeite novo também nunca tira. O que baixa os pontos é tirar um enfeite (o que pode
   desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
 - A loja mostra, ao lado de uma flor, **quanto vale cada peça**, em pontos inteiros. É sempre a nota dela, nunca a
-  diferença para o que está em uso. Em fogão, balcão, mesa e cadeira o card diz **"média"**, porque a sala só ganha
+  diferença para o que está em uso. Em fogão, balcão, mesa e cadeira a aba e a tooltip dizem que vale a **média**, porque a sala só ganha
   aquela nota com o conjunto inteiro; trocar ou evoluir um fogão avisa o mesmo. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
   as outras peças e quanto soma, com um ✓ quando está completo.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
@@ -338,8 +339,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   encontra comida), quanto a nota pesa nos clientes e quanto falta para a visita da Aurora. Com 5,0, a nota fica dourada na barra. O de XP só diz quanto falta para o próximo nível; clicar abre a janela de níveis (§7). O de clientes/h não traz dicas: mostra quanto pesam lugares (e
   quantos têm garçom), reputação e decoração, com ícones no lugar dos nomes, e dois tempos: quanto a comida do balcão dura no movimento
   normal e quanto falta para o próximo prato ficar pronto para servir; o de Moedas e o de Diamantes, uma frase com a principal forma de ganhar; clicar num móvel diz o que ele faz (cadeira que não conta como
-  lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
-  vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
+  lugar aparece em vermelho); o card de reputação e o aviso de ausência ligam a queda ao
   balcão vazio.
 
 ## 7. Progressão
@@ -366,12 +366,12 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - XP total para alcançar o nível N = `8 × (N² − 1) + 8 × max(0, N − 4)³`;
   não há nível máximo. Os 4 primeiros níveis passam rápido; depois a curva
   acompanha o salão, que cresce muito.
-- Subir de nível dá `50 × N` moedas e 1 Diamante, e libera receitas,
+- Subir de nível dá moedas (`50 × N` até o nível 10 e `5 × N²` depois), 1 Diamante (3 a cada 5 níveis) e libera receitas,
   móveis, superfícies, garçons e ampliações. Um nível que ainda não tem novidade dá só a recompensa; o que for
   criado para ele depois fica liberado na hora para quem já passou.
 - **Poucas novidades por nível**: cerca de 4 em média, somando pratos, loja (temperos e poções também), vaga de
   garçom, ampliação, nível de fogão e boost de XP. Um nível pode ter mais quando fizer sentido, se os vizinhos
-  compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,5). Duas ou mais peças da
+  compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,6). Duas ou mais peças da
   mesma coleção (§8) que liberam juntas contam como uma novidade só e aparecem
   assim nos parabéns: "Coleção Retrô: 2 peças".
 - **Parabéns**: ao subir de nível, uma janela mostra o nível novo, a recompensa
@@ -520,7 +520,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - Cadeira encostada numa mesa se vira sozinha para ela, a não ser que o
     jogador a tenha girado enquanto a posiciona.
   - O piso sob cada cadeira mostra se ela conta como lugar (verde) ou não
-    (vermelho), já contando com o móvel na mão. O salão fica vazio e em
+    (vermelho), já contando com o móvel na mão. A cadeira na mão segue as mesmas cores, e o móvel inteiro
+    fica avermelhado onde não cabe: a barra não repete isso em texto. O salão fica vazio e em
     pausa (só visual) durante a edição.
 - **Baú**: guarda de graça, sem limite e desde o nível 1, qualquer móvel ou enfeite
   de parede que o jogador não queira na sala. Não é um móvel: abre pela barra
@@ -532,34 +533,44 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   que aumenta a renda são lugares, decoração e o segundo garçom (§7).
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
   trocados à vontade entre os já comprados. Todos começam com o piso de madeira e a parede
-  creme (+0); os outros somam mais quanto mais custam (piso de +3 a +22, parede de +4 a +18).
+  creme (+0); os outros somam mais quanto mais custam (piso de +1 a +29, parede de +1 a +27). Até o nível 20
+  são baratos, porque as moedas vão para fogões e ampliações; depois, nenhum piso ou parede custa mais do que o nível dele rende.
+- **Cores**: a cadeira e a mesa de madeira, as cadeiras de plástico e estofada, oito pisos e oito paredes vêm em mais de uma cor. É um card só na loja, com uma bolinha por cor, e
+  o nível, o preço e os pontos são os mesmos. Quem compra um piso ou uma parede fica com **todas as cores**. Cadeira e mesa se compram na cor
+  escolhida e se **pinta de graça** no editor, uma ou todas as iguais de uma vez. A madeira já vem em cinco cores no nível 1. Enfeite não tem cores: cada uma contaria como peça diferente.
 - **Porta**: é a primeira coisa que o cliente vê, então a que está em uso soma
-  bastante decoração (de +6 a +25) sem ocupar
+  bastante decoração (de +6 a +28) sem ocupar
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
-  o último é pago em Diamantes.
+  a de gala é paga em Diamantes.
 - **Loja**: 7 seções, e mais uma no topo enquanto houver evento (abaixo). Cozinha (fogões, balcões), Mesas e cadeiras, Enfeites (de chão, de parede) e Reforma
   (pisos, paredes, portas, ampliação) se dividem em abas, assim como a Despensa (temperos, poções, boost de XP), que
   junta o que se gasta; Coleções e Baú não têm tipos.
   Uma seção abre na aba que a missão pede, depois na que tem novidade e, sem nenhuma das duas, na primeira.
 - **Coleções**: quase toda peça da loja é de uma coleção, desenhada para ficar bem junto das
   outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão pontos**: misturar
-  é livre. A loja mostra as peças por tipo ou por coleção. **Por tipo**, só o que já liberou, o que o
+  é livre. Em Coleções, a loja abre em uma galeria: a foto de uma sala montada, o nível em que ela libera e quantas peças o jogador já tem
+  (na sala ou no baú; cores e fogões evoluídos contam como a mesma peça). Primeiro as que ele começou, depois as outras já
+  liberadas. **Uma coleção libera junto com a sua primeira peça.** Das trancadas, só a próxima aparece, em cinza e sem abrir. A loja mostra as peças por tipo ou por coleção. **Por tipo**, só o que já liberou, o que o
   jogador já comprou e a próxima novidade daquele tipo, mesmo que falte mais de um nível (o cardápio
-  faz igual, com os pratos do próximo nível). **Por coleção**, todas, para planejar.
+  faz igual, com os pratos do próximo nível). O mais novo vem primeiro, e o que falta liberar, por último. **Por coleção**, todas as peças da que estiver aberta, para planejar.
 - **Uma coleção não precisa ter peça de todo tipo**, só mesa, cadeira, decoração, piso e parede. Uma peça pode ter visual
-  próprio e ser **avulsa**: vaso, estante, aquário, fonte, fogão simples e fogão esmaltado.
+  próprio e ser **avulsa**: estante, aquário, fogão simples, fogão esmaltado, os pisos colmeia e mosaico de flores
+  e a parede de painel ripado.
 - **Cada coleção aparece aos poucos**, no máximo 2 peças por nível: a mesa e a cadeira chegam juntas, e as
   peças que mais decoram, no fim. As coleções se sobrepõem, para sempre haver mais de uma crescendo.
 
   | Coleção | Estilo | Peças novas nos níveis |
   |---|---|---|
-  | Caseira | madeira clara, verde-sálvia e creme | 1 a 14 |
-  | Clássica | mogno, veludo vermelho, mármore e latão | 4 a 27 |
-  | Retrô | turquesa, creme e cromado | 2 a 17 |
+  | Caseira | madeira clara, verde-sálvia e creme | 1 a 24 |
+  | Moderna | MDF claro, plástico e linhas retas, como um apartamento novo: a mais barata | 1 a 6 |
+  | Bistrô | veludo, mesinhas de mármore e latão | 8 a 22 |
+  | Retrô | turquesa, creme e cromado | 2 a 27 |
   | Industrial | ferro preto, madeira bruta e tijolo | 9 a 20 |
   | Indiana | madeira entalhada, latão, açafrão, magenta e índigo | 18 a 27 |
+  | Clássica | mogno, veludo, mármore e ouro, como um palácio: a mais rica | 21 a 42 |
   | Gala | azul-marinho, dourado e mármore | 22 a 30 |
+  | Jardim | ferro branco, vime, flores e muito verde | 28 a 33 |
 
   Todas as peças estão na loja, com a arte definitiva. Peça nova só entra na loja com
   a arte pronta; até lá, espera em `catalog/content/awaiting-art.ts`.
@@ -594,7 +605,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas
   (290 mil ao todo), e do 24 em diante também a coleção Gala. É o destino das moedas depois da última
   ampliação: cada uma ainda atrai clientes, mas pouco, e quase não acelera o jogo. O fogão esmaltado cozinha como
-  os outros do mesmo nível. Em cada tipo, a peça paga em Diamantes continua a que mais decora.
+  os outros do mesmo nível. A peça paga em Diamantes decora mais que as outras do seu tipo que liberam até alguns níveis depois; como o jogo
+  não tem fim, as de níveis bem mais altos podem passar dela.
 
 ## 9. Jogador novo
 

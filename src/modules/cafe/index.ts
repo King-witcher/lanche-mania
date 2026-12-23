@@ -7,6 +7,7 @@ import { expandCafe, type ExpandCafeInput } from "./application/expand-cafe";
 import { getCafeView } from "./application/get-cafe-view";
 import { lockCafe } from "./application/lock-cafe";
 import { moveItem, type MoveItemInput } from "./application/move-item";
+import { paintItems, type PaintItemsInput } from "./application/paint-items";
 import { placeItem, type PlaceItemInput } from "./application/place-item";
 import { placeStoredItem, type PlaceStoredItemInput } from "./application/place-stored-item";
 import type { CafeDeps } from "./application/ports";
@@ -33,6 +34,7 @@ export function cafe(db: Db) {
     lockCafe: (playerId: string) => lockCafe(deps, playerId),
     placeItem: (input: PlaceItemInput) => placeItem(deps, input),
     moveItem: (input: MoveItemInput) => moveItem(deps, input),
+    paintItems: (input: PaintItemsInput) => paintItems(deps, input),
     removeItem: (input: RemoveItemInput) => removeItem(deps, input),
     storeItem: (input: StoreItemInput) => storeItem(deps, input),
     placeStoredItem: (input: PlaceStoredItemInput) => placeStoredItem(deps, input),
@@ -53,6 +55,7 @@ export type { CafeView, PlacedItemView } from "./application/views";
 export type { CreateCafeInput, CreateCafeResult } from "./application/create-cafe";
 export type { PlaceItemInput } from "./application/place-item";
 export type { MoveItemInput } from "./application/move-item";
+export type { PaintItemsInput } from "./application/paint-items";
 export type { RemoveItemInput } from "./application/remove-item";
 export type { StoreItemInput } from "./application/store-item";
 export type { PlaceStoredItemInput } from "./application/place-stored-item";

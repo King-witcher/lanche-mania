@@ -1,4 +1,5 @@
 import type { Furniture } from "../../types";
+import { otherColors } from "../colors";
 
 export const CHAIRS: readonly Furniture[] = [
   {
@@ -10,6 +11,7 @@ export const CHAIRS: readonly Furniture[] = [
     price: { currency: "coins", amount: 25 },
     size: { width: 1, depth: 1 },
     decorScore: 0,
+    color: { modelKey: "cadeira_madeira", name: "Madeira", swatch: 0xf0b277 },
     visual: {
       color: 0xb07d48,
       height: 44,
@@ -17,14 +19,31 @@ export const CHAIRS: readonly Furniture[] = [
     },
   },
   {
+    key: "cadeira_moderna",
+    name: "Cadeira de plástico",
+    kind: "chair",
+    line: "moderna",
+    unlockLevel: 4,
+    price: { currency: "coins", amount: 45 },
+    size: { width: 1, depth: 1 },
+    decorScore: 4,
+    color: { modelKey: "cadeira_moderna", name: "Branco", swatch: 0xf1eee7 },
+    visual: {
+      color: 0xf1eee7,
+      height: 44,
+      sprite: { front: "/sprites/furniture/cadeira_moderna_frente.png", back: "/sprites/furniture/cadeira_moderna_costas.png" },
+    },
+  },
+  {
     key: "cadeira_estofada",
     name: "Cadeira estofada",
     kind: "chair",
-    line: "classica",
+    line: "bistro",
     unlockLevel: 10,
     price: { currency: "coins", amount: 110 },
     size: { width: 1, depth: 1 },
     decorScore: 16,
+    color: { modelKey: "cadeira_estofada", name: "Vermelho", swatch: 0x9b1b2e },
     visual: {
       color: 0x9b2c2c,
       height: 44,
@@ -91,4 +110,68 @@ export const CHAIRS: readonly Furniture[] = [
       sprite: { front: "/sprites/furniture/cadeira_gala_frente.png", back: "/sprites/furniture/cadeira_gala_costas.png" },
     },
   },
+  {
+    key: "cadeira_jardim",
+    name: "Cadeira de vime",
+    kind: "chair",
+    line: "jardim",
+    unlockLevel: 29,
+    price: { currency: "coins", amount: 2_000 },
+    size: { width: 1, depth: 1 },
+    decorScore: 46,
+    visual: {
+      color: 0x7ba065,
+      height: 44,
+      sprite: { front: "/sprites/furniture/cadeira_jardim_frente.png", back: "/sprites/furniture/cadeira_jardim_costas.png" },
+    },
+  },
+  {
+    key: "cadeira_classica",
+    name: "Cadeira de medalhão",
+    kind: "chair",
+    line: "classica",
+    unlockLevel: 38,
+    price: { currency: "coins", amount: 3_500 },
+    size: { width: 1, depth: 1 },
+    decorScore: 54,
+    visual: {
+      color: 0x8e1730,
+      height: 44,
+      sprite: { front: "/sprites/furniture/cadeira_classica_frente.png", back: "/sprites/furniture/cadeira_classica_costas.png" },
+    },
+  },
 ];
+
+const inColor = (piece: string, key: string, name: string, swatch: number) => ({
+  key,
+  name,
+  swatch,
+  visual: {
+    color: swatch,
+    height: 44,
+    sprite: { front: `/sprites/furniture/${piece}_frente_${key}.png`, back: `/sprites/furniture/${piece}_costas_${key}.png` },
+  },
+});
+
+/** Art by art/recolor.mjs. */
+const CHAIR_COLORS: Readonly<Record<string, ReturnType<typeof inColor>[]>> = {
+  cadeira_madeira: [
+    inColor("cadeira_madeira", "branco", "Branco", 0xe8e3d8),
+    inColor("cadeira_madeira", "azul", "Azul", 0x9cc2e4),
+    inColor("cadeira_madeira", "verde", "Verde", 0xa1c9a9),
+    inColor("cadeira_madeira", "amarelo", "Amarelo", 0xf5cf6b),
+  ],
+  cadeira_moderna: [
+    inColor("cadeira_moderna", "salvia", "Sálvia", 0xa9c0a4),
+    inColor("cadeira_moderna", "mostarda", "Mostarda", 0xe0b456),
+    inColor("cadeira_moderna", "terracota", "Terracota", 0xc98063),
+  ],
+  cadeira_estofada: [
+    inColor("cadeira_estofada", "azul", "Azul", 0x3063a5),
+    inColor("cadeira_estofada", "verde", "Verde", 0x2f7d50),
+    inColor("cadeira_estofada", "mostarda", "Mostarda", 0xd6a03f),
+    inColor("cadeira_estofada", "rosa", "Rosa", 0xd4849f),
+  ],
+};
+
+export const COLORED_CHAIRS: readonly Furniture[] = CHAIRS.flatMap((chair) => otherColors(chair, CHAIR_COLORS[chair.key] ?? []));

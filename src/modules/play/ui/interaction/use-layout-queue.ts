@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CafeView } from "@/modules/cafe/client";
 import type { ActionResult } from "../../application/snapshot";
-import { buyFurniture, moveFurniture, placeStoredFurniture, sellFurniture, storeFurniture } from "../actions";
+import { buyFurniture, moveFurniture, paintFurniture, placeStoredFurniture, sellFurniture, storeFurniture } from "../actions";
 import type { RunAction } from "../state/use-game";
 import { applyLayoutOps, enqueueOp, type LayoutChange, type LayoutOp } from "./layout-ops";
 
@@ -16,6 +16,8 @@ function send(op: LayoutOp): Promise<ActionResult> {
       return moveFurniture(op.itemId, op.x, op.y, op.rotation);
     case "buy":
       return buyFurniture(op.furnitureKey, op.x, op.y, op.rotation);
+    case "paint":
+      return paintFurniture(op.itemIds, op.furnitureKey);
     case "sell":
       return sellFurniture(op.itemId);
     case "store":

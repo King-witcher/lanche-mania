@@ -30,6 +30,13 @@ describe("applyLayoutOps", () => {
   });
 });
 
+describe("painting", () => {
+  it("changes only the chosen pieces, and leaves them where they are", () => {
+    const after = applyLayoutOps(cafe(chair("a", 0, 0), chair("b", 1, 0)), [{ opId: 1, type: "paint", itemIds: ["b"], furnitureKey: "cadeira_estofada_azul" }]);
+    expect(after.items).toEqual([chair("a", 0, 0), { ...chair("b", 1, 0), furnitureKey: "cadeira_estofada_azul" }]);
+  });
+});
+
 describe("the chest", () => {
   const store: LayoutOp = { opId: 1, type: "store", itemId: "a" };
   const takeOut: LayoutOp = { opId: 2, type: "take-out", furnitureKey: "cadeira_madeira", x: 7, y: 0, rotation: 0 };

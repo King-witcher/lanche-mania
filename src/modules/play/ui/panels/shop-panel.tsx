@@ -7,12 +7,13 @@ import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { CurrencyIcon } from "../hud/currency";
 import type { ShopSection } from "../interaction/overlay";
-import { BoardPanel } from "./panel-shell";
+import { ShopFront } from "./panel-shell";
 import { ChestTab } from "./shop/chest-tab";
 import { EventTab } from "./shop/event-tab";
 import { ExpansionTab } from "./shop/expansion-tab";
 import { FurnitureTab } from "./shop/furniture-tab";
-import { LinesTab, newLineAt } from "./shop/lines-tab";
+import { LinesTab } from "./shop/lines-tab";
+import { hasLineNewsAt } from "./shop/line-shelf";
 import { eventGroup, groupOf, SECTION_GROUPS, sectionToOpen, type Section } from "./shop/sections";
 import { isNewAt } from "./shop/shop-card";
 import { SectionTabs, ShopMenu } from "./shop/shop-nav";
@@ -41,7 +42,7 @@ type ShopPanelProps = {
   onPlaceStored: (furnitureKey: string) => void;
 };
 
-/** The shop as a menu board: groups on the side (on top on phones), their sections in tabs, one at a time. */
+/** The shop front: groups on the side (on top on phones), their sections in tabs, one at a time. */
 export function ShopPanel({
   snapshot,
   stored,
@@ -71,61 +72,66 @@ export function ShopPanel({
   const { wallet } = snapshot;
 
   return (
-    <BoardPanel title="Loja" onClose={onClose}>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 pt-7 sm:flex-row sm:gap-4">
-        <div className="flex shrink-0 flex-col gap-2 sm:w-44 sm:border-r-2 sm:border-dashed sm:border-[#fff6e3]/20 sm:pr-3">
+    <ShopFront title="Loja" onClose={onClose}>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 pt-12 sm:flex-row sm:gap-4 sm:pt-14">
+        <div className="shrink-0 sm:w-44 sm:border-r-2 sm:border-dashed sm:border-[#4a2e1b]/25 sm:pr-3 sm:pl-1">
           <ShopMenu groups={groups} current={group} news={news} onOpen={(next) => setSection(sectionToOpen(next, wantedSection, news))} />
-          <p className="gm-title flex gap-4 px-2.5 tabular-nums sm:mt-auto sm:flex-col sm:gap-1 sm:pb-2" role="group" aria-label="Seu saldo">
-            {(["coins", "premium"] as const).map((currency) => (
-              <span key={currency} className="inline-flex items-center gap-1.5">
-                <CurrencyIcon currency={currency} className="size-6" />
-                {formatCoins(wallet[currency])}
-              </span>
-            ))}
-          </p>
         </div>
 
-        {/* The key brings each group to its top, where the tabs are. */}
-        <div key={group.key} role="tabpanel" aria-label={section.label} className="min-h-0 flex-1 overflow-y-auto pr-1 pb-2">
-          <h3 className="gm-title text-2xl leading-tight text-[#f8c945]">{group.label}</h3>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-3 pr-3 pl-1">
+            <h3 className="gm-title text-xl leading-tight sm:text-2xl">{group.label}</h3>
+            <p className="gm-title flex shrink-0 gap-3 tabular-nums" role="group" aria-label="Seu saldo">
+              {(["coins", "premium"] as const).map((currency) => (
+                <span key={currency} className="inline-flex items-center gap-1.5">
+                  <CurrencyIcon currency={currency} className="size-6" />
+                  {formatCoins(wallet[currency])}
+                </span>
+              ))}
+            </p>
+          </div>
           <SectionTabs group={group} current={section} news={news} onOpen={setSection} />
-          <p className="mb-3 text-sm text-[#fff6e3]/80 empty:mb-2">{section.hint}</p>
-          {section.type === "furniture" && (
-            <FurnitureTab snapshot={snapshot} kind={section.key} wanted={wanted} onBuy={onBuyFurniture} />
-          )}
-          {section.type === "surface" && (
-            <SurfacesTab snapshot={snapshot} kind={section.key} pending={pending} onUse={onUseSurface} />
-          )}
-          {section.type === "supply" && (
-            <SupplyTab key={section.key} snapshot={snapshot} kind={section.key} pending={pending} wanted={wanted} onBuy={onBuySupply} />
-          )}
-          {section.type === "lines" && (
-            <LinesTab
-              snapshot={snapshot}
-              pending={pending}
-              initialLine={initialLine}
-              onBuyFurniture={onBuyFurniture}
-              onUseSurface={onUseSurface}
-            />
-          )}
-          {section.type === "event" && (
-            <EventTab
-              snapshot={snapshot}
-              event={section.event}
-              nowMs={nowMs}
-              pending={pending}
-              onBuyFurniture={onBuyFurniture}
-              onUseSurface={onUseSurface}
-            />
-          )}
-          {section.type === "chest" && <ChestTab stored={stored} room={snapshot.cafe} nowMs={snapshot.serverNow} onPlace={onPlaceStored} />}
-          {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
-          {section.type === "expansion" && (
-            <ExpansionTab snapshot={snapshot} pending={pending} wanted={wanted} onExpand={onExpand} />
-          )}
+          {/* The key brings each section to its top. */}
+          <div key={section.key} role="tabpanel" aria-label={section.label} className="gm-scroll min-h-0 flex-1 px-1 pb-2">
+            <p className="mb-2.5 text-sm text-[#4a2e1b]/80">{section.hint}</p>
+            {section.type === "furniture" && (
+              <FurnitureTab snapshot={snapshot} kind={section.key} wanted={wanted} onBuy={onBuyFurniture} />
+            )}
+            {section.type === "surface" && (
+              <SurfacesTab snapshot={snapshot} kind={section.key} pending={pending} onUse={onUseSurface} />
+            )}
+            {section.type === "supply" && (
+              <SupplyTab key={section.key} snapshot={snapshot} kind={section.key} pending={pending} wanted={wanted} onBuy={onBuySupply} />
+            )}
+            {section.type === "lines" && (
+              <LinesTab
+                snapshot={snapshot}
+                stored={stored}
+                pending={pending}
+                initialLine={initialLine}
+                onBuyFurniture={onBuyFurniture}
+                onUseSurface={onUseSurface}
+              />
+            )}
+            {section.type === "event" && (
+              <EventTab
+                snapshot={snapshot}
+                event={section.event}
+                nowMs={nowMs}
+                pending={pending}
+                onBuyFurniture={onBuyFurniture}
+                onUseSurface={onUseSurface}
+              />
+            )}
+            {section.type === "chest" && <ChestTab stored={stored} room={snapshot.cafe} nowMs={snapshot.serverNow} onPlace={onPlaceStored} />}
+            {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
+            {section.type === "expansion" && (
+              <ExpansionTab snapshot={snapshot} pending={pending} wanted={wanted} onExpand={onExpand} />
+            )}
+          </div>
         </div>
       </div>
-    </BoardPanel>
+    </ShopFront>
   );
 }
 
@@ -135,7 +141,7 @@ function sectionsWithNews({ progress: { level }, cafe }: GameSnapshot): Readonly
   const fresh = [...FURNITURE, ...surfaces].filter((item) => isNewAt(level, item.unlockLevel));
   const news = new Set<ShopSection>(fresh.map((item) => item.kind));
   for (const supply of SUPPLIES) if (isNewAt(level, supply.unlockLevel)) news.add(supply.kind);
-  if (newLineAt(level)) news.add("lines");
+  if (hasLineNewsAt(level)) news.add("lines");
   if (EXPANSIONS.some((e) => e.tier === cafe.tier + 1 && isNewAt(level, e.unlockLevel))) news.add("expansion");
   if (XP_BOOST_PACKS.some((pack) => isNewAt(level, pack.unlockLevel))) news.add("xp_boost");
   return news;

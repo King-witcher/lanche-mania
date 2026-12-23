@@ -24,6 +24,7 @@ import { discardServings as discardServingsUseCase } from "../application/use-ca
 import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
 import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
+import { paintFurniture as paintFurnitureUseCase } from "../application/use-cases/paint-furniture";
 import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
 import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
 import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
@@ -45,6 +46,7 @@ const key = z.string().min(1).max(64);
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
 const MAX_SUPPLIES_AT_ONCE = 100;
+const MAX_PIECES_AT_ONCE = 400;
 const rotation = z.literal([0, 90, 180, 270]);
 
 const noArgs = z.object({});
@@ -147,6 +149,15 @@ export async function moveFurniture(
 
 export async function sellFurniture(itemId: string): Promise<ActionResult> {
   return perform(z.object({ itemId: id }), { itemId }, (args) => (ctx) => sellFurnitureUseCase(ctx, args));
+}
+
+/** Gives placed pieces another of the colors they come in. */
+export async function paintFurniture(itemIds: string[], furnitureKey: string): Promise<ActionResult> {
+  return perform(
+    z.object({ itemIds: z.array(id).min(1).max(MAX_PIECES_AT_ONCE), furnitureKey: key }),
+    { itemIds, furnitureKey },
+    (args) => (ctx) => paintFurnitureUseCase(ctx, args),
+  );
 }
 
 /** Keeps an item in the chest. */

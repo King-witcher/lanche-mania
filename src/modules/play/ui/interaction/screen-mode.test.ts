@@ -1,7 +1,7 @@
 import type { CafeView, PlacedItemView } from "@/modules/cafe/client";
 import type { Rotation } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { initialPlacement, placementAt, rotatedInPlace, rotatePlacement, seatPreview, type Placement } from "./screen-mode";
+import { chairSeat, initialPlacement, placementAt, rotatedInPlace, rotatePlacement, seatMarks, type Placement } from "./screen-mode";
 
 const placed = (id: string, furnitureKey: string, kind: PlacedItemView["kind"], x: number, y: number, rotation: Rotation = 0): PlacedItemView => ({
   id,
@@ -34,23 +34,21 @@ const put = (furnitureKey: string, x: number, y: number, rotation: Rotation = 0,
   movingItemId,
 });
 
-describe("seatPreview", () => {
+describe("seats while placing", () => {
   const table = placed("t", "mesa_quadrada", "table", 5, 5);
 
   it("tells whether a new chair becomes a seat, and why not", () => {
-    expect(seatPreview(cafe([table]), put("cadeira_madeira", 4, 5, 90))?.chair).toMatchObject({ seat: true });
-    expect(seatPreview(cafe([table]), put("cadeira_madeira", 4, 5, 270))?.chair).toMatchObject({ problem: "not_facing" });
-    expect(seatPreview(cafe([table]), put("cadeira_madeira", 4, 4, 0))?.chair).toMatchObject({ problem: "no_table" });
+    expect(chairSeat(cafe([table]), put("cadeira_madeira", 4, 5, 90))).toMatchObject({ seat: true });
+    expect(chairSeat(cafe([table]), put("cadeira_madeira", 4, 5, 270))).toMatchObject({ problem: "not_facing" });
+    expect(chairSeat(cafe([table]), put("cadeira_madeira", 4, 4, 0))).toMatchObject({ problem: "no_table" });
+    expect(chairSeat(cafe([table]), put("mesa_quadrada", 0, 9))).toBeNull();
   });
 
-  it("counts the seats a table move loses", () => {
+  it("marks the chairs left without the table in hand", () => {
     const chairs = [placed("a", "cadeira_madeira", "chair", 4, 5, 90), placed("b", "cadeira_madeira", "chair", 6, 5, 270)];
-    expect(seatPreview(cafe([table, ...chairs]), put("mesa_quadrada", 0, 9, 0, "t"))).toMatchObject({ othersChange: -2 });
-  });
-
-  it("does not count a moved chair as a loss elsewhere", () => {
-    const chair = placed("a", "cadeira_madeira", "chair", 4, 5, 90);
-    expect(seatPreview(cafe([table, chair]), put("cadeira_madeira", 6, 5, 270, "a"))).toMatchObject({ othersChange: 0, chair: { seat: true } });
+    const room = cafe([table, ...chairs]);
+    expect(seatMarks(room, null).map(({ isSeat }) => isSeat)).toEqual([true, true]);
+    expect(seatMarks(room, put("mesa_quadrada", 0, 9, 0, "t")).map(({ isSeat }) => isSeat)).toEqual([false, false]);
   });
 });
 

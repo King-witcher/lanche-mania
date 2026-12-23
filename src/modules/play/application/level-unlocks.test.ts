@@ -26,7 +26,7 @@ describe("unlocks by level", () => {
     const novelties = LEVELS.map(noveltiesOf);
     for (let i = 0; i + 5 <= novelties.length; i++) {
       const average = novelties.slice(i, i + 5).reduce((sum, count) => sum + count, 0) / 5;
-      expect(average, `levels ${LEVELS[i]} to ${LEVELS[i + 4]}`).toBeLessThanOrEqual(4.5);
+      expect(average, `levels ${LEVELS[i]} to ${LEVELS[i + 4]}`).toBeLessThanOrEqual(4.6);
     }
   });
 

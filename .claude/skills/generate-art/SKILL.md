@@ -7,7 +7,8 @@ description: Gera imagens do jogo (sprites, texturas, cenário, ícones, moldura
 
 Imagem nova do jogo sai do **Codex CLI** (`codex exec`, ferramenta embutida
 `image_gen`). Desenhar objeto com círculos e polígonos em código fica pobre:
-código só para chão, faixas, sombras e placeholders. Histórico e motivos:
+código só para faixas, sombras, placeholders e **pisos de padrão geométrico**,
+que saem em SVG de [art/draw/floors.mjs](../../../art/draw/floors.mjs). Histórico e motivos:
 [docs/decisions/](../../../docs/decisions/) (`arte.md`, `interface.md` e `cena.md`).
 
 ## Estilo
@@ -27,13 +28,16 @@ código só para chão, faixas, sombras e placeholders. Histórico e motivos:
 Parte dos PNGs veio de SVG, com a fonte em [art/](../../../art/README.md): para mudar um
 detalhe deles, edite lá em vez de gerar de novo.
 
+**Usou SVG? Versione a fonte**: o código em `art/draw/` e o SVG em `art/svg/`, nunca só em `asset-drafts/`.
+Só outra cor de uma peça pronta: `art/recolor.mjs`, em vez de gerar de novo.
+
 Personagem: parta do **Visual** e dos cuidados em
 [docs/characters.md](../../../docs/characters.md), e atualize lá se o desenho mudar.
 
 ## Passos
 
 1. **Jobs**: um JSON `[{ "name", "prompt", "images": ["/caminho/absoluto.png"] }]`,
-   uma imagem por job. Prompt em inglês: o objeto, a vista, o papel de cada
+   uma imagem por job. Textura que enche a imagem inteira (piso, parede): `"opaque": true`, senão a remoção do fundo come pedaços dela. Prompt em inglês: o objeto, a vista, o papel de cada
    anexo ("STYLE REFERENCE only, do not copy its object") e o estilo acima.
 2. **Guia de projeção** para tudo que é caixa em isométrico (móvel, prédio),
    senão a perspectiva sai errada. Anexe como primeira imagem e diga

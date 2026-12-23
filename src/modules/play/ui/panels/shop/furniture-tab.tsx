@@ -1,16 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import type { RoomPieces } from "@/modules/cafe/client";
-import { FURNITURE, eventCollectionOf, stoveUpgradeOf, styleLine, type Furniture, type FurnitureKind } from "@/modules/catalog";
+import { colorsOf, FURNITURE, eventCollectionOf, stoveUpgradeOf, styleLine, type Furniture, type FurnitureKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
+import { ColorSwatches } from "../../color-swatches";
 import { canAfford } from "./afford";
 import { decorPoints, decorText } from "./decor-points";
 import { FurnitureArt } from "./item-art";
 import { setLines } from "./set-lines";
-import { stoveBonus } from "../stove-bonus";
 import { SetList } from "./set-list";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
+import { StoveBenefit } from "./stove-benefit";
 
 type FurnitureTabProps = {
   snapshot: GameSnapshot;
@@ -33,13 +35,17 @@ export function FurnitureTab({ snapshot, kind, wanted, onBuy }: FurnitureTabProp
 
 type FurnitureCardProps = Pick<FurnitureTabProps, "snapshot" | "onBuy"> & { furniture: Furniture; wanted?: boolean };
 
-export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureCardProps) {
+export function FurnitureCard({ snapshot, furniture: piece, wanted, onBuy }: FurnitureCardProps) {
+  const [furniture, setFurniture] = useState(piece);
+  const colors = colorsOf(piece);
   return (
     <ShopCard
       name={furniture.name}
       points={decorPoints(furniture, snapshot.cafe, snapshot.serverNow)}
+      benefit={<StoveBenefit furniture={furniture} />}
       details={<FurnitureDetails furniture={furniture} room={snapshot.cafe} nowMs={snapshot.serverNow} />}
       art={<FurnitureArt furniture={furniture} />}
+      colors={colors.length > 0 && <ColorSwatches pieces={colors} current={furniture.key} label={furniture.name} onChoose={setFurniture} />}
       price={furniture.price}
       unlockLevel={furniture.unlockLevel}
       playerLevel={snapshot.progress.level}
@@ -53,8 +59,7 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
 
 /** What the card leaves out. The size only matters when it is not the usual single tile. */
 export function FurnitureDetails({ furniture, room, nowMs }: { furniture: Furniture; room: RoomPieces; nowMs: number }) {
-  const { key, kind, size, line, stove } = furniture;
-  const bonus = stove && stoveBonus(stove.level);
+  const { key, kind, size, line } = furniture;
   const event = eventCollectionOf(key);
   const isBig = size.width * size.depth > 1;
   return (
@@ -63,8 +68,8 @@ export function FurnitureDetails({ furniture, room, nowMs }: { furniture: Furnit
       {event && <p>{event.name}</p>}
       <p>{decorText(decorPoints(furniture, room, nowMs))}</p>
       {isBig && <p>{kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`}</p>}
-      {bonus && <p>{bonus} que no simples</p>}
       {stoveUpgradeOf(furniture) && <p>Evolui até o nível 3</p>}
+      {furniture.color && <p>Dá para mudar a cor depois, de graça, em “Editar móvel”</p>}
       <SetList sets={setLines(key, room)} />
     </>
   );

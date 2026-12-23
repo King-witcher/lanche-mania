@@ -21,10 +21,10 @@ type EventTabProps = {
 export function EventTab({ snapshot, event, nowMs, pending, onBuyFurniture, onUseSurface }: EventTabProps) {
   return (
     <>
-      <div className="mb-3 flex items-center gap-2.5 rounded-xl border-2 border-[#f8c945] px-3 py-2">
+      <div className="mb-3 flex items-center gap-2.5 rounded-xl border-2 border-[#d99a26] bg-[#fff1c4] px-3 py-2">
         <span aria-hidden className="gm-icon gm-icon-clock size-8 shrink-0" />
         <p className="text-sm leading-snug">
-          <strong className="gm-title block text-base text-[#f8c945]">
+          <strong className="gm-title block text-base">
             Por tempo limitado: até {lastDayOf(event)} · {timeLeft(Date.parse(event.endsAt) - nowMs)}
           </strong>
           Depois, as peças continuam suas, mas quase não decoram.

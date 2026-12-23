@@ -10,9 +10,9 @@ const ITEMS = [
 const keys = (...args: [playerLevel: number, ownedKeys?: string[]]) => shopShelf(ITEMS, ...args).map((item) => item.key);
 
 describe("shopShelf", () => {
-  it("shows what is unlocked and the next news of the section, however far", () => {
+  it("shows what is unlocked, newest first, then the next news of the section, however far", () => {
     expect(keys(1)).toEqual(["simple", "steel", "enamel"]);
-    expect(keys(10)).toEqual(["simple", "steel", "enamel", "gala"]);
+    expect(keys(10)).toEqual(["steel", "enamel", "simple", "gala"]);
   });
 
   it("shows everything once nothing is locked", () => {
@@ -20,6 +20,6 @@ describe("shopShelf", () => {
   });
 
   it("keeps what the player owns, without taking the place of the next news", () => {
-    expect(keys(1, ["gala"])).toEqual(["simple", "steel", "enamel", "gala"]);
+    expect(keys(1, ["gala"])).toEqual(["gala", "simple", "steel", "enamel"]);
   });
 });

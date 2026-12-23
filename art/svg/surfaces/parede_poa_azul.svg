@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect x="0" y="0" width="512" height="459" fill="#eef3f3"/>
+<circle cx="0" cy="28.6875" r="12" fill="#8fb4cf"/>
+<g transform="translate(512 0)">
+<circle cx="0" cy="28.6875" r="12" fill="#8fb4cf"/>
+</g>
+<circle cx="64" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="128" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="192" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="256" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="320" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="384" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="448" cy="28.6875" r="12" fill="#8fb4cf"/>
+<circle cx="32" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="96" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="160" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="224" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="288" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="352" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="416" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="480" cy="86.0625" r="12" fill="#8fb4cf"/>
+<circle cx="0" cy="143.4375" r="12" fill="#8fb4cf"/>
+<g transform="translate(512 0)">
+<circle cx="0" cy="143.4375" r="12" fill="#8fb4cf"/>
+</g>
+<circle cx="64" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="128" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="192" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="256" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="320" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="384" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="448" cy="143.4375" r="12" fill="#8fb4cf"/>
+<circle cx="32" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="96" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="160" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="224" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="288" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="352" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="416" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="480" cy="200.8125" r="12" fill="#8fb4cf"/>
+<circle cx="0" cy="258.1875" r="12" fill="#8fb4cf"/>
+<g transform="translate(512 0)">
+<circle cx="0" cy="258.1875" r="12" fill="#8fb4cf"/>
+</g>
+<circle cx="64" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="128" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="192" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="256" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="320" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="384" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="448" cy="258.1875" r="12" fill="#8fb4cf"/>
+<circle cx="32" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="96" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="160" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="224" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="288" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="352" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="416" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="480" cy="315.5625" r="12" fill="#8fb4cf"/>
+<circle cx="0" cy="372.9375" r="12" fill="#8fb4cf"/>
+<g transform="translate(512 0)">
+<circle cx="0" cy="372.9375" r="12" fill="#8fb4cf"/>
+</g>
+<circle cx="64" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="128" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="192" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="256" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="320" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="384" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="448" cy="372.9375" r="12" fill="#8fb4cf"/>
+<circle cx="32" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="96" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="160" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="224" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="288" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="352" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="416" cy="430.3125" r="12" fill="#8fb4cf"/>
+<circle cx="480" cy="430.3125" r="12" fill="#8fb4cf"/>
+<rect x="0" y="459" width="512" height="53" fill="#fbfaf4"/>
+<rect x="0" y="459" width="512" height="6" fill="#b8afa6"/>
+<rect x="0" y="465" width="512" height="8" fill="#fcfcf8"/>
+</svg>

@@ -59,7 +59,15 @@ export type SceneCell = { x: number; y: number };
 /** Canvas CSS pixels, relative to the scene's top-left corner. */
 export type ScreenPoint = { x: number; y: number };
 
-export type SceneGhost = { furnitureKey: string; x: number; y: number; rotation: Rotation; valid: boolean };
+export type SceneGhost = {
+  furnitureKey: string;
+  x: number;
+  y: number;
+  rotation: Rotation;
+  valid: boolean;
+  /** A chair that fits, but would not count as a seat. */
+  idleChair: boolean;
+};
 
 /** A chair's tile, painted on the floor while editing. */
 export type SceneSeatMark = SceneCell & { isSeat: boolean };

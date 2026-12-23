@@ -51,14 +51,12 @@ export function WhatsNewDialog({ releases, playerLevel, onClose }: WhatsNewDialo
   );
 }
 
-function ReleaseNotes({ release: { version, date, title, notes }, playerLevel }: { release: Release; playerLevel: number }) {
+function ReleaseNotes({ release: { date, title, notes }, playerLevel }: { release: Release; playerLevel: number }) {
   return (
     <article>
       <header className="text-center">
         <h3 className="gm-title text-2xl leading-tight">{title}</h3>
-        <p className={cx(ui.muted, "text-sm font-semibold")}>
-          Versão {version} · {formatDay(date)}
-        </p>
+        <p className={cx(ui.muted, "text-sm font-semibold")}>{formatDay(date)}</p>
       </header>
       {PATCH_NOTE_KINDS.map((kind) => {
         const ofKind = notes.filter((note) => note.kind === kind);

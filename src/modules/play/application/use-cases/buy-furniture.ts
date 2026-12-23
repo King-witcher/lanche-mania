@@ -1,4 +1,4 @@
-import { findFurniture, type Rotation } from "@/modules/catalog";
+import { findFurniture, shopKeyOf, type Rotation } from "@/modules/catalog";
 import type { ProgressEvent } from "@/modules/progression";
 import { ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
@@ -28,7 +28,7 @@ export async function buyFurniture(ctx: PlayContext, args: BuyFurnitureArgs): Pr
 
   const events: ProgressEvent[] = [
     { type: "furniture_bought", kind: furniture.kind, count: 1 },
-    { type: "item_bought", itemKey: furniture.key },
+    { type: "item_bought", itemKey: shopKeyOf(furniture.key) },
   ];
   if (furniture.kind === "decor" || furniture.kind === "wall_decor") events.push({ type: "decor_placed", count: 1 });
   await recordProgress(ctx, events);

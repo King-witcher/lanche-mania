@@ -1,7 +1,6 @@
-import { findFurniture, type FurnitureKind, type Rotation } from "@/modules/catalog";
+import { findFurniture, type Rotation } from "@/modules/catalog";
 import {
   canPlace,
-  countSeats,
   footprint,
   isWallPiece,
   onOtherWall,
@@ -142,32 +141,9 @@ export function rotatedInPlace(cafe: CafeView, item: PlacedItemView): Placement 
   return null;
 }
 
-/**
- * What a placement does to the seats, so the bar can say it before
- * confirming: any piece of furniture may block the waiter's way.
- */
-export type SeatPreview = {
-  kind: FurnitureKind;
-  /** The placed chair's own status; null for other furniture. */
-  chair: ChairSeat | null;
-  /** Seats in the whole room once it is placed. */
-  seatsAfter: number;
-  /** Seats gained or lost by every other chair (a table moved away, a passage blocked). */
-  othersChange: number;
-} | null;
-
-export function seatPreview(cafe: CafeView, placement: Placement): SeatPreview {
-  const kind = findFurniture(placement.furnitureKey)?.kind;
-  if (!kind) return null;
-  const id = ghostId(placement);
-  const layoutAfter = { size: cafe.size, items: itemsWith(cafe, placement) };
-  const after = seating(layoutAfter);
-  return {
-    kind,
-    chair: kind === "chair" ? (after.chairs.get(id) ?? null) : null,
-    seatsAfter: countSeats(layoutAfter),
-    othersChange: seatsExcept(after, id) - seatsExcept(seating(cafe), id),
-  };
+/** Whether a chair would count as a seat where the ghost is, and why not; null for other furniture. */
+export function chairSeat(cafe: CafeView, placement: Placement): ChairSeat | null {
+  return seating({ size: cafe.size, items: itemsWith(cafe, placement) }).chairs.get(ghostId(placement)) ?? null;
 }
 
 /** A chair's tile and whether it counts as a seat, painted on the floor while editing. */
@@ -198,13 +174,10 @@ function faceTable(cafe: CafeView, placement: Placement): Placement {
   if (placement.rotatedByHand || findFurniture(placement.furnitureKey)?.kind !== "chair") return placement;
   if (!placementFits(cafe, placement)) return placement;
   const facesTable = (candidate: Placement) => {
-    const chair = seatPreview(cafe, candidate)?.chair;
+    const chair = chairSeat(cafe, candidate);
     return !!chair && (chair.seat || chair.problem === "no_access");
   };
   if (facesTable(placement)) return placement;
   const turned = ROTATIONS.map((rotation) => ({ ...placement, rotation })).find(facesTable);
   return turned ?? placement;
 }
-
-const seatsExcept = ({ chairs }: ReturnType<typeof seating>, chairId: string) =>
-  [...chairs.values()].filter((chair) => chair.seat && chair.chairId !== chairId).length;

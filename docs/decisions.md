@@ -25,6 +25,15 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Bônus de nível que acompanha o jogo](decisions/progressao.md#2026-12-23--bônus-de-nível-que-acompanha-o-jogo) | Progressão |
+| 2026-12-23 | [Sete pratos do nível 36 ao 42](decisions/economia.md#2026-12-23--sete-pratos-do-nível-36-ao-42) | Economia e balanceamento |
+| 2026-12-23 | [Clássica vira a coleção mais rica; entram Moderna, Bistrô e Jardim](decisions/decoracao.md#2026-12-23--clássica-vira-a-coleção-mais-rica-entram-moderna-bistrô-e-jardim) | Móveis, decoração e editor |
+| 2026-12-23 | [Oito estilos novos de parede](decisions/decoracao.md#2026-12-23--oito-estilos-novos-de-parede) | Móveis, decoração e editor |
+| 2026-12-23 | [Mais pisos, cores para escolher e a revisão dos preços](decisions/decoracao.md#2026-12-23--mais-pisos-cores-para-escolher-e-a-revisão-dos-preços) | Móveis, decoração e editor |
+| 2026-12-23 | [Piso de padrão simples em SVG; cor nova por script](decisions/arte.md#2026-12-23--piso-de-padrão-simples-em-svg-cor-nova-por-script) | Arte |
+| 2026-12-23 | [Cardápio de couro e papel, Loja com cara de fachada](decisions/interface.md#2026-12-23--cardápio-de-couro-e-papel-loja-com-cara-de-fachada) | Interface |
+| 2026-12-23 | [Coleções da loja em galeria, não em abas](decisions/interface.md#2026-12-23--coleções-da-loja-em-galeria-não-em-abas) | Interface |
+| 2026-12-23 | [Menos texto ao posicionar móveis e na Equipe](decisions/interface.md#2026-12-23--menos-texto-ao-posicionar-móveis-e-na-equipe) | Interface |
 | 2026-12-23 | [As duas últimas ampliações ficam mais baratas](decisions/economia.md#2026-12-23--as-duas-últimas-ampliações-ficam-mais-baratas) | Economia e balanceamento |
 | 2026-12-23 | [Coleções de evento: um lugar só na loja, que some com elas](decisions/decoracao.md#2026-12-23--coleções-de-evento-um-lugar-só-na-loja-que-some-com-elas) | Móveis, decoração e editor |
 | 2026-12-23 | [Temperos doces vão em algumas bebidas](decisions/economia.md#2026-12-23--temperos-doces-vão-em-algumas-bebidas) | Economia e balanceamento |

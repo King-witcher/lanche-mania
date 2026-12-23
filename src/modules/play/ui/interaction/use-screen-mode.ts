@@ -5,6 +5,7 @@ import type { Rotation } from "@/modules/catalog";
 import type { CafeView, Cell } from "@/modules/cafe/client";
 import type { SceneView } from "../scene/types";
 import {
+  chairSeat,
   initialPlacement,
   movingPlacement,
   placementAt,
@@ -97,7 +98,14 @@ export function useScreenMode(cafe: CafeView) {
       const { furnitureKey, x, y, rotation, movingItemId } = mode.placement;
       return {
         mode: "place",
-        ghost: { furnitureKey, x, y, rotation, valid: placementValid },
+        ghost: {
+          furnitureKey,
+          x,
+          y,
+          rotation,
+          valid: placementValid,
+          idleChair: placementValid && chairSeat(cafe, mode.placement)?.seat === false,
+        },
         selectedItemId: null,
         hiddenItemId: movingItemId,
         seatMarks: seatMarks(cafe, mode.placement),
