@@ -1,12 +1,12 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALL_FURNITURE, FURNITURE, STYLE_LINES, SURFACES, type Furniture, type Surface } from "..";
+import { ALL_FURNITURE, ALL_SURFACES, FURNITURE, STYLE_LINES, SURFACES, type Furniture, type Surface } from "..";
 import { DOORS_AWAITING_ART, FURNITURE_AWAITING_ART } from "./awaiting-art";
 
 const pieces = [...FURNITURE, ...SURFACES];
-/** The improved stoves too: they are never on sale, but they are in the room. */
-const everyPiece = [...ALL_FURNITURE, ...SURFACES];
+/** The improved stoves and the pieces of events too: they are not always on sale, but they are in the room. */
+const everyPiece = [...ALL_FURNITURE, ...ALL_SURFACES];
 const awaitingArt = [...FURNITURE_AWAITING_ART, ...DOORS_AWAITING_ART];
 
 const artOf = (piece: Furniture | Surface): string[] => {
@@ -71,6 +71,6 @@ describe("shop pieces", () => {
   });
 
   it("hang on the wall one tile deep", () => {
-    for (const { key, kind, size } of FURNITURE) if (kind === "wall_decor") expect(size.depth, key).toBe(1);
+    for (const { key, kind, size } of ALL_FURNITURE) if (kind === "wall_decor") expect(size.depth, key).toBe(1);
   });
 });

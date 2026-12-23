@@ -1,6 +1,6 @@
-import { FURNITURE, SURFACES } from "@/modules/catalog";
+import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS, FURNITURE, SURFACES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { decorScore } from "./decor";
+import { decorScore as decorScoreIn } from "./decor";
 import { requireFurniture } from "./furniture";
 import { EQUAL_DECOR_LIMIT, type RoomPieces } from "./room-pieces";
 import { requireSurface } from "./surfaces";
@@ -14,6 +14,8 @@ const room = (items: RoomPieces["items"], change: Partial<RoomPieces> = {}): Roo
   doorKey: "porta_simples",
   ...change,
 });
+/** Only the pieces of an event depend on the time. */
+const decorScore = (pieces: RoomPieces, nowMs = 0) => decorScoreIn(pieces, nowMs);
 const points = (key: string) => requireFurniture(key).decorScore;
 
 describe("decorScore", () => {
@@ -80,5 +82,22 @@ describe("decorScore", () => {
     const together = decorScore(room([...shelf, ...lamp]));
     expect(together).toBe(alone + 4);
     expect(decorScore(room([...shelf, ...lamp, ...shelf, ...lamp]))).toBe(together + alone);
+  });
+
+  it("counts the pieces of an event only while it lasts: after that, almost nothing", () => {
+    const { startsAt, endsAt, surfaces } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
+    const [door] = surfaces;
+    const vase = points("vaso_planta");
+    const dressed = room([...pieces("arvore_natal"), ...pieces("vaso_planta")], { doorKey: door.key });
+    expect(decorScore(dressed, Date.parse(startsAt))).toBe(points("arvore_natal") + door.decorScore + vase);
+    expect(decorScore(dressed, Date.parse(endsAt))).toBe(DECOR_AFTER_EVENT + 2 + vase);
+    expect(decorScore(room(pieces("treno_papai_noel")), Date.parse(endsAt))).toBe(3);
+  });
+
+  it("counts every copy of a piece that stacks, but only while its event lasts", () => {
+    const { startsAt, endsAt } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
+    const lights = room(pieces("pisca_pisca", 15));
+    expect(decorScore(lights, Date.parse(startsAt))).toBe(15 * points("pisca_pisca"));
+    expect(decorScore(lights, Date.parse(endsAt))).toBe(EQUAL_DECOR_LIMIT * DECOR_AFTER_EVENT);
   });
 });

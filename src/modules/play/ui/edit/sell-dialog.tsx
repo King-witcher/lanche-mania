@@ -1,6 +1,6 @@
 "use client";
 
-import { findFurniture, furnitureRefund } from "@/modules/catalog";
+import { findFurniture, furnitureRefund, eventCollectionOf } from "@/modules/catalog";
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { PriceTag } from "../hud/currency";
 import { DialogCard, Modal } from "../panels/panel-shell";
@@ -11,6 +11,7 @@ type SellDialogProps = { item: PlacedItemView; onConfirm: () => void; onClose: (
 export function SellDialog({ item, onConfirm, onClose }: SellDialogProps) {
   const furniture = findFurniture(item.furnitureKey);
   if (!furniture) return null;
+  const event = eventCollectionOf(furniture.key);
   const refund = furnitureRefund(furniture.price);
 
   return (
@@ -20,6 +21,7 @@ export function SellDialog({ item, onConfirm, onClose }: SellDialogProps) {
         <p className="mt-1 text-sm">
           Você recebe de volta <PriceTag currency={refund.currency} amount={refund.amount} /> (metade do preço).
         </p>
+        {event && <p className="mt-1 text-sm">É da {event.name}: depois que ela sai da loja, não dá para comprar de novo.</p>}
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" onClick={onClose} className={cx(ui.button, ui.wood)}>
             Cancelar

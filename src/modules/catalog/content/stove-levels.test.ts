@@ -33,7 +33,7 @@ describe("stove levels", () => {
   });
 
   it("are the same piece for the shop, and only the first one is on sale", () => {
-    const improved = ALL_FURNITURE.filter((piece) => !FURNITURE.includes(piece));
+    const improved = ALL_FURNITURE.filter((piece) => piece.kind === "stove" && !FURNITURE.includes(piece));
     expect(improved).toHaveLength(models.length * 2);
     for (const { key } of improved) expect(shopStoves).toContain(findFurniture(shopKeyOf(key)));
   });

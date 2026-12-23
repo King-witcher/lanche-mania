@@ -9,10 +9,11 @@ import { CurrencyIcon } from "../hud/currency";
 import type { ShopSection } from "../interaction/overlay";
 import { BoardPanel } from "./panel-shell";
 import { ChestTab } from "./shop/chest-tab";
+import { EventTab } from "./shop/event-tab";
 import { ExpansionTab } from "./shop/expansion-tab";
 import { FurnitureTab } from "./shop/furniture-tab";
 import { LinesTab, newLineAt } from "./shop/lines-tab";
-import { groupOf, sectionToOpen, type Section } from "./shop/sections";
+import { eventGroup, groupOf, SECTION_GROUPS, sectionToOpen, type Section } from "./shop/sections";
 import { isNewAt } from "./shop/shop-card";
 import { SectionTabs, ShopMenu } from "./shop/shop-nav";
 import { SupplyTab } from "./shop/supply-tab";
@@ -23,6 +24,7 @@ type ShopPanelProps = {
   snapshot: GameSnapshot;
   /** What is in the chest, with the changes still on their way to the server. */
   stored: readonly StoredFurniture[];
+  nowMs: number;
   pending: boolean;
   /** Section open at first. */
   initialSection?: ShopSection;
@@ -43,6 +45,7 @@ type ShopPanelProps = {
 export function ShopPanel({
   snapshot,
   stored,
+  nowMs,
   pending,
   initialSection,
   initialLine,
@@ -56,10 +59,14 @@ export function ShopPanel({
   onPlaceStored,
 }: ShopPanelProps) {
   const news = sectionsWithNews(snapshot);
-  const [section, setSection] = useState<Section>(() =>
-    sectionToOpen(groupOf(initialSection ?? "stove"), initialSection ?? wantedSection, news),
+  const events = eventGroup(snapshot.progress.level, nowMs);
+  const groups = events ? [events, ...SECTION_GROUPS] : SECTION_GROUPS;
+  const [chosen, setSection] = useState<Section>(() =>
+    sectionToOpen(groupOf(initialSection ?? "stove", groups), initialSection ?? wantedSection, news),
   );
-  const group = groupOf(section.key);
+  const group = groupOf(chosen.key, groups);
+  // An event may end with the shop open.
+  const section = group.sections.find(({ key }) => key === chosen.key) ?? group.sections[0];
   const wanted = section.key === wantedSection;
   const { wallet } = snapshot;
 
@@ -67,7 +74,7 @@ export function ShopPanel({
     <BoardPanel title="Loja" onClose={onClose}>
       <div className="flex min-h-0 flex-1 flex-col gap-3 pt-7 sm:flex-row sm:gap-4">
         <div className="flex shrink-0 flex-col gap-2 sm:w-44 sm:border-r-2 sm:border-dashed sm:border-[#fff6e3]/20 sm:pr-3">
-          <ShopMenu current={group} news={news} onOpen={(next) => setSection(sectionToOpen(next, wantedSection, news))} />
+          <ShopMenu groups={groups} current={group} news={news} onOpen={(next) => setSection(sectionToOpen(next, wantedSection, news))} />
           <p className="gm-title flex gap-4 px-2.5 tabular-nums sm:mt-auto sm:flex-col sm:gap-1 sm:pb-2" role="group" aria-label="Seu saldo">
             {(["coins", "premium"] as const).map((currency) => (
               <span key={currency} className="inline-flex items-center gap-1.5">
@@ -101,7 +108,17 @@ export function ShopPanel({
               onUseSurface={onUseSurface}
             />
           )}
-          {section.type === "chest" && <ChestTab stored={stored} room={snapshot.cafe} onPlace={onPlaceStored} />}
+          {section.type === "event" && (
+            <EventTab
+              snapshot={snapshot}
+              event={section.event}
+              nowMs={nowMs}
+              pending={pending}
+              onBuyFurniture={onBuyFurniture}
+              onUseSurface={onUseSurface}
+            />
+          )}
+          {section.type === "chest" && <ChestTab stored={stored} room={snapshot.cafe} nowMs={snapshot.serverNow} onPlace={onPlaceStored} />}
           {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
           {section.type === "expansion" && (
             <ExpansionTab snapshot={snapshot} pending={pending} wanted={wanted} onExpand={onExpand} />

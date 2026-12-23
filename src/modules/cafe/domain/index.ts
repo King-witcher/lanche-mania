@@ -8,6 +8,7 @@ export * from "./seats";
 export * from "./room-pieces";
 export * from "./decor";
 export * from "./decor-sets";
+export * from "./event-sale";
 export * from "./expansion";
 export * from "./surfaces";
 export * from "./wall";

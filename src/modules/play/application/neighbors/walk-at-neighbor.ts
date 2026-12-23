@@ -37,7 +37,7 @@ export async function walkAtNeighbor(ctx: PlayContext, { hostId, target }: WalkA
 
   if (visit && (!goal || (goal.to === "door" && isWaiting))) return ctx.social.renewVisit({ visit, now: ctx.now });
   if (!goal) return;
-  const cafe = await ctx.cafe.getCafeView(hostId);
+  const cafe = await ctx.cafe.getCafeView(hostId, ctx.now);
   const others = (await ctx.social.listVisits({ hostId, now: ctx.now })).filter(({ visitorId }) => visitorId !== ctx.playerId);
   const path = findWay(cafe, visit, goal, others, ctx.now.getTime());
   await ctx.social.startStroll({ visitorId: ctx.playerId, hostId, now: ctx.now, path });

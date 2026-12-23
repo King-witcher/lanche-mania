@@ -35,8 +35,8 @@ export const EXPANSIONS: readonly Expansion[] = [
   { tier: 1, size: 12, unlockLevel: 6, price: { currency: "coins", amount: 1_000 } },
   { tier: 2, size: 14, unlockLevel: 9, price: { currency: "coins", amount: 4_000 } },
   { tier: 3, size: 16, unlockLevel: 12, price: { currency: "coins", amount: 12_000 } },
-  { tier: 4, size: 18, unlockLevel: 15, price: { currency: "coins", amount: 40_000 } },
-  { tier: 5, size: 20, unlockLevel: 20, price: { currency: "coins", amount: 100_000 } },
+  { tier: 4, size: 18, unlockLevel: 15, price: { currency: "coins", amount: 30_000 } },
+  { tier: 5, size: 20, unlockLevel: 20, price: { currency: "coins", amount: 80_000 } },
 ];
 
 /** The size the café may reach: its lot in the city is reserved from the start. */

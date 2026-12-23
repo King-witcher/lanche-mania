@@ -20,7 +20,7 @@ export async function buildVisitSnapshot(
 ): Promise<VisitSnapshot> {
   const visitorLevel = await playerLevel(visitor);
   const [cafeView, kitchenView, diningView, neighbors, wallet, allowance, [ownName]] = await Promise.all([
-    host.cafe.getCafeView(host.playerId),
+    host.cafe.getCafeView(host.playerId, host.now),
     host.kitchen.getKitchenView(host.playerId),
     host.dining.getDiningView(host.playerId),
     listNeighbors(visitor, hostActivity),

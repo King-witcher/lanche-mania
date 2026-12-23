@@ -10,7 +10,7 @@ const CLOCK_SLACK_MS = 1_000;
 export async function ensureBeside({ visitor, host }: NeighborContext, itemId: string): Promise<void> {
   const [visit, cafe] = await Promise.all([
     visitor.social.getVisit({ visitorId: visitor.playerId, now: visitor.now }),
-    host.cafe.getCafeView(host.playerId),
+    host.cafe.getCafeView(host.playerId, host.now),
   ]);
   const item = cafe.items.find(({ id }) => id === itemId);
   ensure(item, "cafe.item_not_found");

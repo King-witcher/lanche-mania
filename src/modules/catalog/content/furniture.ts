@@ -5,6 +5,7 @@ import { DECOR } from "./furniture/decor";
 import { STOVES, UPGRADED_STOVES } from "./furniture/stoves";
 import { TABLES } from "./furniture/tables";
 import { WALL_DECOR } from "./furniture/wall-decor";
+import { EVENT_COLLECTIONS } from "./event-collections";
 
 /**
  * What the shop sells. Most pieces belong to a collection (content/style-lines.ts); the others are loose. Pieces of one
@@ -17,8 +18,12 @@ import { WALL_DECOR } from "./furniture/wall-decor";
  */
 export const FURNITURE: readonly Furniture[] = [...STOVES, ...COUNTERS, ...TABLES, ...CHAIRS, ...DECOR, ...WALL_DECOR];
 
-/** Every piece there can be in a room or in the chest: what is on sale and the improved stoves. */
-export const ALL_FURNITURE: readonly Furniture[] = [...FURNITURE, ...UPGRADED_STOVES];
+/** Every piece there can be in a room or in the chest: what is always on sale, the improved stoves and the pieces of events. */
+export const ALL_FURNITURE: readonly Furniture[] = [
+  ...FURNITURE,
+  ...UPGRADED_STOVES,
+  ...EVENT_COLLECTIONS.flatMap(({ furniture }) => furniture),
+];
 
 /** Selling a piece gives back half its price, rounded down, in the same currency (GDD §3). */
 export function furnitureRefund({ currency, amount }: Price): Price {

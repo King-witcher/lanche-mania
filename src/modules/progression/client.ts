@@ -8,6 +8,6 @@ export { missionUnlockLevel } from "./domain/mission-requirements";
 export { messages } from "./ui/messages";
 export { XpBar, type XpBarProps } from "./ui/xp-bar";
 export { LoyaltyCard, type LoyaltyCardProps } from "./ui/loyalty-card";
-export { ChallengeList, type ChallengeListProps } from "./ui/challenge-list";
+export { ChallengeList, timeLeft, type ChallengeListProps } from "./ui/challenge-list";
 export { MissionReward } from "./ui/mission-reward";
 export { MissionsPanel, type MissionsPanelProps } from "./ui/missions-panel";

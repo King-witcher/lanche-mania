@@ -64,7 +64,7 @@ export function investNext(snapshot: GameSnapshot): BotAction[] {
   });
 }
 
-const looksOf = (room: RoomPieces): Partial<HallCapacity> => ({ decorScore: decorScore(room) });
+const looksOf = (room: RoomPieces, nowMs: number): Partial<HallCapacity> => ({ decorScore: decorScore(room, nowMs) });
 
 /** The café as a list of possible purchases. */
 class Shop {
@@ -122,14 +122,14 @@ class Shop {
   }
 
   *decor(): Generator<Investment> {
-    const { cafe } = this.snapshot;
+    const { cafe, serverNow } = this.snapshot;
     for (const piece of this.unlocked("decor")) {
       const steps = this.place(piece, this.count("decor"));
-      if (steps) yield { gain: this.gain(looksOf({ ...cafe, items: [...cafe.items, { furnitureKey: piece.key }] })), steps };
+      if (steps) yield { gain: this.gain(looksOf({ ...cafe, items: [...cafe.items, { furnitureKey: piece.key }] }, serverNow)), steps };
     }
     for (const surface of SURFACES) {
       if (surface.unlockLevel > this.level) continue;
-      const gain = this.gain(looksOf({ ...cafe, [`${surface.kind}Key`]: surface.key }));
+      const gain = this.gain(looksOf({ ...cafe, [`${surface.kind}Key`]: surface.key }, serverNow));
       const price = cafe.ownedSurfaceKeys.includes(surface.key) ? coins(0) : surface.price;
       yield { gain, steps: [{ price, action: { type: "use_surface", surfaceKey: surface.key } }] };
     }

@@ -9,6 +9,7 @@ export {
   WALL_ROTATIONS,
   AVERAGED_KINDS,
   EQUAL_DECOR_LIMIT,
+  equalLimitAt,
   CAFE_NAME_MAX_LENGTH,
   blockedCells,
   canPlace,

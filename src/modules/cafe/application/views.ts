@@ -25,7 +25,7 @@ export type CafeView = {
   /** The chest: owned pieces that are not in the room (no seats, no decor). */
   stored: StoredFurniture[];
   seats: number;
-  /** Points of looks. Always a whole number. */
+  /** Points of looks at the time of the view. Always a whole number. */
   decorScore: number;
 };
 

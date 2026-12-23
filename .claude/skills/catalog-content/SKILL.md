@@ -16,6 +16,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/paints.ts` | `PAINTS` (pisos e paredes) |
 | `content/style-lines.ts` | `STYLE_LINES`: as coleções (no código, `line`) e a paleta de cada uma |
 | `content/decor-sets.ts` | `DECOR_SETS`: conjuntos de enfeites que valem mais juntos |
+| `content/event-collections.ts` | `EVENT_COLLECTIONS`: peças à venda só durante um evento, um arquivo por evento em `content/events/` |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, fórmulas de XP/nível/garçom |
 | `content/supplies.ts` | `SEASONINGS` e `POTIONS` (juntos, `SUPPLIES`): o que se compra na Despensa e se gasta. `pairsWith`: os pratos em que o tempero rende mais; `drinks`: as bebidas em que ele também vai (bebida nova: decida quais temperos doces servem) |
@@ -62,6 +63,10 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Peça de coleção tem `line`, e a arte segue os materiais e as cores dela.
       Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). No máximo 2
       peças da coleção por nível, que contam como uma novidade; cadeira nova chega com uma mesa da coleção.
+- [ ] Evento: arquivo novo em `content/events/` com início e fim (`-03:00`), ícone `gm-icon-*` e peças com `line: null`. Nunca em
+      `FURNITURE`/`SURFACES`. Níveis variados a partir do 7; `decorScore` um pouco acima do de uma permanente do mesmo preço: só vale durante
+      o evento (depois, `DECOR_AFTER_EVENT`, ou `decorAfter` nas melhores peças). Peça de repetir pela sala: `stacks`, barata e de 1 ou 2 pontos. Confira quantos clientes a mais a coleção inteira traz. Acabou? Não
+      remova: os jogadores têm as peças.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de
       parede; `visual.height` é a altura do topo da arte (a parede tem 96). Não ocupa
       piso, então custa mais que um móvel com os mesmos pontos.

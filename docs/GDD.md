@@ -205,10 +205,11 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   +24%; 80, +50%; 150, +65%; 240, +75%). O total é sempre inteiro. Os pontos da sala são:
   - fogões, balcões, mesas e cadeiras pela **média** de cada tipo: o que conta é
     a qualidade do conjunto, não quantos há;
-  - decoração e enfeites de parede pela **soma**, só as **2 primeiras peças iguais**. Um par, pela
+  - decoração e enfeites de parede pela **soma**, só as **2 primeiras peças iguais** (exceção: peça de repetir, §8). Um par, pela
     simetria: mobiliar bem a sala vale mais que encher uma sala simples de enfeites baratos;
   - o **piso, a parede e a porta em uso** (§8);
-  - os **conjuntos** completos.
+  - os **conjuntos** completos;
+  - peça de **evento** (§8) vale quase nada depois que ele acaba.
 - **Conjuntos**: 2 ou 3 enfeites que contam uma historinha juntos (estante + luminária =
   "Cantinho da leitura") somam alguns pontos a mais quando estão todos na sala. Cada conjunto vale
   **uma vez**, não importa quantas cópias haja. São só de decoração e enfeites de parede, que não
@@ -537,7 +538,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
   o último é pago em Diamantes.
-- **Loja**: 7 seções. Cozinha (fogões, balcões), Mesas e cadeiras, Enfeites (de chão, de parede) e Reforma
+- **Loja**: 7 seções, e mais uma no topo enquanto houver evento (abaixo). Cozinha (fogões, balcões), Mesas e cadeiras, Enfeites (de chão, de parede) e Reforma
   (pisos, paredes, portas, ampliação) se dividem em abas, assim como a Despensa (temperos, poções, boost de XP), que
   junta o que se gasta; Coleções e Baú não têm tipos.
   Uma seção abre na aba que a missão pede, depois na que tem novidade e, sem nenhuma das duas, na primeira.
@@ -562,6 +563,33 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
   Todas as peças estão na loja, com a arte definitiva. Peça nova só entra na loja com
   a arte pronta; até lá, espera em `catalog/content/awaiting-art.ts`.
+
+- **Coleções de evento**: peças à venda só enquanto um evento dura, seja uma data conhecida (Natal) ou algo que
+  inventarmos na hora. Têm início e fim iguais para todos, e quem comprou fica com a peça para sempre.
+  - **Onde**: em um lugar só, que some com o evento: a primeira seção da loja, com o prazo à vista, e o símbolo dele, com o nome, no canto
+    da tela que leva direto a ela. Dois eventos juntos dividem essa seção, em abas. Fora dela, a peça só aparece no Baú e, se for
+    piso, parede ou porta já comprada, na Reforma.
+  - **Quem vê**: a partir do nível da primeira peça. Antes disso, o jogador está aprendendo o jogo.
+  - **Decoram durante o evento**, um pouco mais que uma peça permanente do mesmo preço. Depois, cada uma vale 1 ponto (o
+    trenó, 3; a poltrona e a porta, 2): fica de lembrança. Não formam conjuntos, porque a época já é o bônus delas. O card mostra um relógio ao lado dos pontos, e a tooltip, "Decoração: 10
+    até 6 de janeiro, depois 1".
+  - **Peça de repetir** (pisca-pisca): barata, vale pouco, e **todas as iguais contam** enquanto o evento dura, para dar
+    para enfeitar a lanchonete inteira. Quem limita é a parede. Depois, volta a regra das 2 iguais.
+  - Não entram nos parabéns de nível, nos desafios sorteados nem nas compras do vizinho Claude (§12).
+  - Podem voltar: basta mudar as datas.
+
+  **Natal** (até 6 de janeiro de 2027), com uma missão especial (§7) que paga os Diamantes do trenó:
+
+  | Peça | Nível | Preço | Decoração no evento |
+  |---|---|---|---|
+  | Pilha de presentes | 7 | 200 moedas | 6 |
+  | Árvore de Natal | 8 | 600 moedas | 10 |
+  | Guirlanda (parede) | 9 | 300 moedas | 2 |
+  | Meias penduradas (parede) | 10 | 500 moedas | 4 |
+  | Trenó do Papai Noel | 11 | 8 Diamantes | 16 |
+  | Pisca-pisca (parede, as luzes piscam) | 12 | 250 moedas | 2 cada, todos contam |
+  | Poltrona do Papai Noel | 14 | 1.500 moedas | 12 |
+  | Porta com guirlanda | 15 | 2.500 moedas | 12 |
 
 - **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas
   (290 mil ao todo), e do 24 em diante também a coleção Gala. É o destino das moedas depois da última
@@ -650,5 +678,4 @@ jogo, não no cadastro.
 
 - Social, próximos passos: presentes (o baú, §8, pode recebê-los),
   garçons com nome/avatar de vizinhos, recados.
-- Itens limitados de eventos sazonais (as missões especiais já existem, §7).
 - Presente por cartão fidelidade completo (um enfeite, entregue no baú).

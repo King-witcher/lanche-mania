@@ -2,6 +2,40 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Coleções de evento: um lugar só na loja, que some com elas
+
+Pedido do usuário, a começar pelo Natal.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Lugar na loja | Uma seção no topo, só enquanto há evento, com o prazo escrito. Dois eventos juntos viram abas dela | Uma seção nova por coleção encheria a loja. Junto das permanentes, a peça pareceria estar sempre à venda |
+| Botão na tela | O símbolo do evento em uma medalha vermelha, com o nome embaixo, no canto inferior direito, direto para a seção | Ideia do usuário. Some com o evento. Só o símbolo, sem medalha nem nome, descartado: a árvore sumia entre as do parque. Uma caixa com nome e prazo, no topo, descartada: pesava na tela, e o prazo já está na loja |
+| Nome | "Evento", e não "da época" | O usuário quer também eventos espontâneos, fora do calendário |
+| Depois do fim | Sai da loja, e quem comprou fica com a peça. Vender avisa que não dá para comprar de novo | É o que torna a peça rara. O servidor confere a data na compra |
+| Níveis do Natal | Variados, do 7 ao 15 | Pedido do usuário: no começo o jogador precisa aprender e investir em cozinha e lugares. Tudo no nível 2 descartado |
+| Pontos | No evento, um pouco acima de uma peça permanente do mesmo preço: 64 com uma de cada no Natal. Depois, 1 por peça, 3 no trenó e 2 na poltrona e na porta | Pedido do usuário: um valor bom no Natal, bem pouco depois, sem desequilibrar. Descartados: metade depois do evento, que na sala simples ainda dava até +20% de clientes para sempre; e o dobro do que é hoje, até +34% no evento. O trenó é pago em Diamantes e o mais bonito: 1 ponto era cruel (usuário) |
+| Conjunto "Noite de Natal" | Saiu, antes de ser lançado | Pedido do usuário: a época já é o bônus das peças |
+| Pisca-pisca | 1.400 moedas e 10 pontos → 250 e 2, e todos os iguais contam enquanto o evento dura | Pedido do usuário: enfeitar a casa toda. A parede já limita (15 no nível 12, 19 no 20). Limite de 10 descartado: mais uma regra para explicar, por quase nenhuma diferença. Contar todos também depois descartado: até 19 pontos para sempre, por 4.750 moedas |
+| Luzes | Piscam na cena: dois quadros da mesma arte, trocados a cada 0,7 s | Pedido do usuário. Devagar, para uma parede cheia não virar flash, e parado para quem pede menos movimento no sistema |
+| Como explicar | Um relógio ao lado dos pontos e uma linha na tooltip: "Decoração: 10 até 6 de janeiro, depois 1" | O usuário não quer tooltip longa. Por isso a regra é uma só, igual em todo evento. "No Natal" descartado: nem todo evento é masculino ou tem data |
+| Fim do Natal | 6 de janeiro | O usuário quer que pegue o começo de janeiro, ainda em clima de festa |
+| Listas separadas | Fora de `FURNITURE` e `SURFACES` | Parabéns de nível, desafios, missões e o vizinho Claude leem essas listas e contariam com uma peça que some |
+| Missão especial | "Natal na lanchonete": servir clientes até o Dia de Reis, por 150 × nível moedas e 8 Diamantes | A primeira lançada. Os Diamantes pagam o trenó |
+
+**Clientes a mais** (pela decoração, com uma de cada peça já liberada e as duas paredes cheias de pisca-pisca):
+
+| Sala | No evento | Depois |
+|---|---|---|
+| Nível 10, bem montada (ainda sem pisca-pisca) | +4% | +1% |
+| Nível 15, bem montada | +7% | +1% |
+| Nível 30, bem montada | +2% | menos de 1% |
+| Nível 15, quase sem decoração | +24% | +5% |
+
+Com duas de cada, a sala bem montada chega a uns +10% no evento e +2% depois.
+
+**Custo aceito**: quem deixar a porta de Natal em uso depois do dia 6 fica com 2 pontos de porta, e precisa trocar. E quem
+estiver fora na virada recebe os clientes de toda a ausência já com os pontos menores.
+
 ## 2026-12-23 — Mobiliar bem vale mais que repetir enfeite barato
 
 Depois de outra revisão adversarial, pedida pelo usuário. Substitui a linha "Peças iguais" de

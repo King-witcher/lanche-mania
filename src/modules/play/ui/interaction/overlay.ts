@@ -4,8 +4,11 @@ import { canOffer, type StoveOffer } from "./stove-offer";
 
 export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
 
-/** `lines` shows the same pieces by style line instead of by kind; `chest`, what the player put away; `xp_boost`, the double XP. */
-export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "chest" | "xp_boost";
+/**
+ * `lines` shows the same pieces by style line instead of by kind; `chest`, what the player put away; `xp_boost`, the
+ * double XP; `event:<key>`, the collection of an event, while it lasts.
+ */
+export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "chest" | "xp_boost" | `event:${string}`;
 
 /** At most one dialog/panel/tooltip is open at a time. */
 export type Overlay =

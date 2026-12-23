@@ -11,7 +11,7 @@ import type { PlayContext } from "./context";
 export async function loadWorld(ctx: PlayContext): Promise<{ cafeView: CafeView; kitchenView: KitchenView }> {
   const { playerId, now } = ctx;
   const [cafeView, kitchenView] = await Promise.all([
-    ctx.cafe.getCafeView(playerId),
+    ctx.cafe.getCafeView(playerId, now),
     ctx.kitchen.getKitchenView(playerId),
     ctx.kitchen.getPantry(playerId),
     ctx.dining.getDiningView(playerId),

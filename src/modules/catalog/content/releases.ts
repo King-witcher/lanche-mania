@@ -15,6 +15,30 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 5,
+    date: "2026-12-23",
+    title: "Natal na lanchonete",
+    notes: [
+      {
+        kind: "new",
+        title: "O Natal chegou à lanchonete",
+        text: "Árvore, trenó, porta com guirlanda e pisca-pisca que pisca de verdade, para encher as paredes. Só até 6 de janeiro!",
+        items: ["arvore_natal", "pisca_pisca", "porta_natal"],
+      },
+      {
+        kind: "new",
+        title: "Missão especial de Natal",
+        text: "Sirva clientes até o Dia de Reis e ganhe moedas e 8 Diamantes: o preço do trenó!",
+        items: ["treno_papai_noel"],
+      },
+      {
+        kind: "balance",
+        title: "As maiores ampliações custam menos",
+        text: "A do nível 15 foi de 40 para 30 mil moedas, e a do nível 20, de 100 para 80 mil.",
+      },
+    ],
+  },
+  {
     version: 4,
     date: "2026-12-23",
     title: "Um toque de canela",

@@ -20,7 +20,7 @@ export async function buildSnapshot(
       ctx.progression.getChallengesView(playerId),
       ctx.progression.getLoyaltyView(playerId, ctx.now),
       ctx.progression.getXpBoostView(playerId, ctx.now),
-      ctx.cafe.getCafeView(playerId),
+      ctx.cafe.getCafeView(playerId, ctx.now),
       ctx.kitchen.getKitchenView(playerId),
       ctx.kitchen.getPantry(playerId),
       ctx.dining.getDiningView(playerId),

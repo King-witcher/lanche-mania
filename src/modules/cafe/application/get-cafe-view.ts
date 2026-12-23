@@ -3,7 +3,7 @@ import { requireCafe } from "./load-cafe";
 import type { CafeDeps } from "./ports";
 import { toPlacedItemView, type CafeView } from "./views";
 
-export async function getCafeView(deps: CafeDeps, playerId: string): Promise<CafeView> {
+export async function getCafeView(deps: CafeDeps, playerId: string, now: Date): Promise<CafeView> {
   const cafe = await requireCafe(deps, playerId);
   const [items, stored, ownedSurfaceKeys] = await Promise.all([
     deps.items.listByPlayer(playerId),
@@ -24,6 +24,6 @@ export async function getCafeView(deps: CafeDeps, playerId: string): Promise<Caf
     items: items.map(toPlacedItemView),
     stored,
     seats: countSeats({ size, items }),
-    decorScore: decorScore(room),
+    decorScore: decorScore(room, now.getTime()),
   };
 }

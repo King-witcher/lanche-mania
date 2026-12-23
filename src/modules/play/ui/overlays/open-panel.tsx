@@ -47,6 +47,7 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
         <ShopPanel
           snapshot={{ ...snapshot, cafe }}
           stored={cafe.stored}
+          nowMs={nowMs}
           pending={pending}
           initialSection={open.shopSection}
           initialLine={open.shopLine}

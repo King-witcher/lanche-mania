@@ -1,6 +1,7 @@
 import { Sprite, type Container } from "pixi.js";
 import type { CafeView } from "@/modules/cafe/client";
 import type { KitchenView } from "@/modules/kitchen/client";
+import { blinkOf } from "./blink";
 import { SCENE_COLORS } from "./colors";
 import { CounterIndicator } from "./counter-indicator";
 import { buildItemViews, type ItemView } from "./item-views";
@@ -15,6 +16,7 @@ export class ItemLayer {
   private stoves = new Map<string, StoveIndicator>();
   private counters = new Map<string, CounterIndicator>();
   private offers = new Map<string, OfferPill>();
+  private blinks: ((elapsedMs: number) => void)[] = [];
   private outlines: Sprite[] = [];
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
@@ -48,6 +50,7 @@ export class ItemLayer {
     this.drawnKey = key;
     this.clear();
     this.views = buildItemViews(this.objects, cafe.items, hiddenItemId);
+    this.blinks = this.views.flatMap(({ display, shape }) => blinkOf(display, shape.furniture) ?? []);
     for (const { item, anchor } of this.views) {
       if (item.kind === "stove") this.addBubble(this.stoves, item.id, new StoveIndicator(anchor));
       if (item.kind === "counter") this.addBubble(this.counters, item.id, new CounterIndicator(anchor));
@@ -90,6 +93,7 @@ export class ItemLayer {
   tick(deltaMs: number): void {
     this.elapsedMs += deltaMs;
     for (const bubble of [...this.stoves.values(), ...this.offers.values()]) bubble.tick(this.elapsedMs);
+    for (const blink of this.blinks) blink(this.elapsedMs);
   }
 
   clear(): void {
@@ -97,6 +101,7 @@ export class ItemLayer {
     for (const { display } of this.views) display.destroy();
     for (const bubble of [...this.stoves.values(), ...this.counters.values(), ...this.offers.values()]) bubble.destroy();
     this.views = [];
+    this.blinks = [];
     this.stoves.clear();
     this.counters.clear();
     this.offers.clear();

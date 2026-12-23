@@ -1,4 +1,5 @@
 import type { SpecialChallenge } from "../challenge-types";
+import { CHRISTMAS } from "./events/christmas";
 
 /**
  * Challenges launched by hand, for a date everybody knows. To launch one, add
@@ -18,4 +19,17 @@ import type { SpecialChallenge } from "../challenge-types";
  *     endsAt: "2027-07-26T04:00-03:00",
  *   },
  */
-export const SPECIAL_CHALLENGES: readonly SpecialChallenge[] = [];
+export const SPECIAL_CHALLENGES: readonly SpecialChallenge[] = [
+  {
+    key: "natal_2026",
+    title: "Natal na lanchonete",
+    description: "O bairro veio passar as festas aqui: sirva {count} clientes até o Dia de Reis.",
+    ask: { type: "serve_customers" },
+    size: "timed",
+    effort: 2,
+    // The Diamonds pay for the sleigh of the collection.
+    reward: { coinsPerLevel: 150, premium: 8 },
+    startsAt: CHRISTMAS.startsAt,
+    endsAt: CHRISTMAS.endsAt,
+  },
+];

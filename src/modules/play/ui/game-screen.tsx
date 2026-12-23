@@ -10,6 +10,7 @@ import { currentGuide } from "./guide/current-guide";
 import { GuideBalloon } from "./guide/guide-balloon";
 import { guideItemId, guidePanel, guideOverlay } from "./guide/guide-target";
 import { MissionCard } from "./guide/mission-card";
+import { EventButton } from "./hud/event-button";
 import { HandBar } from "./hud/hand-bar";
 import { CounterHoverTip } from "./hud/counter-hover-tip";
 import { StoveHoverTip } from "./hud/stove-hover-tip";
@@ -29,6 +30,7 @@ import { LevelUpDialog } from "./level-up/level-up-dialog";
 import { useLevelUp } from "./level-up/use-level-up";
 import { OpenOverlay } from "./overlays/open-overlay";
 import { LoyaltyDialog } from "./panels/loyalty-dialog";
+import { eventGroup } from "./panels/shop/sections";
 import { SceneCanvas } from "./scene/scene-canvas";
 import type { SceneHandle } from "./scene/types";
 import { useVisitors } from "./presence/use-visitors";
@@ -99,6 +101,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const telling = idle && !levelUp && whatsNew.releases.length > 0;
   const stamping = idle && levelUpKnown && !levelUp && !telling && dailyCard.open;
   const guide = currentGuide(snapshot, nowMs);
+  const events = eventGroup(snapshot.progress.level, nowMs);
   // While a panel is open or the layout is being edited, nothing points at the scene.
   const pointedAt = guide?.pointing && idle && !celebrating && !telling && !stamping ? guide.step.target : null;
   const balloonAt = guideItemId(pointedAt);
@@ -156,6 +159,9 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       )}
       {mode.kind === "play" ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
+          {events && (
+            <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
+          )}
           <Toolbar
             openPanel={openPanel}
             missionsBadge={rewards.waiting.today + rewards.waiting.more}

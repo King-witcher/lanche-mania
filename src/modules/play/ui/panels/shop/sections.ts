@@ -1,6 +1,7 @@
 import { EQUAL_DECOR_LIMIT } from "@/modules/cafe/client";
-import type { FurnitureKind, SupplyKind, SurfaceKind } from "@/modules/catalog";
+import { openEvents, type EventCollection, type FurnitureKind, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
+import { timeLeft } from "@/modules/progression/client";
 import type { ShopSection } from "../../interaction/overlay";
 
 /** What one page of the shop shows. */
@@ -8,10 +9,11 @@ export type Section =
   | { type: "furniture"; key: FurnitureKind; label: string; hint?: string }
   | { type: "surface"; key: SurfaceKind; label: string; hint?: string }
   | { type: "supply"; key: SupplyKind; label: string; hint?: string }
+  | { type: "event"; key: `event:${string}`; label: string; hint?: string; event: EventCollection }
   | { type: "lines" | "expansion" | "xp_boost" | "chest"; key: ShopSection; label: string; hint?: string };
 
 /** An entry of the side menu: its sections are tabs, unless there is only one. */
-export type SectionGroup = { key: string; label: string; icon: string; sections: readonly [Section, ...Section[]] };
+export type SectionGroup = { key: string; label: string; icon: string; note?: string; sections: readonly [Section, ...Section[]] };
 
 const DECOR_HINT = `Uma lanchonete bonita atrai mais clientes. De cada peça, só ${EQUAL_DECOR_LIMIT} iguais contam. Alguns enfeites formam conjuntos e valem mais juntos.`;
 const SURFACE_HINT = "Compre uma vez e troque quando quiser.";
@@ -96,8 +98,35 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
   },
 ];
 
-export const groupOf = (section: ShopSection): SectionGroup =>
-  SECTION_GROUPS.find((group) => group.sections.some(({ key }) => key === section)) ?? SECTION_GROUPS[0];
+/**
+ * What is on sale for a limited time, with how long is left: one entry of the menu for every event, a tab each, which
+ * goes away with them. Before the level of its first piece an event does not show: the player has the game to learn.
+ */
+export function eventGroup(playerLevel: number, nowMs: number): SectionGroup | undefined {
+  const [first, ...others] = openEvents(nowMs).filter(({ furniture, surfaces }) =>
+    [...furniture, ...surfaces].some((piece) => piece.unlockLevel <= playerLevel),
+  );
+  if (!first) return undefined;
+  return {
+    key: "events",
+    label: others.length > 0 ? "Eventos" : first.label,
+    icon: first.icon,
+    note: timeLeft(Date.parse(first.endsAt) - nowMs),
+    sections: [eventSection(first), ...others.map(eventSection)],
+  };
+}
+
+const eventSection = (event: EventCollection): Section => ({
+  type: "event",
+  key: `event:${event.key}`,
+  label: event.label,
+  hint: event.description,
+  event,
+});
+
+/** A section that is no longer in the shop (the event is over) gives the first of the usual groups. */
+export const groupOf = (section: ShopSection, groups: readonly SectionGroup[] = SECTION_GROUPS): SectionGroup =>
+  groups.find((group) => group.sections.some(({ key }) => key === section)) ?? SECTION_GROUPS[0];
 
 /** The tab a group opens on: what the mission asks for, then what the level just unlocked, then the first one. */
 export function sectionToOpen({ sections }: SectionGroup, wanted: ShopSection | null, news: ReadonlySet<ShopSection>): Section {

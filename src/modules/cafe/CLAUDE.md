@@ -24,7 +24,7 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   vez; `seating` também diz o motivo (`no_table`, `not_facing`, `no_access`)
   e a casa de onde o garçom serve (a cena usa a mesma conta).
 - `decorScore` (`domain/decor.ts`): média por tipo em `AVERAGED_KINDS` (fogão, balcão, mesa, cadeira) +
-  soma de decoração e enfeites, até `EQUAL_DECOR_LIMIT` iguais + piso, parede e porta em uso + conjuntos completos. Sempre inteiro.
+  soma de decoração e enfeites, até `equalLimitAt` iguais (2, ou todas as que têm `stacks`) + piso, parede e porta em uso + conjuntos completos. Sempre inteiro.
   Trocar móvel, piso, parede ou porta por outro de nota maior nunca tira pontos: a loja mostra a nota contando com isso. Tirar um enfeite pode desfazer um conjunto.
 - `completeSets` (`domain/decor-sets.ts`): conjuntos (`DECOR_SETS` do catálogo) com todas as peças na sala. Cada um conta uma vez.
 - **Baú** (`cafe.stored_furniture`): peças do jogador fora da sala, só chave e
@@ -34,6 +34,9 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   vontade; aplicar exige posse e troca o piso, a parede ou a porta conforme o `kind`.
 - Regras de nível: o caso de uso recebe `playerLevel` e compara com o
   `unlockLevel` do catálogo (`cafe.locked_by_level`).
+- **Peça de evento** (`domain/event-sale.ts`): comprar exige que o evento esteja aberto em `now` (`cafe.event_over`). Quem já tem a peça a
+  guarda, tira do baú e aplica quando quiser. Depois do evento ela quase não decora (`decorScoreAt`, do catálogo): por isso
+  `decorScore` e `getCafeView` recebem o `now`.
 - O último fogão e o último balcão não podem ser removidos
   (`ensureNotLastAppliance`): os extras têm nível mínimo, e sem eles o
   jogador novo ficaria preso.
@@ -63,7 +66,7 @@ view e `messages` (pt-BR por código de erro).
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
 `cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
-`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
+`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.event_over`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)

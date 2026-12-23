@@ -1,11 +1,11 @@
 "use client";
 
-import { EQUAL_DECOR_LIMIT, seating } from "@/modules/cafe/client";
+import { equalLimitAt, seating } from "@/modules/cafe/client";
 import { findFurniture, type Furniture } from "@/modules/catalog";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { AVERAGE_TEXT, copiesOf } from "../panels/shop/decor-points";
+import { AVERAGE_TEXT, copiesOf, worthNow } from "../panels/shop/decor-points";
 import { DecorValue } from "../panels/shop/decor-value";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
@@ -52,17 +52,19 @@ function EmptyCounterLines({ snapshot }: { snapshot: GameSnapshot }) {
   );
 }
 
-function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
-  const { kind, decorScore } = furniture;
-  const average = AVERAGE_TEXT[kind];
-  const tooMany = !average && copiesOf(furniture, cafe) > EQUAL_DECOR_LIMIT;
+function DecorLine({ snapshot: { cafe, serverNow }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
+  const worth = worthNow(furniture, serverNow);
+  const average = AVERAGE_TEXT[furniture.kind];
+  const limit = equalLimitAt(furniture, serverNow);
+  const tooMany = !average && copiesOf(furniture, cafe) > limit;
   return (
     <div className={ui.muted}>
       {tooMany ? (
-        `Você tem mais de ${EQUAL_DECOR_LIMIT} iguais: as que passam disso não somam decoração.`
+        `Você tem mais de ${limit} iguais: as que passam disso não somam decoração.`
       ) : (
-        <DecorValue points={{ score: decorScore }} />
+        <DecorValue points={worth} />
       )}
+      {!tooMany && worth.event && ` até ${worth.event.until}`}
       {average && ` ${average}`}
       <SetList sets={setLines(furniture.key, cafe)} />
     </div>

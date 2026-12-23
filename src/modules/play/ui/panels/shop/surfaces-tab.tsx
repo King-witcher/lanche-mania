@@ -1,6 +1,6 @@
 "use client";
 
-import { styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { ALL_SURFACES, eventCollectionOf, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
 import { decorPoints, decorText } from "./decor-points";
@@ -17,7 +17,9 @@ type SurfacesTabProps = {
 
 export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
   const { progress, cafe } = card.snapshot;
-  const shelf = shopShelf(SURFACES.filter((s) => s.kind === kind), progress.level, cafe.ownedSurfaceKeys);
+  // The one of an event is only sold in its own section, but whoever has it changes back to it here.
+  const pieces = ALL_SURFACES.filter((s) => s.kind === kind && (SURFACES.includes(s) || cafe.ownedSurfaceKeys.includes(s.key)));
+  const shelf = shopShelf(pieces, progress.level, cafe.ownedSurfaceKeys);
   return (
     <ShopGrid>
       {shelf.map((surface) => (
@@ -29,10 +31,11 @@ export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
 
 type SurfaceCardProps = Omit<SurfacesTabProps, "kind"> & { surface: Surface };
 
-export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pending, onUse }: SurfaceCardProps) {
+export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, surface, pending, onUse }: SurfaceCardProps) {
   const isOwned = cafe.ownedSurfaceKeys.includes(surface.key);
   const inUse = [cafe.floorKey, cafe.wallKey, cafe.doorKey].includes(surface.key);
-  const points = decorPoints(surface, cafe);
+  const points = decorPoints(surface, cafe, serverNow);
+  const event = eventCollectionOf(surface.key);
   return (
     <ShopCard
       name={surface.name}
@@ -40,6 +43,7 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pen
       details={
         <>
           {surface.line && <p>{styleLine(surface.line).name}</p>}
+          {event && <p>{event.name}</p>}
           <p>{decorText(points)}</p>
         </>
       }

@@ -1,5 +1,5 @@
 import type { Rotation } from "@/modules/catalog";
-import { ensureCanPlace, ensureForSale, ensureFurnitureUnlocked, requireFurniture } from "../domain";
+import { ensureCanPlace, ensureForSale, ensureFurnitureUnlocked, ensureEventOpen, requireFurniture } from "../domain";
 import { loadLayout } from "./load-cafe";
 import type { CafeDeps } from "./ports";
 import { toPlacedItemView, type PlacedItemView } from "./views";
@@ -19,6 +19,7 @@ export async function placeItem(deps: CafeDeps, input: PlaceItemInput): Promise<
   const { playerId, furnitureKey, x, y, rotation, playerLevel, now } = input;
   const furniture = requireFurniture(furnitureKey);
   ensureForSale(furniture);
+  ensureEventOpen(furniture, now);
   ensureFurnitureUnlocked(furniture, playerLevel);
 
   const candidate = { furnitureKey, x, y, rotation };

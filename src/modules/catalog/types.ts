@@ -95,6 +95,8 @@ export type Furniture = {
    * tables and chairs the room gets the average: this is what the whole set is worth.
    */
   decorScore: number;
+  /** Made to be repeated all over the room: every copy counts, so the score of one has to be low. */
+  stacks?: boolean;
   /**
    * `height` (px) is the top of the piece in the scene: hit area, status
    * bubbles and where plates rest. Without `sprite`, the scene draws a box
@@ -113,8 +115,10 @@ export type Furniture = {
  *
  * Wall pieces are flat front views instead, which the scene skews onto the wall:
  * 271 px per tile of wall, trimmed to the drawing and centered in their tiles.
+ *
+ * `blink`: `front` with some of its lights out, and then the others. Same size as it; the scene alternates them.
  */
-export type FurnitureSprite = { front: string; back?: string };
+export type FurnitureSprite = { front: string; back?: string; blink?: readonly [string, string] };
 
 export type Rotation = 0 | 90 | 180 | 270;
 
@@ -155,6 +159,30 @@ export type DoorStyle = Style & {
 export type Surface = PaintSurface | DoorStyle;
 
 export type SurfaceKind = Surface["kind"];
+
+// ----------------------------------------------------------------- events
+
+/**
+ * Pieces on sale only while an event lasts, from `startsAt` to `endsAt` (GDD
+ * §8): a date everybody knows, or anything we come up with. What the player
+ * bought stays forever. To bring one back, change the dates.
+ */
+export type EventCollection = {
+  key: string;
+  name: string;
+  /** Its entry in the shop menu. */
+  label: string;
+  /** `gm-icon-*` class of that entry. */
+  icon: string;
+  description: string;
+  /** ISO dates with the offset of Brasília: "2026-12-23T04:00-03:00". */
+  startsAt: string;
+  endsAt: string;
+  furniture: readonly Furniture[];
+  surfaces: readonly Surface[];
+  /** What its best pieces still add once it is over, by key. The others are worth `DECOR_AFTER_EVENT`. */
+  decorAfter?: Readonly<Record<string, number>>;
+};
 
 // ------------------------------------------------------------ progression
 

@@ -47,6 +47,7 @@ ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otim
 ui/edit/                    # barra do editor: ações do móvel selecionado, ou loja e baú; nada flutua sobre a sala
 ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
 ui/panels/shop/sections.ts  # menu da loja: grupos e suas abas; `ShopSection` é sempre a aba, nunca o grupo
+                            # `eventGroup`: a seção dos eventos abertos (GDD §8), que a loja e o `EventButton` do HUD usam
 ui/panels/shop/board-card.tsx  # card da loja e do baú: nome, pontos e botão; o resto vai em `details` (tooltip)
 ui/level-up/                # parabéns ao subir de nível e janela de níveis (`levels-dialog`, clique na barra de XP): o que cada um paga e libera
 ui/whats-new/               # modal "O que mudou": as versões (`RELEASES` do catálogo) que este navegador ainda não mostrou; pelo perfil, a última de novo

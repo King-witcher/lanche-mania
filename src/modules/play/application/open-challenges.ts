@@ -13,7 +13,7 @@ export async function openChallenges(ctx: PlayContext): Promise<void> {
 }
 
 async function describePlayer(ctx: PlayContext) {
-  const { items, stored, ownedSurfaceKeys } = await ctx.cafe.getCafeView(ctx.playerId);
+  const { items, stored, ownedSurfaceKeys } = await ctx.cafe.getCafeView(ctx.playerId, ctx.now);
   const others = (await ctx.identity.listUsers()).map((user) => user.id).filter((id) => id !== ctx.playerId);
   // An improved stove is still the piece the shop sells.
   const furnitureKeys = items.map((item) => shopKeyOf(item.furnitureKey));

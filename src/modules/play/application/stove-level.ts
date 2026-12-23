@@ -8,6 +8,6 @@ export function stoveLevelIn({ items }: Pick<CafeView, "items">, stoveId: string
   return (item && findFurniture(item.furnitureKey)?.stove?.level) ?? 0;
 }
 
-export async function stoveLevelOf({ cafe, playerId }: PlayContext, stoveId: string): Promise<StoveLevel> {
-  return stoveLevelIn(await cafe.getCafeView(playerId), stoveId);
+export async function stoveLevelOf({ cafe, playerId, now }: PlayContext, stoveId: string): Promise<StoveLevel> {
+  return stoveLevelIn(await cafe.getCafeView(playerId, now), stoveId);
 }

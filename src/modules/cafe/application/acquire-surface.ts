@@ -1,5 +1,5 @@
 import type { Price } from "@/modules/catalog";
-import { ensureCanAcquireSurface, requireSurface } from "../domain";
+import { ensureCanAcquireSurface, ensureEventOpen, requireSurface } from "../domain";
 import { requireCafe } from "./load-cafe";
 import type { CafeDeps } from "./ports";
 
@@ -20,6 +20,7 @@ export async function acquireSurface(
   const { playerId, surfaceKey, playerLevel, now } = input;
   await requireCafe(deps, playerId);
   const surface = requireSurface(surfaceKey);
+  ensureEventOpen(surface, now);
   ensureCanAcquireSurface(surface, await deps.surfaces.listKeys(playerId), playerLevel);
 
   await deps.surfaces.add(playerId, [surface.key], now);

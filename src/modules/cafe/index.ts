@@ -44,7 +44,7 @@ export function cafe(db: Db) {
     rename: (input: RenameCafeInput) => renameCafe(deps, input),
     /** Names of the cafés that have one. */
     listNames: (playerIds: readonly string[]) => deps.cafes.listNames(playerIds),
-    getCafeView: (playerId: string) => getCafeView(deps, playerId),
+    getCafeView: (playerId: string, now: Date) => getCafeView(deps, playerId, now),
   };
 }
 

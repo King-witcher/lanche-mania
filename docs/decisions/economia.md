@@ -2,6 +2,39 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — As duas últimas ampliações ficam mais baratas
+
+**Pergunta do usuário:** o preço das ampliações está justo? As três primeiras, sim. A 4ª custava 3,3 vezes a 3ª, enquanto o
+ganho do jogador crescia só de 7 a 66% entre os níveis em que elas liberam. Substitui os preços da 4ª e da 5ª em
+[Progressão roteirizada, receitas com estilo e economia revista](#2026-12-22--progressão-roteirizada-receitas-com-estilo-e-economia-revista).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| 18×18 (nível 15) | 40 → 30 mil | Quem entra 1× por dia só a comprava perto do nível 24, uns 12 dias depois de liberar |
+| 20×20 (nível 20) | 100 → 80 mil | Mantém o degrau parecido com os outros (de 2,5 a 4 vezes a anterior). Deixar em 100 mil descartado: o salto de 3,3 vezes só mudaria de lugar |
+| 12×12, 14×14 e 16×16 | Sem mudança | Custam de 0,3 a 2,2 dias de ganho, e são as que mais aceleram o jogo |
+| Dar todas de graça | Descartado | Sobrariam de 180 a 215 mil moedas no nível 30, que chegaria até 9% mais cedo |
+
+**Custo em dias de ganho**, pelo que o jogador ganha no dia em que a ampliação libera, antes → depois:
+
+| Ampliação | A cada 3 h | 2× por dia | 1× por dia |
+|---|---|---|---|
+| 18×18 | 1,7 → 1,3 | 3,8 → 2,8 | 4,4 → 3,3 |
+| 20×20 | 2,1 → 1,7 | 3,6 → 2,8 | 5,7 → 4,6 |
+
+**Simulação** (robô que erra como gente, 12 sementes por ritmo, 10 fogões, com temperos e poções, sem vizinhos), antes → depois:
+
+| Ritmo | Dias até o nível 30 | Dia em que compra a 18×18 | Saldo no nível 30 |
+|---|---|---|---|
+| 1× por dia | 26,8 → 27,7 | 21,3 → 16,3 | 66 → 91 mil |
+| 2× por dia | 17,8 → 18,0 | 11,8 → 10,1 | 83 → 118 mil |
+| A cada 3 h | 10,8 → 10,7 | 7,3 → 6,4 | 117 → 143 mil |
+| A cada 1 h | 8,5 → 8,5 | 6,4 → 5,3 | 101 → 132 mil |
+| 2 h por noite | 14,8 → 14,9 | 8,8 → 8,8 | 55 → 74 mil |
+
+**Custo aceito:** sobram de 18 a 35 mil moedas a mais no nível 30; as peças de luxo absorvem. As duas continuam sem se pagar em
+moedas: parar no 16×16 dá quase o mesmo ganho por dia. Elas vendem espaço e decoração. Quem já comprou não recebe a diferença.
+
 ## 2026-12-23 — Temperos doces vão em algumas bebidas
 
 **Pedido do usuário:** canela no milk-shake sim, na limonada não, e assim por diante, conforme fizer sentido. Substitui a regra

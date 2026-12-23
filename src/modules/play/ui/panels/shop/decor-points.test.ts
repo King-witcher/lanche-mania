@@ -1,7 +1,7 @@
 import { AVERAGED_KINDS, type RoomPieces } from "@/modules/cafe/client";
-import { findFurniture, findSurface, FURNITURE } from "@/modules/catalog";
+import { EVENT_COLLECTIONS, findFurniture, findSurface, FURNITURE } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { decorPoints, decorText } from "./decor-points";
+import { decorPoints as decorPointsAt, decorText } from "./decor-points";
 
 const furniture = (key: string) => findFurniture(key)!;
 const room = (...keys: string[]): RoomPieces => ({
@@ -10,6 +10,9 @@ const room = (...keys: string[]): RoomPieces => ({
   wallKey: "parede_creme",
   doorKey: "porta_simples",
 });
+
+/** Only the pieces of an event depend on the time. */
+const decorPoints = (piece: Parameters<typeof decorPointsAt>[0], pieces: RoomPieces, nowMs = 0) => decorPointsAt(piece, pieces, nowMs);
 
 describe("decorPoints", () => {
   it("shows what the piece is worth, whatever the room has", () => {
@@ -39,5 +42,18 @@ describe("decorPoints", () => {
     const vases = Array<string>(2).fill("vaso_planta");
     expect(decorPoints(vase, room(...vases.slice(1)))).toEqual({ score: vase.decorScore });
     expect(decorPoints(vase, room(...vases))).toEqual({ score: vase.decorScore, note: "Você já tem 2: só 2 iguais contam." });
+  });
+
+  it("says until when the piece of an event is worth its score, and what is left after it", () => {
+    const { startsAt, endsAt } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
+    const tree = furniture("arvore_natal");
+    expect(decorText(decorPoints(tree, room(), Date.parse(startsAt)))).toBe("Decoração: 10 até 6 de janeiro, depois 1.");
+    expect(decorText(decorPoints(tree, room(), Date.parse(endsAt)))).toBe("Decoração: 1.");
+  });
+
+  it("tells that every copy of the lights counts, however many the room has", () => {
+    const now = Date.parse(EVENT_COLLECTIONS.find(({ key }) => key === "natal")!.startsAt);
+    const lights = decorPoints(furniture("pisca_pisca"), room(...Array<string>(9).fill("pisca_pisca")), now);
+    expect(decorText(lights)).toBe("Decoração: 2 até 6 de janeiro, depois 1. Pode repetir: todos contam.");
   });
 });

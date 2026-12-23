@@ -6,6 +6,7 @@ import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
 import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
+import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS } from "./content/event-collections";
 import { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
 import { PAINTS } from "./content/paints";
@@ -25,6 +26,7 @@ import type {
   Mission,
   Price,
   Recipe,
+  EventCollection,
   StyleLine,
   StyleLineKey,
   Surface,
@@ -40,6 +42,7 @@ export { CUSTOMERS, WAITERS } from "./content/characters";
 export { DIALOGUES } from "./content/dialogues";
 export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
+export { DECOR_AFTER_EVENT, EVENT_COLLECTIONS } from "./content/event-collections";
 export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 export {
   CHALLENGE_EFFORT,
@@ -81,8 +84,10 @@ export {
   XP_PER_NEIGHBOR_SERVING,
 } from "./content/neighbors";
 
-/** Everything bought once and applied to the whole café. */
+/** Everything bought once and applied to the whole café, always on sale. */
 export const SURFACES: readonly Surface[] = [...PAINTS, ...DOORS];
+/** Every floor, wall and door a café can have: the ones of events too. */
+export const ALL_SURFACES: readonly Surface[] = [...SURFACES, ...EVENT_COLLECTIONS.flatMap(({ surfaces }) => surfaces)];
 
 function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<string, T> {
   return new Map(items.map((item) => [item.key, item]));
@@ -90,7 +95,7 @@ function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<st
 
 const recipesByKey = indexBy(RECIPES);
 const furnitureByKey = indexBy(ALL_FURNITURE);
-const surfacesByKey = indexBy(SURFACES);
+const surfacesByKey = indexBy(ALL_SURFACES);
 const suppliesByKey = indexBy(SUPPLIES);
 const missionsByKey = indexBy(MISSIONS);
 const challengesByKey = indexBy<ChallengeTemplate | SpecialChallenge>([...CHALLENGES, ...SPECIAL_CHALLENGES]);
@@ -104,6 +109,25 @@ export const findRecipe = (key: string): Recipe | undefined => recipesByKey.get(
 export const findFurniture = (key: string): Furniture | undefined => furnitureByKey.get(key);
 /** The piece the shop sells for this one: itself, or the first level of an improved stove. */
 export const shopKeyOf = (key: string): string => findFurniture(key)?.stove?.modelKey ?? key;
+/** The event a piece came with; undefined for what is always on sale. */
+export const eventCollectionOf = (key: string): EventCollection | undefined =>
+  EVENT_COLLECTIONS.find(({ furniture, surfaces }) => [...furniture, ...surfaces].some((piece) => piece.key === key));
+export const isEventOpen = ({ startsAt, endsAt }: EventCollection, nowMs: number): boolean =>
+  Date.parse(startsAt) <= nowMs && nowMs < Date.parse(endsAt);
+export const decorAfterEvent = ({ decorAfter }: EventCollection, key: string): number => decorAfter?.[key] ?? DECOR_AFTER_EVENT;
+/** The looks of a piece at a given time: the ones of an event are worth very little once it is over (GDD §8). */
+export function decorScoreAt({ key, decorScore }: Furniture | Surface, nowMs: number): number {
+  const event = eventCollectionOf(key);
+  return event && !isEventOpen(event, nowMs) ? decorAfterEvent(event, key) : decorScore;
+}
+/** Whether every copy counts, and not only the first ones. A piece of an event loses that with it. */
+export function stacksAt({ key, stacks = false }: Furniture, nowMs: number): boolean {
+  const event = eventCollectionOf(key);
+  return stacks && (!event || isEventOpen(event, nowMs));
+}
+/** On sale now, the one that ends first in front. */
+export const openEvents = (nowMs: number): EventCollection[] =>
+  EVENT_COLLECTIONS.filter((collection) => isEventOpen(collection, nowMs)).sort((a, b) => Date.parse(a.endsAt) - Date.parse(b.endsAt));
 /** The sets a piece is part of. */
 export const setsWith = (furnitureKey: string): DecorSet[] => DECOR_SETS.filter(({ pieces }) => pieces.includes(furnitureKey));
 /** The next level of a stove and what it takes to get there; undefined at the last one, for the plain stove and for any other piece. */
