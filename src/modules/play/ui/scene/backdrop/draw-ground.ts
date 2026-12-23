@@ -1,7 +1,9 @@
 import type { Graphics } from "pixi.js";
 import { shade } from "../colors";
 import { areaPolygon, tileToWorld } from "../iso";
-import { APRON, CROSSING, isPointInView, SIDEWALK, shrink, SLAB, type Block, type City, type Rect, type Span } from "./city-plan";
+import {
+  APRON, CROSSING, isPointInView, pickupCurb, SIDEWALK, shrink, SLAB, type Block, type City, type Rect, type Span,
+} from "./city-plan";
 import { steps } from "./city-props";
 import { BACKDROP_COLORS as C } from "./colors";
 
@@ -38,7 +40,7 @@ function drawBlock(g: Graphics, { area, kind }: Block, { size, doorY }: City): v
   const edge = size + APRON;
   drawLawn(g, { x: { from: edge, to: lot.x.to }, y: { from: 0, to: lot.y.to } });
   drawLawn(g, { x: { from: 0, to: edge }, y: { from: edge, to: lot.y.to } });
-  g.poly(areaPolygon(area.x.from - CURB, doorY - 1.2, CURB * 1.6, 3.4)).fill(C.stopCurb);
+  fillRect(g, { x: { from: area.x.from - CURB, to: area.x.from + CURB * 0.6 }, y: pickupCurb(doorY) }, C.stopCurb);
 }
 
 function drawLawn(g: Graphics, lot: Rect): void {

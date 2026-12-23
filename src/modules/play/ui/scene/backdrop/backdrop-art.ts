@@ -33,11 +33,13 @@ export type CarArt = { front: string; back: string };
 
 const car = (name: string): CarArt => ({ front: art(`carro_${name}_frente`), back: art(`carro_${name}_costas`) });
 
-export const CAR_ART = { coral: car("coral"), van: car("van"), taxi: car("taxi"), app: car("app") };
+export const CAR_ART = { coral: car("coral"), van: car("van"), taxi: car("taxi"), app: car("app"), minibus: car("lotacao") };
 
 export type CarModel = keyof typeof CAR_ART;
 /** The ones a customer can call to go home. */
 export const RIDE_MODELS: readonly CarModel[] = ["taxi", "app"];
+/** The one that comes for the whole line. */
+export const MINIBUS_MODELS: readonly CarModel[] = ["minibus"];
 
 export function backdropArtUrls(): string[] {
   return [...Object.values(BACKDROP_ART).flat(), ...NEIGHBOR_ART, ...Object.values(CAR_ART).flatMap(({ front, back }) => [front, back])];

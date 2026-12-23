@@ -1,6 +1,6 @@
 import { MAX_CAFE_SIZE } from "@/modules/catalog";
 import type { WorldBounds } from "../camera";
-import { tileToWorld, type Cell } from "../iso";
+import { tileToWorld, type Cell, type Point } from "../iso";
 import { noise } from "./noise";
 
 /**
@@ -39,6 +39,8 @@ const BEHIND_WALLS = 4;
 /** Where people walk outside the door: next to the curb, and along the sidewalk. */
 export const CURBSIDE_X = 0.35 - BEHIND_WALLS;
 export const SIDEWALK_X = 2.1 - BEHIND_WALLS;
+/** The line for a ride home, along the curb: `fromDoor` is where the first one stands, by the back of the stopped car. */
+export const PICKUP_LINE = { places: 6, spacing: 0.95, fromDoor: 1.2 } as const;
 /** Bikes ride and park between the two, still in sight over the back wall. */
 export const BIKE_LANE_X = 0.75 - BEHIND_WALLS;
 /** Along that sidewalk, just past the corner of the block. */
@@ -88,6 +90,16 @@ function blockKind(column: number, row: number): BlockKind {
   // A square right in front of the café keeps the view open.
   if (column === 0 && row === 1) return "park";
   return noise(column, row, 7) < 0.16 ? "park" : "buildings";
+}
+
+/** Where the person in this place of the line stands, from 0. */
+export function pickupSpot(doorY: number, place: number): Point {
+  return { x: CURBSIDE_X, y: doorY + PICKUP_LINE.fromDoor + place * PICKUP_LINE.spacing };
+}
+
+/** The painted curb: from the front of the stopped car to the end of the line. */
+export function pickupCurb(doorY: number): Span {
+  return { from: doorY - 1.2, to: pickupSpot(doorY, PICKUP_LINE.places - 1).y + 0.55 };
 }
 
 export function shrink({ x, y }: Rect, by: number): Rect {

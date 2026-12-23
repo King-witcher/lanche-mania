@@ -71,7 +71,7 @@ export class Customers {
     private readonly avatars: () => readonly CharacterKey[],
   ) {
     this.arrivals = new Arrivals(events.onSettled, missedShown);
-    this.stand = new TaxiStand(() => street.hail("leave"));
+    this.stand = new TaxiStand((vehicle) => street.hail(vehicle === "minibus" ? "leaveTogether" : "leave"));
   }
 
   get all(): readonly Customer[] {

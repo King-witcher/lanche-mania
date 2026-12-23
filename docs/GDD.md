@@ -279,7 +279,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   cada sincronização, encena os clientes que o servidor simulou (até 8
   servidos e 2 insatisfeitos por vez). O cliente chega de carro (ou
   a pé), abre a porta, senta e pede o prato; o garçom busca no balcão, leva à mesa, o
-  cliente come, sai pela porta e vai embora de táxi, carro de aplicativo ou a pé. Sem garçom ou
+  cliente come, sai pela porta e vai embora de táxi, carro de aplicativo, lotação ou a pé. Quem espera condução faz fila na
+  faixa amarela, virado para a rua: até 2 dividem um carro, com mais gente vem uma lotação que leva todos, e com a
+  faixa cheia (6 pessoas) quem sai vai a pé. Sem garçom ou
   sem cliente simulado, ninguém aparece. A animação nunca altera estado.
 - **Cada pessoa tem nome e personalidade**: são 26 clientes e 8 garçons
   (quem é cada um: [characters.md](characters.md)). O garçom contratado tem sempre a mesma

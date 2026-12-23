@@ -1,9 +1,10 @@
 import type { Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 import type { Street } from "../backdrop/backdrop";
+import { PICKUP_LINE, pickupCurb } from "../backdrop/city-plan";
 import { Ride } from "../backdrop/traffic";
 import type { ActorSprite } from "./actor-sprite";
-import { TaxiStand } from "./taxi-stand";
+import { TaxiStand, type Vehicle } from "./taxi-stand";
 import { startArrival, startArrivalWith, startDeparture, type Trip } from "./trip";
 import { Walker } from "./walker";
 
@@ -78,22 +79,70 @@ describe("customer trips", () => {
     }
   });
 
-  it("waits in line without anyone sharing a spot, and the first one takes the first car", () => {
-    const rides: Ride[] = [];
-    const stand = new TaxiStand(() => {
-      rides.push(new Ride(0));
-      return rides[rides.length - 1];
-    });
-    const people = Array.from({ length: 9 }, () => stand.join());
-    const spots = people.map((ticket) => stand.spotOf(ticket, door));
-    spots.forEach((a, i) => {
-      for (const b of spots.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.9);
+  describe("the line for a ride", () => {
+    function openStand() {
+      const calls: { vehicle: Vehicle; ride: Ride }[] = [];
+      const stand = new TaxiStand((vehicle) => {
+        const ride = new Ride(0);
+        calls.push({ vehicle, ride });
+        return ride;
+      });
+      return { stand, calls };
+    }
+    const join = (stand: TaxiStand, count: number) => Array.from({ length: count }, () => stand.join()!);
+
+    it("stays on the painted curb, with nobody sharing a spot, and is never longer than it", () => {
+      const { stand } = openStand();
+      const people = join(stand, PICKUP_LINE.places);
+      const spots = people.map((ticket) => stand.spotOf(ticket, door));
+      const curb = pickupCurb(door.y);
+      spots.forEach((spot, i) => {
+        expect(spot.x).toBe(spots[0].x);
+        expect(spot.y).toBeGreaterThan(curb.from);
+        expect(spot.y).toBeLessThan(curb.to);
+        if (i > 0) expect(spot.y - spots[i - 1].y).toBeGreaterThan(0.9);
+      });
+      expect(stand.join()).toBeNull();
     });
 
-    rides[1].arrived = true;
-    expect(stand.board(people[1])).toBeNull();
-    expect(stand.board(people[0])).toBe(rides[1]);
-    // Everyone moves up.
-    expect(stand.spotOf(people[1], door)).toEqual(spots[0]);
+    it("calls a car for two, and one minibus for more", () => {
+      const { stand, calls } = openStand();
+      join(stand, PICKUP_LINE.places);
+      expect(calls.map((c) => c.vehicle)).toEqual(["car", "minibus"]);
+    });
+
+    it("boards in order, and the minibus leaves with everyone inside", () => {
+      const { stand, calls } = openStand();
+      const people = join(stand, 4);
+      const [car, minibus] = calls.map((c) => c.ride);
+      expect(stand.board(people[0])).toBeNull();
+      minibus.arrived = true;
+      expect(stand.board(people[1])).toBeNull();
+      const front = stand.spotOf(people[0], door);
+      const seats = people.map((ticket) => {
+        expect(stand.spotOf(ticket, door)).toEqual(front);
+        return stand.board(ticket)!;
+      });
+      for (const seat of seats.slice(1)) seat.done();
+      expect(minibus.released).toBe(false);
+      seats[0].done();
+      expect(minibus.released).toBe(true);
+      // Nobody is left for the car that was on its way.
+      expect(car.released).toBe(true);
+    });
+
+    it("waits for a ride looking at the street, even after moving up", () => {
+      const { stand, calls } = openStand();
+      const { street, traveler } = setUp(() => null);
+      const [first] = join(stand, 1);
+      const trip = startDeparture(traveler, door, street, stand);
+      run(trip, traveler.walker, 5_000);
+      expect(traveler.walker.heading).toEqual({ x: -1, y: 0 });
+      stand.leave(first);
+      run(trip, traveler.walker, 2_000);
+      expect(traveler.walker.pos.y).toBeCloseTo(door.y + PICKUP_LINE.fromDoor);
+      expect(traveler.walker.heading).toEqual({ x: -1, y: 0 });
+      expect(calls[0].ride.released).toBe(false);
+    });
   });
 });

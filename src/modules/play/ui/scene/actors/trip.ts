@@ -3,7 +3,7 @@ import { CURBSIDE_X, SIDEWALK_X } from "../backdrop/city-plan";
 import type { Ride } from "../backdrop/traffic";
 import type { Street } from "../backdrop/backdrop";
 import type { ActorSprite } from "./actor-sprite";
-import type { TaxiStand, Ticket } from "./taxi-stand";
+import type { Boarding, TaxiStand, Ticket } from "./taxi-stand";
 import type { Walker } from "./walker";
 
 /** Someone going between the street and the café's door, always outside the room. */
@@ -23,6 +23,8 @@ export type Arriving = Trip & { readonly way: Way | null };
 export type Traveler = { sprite: ActorSprite; walker: Walker };
 
 export const DOORSTEP_X = -1;
+/** From the sidewalk to the road. */
+const TO_THE_STREET: Point = { x: -1, y: 0 };
 const SIDEWALK_CELL_X = SIDEWALK_X - 0.5;
 /** People get out by the front of the car: the line for the next one starts by its back. */
 const GET_OUT_Y = -0.1;
@@ -106,11 +108,11 @@ export function startArrivalWith(friend: Arriving, { sprite, walker }: Traveler,
   };
 }
 
-/** Out of the door and into the taxi line, or away on foot. */
+/** Out of the door and into the line for a ride, or away on foot: also when the line is full. */
 export function startDeparture({ sprite, walker }: Traveler, door: Cell, street: Street, stand: TaxiStand): Trip {
   street.layer.addChild(sprite.container);
   let ticket: Ticket | null = comesOnFoot() ? null : stand.join();
-  let ride: Ride | null = null;
+  let boarding: Boarding | null = null;
   let spot: Point | null = null;
   let waitedMs = 0;
   let fadedMs = 0;
@@ -125,10 +127,12 @@ export function startDeparture({ sprite, walker }: Traveler, door: Cell, street:
           walker.walk([toCell(next)]);
         }
         if (!walker.arrived) return false;
+        // The line moves along the curb, which would leave them looking sideways.
+        walker.heading = TO_THE_STREET;
         waitedMs += deltaMs;
-        ride = stand.board(ticket);
-        if (!ride && waitedMs < MAX_RIDE_WAIT_MS) return false;
-        if (!ride) {
+        boarding = stand.board(ticket);
+        if (!boarding && waitedMs < MAX_RIDE_WAIT_MS) return false;
+        if (!boarding) {
           stand.leave(ticket);
           walker.walk(awayPath(door));
         }
@@ -138,12 +142,12 @@ export function startDeparture({ sprite, walker }: Traveler, door: Cell, street:
       fadedMs += deltaMs;
       sprite.alpha = Math.max(0, 1 - fadedMs / FADE_MS);
       if (fadedMs < FADE_MS) return false;
-      ride?.release();
+      boarding?.done();
       return true;
     },
     cancel() {
       if (ticket) stand.leave(ticket);
-      ride?.release();
+      boarding?.done();
     },
   };
 }

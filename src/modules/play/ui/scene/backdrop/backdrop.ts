@@ -2,7 +2,7 @@ import { Container, Graphics, type Sprite } from "pixi.js";
 import type { WorldBounds } from "../camera";
 import type { Point } from "../iso";
 import type { SceneNeighbor } from "../types";
-import { RIDE_MODELS } from "./backdrop-art";
+import { type CarModel, MINIBUS_MODELS, RIDE_MODELS } from "./backdrop-art";
 import { CarLayer } from "./car-layer";
 import { planCity, type City } from "./city-plan";
 import { cityProps } from "./city-props";
@@ -17,8 +17,18 @@ import { Traffic, type Ride } from "./traffic";
 export type Street = {
   /** Sorted by depth in tiles × 10, like the room's objects. It is drawn behind the room. */
   layer: Container;
-  /** A car that stops by the café's door; null when none can come. */
-  hail: (purpose: "arrive" | "leave") => Ride | null;
+  /** A vehicle that stops by the café's door; null when none can come. */
+  hail: (purpose: RidePurpose) => Ride | null;
+};
+
+/** `leaveTogether`: one that takes the whole line. */
+type RidePurpose = "arrive" | "leave" | "leaveTogether";
+
+/** Customers arrive in any of the cars already on the street. */
+const MODELS_FOR: Record<RidePurpose, readonly CarModel[] | undefined> = {
+  arrive: undefined,
+  leave: RIDE_MODELS,
+  leaveTogether: MINIBUS_MODELS,
 };
 
 /** The city around the café. Pure scenery, except for the neighbors' cafés: those can be clicked. */
@@ -74,9 +84,9 @@ export class Backdrop implements Street {
     return city.view;
   }
 
-  hail = (purpose: "arrive" | "leave"): Ride | null => {
+  hail = (purpose: RidePurpose): Ride | null => {
     if (!this.stop || !this.traffic) return null;
-    return this.traffic.hail(this.stop.lane, this.stop.stopAt, purpose === "leave" ? RIDE_MODELS : undefined);
+    return this.traffic.hail(this.stop.lane, this.stop.stopAt, MODELS_FOR[purpose]);
   };
 
   tick(deltaMs: number, zoom: number): void {

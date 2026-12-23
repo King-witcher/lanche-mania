@@ -17,8 +17,8 @@ const BUILDING_GAP = 0.35;
 const CURB_INSET = SLAB / 2;
 /** What a tree covers, in tiles: along x − y to each side, and along x + y upwards. */
 const TREE_REACH = { sideways: 1.5, up: 8 };
-/** Along the curb by the café's door: free of trees, so arrivals are always visible. */
-const DOOR_CLEARING = { before: 3, after: 7 };
+/** Along the curb by the café's door: free of trees, so arrivals and the line for a ride are always visible. */
+const DOOR_CLEARING = { before: 3, after: 8.5 };
 
 /** Everything standing in the city, except on `taken` lots. Same input, same city. */
 export function cityProps(city: City, taken: readonly Prop[] = []): Prop[] {

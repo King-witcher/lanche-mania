@@ -2,6 +2,23 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Uma lotação leva a fila inteira
+
+**Problema:** cada pessoa chamava um carro só para ela, e todos param na mesma vaga, um por vez e no ritmo do semáforo. Com a
+lanchonete cheia, a fila crescia sem limite, passava da faixa amarela e abria uma segunda fileira. A cada passo da fila
+as pessoas ficavam olhando de lado.
+
+**Decisão** (pedida pelo usuário; muda como funciona a fila de 2026-12-22, em "Fundo da cena: um bairro com trânsito"):
+
+- **Corrida dividida:** um carro leva até 2 pessoas. Com 3 ou mais na fila vem a **lotação**, um micro-ônibus com 6 lugares.
+  Embarca um por vez, pela frente da fila, e o veículo sai quando enche ou quando não há mais ninguém esperando.
+- **Fila com limite:** uma fileira só, de até 6 pessoas. Com ela cheia, quem sai da lanchonete vai a pé.
+- **Faixa amarela do tamanho da fila:** as duas saem de `PICKUP_LINE` (`backdrop/city-plan.ts`), então não desalinham.
+- **Parado, olha para a rua**, também depois de a fila andar.
+
+**Alternativas descartadas:** mais vagas para carros (a rua continuaria presa no semáforo, com mais carros parados); só limitar a
+fila (com movimento, quase todos iriam a pé).
+
 ## 2026-12-22 — Reclamação atrasada não aparece com comida no balcão
 
 **Problema:** a cena encena os clientes perdidos depois da sincronização. Quem
