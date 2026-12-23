@@ -35,7 +35,7 @@ Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descriçã
 - **Quem é**: estudante sonolento que escreve poemas em guardanapos.
 - **Voz**: devagar, distraído, vê rima em tudo. Tímido quando o assunto é a Nina.
 - **Relações**: gosta da Nina e se enrola para dizer; ela não percebe, ou finge.
-- **Favoritos**: café coado, bolo de chocolate, petit gâteau.
+- **Favoritos**: café coado, bolo de chocolate, chocolate quente.
 - **Visual**: cabelo castanho cacheado, suéter mostarda de gola alta, calça marrom.
 
 ### Nina (`nina`)
@@ -58,7 +58,7 @@ Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descriçã
 - **Quem é**: devora livros de mistério e desconfia de todo mundo.
 - **Voz**: de detetive: pistas, suspeitos, culpados. Odeia que contem o final.
 - **Relações**: amiga da Min-ji, que a desenha. Encomenda livros com o Samir.
-- **Favoritos**: coxinha, milk-shake de morango, banana split.
+- **Favoritos**: coxinha, milk-shake de morango, escondidinho (tem algo escondido ali).
 - **Visual**: cabelo preto curto com franja, moletom lilás, calça jeans.
 
 ### Caíque (`caique`)
@@ -66,7 +66,7 @@ Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descriçã
 - **Voz**: animado e bem-humorado. Mede a vida em quilômetros.
 - **Relações**: rixa com a Patrícia pela mesa da janela e pelas ligações dela.
   Dá palpite no nome da banda do Alex.
-- **Favoritos**: açaí na tigela, panqueca de carne, salmão ao maracujá.
+- **Favoritos**: açaí na tigela, panqueca de carne, limonada suíça (depois do treino).
 - **Visual**: negro, alto e magro, cabelo de topo reto, jaqueta azul-petróleo, tênis branco.
 
 ### Dona Lourdes (`lourdes`)
@@ -86,7 +86,8 @@ Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descriçã
 
 ### Aurora (`aurora`)
 - **Quem é**: linda e elegante, tem dinheiro e já conheceu o mundo, mas é humilde e
-  "fala a língua" de todos. Entre uma viagem e outra, volta para a lanchonete.
+  "fala a língua" de todos. Entre uma viagem e outra, volta para a lanchonete. Vem ver quem mantém 5 estrelas
+  e deixa 1 Diamante ([GDD §6](GDD.md)).
 - **Voz**: simpática, simples e calorosa ("oi, gente"). Conta viagem como quem conta caso,
   nunca para se exibir. Ainda jura que vai chover, e ri quando erra.
 - **Relações**: todo mundo tem muito respeito por ela: o Seu Waldir guarda a melhor cadeira,
@@ -224,7 +225,7 @@ fala sobre a vida de quem canta ou logotipo na roupa.
 - **Voz**: venenosa e muito engraçada, com ritmo de quem segura o melhor para o final.
   Com os dela, é leal e generosa.
 - **Relações**: amiga antiga da Malu, a madrinha do bebê. O Rubens fez o berço. A Bia a usa como testemunha. Defende a
-  Patrícia. Tenta arrancar segredos do Otávio.
+  Patrícia. Tenta arrancar segredos do Otávio. Quando ela sai calada, todo mundo desconfia.
 - **Favoritos**: açaí na tigela, bolinho de bacalhau, cuscuz paulista.
 - **Visual**: negra, cabelo crespo volumoso e bem produzido, repartido de lado com presilha dourada, sorriso
   aberto de quem adora uma conversa, barriga de sete meses, lápis atrás da orelha, vestido terracota,
@@ -239,7 +240,7 @@ fala sobre a vida de quem canta ou logotipo na roupa.
 - **Relações**: amiga antiga da Renata, madrinha do bebê e a única que não solta fofoca. Ganha do
   Seu Waldir no dominó sem fazer alarde. A Nina conserta o projetor da sala dela. Responde ao Dudu.
   Tenta entender os truques do Ivo.
-- **Favoritos**: pudim de leite, esfiha, bolo de festa.
+- **Favoritos**: pudim de leite, esfiha, filé à parmegiana.
 - **Visual**: morena clara, cabelo castanho ondulado solto na altura do ombro, argolinhas douradas, camisa
   verde-sálvia aberta sobre camiseta branca, jeans, tênis branco, crachá da universidade no cordão, bolsa de lona.
 - **Evitar**: jaleco, óculos de proteção, "eureca" e outros clichês de cientista. Pássaro é um
@@ -272,7 +273,7 @@ fala sobre a vida de quem canta ou logotipo na roupa.
 - **Quem é**: professor de dança de salão.
 - **Voz**: galante e leve. Tudo é passo, giro e compasso.
 - **Relações**: dança os boleros da Marlene. Dá aulas de cinco minutos à Patrícia.
-- **Favoritos**: tapioca, baião de dois, churros.
+- **Favoritos**: tapioca, baião de dois, torta holandesa.
 - **Visual**: claro, cabelo loiro-escuro para trás, barba curta, camisa coral, calça preta com suspensórios, sapatos de dança preto e branco.
 
 ### Otávio (`otavio`)
@@ -357,17 +358,21 @@ Eles não têm falas próprias em `characters.ts`, só conversas.
 | Tom | Pares |
 |---|---|
 | Rixa (balão vermelho) | Osvaldo × Waldir (dominó) · Lourdes × Cida (bolo) · Patrícia × Caíque (mesa) · Tião × Juninho (bandejas) · Tião × Wesley (bigode e cabelo) · Cida × Ivo (pano de prato) · Marlene × Zé Carlos (rádio) · Samir × Kenji (foto e história) · Aurora × Osvaldo (chuva) · Bianca × Letícia (playlist) · Farid × Aurora (céu) · Zuleide × Juninho (pressa) |
-| Amizade | Téo e Nina · Bia e Min-ji · Bia e Samir · Alex e Rubens · Alex e Caíque · Alex e Teresa · Alex e Zé Carlos · Aurora e Oksana · Aurora e Cida · Aurora e Waldir · Aurora e Dudu · Oksana e Lourdes · Oksana e Dalva · Dudu e Lourdes · Dudu e Teresa · Dudu e Cida · Kenji e Osvaldo · Tião e Osvaldo · Samir e Patrícia · Joana e Patrícia · Dalva e Waldir · Marlene e Teresa · Bianca e Letícia · Bianca e Min-ji · Bianca e Alex · Letícia e Joana · Renata e Rubens · Renata e Malu · Malu e Waldir · Renata e Bia · Renata e Waldir · Renata e Patrícia · Renata e Otávio · Farid e Samir · Farid e Dudu · Farid e Malu · Farid e Bianca · Farid e Téo · Malu e Nina · Malu e Dudu · Zuleide e Osvaldo · Wesley e Juninho · Wesley e Caíque · Ivo e Bia · Ivo e Dudu · Ivo e Malu · Breno e Patrícia · Breno e Marlene · Otávio e Bia · Otávio e Kenji |
+| Amizade | Téo e Nina · Bia e Min-ji · Bia e Samir · Alex e Rubens · Alex e Caíque · Alex e Teresa · Alex e Zé Carlos · Aurora e Oksana · Aurora e Cida · Aurora e Waldir · Aurora e Dudu · Oksana e Lourdes · Oksana e Dalva · Dudu e Lourdes · Dudu e Teresa · Dudu e Cida · Kenji e Osvaldo · Tião e Osvaldo · Samir e Patrícia · Joana e Patrícia · Dalva e Waldir · Marlene e Teresa · Osvaldo e Waldir · Bianca e Letícia · Bianca e Min-ji · Bianca e Alex · Letícia e Joana · Renata e Rubens · Renata e Malu · Malu e Waldir · Renata e Bia · Renata e Waldir · Renata e Patrícia · Renata e Otávio · Farid e Samir · Farid e Dudu · Farid e Malu · Farid e Bianca · Farid e Téo · Malu e Nina · Malu e Dudu · Zuleide e Osvaldo · Wesley e Juninho · Wesley e Caíque · Ivo e Bia · Ivo e Dudu · Ivo e Malu · Breno e Patrícia · Breno e Marlene · Otávio e Bia · Otávio e Kenji |
 | Rara | Teresa e Dalva (fé): saem da missa e da gira em horários parecidos, então uma costuma encontrar a outra |
+
+Com uma conversa em `FRIENDS` ou `FAITH`, dois clientes também chegam, sentam e conversam juntos mais vezes
+([GDD §6](GDD.md)). Só com rixa, não.
 
 ## Escrever falas novas
 
 | Quero | Onde | Como |
 |---|---|---|
-| Fala sozinha | `lines` em `characters.ts` | `arrive` (sentou), `enjoy` (comendo), `noFood` (balcão vazio) |
+| Fala sozinha | `lines` em `characters.ts` | `arrive` (sentou), `enjoy` (comendo), `noFood` (balcão vazio), `visit` (só a Aurora, quando vem pelas 5 estrelas) |
 | Papo geral | `GENERAL` | `between` com `customer` ou `waiter`; serve para qualquer um |
 | História de dois | `FRIENDS` | as duas chaves em `between` |
 | Rixa | `FEUDS` | com `tone: "feud"` |
+| Cochicho sobre a Renata, que saiu calada | `SILENCE` | sobre o silêncio e a bomba que vem, nunca contra ela |
 | Bênção ou saudação ao chegar | `BLESSINGS` | personagem + `waiter` |
 | Agradecimento na saída | `FAREWELLS` | quem vai embora fala primeiro |
 | Fé, entre Teresa e Dalva | `FAITH` | com `rare: true` |

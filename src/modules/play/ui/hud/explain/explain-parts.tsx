@@ -14,7 +14,7 @@ type ExplainRowProps = {
   /** What the icon stands for: read aloud and shown on hover. */
   name: string;
   amount?: string;
-  value: string;
+  value: ReactNode;
   strong?: boolean;
 };
 

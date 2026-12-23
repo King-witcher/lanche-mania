@@ -1,5 +1,5 @@
-import { findFurniture, findRecipe, findSurface } from "@/modules/catalog";
-import { itemTile, recipeTile, type UnlockTile } from "../level-up/unlock-tiles";
+import { findFurniture, findRecipe, findSupply, findSurface } from "@/modules/catalog";
+import { itemTile, recipeTile, supplyTile, type UnlockTile } from "../level-up/unlock-tiles";
 import { cx, ui } from "../theme";
 
 /** The dishes and pieces a note is about, with the level of the ones the player does not have yet. */
@@ -23,6 +23,8 @@ export function NoteItems({ itemKeys, playerLevel }: { itemKeys: readonly string
 function findItem(key: string): { tile: UnlockTile; unlockLevel: number } | undefined {
   const recipe = findRecipe(key);
   if (recipe) return { tile: recipeTile(recipe), unlockLevel: recipe.unlockLevel };
+  const supply = findSupply(key);
+  if (supply) return { tile: supplyTile(supply), unlockLevel: supply.unlockLevel };
   const piece = findFurniture(key) ?? findSurface(key);
   return piece && { tile: itemTile(piece), unlockLevel: piece.unlockLevel };
 }

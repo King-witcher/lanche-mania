@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_LEVEL, XP_BOOST_PACKS, xpBoostServings, type XpBoostPack } from "@/modules/catalog";
+import { XP_BOOST_PACKS, xpBoostServings, type XpBoostPack } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { PriceTag } from "../../hud/currency";
@@ -14,9 +14,6 @@ type XpBoostTabProps = { snapshot: GameSnapshot; pending: boolean; onBuy: (packK
 export function XpBoostTab({ snapshot, pending, onBuy }: XpBoostTabProps) {
   const { servingsLeft, boughtToday } = snapshot.xpBoost;
 
-  if (snapshot.progress.level >= MAX_LEVEL) {
-    return <p className="rounded-xl bg-[#c4ecd8] p-4 font-semibold text-[#1f4d3d]">Você já está no nível máximo.</p>;
-  }
   return (
     <div className="flex flex-col gap-3">
       {servingsLeft > 0 && (

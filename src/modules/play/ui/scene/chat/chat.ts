@@ -1,25 +1,36 @@
-import type { Character, CharacterMoment, Dialogue } from "@/modules/catalog";
+import { DIALOGUES, type Character, type CharacterKey, type CharacterMoment, type Dialogue } from "@/modules/catalog";
 import type { ActorSprite } from "../actors/actor-sprite";
+import { areFriends } from "../actors/friends";
 import { pickDialogue } from "./pick-dialogue";
 
 export type ChatPerson = { character: Character; sprite: ActorSprite };
 
-export type Balloon = { who: ChatPerson; text: string; feud: boolean };
+export type Balloon = { who: ChatPerson; text: string; tone?: Dialogue["tone"] };
 
 /** Who can be heard right now; `chatty` are the ones in the mood for a conversation. */
 export type Audience = { around: readonly ChatPerson[]; chatty: readonly ChatPerson[] };
 
 const MINUTE_MS = 60_000;
-/** A dialogue is not heard again for a while; rare ones share one long rest per pair. */
+/** A dialogue is not heard again for a while; rare ones share one long rest per pair, and whispers one per person they are about. */
 const REST_MS = 8 * MINUTE_MS;
 const RARE_REST_MS = 25 * MINUTE_MS;
 /** Between two conversations nobody asked for: calmer when only the staff is there. */
 const QUIET_MS = { customers: 12_000, staffOnly: 70_000 };
 /** Someone arriving or being served may talk sooner, but never right after others. */
 const BREATH_MS = 3_000;
+/** Friends at the tables start sooner than small talk would. */
+const FRIENDS_QUIET_MS = 5_000;
+/** The others whisper once the one who left is away from the table, while it is still fresh. */
+const WHISPER_AFTER_MS = 4_000;
+const WHISPER_UNTIL_MS = 60_000;
 const MEET_CHANCE = 0.5;
 const FAREWELL_CHANCE = 0.45;
-const REMARK_CHANCE: Record<CharacterMoment, number> = { arrive: 0.6, enjoy: 0.35, noFood: 0.6 };
+/** What people may think out loud; why somebody came for a visit is always said (`announce`). */
+type Remark = Exclude<CharacterMoment, "visit">;
+const REMARK_CHANCE: Record<Remark, number> = { arrive: 0.6, enjoy: 0.35, noFood: 0.6 };
+
+/** People whose silence is news. */
+const MISSED_IN_SILENCE: ReadonlySet<CharacterKey> = new Set(DIALOGUES.flatMap(({ about }) => about ?? []));
 
 /** Long enough to read, short enough to keep up with the hall. */
 export const readingMs = (text: string) => 1_400 + text.length * 45;
@@ -35,6 +46,11 @@ export class Chat {
   private patience = 1;
   private clockMs = 0;
   private readonly restsUntil = new Map<string, number>();
+  /** Friends who already had their chat in this visit. */
+  private readonly caughtUp = new WeakSet<ChatPerson>();
+  private readonly spoke = new WeakSet<ChatPerson>();
+  /** Who left without a word, and when. */
+  private silentExit: { key: CharacterKey; atMs: number } | null = null;
   private audience: Audience = { around: [], chatty: [] };
 
   constructor(
@@ -43,8 +59,9 @@ export class Chat {
   ) {}
 
   tick(deltaMs: number, audience: Audience): void {
-    this.audience = audience;
     this.clockMs += deltaMs;
+    this.noticeSilentExit(audience);
+    this.audience = audience;
     const balloon = this.balloons[0];
     if (!balloon) return this.breakSilence(deltaMs);
     if (!this.balloons.every(({ who }) => audience.around.includes(who))) return this.stop();
@@ -60,9 +77,9 @@ export class Chat {
     return this.balloons.some(({ who }) => who === person);
   }
 
-  /** Somebody just sat down: they greet someone they know, or think out loud. */
+  /** Somebody just sat down: they greet someone they know, a friend above all, or think out loud. */
   arrived(person: ChatPerson): void {
-    if (!this.isFree || (this.random() < MEET_CHANCE && this.converse([person]))) return;
+    if (!this.isFree || this.catchUp([person, ...this.audience.chatty]) || (this.random() < MEET_CHANCE && this.converse([person]))) return;
     this.remark(person, "arrive");
   }
 
@@ -76,10 +93,18 @@ export class Chat {
     if (this.isFree && this.random() < FAREWELL_CHANCE) this.converse([person], { farewell: true });
   }
 
-  remark(who: ChatPerson, moment: CharacterMoment): void {
-    const lines = who.character.lines[moment] ?? [];
-    if (!this.isFree || lines.length === 0 || this.random() >= REMARK_CHANCE[moment]) return;
-    this.start([{ who, text: lines[Math.floor(this.random() * lines.length)], feud: false }]);
+  remark(who: ChatPerson, moment: Remark): void {
+    if (!this.isFree || this.random() >= REMARK_CHANCE[moment]) return;
+    const text = this.lineOf(who, moment);
+    if (text) this.start([{ who, text }]);
+  }
+
+  /** The visitor of the 5 stars says why they came: right away, or as soon as whoever is talking is done. */
+  announce(who: ChatPerson): void {
+    const text = this.lineOf(who, "visit");
+    if (!text) return;
+    if (this.balloons.length > 0) this.balloons.push({ who, text });
+    else this.start([{ who, text }]);
   }
 
   stop(): void {
@@ -89,31 +114,68 @@ export class Chat {
     this.show(null);
   }
 
+  private lineOf({ character }: ChatPerson, moment: CharacterMoment): string | undefined {
+    const lines = character.lines[moment] ?? [];
+    return lines[Math.floor(this.random() * lines.length)];
+  }
+
   private get isFree(): boolean {
     return this.balloons.length === 0 && this.quietMs >= BREATH_MS;
   }
 
   private breakSilence(deltaMs: number): void {
     this.quietMs += deltaMs;
+    if (this.quietMs >= BREATH_MS && this.whisper()) return;
+    if (this.quietMs >= FRIENDS_QUIET_MS && this.catchUp(this.audience.chatty)) return;
     const hasCustomer = this.audience.chatty.some(({ character }) => character.role === "customer");
     if (this.quietMs < this.patience * (hasCustomer ? QUIET_MS.customers : QUIET_MS.staffOnly)) return;
     // Nobody to talk to, or nothing new to say: try again later.
     if (!this.converse([])) this.quietMs = BREATH_MS;
   }
 
-  private converse(including: readonly ChatPerson[], { farewell = false } = {}): boolean {
+  private noticeSilentExit({ around }: Audience): void {
+    const gone = this.audience.around.find(
+      (person) => MISSED_IN_SILENCE.has(person.character.key) && !around.includes(person) && !this.spoke.has(person),
+    );
+    if (gone) this.silentExit = { key: gone.character.key, atMs: this.clockMs };
+    else if (this.silentExit && around.some(({ character }) => character.key === this.silentExit?.key)) this.silentExit = null;
+  }
+
+  private whisper(): boolean {
+    if (!this.silentExit) return false;
+    const { key, atMs } = this.silentExit;
+    const sinceMs = this.clockMs - atMs;
+    if (sinceMs < WHISPER_AFTER_MS) return false;
+    const hasWhispered = sinceMs < WHISPER_UNTIL_MS && this.converse([], { about: key });
+    if (hasWhispered || sinceMs >= WHISPER_UNTIL_MS) this.silentExit = null;
+    return hasWhispered;
+  }
+
+  /** Two friends among the customers talk to each other, once per visit. */
+  private catchUp(people: readonly ChatPerson[]): boolean {
+    const waiting = people.filter((person) => person.character.role === "customer" && !this.caughtUp.has(person));
+    for (const [i, person] of waiting.entries()) {
+      const friend = waiting.slice(i + 1).find((other) => areFriends(person.character.key, other.character.key));
+      if (!friend) continue;
+      this.caughtUp.add(person).add(friend);
+      if (this.converse([person, friend])) return true;
+    }
+    return false;
+  }
+
+  private converse(including: readonly ChatPerson[], { farewell = false, about }: { farewell?: boolean; about?: CharacterKey } = {}): boolean {
     const isResting = (dialogue: Dialogue) => (this.restsUntil.get(restKey(dialogue)) ?? 0) > this.clockMs;
     // Whoever just sat down is not in the audience of the last tick yet.
     const present = [...new Set([...this.audience.chatty, ...including])];
-    const casting = pickDialogue({ present, including, farewell, isResting, random: this.random });
+    const casting = pickDialogue({ present, including, farewell, about, isResting, random: this.random });
     if (!casting) return false;
     const { dialogue, speakers } = casting;
-    this.restsUntil.set(restKey(dialogue), this.clockMs + (dialogue.rare ? RARE_REST_MS : REST_MS));
+    this.restsUntil.set(restKey(dialogue), this.clockMs + (dialogue.rare || dialogue.about ? RARE_REST_MS : REST_MS));
     this.start(
       dialogue.turns.map((turn, i) => ({
         who: speakers[i % 2],
         text: turn.replaceAll("{outro}", speakers[(i + 1) % 2].character.name),
-        feud: dialogue.tone === "feud",
+        tone: dialogue.tone,
       })),
     );
     return true;
@@ -126,8 +188,12 @@ export class Chat {
 
   private showNext(): void {
     this.shownMs = 0;
+    this.spoke.add(this.balloons[0].who);
     this.show(this.balloons[0]);
   }
 }
 
-const restKey = ({ key, between, rare }: Dialogue) => (rare ? [...between].sort().join("+") : key);
+const restKey = ({ key, between, rare, about }: Dialogue) => {
+  if (about) return `about:${about}`;
+  return rare ? [...between].sort().join("+") : key;
+};

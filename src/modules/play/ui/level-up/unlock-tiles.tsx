@@ -1,16 +1,18 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import type { Expansion, Furniture, Recipe, Surface } from "@/modules/catalog";
+import type { Expansion, Furniture, Recipe, Supply, Surface } from "@/modules/catalog";
 import type { LineUnlock } from "../../application/level-unlocks";
 import { FurnitureArt, SurfaceArt } from "../panels/shop/item-art";
 
 export type UnlockTile = { key: string; name: string; art: ReactNode };
 
-export const recipeTile = ({ key, name, visual }: Recipe): UnlockTile => ({
-  key,
-  name,
-  art: visual.sprite && <Image src={visual.sprite} alt="" width={96} height={96} unoptimized className="size-20 object-contain" />,
-});
+export const recipeTile = ({ key, name, visual }: Recipe): UnlockTile => ({ key, name, art: visual.sprite && <Picture src={visual.sprite} /> });
+
+export const supplyTile = ({ key, name, visual }: Supply): UnlockTile => ({ key, name, art: <Picture src={visual.sprite} /> });
+
+const Picture = ({ src }: { src: string }) => (
+  <Image src={src} alt="" width={96} height={96} unoptimized className="size-20 object-contain" />
+);
 
 export const itemTile = (item: Furniture | Surface): UnlockTile => ({
   key: item.key,

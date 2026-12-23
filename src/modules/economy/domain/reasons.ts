@@ -13,10 +13,12 @@
  * - waiter_hire        waiter hired (debit)
  * - rush               premium spent to finish a dish instantly (debit)
  * - xp_boost           premium spent on double XP for the next servings (debit)
+ * - supply_purchase    seasoning or potion bought (debit)
  * - level_reward       reward for reaching a level (credit)
  * - mission_reward     reward for claiming a mission (credit)
  * - challenge_reward   reward for claiming a challenge: daily, with a deadline or special (credit)
  * - daily_stamp        reward for the daily stamp on the loyalty card (credit)
+ * - star_visit         left by who came because of the 5 stars (credit)
  * - neighbor_order     visitor paying for servings eaten at a neighbor's café (debit)
  * - neighbor_sale      host receiving what a visiting neighbor paid (credit)
  * - neighbor_help      reward for helping a neighbor's kitchen (credit)
@@ -33,10 +35,12 @@ export type LedgerReason =
   | "waiter_hire"
   | "rush"
   | "xp_boost"
+  | "supply_purchase"
   | "level_reward"
   | "mission_reward"
   | "challenge_reward"
   | "daily_stamp"
+  | "star_visit"
   | "neighbor_order"
   | "neighbor_sale"
   | "neighbor_help";

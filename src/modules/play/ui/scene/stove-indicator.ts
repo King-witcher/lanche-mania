@@ -1,8 +1,6 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import {
   cookProgress,
-  formatDuration,
-  msUntilReady,
   stoveStatusAt,
   type StoveStatus,
   type StoveView,
@@ -12,13 +10,16 @@ import { dishView } from "./dish-art";
 import type { Point } from "./iso";
 import { sceneText } from "./text-style";
 
-const BAR_WIDTH = 46;
 const DISH_WIDTH = 26;
-const BADGE = { x: 13, y: 11 };
+const BADGE = { x: 12, y: 10 };
+/** With their outlines, narrower than half a tile: the bubbles of side-by-side stoves do not touch. */
+const BUBBLE_RADIUS = 15;
+const RING_RADIUS = 14;
 
 /**
  * Status bubble floating over one stove, always showing which dish is on it.
- * Purely derived from the view + clock.
+ * Purely derived from the view + clock. The time left is in the tooltip: written
+ * here, it ran into the bubble of the stove next to it.
  */
 export class StoveIndicator {
   readonly container = new Container();
@@ -66,17 +67,11 @@ export class StoveIndicator {
         this.bubble(SCENE_COLORS.mint, 9);
         this.setLabel("+", 14, SCENE_COLORS.text);
         return;
-      case "cooking": {
-        const progress = cookProgress(stove, nowMs) ?? 0;
-        this.placeDish(26, 0, -25);
-        this.shape
-          .roundRect(-BAR_WIDTH / 2 - 2, 2, BAR_WIDTH + 4, 10, 5)
-          .fill(SCENE_COLORS.barTrack)
-          .roundRect(-BAR_WIDTH / 2, 4, Math.max(2, BAR_WIDTH * progress), 6, 3)
-          .fill(SCENE_COLORS.barFill);
-        this.setLabel(formatDuration(msUntilReady(stove, nowMs) ?? 0), 10, SCENE_COLORS.text, 0, -8);
+      case "cooking":
+        this.placeDish(22, 0, 0);
+        this.progressRing(cookProgress(stove, nowMs) ?? 0);
+        this.setLabel("", 10, SCENE_COLORS.text);
         return;
-      }
       case "ready":
         this.dishBubble(SCENE_COLORS.ready);
         this.setLabel("✓", 10, 0xffffff, BADGE.x, BADGE.y);
@@ -115,9 +110,19 @@ export class StoveIndicator {
 
   /** The dish on a plate-like bubble, with the status as a small badge in its corner. */
   private dishBubble(color: number): void {
-    this.shape.circle(0, 0, 17).fill(SCENE_COLORS.cream).stroke({ width: 3, color });
-    this.placeDish(DISH_WIDTH, 0, 0);
+    this.shape.circle(0, 0, BUBBLE_RADIUS).fill(SCENE_COLORS.cream).stroke({ width: 3, color });
+    this.placeDish(24, 0, 0);
     this.badge.circle(BADGE.x, BADGE.y, 7).fill(color).stroke({ width: 1.5, color: SCENE_COLORS.text });
+  }
+
+  /** The dish on a plate whose rim fills up clockwise, from the top, as it cooks. */
+  private progressRing(progress: number): void {
+    const top = -Math.PI / 2;
+    this.shape.circle(0, 0, RING_RADIUS).fill(SCENE_COLORS.cream).stroke({ width: 5, color: SCENE_COLORS.barTrack });
+    this.shape
+      .moveTo(0, -RING_RADIUS)
+      .arc(0, 0, RING_RADIUS, top, top + 2 * Math.PI * Math.max(0.02, progress))
+      .stroke({ width: 3, color: SCENE_COLORS.barFill });
   }
 
   private bubble(color: number, radius: number): void {

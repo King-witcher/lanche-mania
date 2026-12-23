@@ -9,7 +9,7 @@ import { PanelShell } from "../panels/panel-shell";
 import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
 import { cx, ui } from "../theme";
 import { UnlockRow } from "./unlock-row";
-import { expansionTile, itemTile, lineTile, recipeTile } from "./unlock-tiles";
+import { expansionTile, itemTile, lineTile, recipeTile, supplyTile } from "./unlock-tiles";
 import type { LevelUp } from "./use-level-up";
 
 type LevelUpDialogProps = {
@@ -23,9 +23,9 @@ type LevelUpDialogProps = {
 export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelUpDialogProps) {
   const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
-  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, xpBoosts } = unlocksBetween(from, to);
+  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(from, to);
   const reward = rewardBetween(from, to);
-  const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? "expansion");
+  const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? supplies[0]?.kind ?? "expansion");
 
   useEffect(() => {
     // Not autoFocus: on a short screen it would scroll the badge away.
@@ -59,7 +59,7 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
       />
       <UnlockRow
         title="Novo na loja"
-        tiles={[...lines.map(lineTile), ...items.map(itemTile), ...expansions.map(expansionTile)]}
+        tiles={[...lines.map(lineTile), ...items.map(itemTile), ...supplies.map(supplyTile), ...expansions.map(expansionTile)]}
         linkLabel="Ver loja"
         onLink={onShow && (() => show({ kind: "panel", panel: "shop", shopSection, shopLine: lines[0]?.line.key }))}
       />

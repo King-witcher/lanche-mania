@@ -3,7 +3,8 @@ import type { Recipe } from "../types";
 
 /**
  * Balancing rules (docs/GDD.md §4, docs/decisions.md):
- * - pace: 2 dishes per level up to 10, then 1 per level up to MAX_LEVEL;
+ * - pace: 2 dishes per level up to 10, then 1 per level. Levels never end: those past
+ *   the last dish are waiting for a new one;
  * - neighboring levels mix styles (see RecipeStyle), so the best dish depends on
  *   when the player comes back and on wanting coins or XP;
  * - cost ≈ 30% of gross (servings × pricePerServing). Café coado (~17%) and
@@ -621,5 +622,80 @@ export const RECIPES: readonly Recipe[] = [
     servings: 140,
     pricePerServing: 24,
     visual: { color: 0xf7b9c9, sprite: "/sprites/dishes/bolo_de_festa.png" },
+  },
+  // level 31
+  {
+    key: "limonada_suica",
+    name: "Limonada suíça",
+    style: "quick",
+    course: "drink",
+    unlockLevel: 31,
+    cost: 216,
+    prepSteps: ["Bater os limões", "Coar"],
+    cookMs: 21 * MINUTE,
+    freshMs: 8 * HOUR,
+    servings: 60,
+    pricePerServing: 12,
+    visual: { color: 0xcfe08a, sprite: "/sprites/dishes/limonada_suica.png" },
+  },
+  // level 32
+  {
+    key: "escondidinho",
+    name: "Escondidinho",
+    style: "batch",
+    course: "savory",
+    unlockLevel: 32,
+    cost: 1224,
+    prepSteps: ["Desfiar a carne-seca", "Amassar a mandioca", "Montar a travessa"],
+    cookMs: 14 * HOUR,
+    freshMs: 2 * DAY,
+    servings: 340,
+    pricePerServing: 12,
+    visual: { color: 0xf0c04a, sprite: "/sprites/dishes/escondidinho.png" },
+  },
+  // level 33
+  {
+    key: "file_a_parmegiana",
+    name: "Filé à parmegiana",
+    style: "special",
+    course: "savory",
+    unlockLevel: 33,
+    cost: 515,
+    prepSteps: ["Empanar o filé", "Fazer o molho", "Gratinar"],
+    cookMs: 3.5 * HOUR,
+    freshMs: 20 * HOUR,
+    servings: 78,
+    pricePerServing: 22,
+    visual: { color: 0xd8432b, sprite: "/sprites/dishes/file_a_parmegiana.png" },
+  },
+  // level 34
+  {
+    key: "chocolate_quente",
+    name: "Chocolate quente",
+    style: "batch",
+    course: "drink",
+    unlockLevel: 34,
+    cost: 741,
+    prepSteps: ["Derreter o chocolate", "Engrossar o leite"],
+    cookMs: 6 * HOUR,
+    freshMs: 1 * DAY,
+    servings: 190,
+    pricePerServing: 13,
+    visual: { color: 0x5a2f1c, sprite: "/sprites/dishes/chocolate_quente.png" },
+  },
+  // level 35
+  {
+    key: "torta_holandesa",
+    name: "Torta holandesa",
+    style: "special",
+    course: "sweet",
+    unlockLevel: 35,
+    cost: 858,
+    prepSteps: ["Fazer a base", "Bater o creme", "Cobrir com chocolate"],
+    cookMs: 9 * HOUR,
+    freshMs: 2 * DAY,
+    servings: 110,
+    pricePerServing: 26,
+    visual: { color: 0xf3e6c8, sprite: "/sprites/dishes/torta_holandesa.png" },
   },
 ];

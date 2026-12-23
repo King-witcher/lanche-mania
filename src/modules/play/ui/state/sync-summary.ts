@@ -2,36 +2,50 @@ import { formatCoins } from "@/modules/economy/client";
 import type { SyncSummary } from "../../application/snapshot";
 import { formatSigned } from "../format";
 import { guestsFromSync, heldBy } from "./hall-guests";
+import type { ToastInput } from "./use-toasts";
 
 /** Customers without food the scene acts out per sync; more than this means the player was away. */
 export const MAX_MISSED_PER_SYNC = 2;
 
-const CLOSING_TIP = "Dica: antes de sair, toque na porta e feche a lanchonete. Fechada, a nota não cai.";
+const CLOSED_AS_ASKED = "A comida acabou e a lanchonete fechou, como você pediu.";
+const REOPENING = "Para reabrir, sirva um prato e toque na porta.";
+const CLOSING_TIP = "Dica: antes de sair, toque na porta e agende o fechamento. Com a lanchonete fechada, a nota não cai.";
 
 /**
- * Toast lines for a long absence. In normal play there are none: the scene
- * shows each customer paying or leaving. Only the sales the scene will not act
- * out are listed, since the others are still going to pay on screen.
+ * Toasts for a long absence, or for a café that closed by itself. In normal play
+ * there are none: the scene shows each customer paying or leaving. Only the
+ * sales the scene will not act out are listed, since the others are still going
+ * to pay on screen.
  */
-export function awaySummaryLines(sync: SyncSummary, nowMs: number): string[] {
+export function syncToasts(sync: SyncSummary, nowMs: number): ToastInput[] {
+  const toasts = [...salesToasts(sync, nowMs), ...lossToasts(sync)];
+  if (sync.closedBecause === "scheduled") toasts.push({ text: CLOSED_AS_ASKED, tone: "info" });
+  return toasts;
+}
+
+function salesToasts(sync: SyncSummary, nowMs: number): ToastInput[] {
   const guests = guestsFromSync(sync, nowMs);
   const held = heldBy(guests);
   const served = sync.customersServed - guests.length;
-  const missed = sync.customersMissed;
-  const lines: string[] = [];
-  if (served > 0) {
-    lines.push(
-      [
-        `Enquanto você estava fora: ${formatCoins(served)} ${served === 1 ? "cliente comeu" : "clientes comeram"}`,
-        `+${formatCoins(sync.coinsEarned - held.coins)} moedas`,
-        `+${formatCoins(sync.xpEarned - held.xp)} XP`,
-      ].join(" • "),
-    );
-  }
-  if (missed > MAX_MISSED_PER_SYNC) {
-    const text = `${formatCoins(missed)} clientes foram embora: o balcão estava vazio`;
-    if (sync.starsChange < 0) lines.push(`${text} • reputação ${formatSigned(sync.starsChange)} ★`, CLOSING_TIP);
-    else lines.push(text);
-  }
-  return lines;
+  if (served <= 0) return [];
+  const text = [
+    `Enquanto você estava fora: ${formatCoins(served)} ${served === 1 ? "cliente comeu" : "clientes comeram"}`,
+    `+${formatCoins(sync.coinsEarned - held.coins)} moedas`,
+    `+${formatCoins(sync.xpEarned - held.xp)} XP`,
+  ].join(" • ");
+  return [{ text, tone: "success" }];
+}
+
+/** The loss in red, and apart from it what to do about it. */
+function lossToasts({ customersMissed, starsChange, closedBecause }: SyncSummary): ToastInput[] {
+  const closed = closedBecause === "reputation_limit";
+  if (customersMissed <= MAX_MISSED_PER_SYNC && !closed) return [];
+  const who = `${formatCoins(customersMissed)} ${customersMissed === 1 ? "cliente foi embora" : "clientes foram embora"}`;
+  const why = closed ? " sem comer, e a lanchonete fechou" : ": o balcão estava vazio";
+  const loss = starsChange < 0 ? ` • reputação ${formatSigned(starsChange)} ★` : "";
+  const toasts: ToastInput[] = [{ text: `${who}${why}${loss}`, tone: "error" }];
+  // Closed, the card of the door has the tip too.
+  if (closed) toasts.push({ text: REOPENING, tone: "info" });
+  else if (starsChange < 0) toasts.push({ text: CLOSING_TIP, tone: "info" });
+  return toasts;
 }

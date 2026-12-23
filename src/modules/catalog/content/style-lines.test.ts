@@ -27,7 +27,10 @@ describe("style lines", () => {
   it("have at least a table, a chair, decor, a floor and a wall", () => {
     for (const { key, name } of STYLE_LINES) {
       const kinds = new Set<string>(pieces.filter((piece) => piece.line === key).map((piece) => piece.kind));
-      expect(["table", "chair", "decor", "floor", "wall"].filter((kind) => !kinds.has(kind)), name).toEqual([]);
+      expect(
+        ["table", "chair", "decor", "floor", "wall"].filter((kind) => !kinds.has(kind)),
+        name,
+      ).toEqual([]);
     }
   });
 });
@@ -38,7 +41,10 @@ describe("style lines through the levels", () => {
   it("bring every chair together with a table of its line", () => {
     for (const { key, name } of STYLE_LINES) {
       const tables = levelsOf(key, "table");
-      expect(levelsOf(key, "chair").filter((level) => !tables.includes(level)), name).toEqual([]);
+      expect(
+        levelsOf(key, "chair").filter((level) => !tables.includes(level)),
+        name,
+      ).toEqual([]);
     }
   });
 

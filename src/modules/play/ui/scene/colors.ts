@@ -10,6 +10,8 @@ export const SCENE_COLORS = {
   cream: 0xfff8ec,
   terracotta: 0xc8603a,
   mint: 0x8fd6b9,
+  /** Servings that will sell with a seasoning. */
+  seasoned: 0x3f8f4f,
   ready: 0x3fa36b,
   spoiled: 0x8a8a8a,
   barTrack: 0x5a3a22,

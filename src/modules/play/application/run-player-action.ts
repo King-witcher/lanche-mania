@@ -9,12 +9,13 @@ import { openChallenges } from "./open-challenges";
 import { recordProgress } from "./record-progress";
 import type { ActionResult, GameSnapshot } from "./snapshot";
 import { syncWorld } from "./sync-world";
+import { welcomeStarVisitor } from "./welcome-star-visitor";
 
 const noAction: PlayWork = async () => {};
 
 /**
  * The action pipeline inside an open transaction:
- * init (idempotent) → lock the café → sync the world → missions and challenges → work → neighbors' notices → snapshot.
+ * init (idempotent) → lock the café → sync the world → the 5-star visitor → missions and challenges → work → neighbors' notices → snapshot.
  * Exported separately so it can run in any transaction (e.g. a test one).
  */
 export async function playInTransaction(
@@ -26,7 +27,7 @@ export async function playInTransaction(
   const ctx = createPlayContext(tx, user.id, now);
   await ensurePlayerInitialized(ctx);
   await ctx.cafe.lockCafe(ctx.playerId);
-  const lastSync = await syncWorld(ctx);
+  const lastSync = await welcomeStarVisitor(ctx, await syncWorld(ctx));
   // A mission may have opened, or changed in the catalog, since the last event.
   await recordProgress(ctx);
   await openChallenges(ctx);

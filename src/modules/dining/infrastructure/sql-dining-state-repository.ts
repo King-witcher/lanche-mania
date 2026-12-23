@@ -4,14 +4,15 @@ import type { DiningState, DiningStateRepository, LastActive } from "../applicat
 // bigint columns arrive as strings from postgres.js.
 type DiningStateRow = Omit<
   DiningState,
-  "opening" | "customersServedTotal" | "customersMissedTotal" | "coinsEarnedTotal"
+  "opening" | "starVisit" | "customersServedTotal" | "customersMissedTotal"
 > & {
   isOpen: boolean;
   reopenedAt: Date | null;
   closesWhenEmpty: boolean;
+  starStreakMinutes: number;
+  lastStarVisitAt: Date | null;
   customersServedTotal: string;
   customersMissedTotal: string;
-  coinsEarnedTotal: string;
 };
 
 export class SqlDiningStateRepository implements DiningStateRepository {
@@ -23,7 +24,7 @@ export class SqlDiningStateRepository implements DiningStateRepository {
     return this.states.read(playerId, async () => {
       const [row] = await this.db<DiningStateRow[]>`
         select player_id, is_open, reopened_at, closes_when_empty, reputation, reputation_floor, arrival_carry, last_simulated_at,
-               customers_served_total, customers_missed_total, coins_earned_total
+               star_streak_minutes, last_star_visit_at, customers_served_total, customers_missed_total
         from dining.dining_state
         where player_id = ${playerId}
       `;
@@ -43,10 +44,10 @@ export class SqlDiningStateRepository implements DiningStateRepository {
     const rows = await this.db`
       insert into dining.dining_state
         (player_id, is_open, reopened_at, closes_when_empty, reputation, reputation_floor, arrival_carry, last_simulated_at,
-         customers_served_total, customers_missed_total, coins_earned_total, updated_at)
+         star_streak_minutes, last_star_visit_at, customers_served_total, customers_missed_total, updated_at)
       values
-        (${state.playerId}, ${state.opening.isOpen}, ${reopenedAt(state)}, ${state.opening.closesWhenEmpty}, ${state.reputation}, ${state.reputationFloor}, ${state.arrivalCarry}, ${state.lastSimulatedAt},
-         ${state.customersServedTotal}, ${state.customersMissedTotal}, ${state.coinsEarnedTotal}, ${now})
+        (${state.playerId}, ${state.opening.isOpen}, ${dateOf(state.opening.reopenedAtMs)}, ${state.opening.closesWhenEmpty}, ${state.reputation}, ${state.reputationFloor}, ${state.arrivalCarry}, ${state.lastSimulatedAt},
+         ${state.starVisit.streakMinutes}, ${dateOf(state.starVisit.lastAtMs)}, ${state.customersServedTotal}, ${state.customersMissedTotal}, ${now})
       on conflict (player_id) do nothing
       returning player_id
     `;
@@ -58,30 +59,31 @@ export class SqlDiningStateRepository implements DiningStateRepository {
     await this.db`
       update dining.dining_state set
         is_open = ${state.opening.isOpen},
-        reopened_at = ${reopenedAt(state)},
+        reopened_at = ${dateOf(state.opening.reopenedAtMs)},
         closes_when_empty = ${state.opening.closesWhenEmpty},
         reputation = ${state.reputation},
         reputation_floor = ${state.reputationFloor},
         arrival_carry = ${state.arrivalCarry},
         last_simulated_at = ${state.lastSimulatedAt},
+        star_streak_minutes = ${state.starVisit.streakMinutes},
+        last_star_visit_at = ${dateOf(state.starVisit.lastAtMs)},
         customers_served_total = ${state.customersServedTotal},
         customers_missed_total = ${state.customersMissedTotal},
-        coins_earned_total = ${state.coinsEarnedTotal},
         updated_at = ${now}
       where player_id = ${state.playerId}
     `;
-    this.states.forget(state.playerId);
+    this.states.set(state.playerId, state);
   }
 }
 
-const reopenedAt = ({ opening }: DiningState) => (opening.reopenedAtMs === null ? null : new Date(opening.reopenedAtMs));
+const dateOf = (ms: number | null) => (ms === null ? null : new Date(ms));
 
-function toState({ isOpen, reopenedAt, closesWhenEmpty, ...row }: DiningStateRow): DiningState {
+function toState({ isOpen, reopenedAt, closesWhenEmpty, starStreakMinutes, lastStarVisitAt, ...row }: DiningStateRow): DiningState {
   return {
     ...row,
     opening: { isOpen, reopenedAtMs: reopenedAt?.getTime() ?? null, closesWhenEmpty },
+    starVisit: { streakMinutes: starStreakMinutes, lastAtMs: lastStarVisitAt?.getTime() ?? null },
     customersServedTotal: Number(row.customersServedTotal),
     customersMissedTotal: Number(row.customersMissedTotal),
-    coinsEarnedTotal: Number(row.coinsEarnedTotal),
   };
 }

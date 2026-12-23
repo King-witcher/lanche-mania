@@ -7,7 +7,10 @@ import { backdropArtUrls } from "./backdrop/backdrop-art";
 export const SPRITE_SCALE = 1 / 6;
 
 /** HUD icons the scene also draws (what a customer pays). */
-export const UI_ICONS = { coin: "/ui/icon_coin.png", xp: "/ui/icon_xp.png" } as const;
+export const UI_ICONS = { coin: "/ui/icon_coin.png", diamond: "/ui/icon_diamond.png", xp: "/ui/icon_xp.png" } as const;
+
+/** On the ground of the next expansion: seen from straight above, pointing right. */
+export const EXPANSION_ARROW = "/sprites/backdrop/seta_ampliar.png";
 
 const textures = new Map<string, Texture>();
 
@@ -20,6 +23,7 @@ function allSpriteUrls(): string[] {
     ...DOORS.flatMap((d) => [d.visual.sprite.leaf, d.visual.sprite.frame]),
     ...SURFACES.flatMap((s) => (s.kind !== "door" && s.visual.texture) || []),
     ...Object.values(UI_ICONS),
+    EXPANSION_ARROW,
   ];
   return [...new Set(urls)];
 }

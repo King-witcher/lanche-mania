@@ -5,6 +5,7 @@
 import type { Rotation } from "@/modules/catalog";
 import type { Tile } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/snapshot";
+import type { ExpansionOffer } from "../state/expansion-offer";
 import type { HallGuest } from "../state/hall-guests";
 
 /** What the scene draws: the own café or a neighbor's (the visit screen builds it from a VisitSnapshot). */
@@ -20,7 +21,11 @@ export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & 
   city: readonly SceneNeighbor[];
   /** Players visiting this café right now. */
   people: readonly ScenePerson[];
+  /** Marked on the ground beside the room while it can be bought. Absent on a visit. */
+  expansion?: SceneExpansion | null;
 };
+
+export type SceneExpansion = Pick<ExpansionOffer, "size" | "affordable">;
 
 export type ScenePerson = {
   id: string;
@@ -70,6 +75,8 @@ export type SceneView = {
   doorIsButton?: boolean;
   /** Button-like text over stoves that ask for a click, by stove id (a visit: "Limpar"). */
   stoveCalls?: Readonly<Record<string, string>>;
+  /** Where what the player holds can be used and what it gives there ("+2", "−1 h"), by stove or counter id. */
+  offers?: Readonly<Record<string, string>>;
 };
 
 /** What the pointer does to the layout in edit and place mode. */
@@ -81,14 +88,20 @@ export type SceneEditEvent =
   | { type: "grab"; itemId: string }
   | { type: "drop" }
   | { type: "grab-cancel" }
-  /** Right click: an item, or the ghost (null) while placing. */
+  /** Right click in the editor: an item, or the ghost (null) while placing. */
   | { type: "rotate"; itemId: string | null };
 
 export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
+  /** Right click on an item while playing. */
+  onItemMenu?: (itemId: string) => void;
+  /** The item under the mouse changed; null when there is none. Fingers do not hover. */
+  onItemHover?: (itemId: string | null) => void;
   onNeighborClick?: (neighborId: string) => void;
   onDoorClick?: () => void;
+  /** The ground of the next expansion. */
+  onExpansionClick?: () => void;
   /** The guest paid (or never will on screen): their money now counts. */
   onGuestSettled?: (guestId: string) => void;
   /** Absent in read-only scenes (a visit). */

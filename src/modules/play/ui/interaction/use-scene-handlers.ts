@@ -3,11 +3,13 @@
 import { hasCounterFor, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { SceneCallbacks, SceneEditEvent } from "../scene/types";
+import { expansionOffer } from "../state/expansion-offer";
 import { isUnsaved } from "./layout-ops";
 import type { Overlay } from "./overlay";
 import type { KitchenActions } from "./use-kitchen-actions";
 import type { LayoutActions } from "./use-layout-actions";
 import type { ScreenModeApi } from "./use-screen-mode";
+import type { SupplyInHand } from "./use-supply-in-hand";
 
 type Deps = {
   snapshot: GameSnapshot;
@@ -16,8 +18,10 @@ type Deps = {
   modeApi: ScreenModeApi;
   kitchen: KitchenActions;
   layout: LayoutActions;
+  inHand: SupplyInHand | null;
   setOverlay: (overlay: Overlay) => void;
   visit: (neighborId: string) => void;
+  onItemHover: (itemId: string | null) => void;
 };
 
 /**
@@ -25,7 +29,7 @@ type Deps = {
  * is the button (fast clicking, like the genre): its status decides the action.
  */
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
-  const { snapshot, nowMs, pending, modeApi, kitchen, layout, setOverlay, visit } = deps;
+  const { snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, setOverlay, visit, onItemHover } = deps;
 
   const playClick = (itemId: string) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
@@ -73,15 +77,27 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
     onItemClick: (itemId) => {
       const mode = modeApi.current();
       if (mode.kind === "play") playClick(itemId);
+      else if (mode.kind === "use") inHand?.applyTo(itemId);
       else if (mode.kind === "edit" && !isUnsaved(itemId)) modeApi.select(itemId);
+    },
+    onItemMenu: (itemId) => {
+      if (modeApi.current().kind === "play" && !isUnsaved(itemId)) setOverlay({ kind: "item-menu", itemId });
     },
     onTileClick: () => {
       const mode = modeApi.current();
       if (mode.kind === "play") setOverlay(null);
       else if (mode.kind === "edit") modeApi.select(null);
     },
-    onNeighborClick: visit,
+    onItemHover,
+    onNeighborClick: (neighborId) => {
+      // With something in hand, a click that misses the counter must not leave the café.
+      if (modeApi.current().kind === "play") visit(neighborId);
+    },
     onDoorClick: () => setOverlay({ kind: "door" }),
+    onExpansionClick: () => {
+      const offer = expansionOffer(snapshot);
+      if (offer && modeApi.current().kind === "play") setOverlay({ kind: "expansion", toTier: offer.tier });
+    },
     onEdit: editLayout,
   };
 }

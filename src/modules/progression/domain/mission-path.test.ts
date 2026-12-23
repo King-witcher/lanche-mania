@@ -40,6 +40,15 @@ describe("missionsToOpen", () => {
     expect(opened([claimed("primeiro_cafe"), completed(others[0]), ...others.slice(1).map(inProgress)], 2)).toEqual(["primeiros_clientes"]);
   });
 
+  it("opens a lesson as soon as the level allows, even with every slot taken", () => {
+    const goals = ["cinco_estrelas", "cardapio_de_respeito", "dois_mil_clientes"].map(inProgress);
+    const records = [...claimedBefore("cinco_estrelas").filter((r) => goals.every((g) => g.missionKey !== r.missionKey)), ...goals];
+    expect(opened(records, 9)).toEqual([]);
+    expect(opened(records, 10)).toEqual(["toque_de_tempero"]);
+    // It takes no slot either: the next long goal still opens.
+    expect(opened([...records.slice(0, -1), inProgress("toque_de_tempero")], 10)).toHaveLength(1);
+  });
+
   it("always leaves something to do until the end, never more than the slots", () => {
     const records: PathRecord[] = [];
     let level = 1;
@@ -47,7 +56,8 @@ describe("missionsToOpen", () => {
       records.push(...missionsToOpen(records, level).map((m) => inProgress(m.key)));
       const open = records.filter((r) => !r.completedAt);
       expect(open.length).toBeGreaterThan(0);
-      expect(open.length).toBeLessThanOrEqual(MISSION_SLOTS);
+      const inSlots = open.filter((r) => !MISSIONS.find((m) => m.key === r.missionKey)!.guided);
+      expect(inSlots.length).toBeLessThanOrEqual(MISSION_SLOTS);
 
       const { goal } = MISSIONS.find((m) => m.key === open[0].missionKey)!;
       level = Math.max(level, missionUnlockLevel(goal), goal.type === "reach_level" ? goal.level : 1);

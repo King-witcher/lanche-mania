@@ -14,6 +14,12 @@ export type Trip = {
   cancel: () => void;
 };
 
+/** Where somebody showed up on the street, and the way from there to the door. */
+type Way = { from: Point; path: Cell[] };
+
+/** `way` is null while they are still in the car. */
+export type Arriving = Trip & { readonly way: Way | null };
+
 export type Traveler = { sprite: ActorSprite; walker: Walker };
 
 export const DOORSTEP_X = -1;
@@ -24,6 +30,8 @@ const GET_OUT_Y = -0.1;
 const AROUND_THE_CORNER = 7;
 const ON_FOOT_SHARE = 0.25;
 const GET_OUT_MS = 450;
+/** Who comes along gets out of the car, or turns the corner, this long after the other. */
+const A_STEP_BEHIND_MS = 350;
 export const FADE_MS = 350;
 /**
  * Stuck traffic never keeps a customer from the café (or from going home).
@@ -33,21 +41,26 @@ const MAX_RIDE_WAIT_MS = 30_000;
 
 const comesOnFoot = () => Math.random() < ON_FOOT_SHARE;
 
-export function startArrival({ sprite, walker }: Traveler, door: Cell, street: Street): Trip {
+export function startArrival({ sprite, walker }: Traveler, door: Cell, street: Street): Arriving {
   street.layer.addChild(sprite.container);
   sprite.alpha = 0;
   const doorstep = { x: DOORSTEP_X, y: door.y };
   let ride: Ride | null = comesOnFoot() ? null : street.hail("arrive");
   let waitedMs = 0;
   let outMs = 0;
+  let way: Way | null = null;
 
-  const walkFromCorner = () => {
-    placeAroundTheCorner(walker, door);
-    walker.walk([{ x: SIDEWALK_CELL_X, y: door.y }, doorstep]);
+  const setOut = (from: Point, path: Cell[]) => {
+    way = { from, path };
+    follow(walker, way);
   };
+  const walkFromCorner = () => setOut(aroundTheCorner(door), [{ x: SIDEWALK_CELL_X, y: door.y }, doorstep]);
   if (!ride) walkFromCorner();
 
   return {
+    get way() {
+      return way;
+    },
     step(deltaMs) {
       if (ride && !ride.arrived) {
         waitedMs += deltaMs;
@@ -61,16 +74,35 @@ export function startArrival({ sprite, walker }: Traveler, door: Cell, street: S
         ride = null;
         walkFromCorner();
       }
-      if (ride && outMs === 0) {
-        walker.pos = { x: CURBSIDE_X, y: door.y + GET_OUT_Y };
-        walker.walk([doorstep]);
-      }
+      if (ride && outMs === 0) setOut({ x: CURBSIDE_X, y: door.y + GET_OUT_Y }, [doorstep]);
       outMs += deltaMs;
       sprite.alpha = Math.min(1, outMs / FADE_MS);
       if (outMs > GET_OUT_MS) ride?.release();
       return walker.arrived;
     },
     cancel: () => ride?.release(),
+  };
+}
+
+/** Out of the same car as a friend, or around the same corner, a step behind them. */
+export function startArrivalWith(friend: Arriving, { sprite, walker }: Traveler, street: Street): Trip {
+  street.layer.addChild(sprite.container);
+  sprite.alpha = 0;
+  let behindMs = 0;
+  let outMs = 0;
+
+  return {
+    step(deltaMs) {
+      if (!friend.way) return false;
+      behindMs += deltaMs;
+      if (behindMs < A_STEP_BEHIND_MS) return false;
+      if (outMs === 0) follow(walker, friend.way);
+      outMs += deltaMs;
+      sprite.alpha = Math.min(1, outMs / FADE_MS);
+      return walker.arrived;
+    },
+    // The car is the friend's to let go.
+    cancel: () => {},
   };
 }
 
@@ -124,7 +156,14 @@ export const awayPath = (door: Cell): Cell[] => [
 
 /** Where people on foot come from: the end of `awayPath`. */
 export function placeAroundTheCorner(walker: Walker, door: Cell): void {
-  walker.pos = { x: SIDEWALK_CELL_X + 0.5, y: door.y + AROUND_THE_CORNER + 0.5 };
+  walker.pos = aroundTheCorner(door);
+}
+
+const aroundTheCorner = (door: Cell): Point => ({ x: SIDEWALK_CELL_X + 0.5, y: door.y + AROUND_THE_CORNER + 0.5 });
+
+function follow(walker: Walker, { from, path }: Way): void {
+  walker.pos = from;
+  walker.walk(path);
 }
 
 /** Walkers aim at tile centers, half a tile past the cell they are given. */

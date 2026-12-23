@@ -9,6 +9,8 @@ export type StoveView = {
   cookingStartedAt: number | null;
   readyAt: number | null;
   spoilsAt: number | null;
+  /** The potion already used on this batch. */
+  potionKey: string | null;
 };
 
 export type CounterView = {
@@ -17,6 +19,9 @@ export type CounterView = {
   servings: number;
   pricePerServing: number;
   filledAt: number | null;
+  /** The seasoning on it and how many of the servings it covers; null and 0 without one. */
+  seasoningKey: string | null;
+  seasonedServings: number;
 };
 
 export type KitchenView = { stoves: StoveView[]; counters: CounterView[] };
@@ -30,6 +35,7 @@ export function toStoveView(stove: Stove): StoveView {
     cookingStartedAt: toMs(stove.cookingStartedAt),
     readyAt: toMs(stove.readyAt),
     spoilsAt: toMs(stove.spoilsAt),
+    potionKey: stove.potionKey,
   };
 }
 
@@ -40,5 +46,7 @@ export function toCounterView(counter: Counter): CounterView {
     servings: counter.servings,
     pricePerServing: counter.pricePerServing,
     filledAt: toMs(counter.filledAt),
+    seasoningKey: counter.seasoningKey,
+    seasonedServings: counter.seasonedServings,
   };
 }

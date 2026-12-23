@@ -22,7 +22,7 @@ export type RecipeKey = string;
  */
 export type RecipeStyle = "quick" | "special" | "batch";
 
-/** Which part of a meal it is; no rule but the daily challenges looks at it. */
+/** Which part of a meal it is, for the seasonings and the daily challenges. */
 export type Course = "savory" | "sweet" | "drink";
 
 export type Recipe = {
@@ -187,11 +187,16 @@ export type MissionGoal =
   /** Different recipes served at least once. */
   | { type: "cook_variety"; count: number }
   | { type: "serve_customers"; count: number }
+  /** Customers who left the rating at 5 stars. */
+  | { type: "serve_at_five_stars"; count: number }
   | { type: "buy_furniture"; kind?: FurnitureKind; count: number }
   | { type: "place_decor"; count: number }
   | { type: "reach_level"; level: number }
   | { type: "expand_cafe"; tier: number }
-  | { type: "hire_waiter"; count: number };
+  | { type: "hire_waiter"; count: number }
+  /** Servings the player put a seasoning on. */
+  | { type: "season_servings"; count: number }
+  | { type: "use_potions"; count: number };
 
 export type Mission = {
   key: string;
@@ -201,6 +206,8 @@ export type Mission = {
   tip: string;
   goal: MissionGoal;
   reward: { coins: number; premium: number; xp: number };
+  /** It teaches something new after the lessons are over: it opens out of the slots, and the card on the screen comes back for it. */
+  guided?: true;
 };
 
 // ------------------------------------------------------------- characters
@@ -226,8 +233,8 @@ export type CustomerCharacter = Character & {
   favorites: readonly RecipeKey[];
 };
 
-/** When a character may say something on their own. */
-export type CharacterMoment = "arrive" | "enjoy" | "noFood";
+/** When a character may say something on their own; `visit` is for who comes because of the 5 stars (`STAR_VISIT`). */
+export type CharacterMoment = "arrive" | "enjoy" | "noFood" | "visit";
 
 /** A character, or anybody with that role. */
 export type DialogueSpeaker = CharacterKey | "customer" | "waiter";
@@ -238,8 +245,10 @@ export type Dialogue = {
   between: readonly [DialogueSpeaker, DialogueSpeaker];
   /** The two take turns, starting with the first. `{outro}` is the name of who listens. */
   turns: readonly string[];
-  /** Friendly rivalry: the balloons look grumpy. */
-  tone?: "feud";
+  /** `feud`: friendly rivalry, the balloons look grumpy. `whisper`: said low, in small faded balloons. */
+  tone?: "feud" | "whisper";
+  /** Only right after this person left without a word, and never in front of them. */
+  about?: CharacterKey;
   /** Only when the one who starts has finished eating and is about to go. */
   farewell?: boolean;
   /** Special between these two: seldom happens, so it never wears out. */

@@ -4,7 +4,7 @@ import type { Street } from "../backdrop/backdrop";
 import { Ride } from "../backdrop/traffic";
 import type { ActorSprite } from "./actor-sprite";
 import { TaxiStand } from "./taxi-stand";
-import { startArrival, startDeparture, type Trip } from "./trip";
+import { startArrival, startArrivalWith, startDeparture, type Trip } from "./trip";
 import { Walker } from "./walker";
 
 const door = { x: 0, y: 8 };
@@ -47,6 +47,27 @@ describe("customer trips", () => {
     gone.release();
     const { street, traveler } = setUp(() => gone);
     expect(run(startArrival(traveler, door, street), traveler.walker)).toBeLessThan(10_000);
+  });
+
+  it("lets a friend out of the same car, a step behind", () => {
+    const ride = new Ride(0);
+    const { street, traveler } = setUp(() => ride);
+    const friend = { ...setUp(() => null).traveler };
+    const first = startArrival(traveler, door, street);
+    const second = startArrivalWith(first, friend, street);
+    const step = () => {
+      for (const { walker } of [traveler, friend]) walker.step(50);
+      return [first.step(50), second.step(50)];
+    };
+    for (let i = 0; i < 40; i++) expect(step()).toEqual([false, false]);
+    expect(friend.sprite.alpha).toBe(0);
+    ride.arrived = true;
+    let done = step();
+    for (let i = 0; i < 100 && !done[0]; i++) done = step();
+    expect(done).toEqual([true, false]);
+    for (let i = 0; i < 20 && !done[1]; i++) done = step();
+    expect(done[1]).toBe(true);
+    expect(friend.walker.pos).toEqual(traveler.walker.pos);
   });
 
   it("always goes home, with or without a car", () => {

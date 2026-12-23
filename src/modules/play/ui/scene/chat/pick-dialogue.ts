@@ -1,4 +1,4 @@
-import { DIALOGUES, type Character, type Dialogue, type DialogueSpeaker } from "@/modules/catalog";
+import { DIALOGUES, type Character, type CharacterKey, type Dialogue, type DialogueSpeaker } from "@/modules/catalog";
 
 type Talker = { character: Pick<Character, "key" | "role"> };
 
@@ -10,18 +10,20 @@ type Request<T> = {
   including?: readonly T[];
   /** Only words of someone about to go; otherwise, never those. */
   farewell?: boolean;
+  /** Only whispers about this person, who just left; otherwise, never those. */
+  about?: CharacterKey;
   isResting: (dialogue: Dialogue) => boolean;
   random: () => number;
 };
 
-/** Even when the two are there, their rare subject seldom comes up. */
-const RARE_CHANCE = 0.25;
+/** A rare subject already rests for long: when it may come up and the two are there, it often does. */
+const RARE_CHANCE = 0.6;
 /** Lines written for someone in particular come before small talk. */
 const PERSONAL_SHARE = 0.65;
 
 /** A conversation for the people present, or null when nobody has anything new to say. */
-export function pickDialogue<T extends Talker>({ present, including = [], farewell = false, isResting, random }: Request<T>): Casting<T> | null {
-  const castings = DIALOGUES.filter((dialogue) => (dialogue.farewell ?? false) === farewell && !isResting(dialogue))
+export function pickDialogue<T extends Talker>({ present, including = [], farewell = false, about, isResting, random }: Request<T>): Casting<T> | null {
+  const castings = DIALOGUES.filter((dialogue) => (dialogue.farewell ?? false) === farewell && dialogue.about === about && !isResting(dialogue))
     .map((dialogue) => ({ dialogue, pairs: pairsFor(dialogue, present, including) }))
     .filter(({ pairs }) => pairs.length > 0);
   const pickOne = <V>(items: readonly V[]): V => items[Math.floor(random() * items.length)];

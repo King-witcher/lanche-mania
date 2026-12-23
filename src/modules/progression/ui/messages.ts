@@ -13,6 +13,5 @@ export const messages: Record<ProgressionErrorCode, string> = {
   "progression.challenge_already_claimed": "Esta recompensa já foi resgatada.",
   "progression.unknown_boost": "Pacote de boost de XP desconhecido.",
   "progression.boost_locked": "Este pacote de boost de XP ainda não liberou no seu nível.",
-  "progression.boost_at_max_level": "Você já está no nível máximo.",
   "progression.boost_bought_today": "Você já comprou o boost de XP hoje. O próximo libera às 4 h da manhã.",
 };

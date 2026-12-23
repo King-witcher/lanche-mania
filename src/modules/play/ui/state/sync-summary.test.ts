@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { awaySummaryLines } from "./sync-summary";
+import type { SyncSummary } from "../../application/snapshot";
+import { syncToasts } from "./sync-summary";
 
-const quiet = { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, starsChange: 0, sales: [] };
-const sold = (servings: number, pricePerServing: number) => ({
+const quiet: SyncSummary = {
+  customersServed: 0,
+  customersMissed: 0,
+  coinsEarned: 0,
+  xpEarned: 0,
+  starsChange: 0,
+  closedBecause: null,
+  starVisitor: null,
+  sales: [],
+};
+const sold = (servings: number, pricePerServing: number): SyncSummary => ({
   ...quiet,
   customersServed: servings,
   coinsEarned: servings * pricePerServing,
@@ -10,21 +20,37 @@ const sold = (servings: number, pricePerServing: number) => ({
   sales: [{ recipeKey: "cafe", servings, pricePerServing, xpPerServing: 1 }],
 });
 
-describe("awaySummaryLines", () => {
+describe("syncToasts", () => {
   it("says nothing when the scene shows every customer", () => {
-    expect(awaySummaryLines({ ...sold(8, 2), customersMissed: 2, starsChange: 0.1 }, 0)).toEqual([]);
+    expect(syncToasts({ ...sold(8, 2), customersMissed: 2, starsChange: 0.1 }, 0)).toEqual([]);
   });
 
   it("counts only the sales nobody will act out", () => {
-    expect(awaySummaryLines(sold(108, 2), 0)).toEqual([
-      "Enquanto você estava fora: 100 clientes comeram • +200 moedas • +100 XP",
+    expect(syncToasts(sold(108, 2), 0)).toEqual([
+      { text: "Enquanto você estava fora: 100 clientes comeram • +200 moedas • +100 XP", tone: "success" },
     ]);
   });
 
-  it("names the empty counter as the cause of a reputation loss, and tells how to avoid it", () => {
-    expect(awaySummaryLines({ ...quiet, customersMissed: 30, starsChange: -0.5 }, 0)).toEqual([
-      "30 clientes foram embora: o balcão estava vazio • reputação −0,5 ★",
-      expect.stringContaining("feche a lanchonete"),
+  it("shows a reputation loss as bad news, with its cause, and tells how to avoid it", () => {
+    expect(syncToasts({ ...quiet, customersMissed: 30, starsChange: -0.5 }, 0)).toEqual([
+      { text: "30 clientes foram embora: o balcão estava vazio • reputação −0,5 ★", tone: "error" },
+      { text: expect.stringContaining("agende o fechamento"), tone: "info" },
     ]);
+  });
+
+  it("joins the loss and the closing in one toast, even with the player there", () => {
+    const reopening = { text: expect.stringContaining("toque na porta"), tone: "info" };
+    expect(syncToasts({ ...quiet, customersMissed: 1, closedBecause: "reputation_limit" }, 0)).toEqual([
+      { text: "1 cliente foi embora sem comer, e a lanchonete fechou", tone: "error" },
+      reopening,
+    ]);
+    expect(syncToasts({ ...quiet, customersMissed: 196, starsChange: -2, closedBecause: "reputation_limit" }, 0)).toEqual([
+      { text: "196 clientes foram embora sem comer, e a lanchonete fechou • reputação −2 ★", tone: "error" },
+      reopening,
+    ]);
+  });
+
+  it("does not make a loss of a closing the player asked for", () => {
+    expect(syncToasts({ ...quiet, closedBecause: "scheduled" }, 0).map(({ tone }) => tone)).toEqual(["info"]);
   });
 });

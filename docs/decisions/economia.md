@@ -2,6 +2,144 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — O jogador escolhe quantas porções temperar
+
+**Pedido do usuário:** dividir o tempero entre as receitas do balcão, para ter o retorno mais rápido. Substitui "Quanto cobre" de
+[Tempero vai no prato à mão](#2026-12-23--tempero-vai-no-prato-à-mão-e-combina-com-alguns).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quantidade | 10, 50 ou Tudo por clique, e clicar de novo soma | Como o "Levar 1, 5 ou 10" da Loja. Campo de número e botões de − e + descartados: mais passos por balcão |
+| Onde se escolhe | Na barra do item na mão. O cartão do balcão usa a mesma e diz a quantas porções vai | O cartão acabou de perder texto; um seletor nele traria de volta a poluição |
+| Escolha inicial | Tudo, depois a última usada, guardada no navegador | Quem não quer dividir não precisa escolher |
+| "Dividir" entre todos de uma vez | Descartado | Poria tempero também nos pratos que não combinam, e escolher onde pôr é a graça |
+| Balanceamento | Sem mudança | O total que o pote devolve é o mesmo, só chega antes |
+
+## 2026-12-23 — Tempero vai no prato à mão, e combina com alguns
+
+**Pedido do usuário:** pôr o tempero direto no prato, escolhendo o balcão, e a poção escolhendo o fogão. Substitui "Onde age" de
+[Temperos e poções: a Despensa](#2026-12-23--temperos-e-poções-a-despensa). Regras: GDD §4. Como aparece na tela:
+[Despensa na barra](interface.md#2026-12-23--despensa-na-barra-e-o-balcão-em-números).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quanto cobre | Um clique tempera o balcão inteiro, até onde o pote der, e só gasta o que temperou | Um pote por clique descartado: uma feijoada pediria 6 cliques |
+| Combinação | Cada tempero paga 1 moeda a mais em 3 pratos | Com o bônus igual em todo prato, escolher o balcão seria trabalho, não escolha |
+| Ordem de saída | As porções temperadas saem primeiro; prato novo chega sem tempero | O jogador vê logo o retorno do que pagou |
+| Um tempero por balcão | O outro só entra quando as porções temperadas acabam | Dois na mesma pilha não caberiam no número do balcão |
+| Vizinho | Paga o preço do cardápio e leva primeiro as porções sem tempero | O tempero é do dono; um pedido grande ainda pode levar temperadas, e o bônus delas se perde |
+| Ensinar | "Toque de tempero" passa a contar porções temperadas no balcão, e "Pressa na cozinha" (nível 13) pede uma poção | Pedido do usuário. As duas abrem fora das 3 vagas |
+| Total de moedas do salão | O `dining` deixa de somar o que foi vendido; `coins_earned_total` fica sem uso | Só o `kitchen` sabe o preço com o bônus, e ninguém lia aquele total |
+
+**Simulação completa** (o mesmo robô, agora temperando balcão a balcão e preferindo as combinações; 20 sementes por ritmo;
+diferença de até uns 2% é ruído). Temperos e poções juntos:
+
+| Ritmo | Dias até o nível 30 | Ganho por dia | Saldo no nível 30 |
+|---|---|---|---|
+| 1× por dia | 25,7 → 26,2 | +10% | 32 → 78 mil |
+| 2× por dia | 16,3 → 17,1 | +6% | 51 → 100 mil |
+| A cada 3 h | 11,4 → 10,6 | +14% | 92 → 126 mil |
+| A cada 1 h | 9,2 → 8,6 | +16% | 75 → 117 mil |
+| A cada 15 min | 7,0 → 7,0 | +12% | 49 → 112 mil |
+| 2 h por noite | 13,9 → 14,1 | +10% | 34 → 56 mil |
+
+- **Temperos** rendem de 7 a 10% das vendas, já descontado o custo; sem as combinações, seriam de 4 a 7%.
+- **O atraso de quem entra 2× por dia (5%)** vem do dinheiro posto em potes e do tempo gasto temperando, em vez de cozinhar. O
+  robô que só compra pote com folga de caixa não atrasa e ainda ganha 3% a mais por dia.
+
+**Custo aceito:** sobram de 22 a 63 mil moedas a mais no nível 30; as peças de 10 mil ou mais somam 411 mil. E voltar à versão
+anterior depois de publicar trava quem tiver balcão temperado: antes, zerar `seasoning_key` e `seasoned_servings` em `kitchen.counters`.
+
+## 2026-12-23 — Cinco pratos do nível 31 ao 35
+
+**Pedido do usuário:** continuar o cardápio depois do nível 30, com 2 bebidas (eram só 3 em 41 pratos, a última no nível 10).
+
+| Prato | Nível | Estilo | Fogo | Porções × preço | Custo | Lucro |
+|---|---|---|---|---|---|---|
+| Limonada suíça | 31 | rápido, bebida | 21 min | 60 × 12 | 216 | 504 |
+| Escondidinho | 32 | para render | 14 h | 340 × 12 | 1.224 | 2.856 |
+| Filé à parmegiana | 33 | especial | 3,5 h | 78 × 22 | 515 | 1.201 |
+| Chocolate quente | 34 | para render, bebida | 6 h | 190 × 13 | 741 | 1.729 |
+| Torta holandesa | 35 | especial | 9 h | 110 × 26 | 858 | 2.002 |
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Bebidas | Uma rápida e uma para render | Todas as bebidas até aqui eram rápidas |
+| Filé à parmegiana | 78 porções | Com 84, quem entra a cada 3 h ganharia 43% mais moedas |
+| Torta holandesa | 9 h | Com 8 h, quem entra a cada 6 h ganharia 45% mais, e ela seria a melhor em quase todo ritmo |
+| Favoritos | Caíque, Bia, Malu, Téo e Breno trocam o 3º favorito pelos pratos novos | Todo prato precisa de fã. Até chegar lá, o jogador vê os outros dois favoritos deles |
+
+**Conta** (salão cheio, 550 clientes/h, fogões no nível 3, melhor mistura de dois pratos; sem noite, missões nem limite de
+balcões, então serve para comparar, não para prever). Moedas por hora, nível 30 → 35:
+
+| Volta a cada | 10 fogões | 20 fogões |
+|---|---|---|
+| 15 min | +12% | +6% |
+| 1 h | +2% | +4% |
+| 3 h | +32% | +10% |
+| 6 h | +4% | +1% |
+| 8 h | 0% | 0% |
+| 12 h | +16% | +6% |
+| 24 h | +16% | +16% |
+
+Cada prato novo é o melhor em algum ritmo, e bolo de festa, salmão, moranga e baião de dois seguem na lista. Do 30 ao 35
+são pelo menos 2 dias de salão cheio sem parar; com 10 fogões e uma visita por dia, uns 6.
+
+**Custo aceito:** quem entra a cada 3 h com poucos fogões ganha bem mais moedas, e quem entra a cada 8 h só ganha XP.
+
+## 2026-12-23 — Temperos e poções: a Despensa
+
+**Pedido do usuário:** mais uma forma de investir, que acelere o preparo ou aumente o que cada porção paga, com retorno
+conforme as porções são servidas. Mexer um pouco no ritmo dos níveis, ou ajudar menos quem entra pouco, foi aceito. Regras
+e números: GDD §4.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Bônus do tempero | Moedas fixas por porção | O jogador sabe quanto o pote devolve antes de comprar. Porcentagem do preço descartada: o mesmo pote devolveria de 600 a 3.000 moedas, o arredondamento comeria o bônus dos pratos baratos e a resposta certa seria sempre o prato mais caro |
+| Tamanho do pote | 50 ou 80 porções, e compra de 1, 5 ou 10 potes | Pedido do usuário: comprar aos poucos. A primeira proposta tinha potes de 600 a 1.500 porções |
+| Salgados e doces | Salgado: custa 60% do que devolve. Doce: rende mais porções e devolve o dobro do que custa, mas demora mais a acabar | Pedido do usuário: temperos com propriedades diferentes. Pote que serve em qualquer prato descartado: não haveria escolha |
+| Onde age | Na venda, sozinho, o mais forte primeiro | Temperar cada fornada descartado: seria mais um clique por prato, e no balcão as porções do mesmo prato dividem um preço só |
+| Duração | Conta porções, não horas | Como o boost de XP: quem entra pouco não perde nada |
+| Poção | Uma por prato, no máximo metade do tempo dele | Ver a simulação: sem limite, quem entra 1× por dia chegaria ao nível 30 até 39% mais cedo |
+| Tempo ganho | Vira prazo antes de estragar | Igual ao fogão melhor, que também não encurta o prazo total |
+| Níveis | Um item por nível, do 10 ao 27, perto de um prato com que combina | Pedido do usuário: não vir sempre de dois em dois |
+| Melhoria permanente | Descartada | Seria renda sem fim, e não um investimento que se repete |
+| Desafios de ganhar moedas | O bônus do tempero conta | É dinheiro dos clientes do salão, como o desafio pede. Ficam um pouco mais fáceis para quem tempera |
+| Vizinho | Paga o preço do cardápio e não gasta o pote | O pote é do dono, e o apetite do visitante (§12) já é medido pelo preço que ele vê |
+| Claude, o vizinho | Não usa a Despensa | "Toque de tempero" fica aberta para ele para sempre, sem ocupar vaga. Aceito: ele joga bem sem isso |
+
+**Simulação das poções** (robô simples, 10 fogões, sem compras, missões nem boost; o ritmo de base difere até 30% dos robôs
+anteriores, então vale a comparação, não os dias). Quanto antes ele chega ao nível 30:
+
+| Ritmo | Uma por prato, até metade (escolhida) | Uma por prato, sem limite | Quantas quiser |
+|---|---|---|---|
+| 1× por dia | igual | 15 a 30% | 24 a 39% |
+| 2× por dia | igual | 15 a 27% | 23 a 28% |
+| A cada 3 h | 13% | 14 a 18% | 18% |
+| A cada 1 h ou menos | igual | até 1% | até 1% |
+| 2 h por noite | 2% mais tarde | 6% mais tarde | 6 a 7% mais tarde |
+
+**Simulação completa** (robô que também compra móveis e fogões, faz missões, usa o boost e erra como gente; 10 fogões, 20
+sementes por ritmo, sem vizinhos; os desafios entram como um valor fixo de moedas por dia, e diferença de até 1,5% é ruído). Temperos e poções juntos, usados com critério: ele enche os fogões antes de
+comprar pote e só usa poção quando compensa.
+
+| Ritmo | Dias até o nível 30 | Ganho por dia | Saldo no nível 30 | Poção em todo prato de 2 h ou mais, sem critério |
+|---|---|---|---|---|
+| 1× por dia | 25,7 → 25,8 | +8% | 32 → 69 mil | 5% mais tarde, −16% de ganho |
+| 2× por dia | 16,3 → 16,4 | +8% | 51 → 90 mil | 16% mais tarde, −25% |
+| A cada 3 h | 11,4 → 10,4 | +13% | 92 → 113 mil | igual, −13% |
+| A cada 1 h | 9,2 → 8,5 | +14% | 75 → 103 mil | 7% mais cedo, −4% |
+| A cada 15 min | 7,0 → 6,8 | +12% | 49 → 107 mil | 4% mais cedo, +3% |
+| 2 h por noite | 13,9 → 13,9 | +9% | 34 → 48 mil | igual, −6% |
+
+- **Temperos** não mudam o ritmo e rendem de 4 a 7% das vendas, já descontado o custo (o cartão fidelidade, de 5 a 6%). Comprar
+  pote antes de encher os fogões atrasa de 3 a 6% quem entra 1× ou 2× por dia ou joga à noite: falta moeda para cozinhar.
+- **Poções** adiantam de 3 a 9% quem volta no mesmo dia. Com 1 ou 2 visitas por dia, o prato ficaria pronto antes da volta de
+  qualquer jeito, e a poção é dinheiro perdido.
+
+**Custo aceito:** sobram de 14 a 58 mil moedas a mais no nível 30; as peças de 10 mil ou mais somam 411 mil. E dá para gastar mal,
+em poção que não adianta a volta do jogador.
+
 ## 2026-12-23 — Pratos do nível 10 ao 25: o lucro volta a crescer
 
 **Problema** (levantado pelo usuário): os pratos pareciam melhorar devagar conforme o nível. No XP e nos pratos rápidos,

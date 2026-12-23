@@ -3,9 +3,10 @@
  * Everything here is serializable: timestamps are ms epoch numbers.
  */
 import type { CafeView } from "@/modules/cafe/client";
-import type { DiningView } from "@/modules/dining/client";
+import type { CharacterKey } from "@/modules/catalog";
+import type { ClosingReason, DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
-import type { KitchenView } from "@/modules/kitchen/client";
+import type { KitchenView, Pantry } from "@/modules/kitchen/client";
 import type { ChallengeView, LoyaltyView, ProgressView, XpBoostView } from "@/modules/progression/client";
 
 export type PlayerView = {
@@ -27,7 +28,7 @@ export type NeighborView = PlayerView & {
   cityLot: number | null;
 };
 
-/** Servings of one dish sold to the hall's customers. A dish the double XP covered only in part comes as two. */
+/** Servings of one dish sold to the hall's customers. A dish that a seasoning or the double XP covered only in part comes as more than one. */
 export type SaleSummary = { recipeKey: string; servings: number; pricePerServing: number; xpPerServing: number };
 
 /** What happened in the dining room since the previous sync, for the scene to act out. */
@@ -38,6 +39,10 @@ export type SyncSummary = {
   xpEarned: number;
   /** How many stars the player sees the rating move over the simulated interval. */
   starsChange: number;
+  /** The café closed by itself during the interval. */
+  closedBecause: ClosingReason | null;
+  /** One of the served customers came because of the 5 stars, and leaves these Diamonds (GDD §6). */
+  starVisitor: { characterKey: CharacterKey; premium: number } | null;
   /** What the served customers ate: the servings add up to `customersServed`, `coinsEarned` and `xpEarned`. */
   sales: SaleSummary[];
 };
@@ -53,6 +58,8 @@ export type GameSnapshot = {
   xpBoost: XpBoostView;
   cafe: CafeView;
   kitchen: KitchenView;
+  /** What was bought and not used yet, by supply key: servings each seasoning still covers, units of each potion. */
+  pantry: Pantry;
   dining: DiningView & { customersPerHour: number };
   lastSync: SyncSummary;
   /**

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { SUPPLIES } from "@/modules/catalog";
 import type { GameSnapshot } from "../application/snapshot";
 import { useBackgroundMusic } from "./audio/use-background-music";
 import { EditHud } from "./edit/edit-hud";
@@ -9,6 +10,9 @@ import { currentGuide } from "./guide/current-guide";
 import { GuideBalloon } from "./guide/guide-balloon";
 import { guideItemId, guidePanel, guideOverlay } from "./guide/guide-target";
 import { MissionCard } from "./guide/mission-card";
+import { HandBar } from "./hud/hand-bar";
+import { CounterHoverTip } from "./hud/counter-hover-tip";
+import { StoveHoverTip } from "./hud/stove-hover-tip";
 import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
@@ -20,6 +24,7 @@ import { useLayoutQueue } from "./interaction/use-layout-queue";
 import { useOverlayDismiss } from "./interaction/use-overlay-dismiss";
 import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
+import { useSupplyInHand } from "./interaction/use-supply-in-hand";
 import { LevelUpDialog } from "./level-up/level-up-dialog";
 import { useLevelUp } from "./level-up/use-level-up";
 import { OpenOverlay } from "./overlays/open-overlay";
@@ -28,6 +33,7 @@ import { SceneCanvas } from "./scene/scene-canvas";
 import type { SceneHandle } from "./scene/types";
 import { useVisitors } from "./presence/use-visitors";
 import { cityNeighbors } from "./state/city-neighbors";
+import { expansionOffer } from "./state/expansion-offer";
 import { useDailyCard } from "./state/use-daily-card";
 import { useGame } from "./state/use-game";
 import { useRewards } from "./state/use-rewards";
@@ -55,6 +61,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const router = useRouter();
 
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const closeOverlay = useCallback(() => setOverlay(null), []);
   useOverlayDismiss(overlay, closeOverlay, TOOLTIP_MS);
 
@@ -65,7 +72,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
   const people = useVisitors(notify);
   const sceneSnapshot = useMemo(
-    () => ({ ...snapshot, cafe, guests, missed, people, city: cityNeighbors(snapshot.neighbors) }),
+    () => ({ ...snapshot, cafe, guests, missed, people, city: cityNeighbors(snapshot.neighbors), expansion: expansionOffer(snapshot) }),
     [snapshot, cafe, guests, missed, people],
   );
 
@@ -78,7 +85,10 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
 
   const kitchen = useKitchenActions(run, sceneRef);
   const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, modeApi, notify: pushToast });
-  const handlers = useSceneHandlers({ snapshot, nowMs, pending, modeApi, kitchen, layout, setOverlay, visit });
+  const inHand = useSupplyInHand({ snapshot, nowMs, pending, modeApi, kitchen });
+  const offers = inHand?.targets;
+  const sceneView = useMemo(() => ({ ...modeApi.sceneView, offers }), [modeApi.sceneView, offers]);
+  const handlers = useSceneHandlers({ snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, setOverlay, visit, onItemHover: setHoveredId });
   const askToSell = useCallback((itemId: string) => setOverlay({ kind: "sell", itemId }), []);
   const nothingOpen = overlay === null || isMoot(overlay, cafe);
   useEditKeys({ enabled: nothingOpen, modeApi, layout, askToSell });
@@ -92,6 +102,10 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   // While a panel is open or the layout is being edited, nothing points at the scene.
   const pointedAt = guide?.pointing && idle && !celebrating && !telling && !stamping ? guide.step.target : null;
   const balloonAt = guideItemId(pointedAt);
+  // What changes by itself shows with the mouse on it. The tooltip takes the place of the balloon, except on the very item it points at.
+  const hoversStove = snapshot.kitchen.stoves.some(({ id }) => id === hoveredId);
+  const hoversCounter = snapshot.kitchen.counters.some(({ id }) => id === hoveredId);
+  const tipAt = idle && (hoversStove || hoversCounter) && hoveredId !== balloonAt ? hoveredId : null;
 
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
   const togglePanel = (panel: PanelKind) => {
@@ -101,18 +115,27 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   };
 
   return (
-    <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && mode.kind === "play" && "cursor-progress")}>
+    <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && (mode.kind === "play" || mode.kind === "use") && "cursor-progress")}>
       <SceneCanvas
         snapshot={sceneSnapshot}
         nowMs={nowMs}
-        view={modeApi.sceneView}
+        view={sceneView}
         onReady={onSceneReady}
         onGuestSettled={settleGuest}
         {...handlers}
       />
-      {guide && balloonAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
+      {guide && balloonAt && !tipAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
+      {tipAt && hoversStove && <StoveHoverTip snapshot={snapshot} itemId={tipAt} nowMs={nowMs} scene={sceneRef} />}
+      {tipAt && hoversCounter && <CounterHoverTip snapshot={snapshot} itemId={tipAt} scene={sceneRef} />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-        <TopBar snapshot={snapshot} nowMs={nowMs} pending={pending} music={music} onProfile={() => setOverlay({ kind: "profile" })} />
+        <TopBar
+          snapshot={snapshot}
+          nowMs={nowMs}
+          pending={pending}
+          music={music}
+          onProfile={() => setOverlay({ kind: "profile" })}
+          onLevels={() => setOverlay({ kind: "levels" })}
+        />
         {guide && mode.kind === "play" && (
           <div className="flex px-2 sm:px-3">
             <MissionCard
@@ -126,12 +149,18 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       </div>
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
+      {inHand && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
+          <HandBar inHand={inHand} onDone={modeApi.back} />
+        </div>
+      )}
       {mode.kind === "play" ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
           <Toolbar
             openPanel={openPanel}
             missionsBadge={rewards.waiting.today + rewards.waiting.more}
             missionsNews={seenGoals.news.today || seenGoals.news.more}
+            hasPantry={SUPPLIES.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level)}
             highlight={guidePanel(pointedAt)}
             onToggle={togglePanel}
           />
@@ -142,12 +171,9 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           waiters={snapshot.dining.waiters.length}
           modeApi={modeApi}
           layout={layout}
-          scene={sceneRef}
           onShop={() => togglePanel("shop")}
           onChest={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" })}
           onSell={askToSell}
-          playerLevel={snapshot.progress.level}
-          onImprove={(stoveId, offer) => setOverlay({ kind: offer, stoveId })}
         />
       )}
 

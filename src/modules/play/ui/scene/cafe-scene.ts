@@ -6,6 +6,7 @@
 import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
 import { MAX_CAFE_SIZE } from "@/modules/catalog";
+import { reputationStars } from "@/modules/dining/client";
 import { ActorLayer } from "./actors/actor-layer";
 import { hallLayout, type HallLayout } from "./actors/hall-layout";
 import { Backdrop } from "./backdrop/backdrop";
@@ -19,6 +20,7 @@ import { FRAME, isOnDoor } from "./door/door-shape";
 import { DoorSign } from "./door/door-sign";
 import { DoorView } from "./door/door-view";
 import { drawRoom, WALL_HEIGHT } from "./draw-room";
+import { ExpansionLot } from "./expansion-lot";
 import { FloatingTexts } from "./floating-texts";
 import { drawFloorMarks } from "./floor-marks";
 import { GhostView } from "./ghost-view";
@@ -54,6 +56,7 @@ export class CafeScene implements SceneHandle {
   private readonly door = new Door();
   private readonly doorView = new DoorView(this.objects);
   private readonly doorSign = new DoorSign();
+  private readonly expansionLot = new ExpansionLot();
   private readonly lights = new RoomLights([this.room, this.roomArt.container, this.doorView.frame, this.objects]);
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
@@ -89,6 +92,7 @@ export class CafeScene implements SceneHandle {
     missedShown: number,
   ) {
     this.objects.addChild(this.ghost.container);
+    this.backdrop.marks.addChild(this.expansionLot.container);
     this.overlay.addChild(this.doorSign.container);
     this.world.addChild(this.backdrop.container, this.room, this.roomArt.container, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
     app.stage.addChild(this.world);
@@ -105,10 +109,12 @@ export class CafeScene implements SceneHandle {
         isOnGhost: (point) => this.ghost.contains(point),
         neighborAt: this.backdrop.neighborAt,
         isOnDoor: (point) => isOnDoor(point, doorCell(this.size)) || this.doorSign.contains(point),
+        isOnExpansion: (point) => this.expansionLot.contains(point),
         setHovered: (itemId) => this.items.setHovered(itemId),
         setPointer: (point) => this.actors.setPointer(point),
         setHoveredNeighbor: this.backdrop.setHoveredNeighbor,
         setDoorHovered: (hovered) => this.doorView.setHovered(hovered),
+        setExpansionHovered: (hovered) => this.expansionLot.setHovered(hovered),
         setCursor: (cursor) => {
           app.canvas.style.cursor = cursor;
         },
@@ -125,6 +131,7 @@ export class CafeScene implements SceneHandle {
     this.view = view;
     this.backdrop.setNeighbors(snapshot.city);
     this.updateRoom(snapshot);
+    this.expansionLot.show(snapshot.cafe.size, (view.mode === "play" && snapshot.expansion) || null);
     if (this.items.draw(snapshot.cafe, view.hiddenItemId)) this.hall = hallLayout(snapshot.cafe.size, snapshot.cafe.items);
     this.updateOverlay(snapshot, nowMs, view);
     this.updateFloorMarks(view);
@@ -200,7 +207,7 @@ export class CafeScene implements SceneHandle {
   private updateOverlay({ kitchen, dining }: SceneSnapshot, nowMs: number, view: SceneView): void {
     this.overlay.visible = view.mode === "play";
     this.doorSign.show(dining.opening);
-    this.items.updateBubbles(kitchen, nowMs, view.stoveCalls);
+    this.items.updateBubbles(kitchen, nowMs, view);
   }
 
   private updateFloorMarks(view: SceneView): void {
@@ -219,6 +226,7 @@ export class CafeScene implements SceneHandle {
       layout: this.hall,
       door: doorCell(cafe.size),
       isOpen: dining.opening.isOpen,
+      stars: reputationStars(dining.reputation),
       waiters: dining.waiters,
       dishKeys: filled.flatMap((c) => (c.recipeKey ? [c.recipeKey] : [])),
     });

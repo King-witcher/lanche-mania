@@ -25,6 +25,21 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [O modal de versão só conta novidade que empolga](decisions/interface.md#2026-12-23--o-modal-de-versão-só-conta-novidade-que-empolga) | Interface |
+| 2026-12-23 | [Janela de níveis ao clicar na barra de XP](decisions/interface.md#2026-12-23--janela-de-níveis-ao-clicar-na-barra-de-xp) | Interface |
+| 2026-12-23 | [O jogador escolhe quantas porções temperar](decisions/economia.md#2026-12-23--o-jogador-escolhe-quantas-porções-temperar) | Economia e balanceamento |
+| 2026-12-23 | [Tempero vai no prato à mão, e combina com alguns](decisions/economia.md#2026-12-23--tempero-vai-no-prato-à-mão-e-combina-com-alguns) | Economia e balanceamento |
+| 2026-12-23 | [Despensa na barra, e o balcão em números](decisions/interface.md#2026-12-23--despensa-na-barra-e-o-balcão-em-números) | Interface |
+| 2026-12-23 | [A ampliação aparece ao lado da sala](decisions/interface.md#2026-12-23--a-ampliação-aparece-ao-lado-da-sala) | Interface |
+| 2026-12-23 | [Cinco pratos do nível 31 ao 35](decisions/economia.md#2026-12-23--cinco-pratos-do-nível-31-ao-35) | Economia e balanceamento |
+| 2026-12-23 | [Editor sem botões sobre a sala](decisions/interface.md#2026-12-23--editor-sem-botões-sobre-a-sala) | Interface |
+| 2026-12-23 | [Botão direito abre o menu do móvel, e o balão do fogão encolhe](decisions/interface.md#2026-12-23--botão-direito-abre-o-menu-do-móvel-e-o-balão-do-fogão-encolhe) | Interface |
+| 2026-12-23 | [Os níveis não acabam](decisions/progressao.md#2026-12-23--os-níveis-não-acabam) | Progressão |
+| 2026-12-23 | [Temperos e poções: a Despensa](decisions/economia.md#2026-12-23--temperos-e-poções-a-despensa) | Economia e balanceamento |
+| 2026-12-23 | [Tempero aparece na cor do balcão, e a Despensa entra na Loja](decisions/interface.md#2026-12-23--tempero-aparece-na-cor-do-balcão-e-a-despensa-entra-na-loja) | Interface |
+| 2026-12-23 | [Manter 5 estrelas traz a Aurora, com 1 Diamante](decisions/salao.md#2026-12-23--manter-5-estrelas-traz-a-aurora-com-1-diamante) | Salão, cozinha e reputação |
+| 2026-12-23 | [De frente para a câmera, e o silêncio da Renata](decisions/personagens.md#2026-12-23--de-frente-para-a-câmera-e-o-silêncio-da-renata) | Personagens |
+| 2026-12-23 | [Amigos chegam, sentam e conversam juntos](decisions/personagens.md#2026-12-23--amigos-chegam-sentam-e-conversam-juntos) | Personagens |
 | 2026-12-23 | [Mobiliar bem vale mais que repetir enfeite barato](decisions/decoracao.md#2026-12-23--mobiliar-bem-vale-mais-que-repetir-enfeite-barato) | Móveis, decoração e editor |
 | 2026-12-23 | [Pratos do nível 10 ao 25: o lucro volta a crescer](decisions/economia.md#2026-12-23--pratos-do-nível-10-ao-25-o-lucro-volta-a-crescer) | Economia e balanceamento |
 | 2026-12-23 | [Notas de versão em um modal ao abrir o jogo](decisions/interface.md#2026-12-23--notas-de-versão-em-um-modal-ao-abrir-o-jogo) | Interface |

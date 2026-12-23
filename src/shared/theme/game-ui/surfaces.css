@@ -14,6 +14,12 @@
     font-family: var(--font-display);
     font-weight: 600;
   }
+  .gm-chip-gold {
+    background: #f8c945;
+    box-shadow:
+      inset 0 -4px 0 #d99a26,
+      0 3px 0 rgb(59 36 20 / 0.22);
+  }
   .gm-slot {
     border: 2px solid #c99a62;
     border-radius: 14px;

@@ -1,14 +1,15 @@
 # Notas da próxima versão
 
-Um arquivo por mudança que o jogador vai perceber, escrito junto com a mudança. A skill
+Um arquivo por novidade que empolga o jogador, escrito junto com a mudança. A skill
 `commit-releases` junta tudo em uma versão (`src/modules/catalog/content/releases.ts`), apaga os arquivos
 usados e o jogo mostra o modal "O que mudou" a quem ainda não viu.
 
 ## Quando escrever
 
-- **Sim:** prato, móvel ou missão nova; mecânica nova ou que mudou; balanceamento que muda como se joga; tela
-  que ficou bem diferente; correção de um erro que atrapalhava.
-- **Não:** refatoração, desempenho, ajuste de texto ou de ícone, número que ninguém vai notar.
+- **Sim:** pratos e móveis novos, evento, personagem que passa a fazer algo novo, mecânica nova ou refeita, balanceamento
+  que muda como se joga.
+- **Não:** melhoria de tela ou de controle, arte redesenhada, correção de erro, ajuste de número: o jogador percebe
+  jogando. Na dúvida, não escreva.
 - Já existe uma nota sobre o mesmo assunto? Atualize essa: o jogador só quer saber como ficou.
 
 ## Formato
@@ -26,9 +27,11 @@ items: [fogao_industrial, fogao_retro]
 Todo modelo já cozinha em 10% menos tempo e rende 15% mais que o simples.
 ```
 
-- `kind`: `new` (Novidades), `balance` (Balanceamento) ou `improvement` (Melhorias).
-- `items` (opcional): chaves de pratos, móveis, pisos, paredes ou portas do catálogo. O modal mostra a arte, o nome e, se o jogador
+- `kind`: `new` (Novidades, inclusive mecânica refeita) ou `balance` (Balanceamento). `improvement` (Melhorias) só existe nas versões antigas.
+- `items` (opcional): chaves de pratos, móveis, pisos, paredes, portas, temperos ou poções do catálogo. O modal mostra a arte, o nome e, se o jogador
   ainda não chegou lá, o nível. Até 3 cabem em uma linha no celular.
-- Título com até 50 letras e texto com até 240, sem Markdown: uma ou duas frases.
+- `character` (opcional): chave de um cliente do elenco. A figura dele aparece ao lado do texto.
+- Título com até 50 letras, sem Markdown. Texto de uma ou duas frases curtas, com até 120 letras: desperte a vontade de
+  experimentar. Regra, limite e passo a passo o jogo já explica na hora (o teste aceita até 240 por causa das versões antigas).
 - Fale com o jogador, em pt-BR, com as palavras que ele vê na tela: o que mudou e o que ele ganha ou precisa
   fazer. Em mudança de número, diga o antes e o depois quando ajudar. O motivo fica em `docs/decisions/`.

@@ -10,6 +10,7 @@ const base: DiningSimulationInput = {
   toMs: HOUR,
   reputation: 50,
   reputationFloor: null,
+  streakMinutes: 0,
   arrivalCarry: 0,
   seats: 2,
   decorScore: 0,
@@ -26,7 +27,6 @@ describe("simulateDining", () => {
     expect(result.customersMissed).toBeGreaterThan(0);
     expect(result.reputation).toBeCloseTo(50 * 0.996 ** result.customersMissed);
     expect(result.starsChange).toBeCloseTo(reputationStars(result.reputation) - 3);
-    expect(result.coinsEarned).toBe(0);
   });
 
   it("empties a small counter long before a full one", () => {
@@ -34,15 +34,14 @@ describe("simulateDining", () => {
       ...base,
       toMs: 10 * HOUR,
       counters: [
-        { counterId: "few", servings: 10, pricePerServing: 9 },
-        { counterId: "many", servings: 150, pricePerServing: 6 },
+        { counterId: "few", servings: 10 },
+        { counterId: "many", servings: 150 },
       ],
     });
 
     const [few, many] = result.consumption;
     expect(few).toEqual({ counterId: "few", count: 10 });
     expect(many.count).toBe(result.customersServed - 10);
-    expect(result.coinsEarned).toBe(10 * 9 + many.count * 6);
     expect(result.customersMissed).toBe(0);
   });
 
@@ -50,16 +49,16 @@ describe("simulateDining", () => {
     const stocked = {
       ...base,
       counters: [
-        { counterId: "a", servings: 15, pricePerServing: 3 },
-        { counterId: "b", servings: 100, pricePerServing: 6 },
-        { counterId: "c", servings: 100, pricePerServing: 5 },
+        { counterId: "a", servings: 15 },
+        { counterId: "b", servings: 100 },
+        { counterId: "c", servings: 100 },
       ],
     };
     const fromMs = 12_345;
     const whole = simulateDining({ ...stocked, fromMs, toMs: 8 * HOUR });
 
     let input = { ...stocked, fromMs };
-    let coins = 0;
+    const eatenInAll = new Map<string, number>();
     for (let toMs = 7 * MINUTE; toMs < 8 * HOUR + 7 * MINUTE; toMs += 7 * MINUTE) {
       const part = simulateDining({ ...input, toMs: Math.min(toMs, 8 * HOUR) });
       const eaten = new Map(part.consumption.map((c) => [c.counterId, c.count]));
@@ -68,10 +67,10 @@ describe("simulateDining", () => {
         .filter((c) => c.servings > 0);
       const { reputation, reputationFloor, arrivalCarry } = part;
       input = { ...input, fromMs: part.simulatedUntilMs, reputation, reputationFloor, arrivalCarry, counters };
-      coins += part.coinsEarned;
+      for (const [counterId, count] of eaten) eatenInAll.set(counterId, (eatenInAll.get(counterId) ?? 0) + count);
     }
 
-    expect(coins).toBe(whole.coinsEarned);
+    expect(eatenInAll).toEqual(new Map(whole.consumption.map((c) => [c.counterId, c.count])));
   });
 
   it("keeps fractional arrivals and partial steps for the next call", () => {
@@ -123,6 +122,16 @@ describe("simulateDining", () => {
     expect(reputationStars(capped.reputation)).toBe(3);
   });
 
+  it("tells apart who ate at the top rating", () => {
+    const counters = [{ counterId: "c", servings: 1_000 }];
+    const climbing = simulateDining({ ...base, reputation: 99.95, toMs: 2 * HOUR, counters });
+
+    expect(climbing.reputation).toBe(100);
+    expect(climbing.servedAtFiveStars).toBeGreaterThan(0);
+    expect(climbing.servedAtFiveStars).toBeLessThan(climbing.customersServed);
+    expect(simulateDining({ ...base, counters }).servedAtFiveStars).toBe(0);
+  });
+
   it("does nothing without waiters", () => {
     const result = simulateDining({ ...base, waiters: 0, arrivalCarry: 0.4 });
 
@@ -137,14 +146,14 @@ describe("simulateDining", () => {
       ...base,
       seats: 20,
       reputation: 100,
-      counters: [{ counterId: "c", servings: 1_000, pricePerServing: 1 }],
+      counters: [{ counterId: "c", servings: 1_000 }],
     });
 
     expect(result.customersServed).toBe(42);
   });
 
   it("brings nobody while closed: food, reputation and its limit stay as they were", () => {
-    const counters = [{ counterId: "c", servings: 100, pricePerServing: 1 }];
+    const counters = [{ counterId: "c", servings: 100 }];
     const opening = { isOpen: false, reopenedAtMs: null, closesWhenEmpty: false };
     const result = simulateDining({ ...base, toMs: 2 * DAY, reputationFloor: 40, arrivalCarry: 0.4, opening, counters });
 
@@ -157,14 +166,14 @@ describe("simulateDining", () => {
     // 28 seats: more than one customer in some minutes, so the food also runs out in the middle of one.
     const hall = { ...base, seats: 28, waiters: 4, opening: { ...ALWAYS_OPEN, closesWhenEmpty: true } };
     const counters = [
-      { counterId: "a", servings: 40, pricePerServing: 2 },
-      { counterId: "b", servings: 33, pricePerServing: 3 },
+      { counterId: "a", servings: 40 },
+      { counterId: "b", servings: 33 },
     ];
 
     it("sells everything and closes before anyone finds the counters empty", () => {
       const result = simulateDining({ ...hall, toMs: 8 * HOUR, counters });
 
-      expect(result).toMatchObject({ closedBecause: "scheduled", customersServed: 73, customersMissed: 0, coinsEarned: 40 * 2 + 33 * 3 });
+      expect(result).toMatchObject({ closedBecause: "scheduled", customersServed: 73, customersMissed: 0 });
       expect(result.reputation).toBeGreaterThan(base.reputation);
       // The closed hours are over, as when the player closes it.
       expect(result.simulatedUntilMs).toBe(8 * HOUR);
@@ -181,7 +190,7 @@ describe("simulateDining", () => {
 
   it("brings customers back little by little after reopening, in one call or in many", () => {
     const fromMs = 12_345;
-    const hall = { ...base, seats: 14, waiters: 2, counters: [{ counterId: "c", servings: 1_000, pricePerServing: 1 }] };
+    const hall = { ...base, seats: 14, waiters: 2, counters: [{ counterId: "c", servings: 1_000 }] };
     const reopened = { ...hall, fromMs, opening: { ...ALWAYS_OPEN, reopenedAtMs: fromMs } };
     const whole = simulateDining({ ...reopened, toMs: fromMs + WARM_UP_MS });
 

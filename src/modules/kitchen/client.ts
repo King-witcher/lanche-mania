@@ -5,15 +5,19 @@
  */
 export type { CounterView, KitchenView, StoveView } from "./application/views";
 export { hasCounterFor } from "./domain/counter";
+export { quantityOf, type Pantry } from "./domain/pantry";
+export { bonusIfSeasoned, counterWorth, seasoningOn } from "./domain/seasoning";
 export { isDiscardable, type StoveStatus } from "./domain/stove-status";
 export { formatDuration } from "./ui/format-duration";
 export {
   cookProgress,
   msUntilReady,
   msUntilSpoiled,
+  potionSavingAt,
   rushCostAt,
   stoveStatusAt,
 } from "./ui/stove-timing";
 export { messages, type KitchenErrorCode } from "./ui/messages";
 export { RecipePicker, type RecipePickerProps } from "./ui/recipe-picker/recipe-picker";
+export { SeasoningRow } from "./ui/seasoning-row";
 export { StovePanel, type StovePanelProps } from "./ui/stove-panel";

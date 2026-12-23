@@ -19,9 +19,9 @@ describe("counter", () => {
 
   it("empties itself when the last serving is taken", () => {
     const counter = addDish(emptyCounter("c1"), coffee, t0);
-    expect(takeServings(counter, 4).servings).toBe(6);
-    expect(takeServings(counter, 10)).toEqual(emptyCounter("c1"));
-    expect(() => takeServings(counter, 11)).toThrow(DomainError);
+    expect(takeServings(counter, 4, "seasoned").servings).toBe(6);
+    expect(takeServings(counter, 10, "seasoned")).toEqual(emptyCounter("c1"));
+    expect(() => takeServings(counter, 11, "seasoned")).toThrow(DomainError);
   });
 
   it("throws away all its servings, but only if it has some", () => {

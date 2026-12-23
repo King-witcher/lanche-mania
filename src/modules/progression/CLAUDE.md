@@ -5,8 +5,8 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
 
 ## Invariantes
 
-- Nível = maior N `<= MAX_LEVEL` com `xp >= xpToReachLevel(N)` (catálogo).
-  XP continua acumulando no nível máximo; o nível nunca desce.
+- Nível = maior N com `xp >= xpToReachLevel(N)` (catálogo). Não há nível máximo:
+  o jogo não tem fim, e níveis sem conteúdo ainda só pagam a recompensa. O nível nunca desce.
 - `addXp` devolve `levelsGained` (cada nível com `levelRewardFor`), mesmo
   ganhando vários de uma vez.
 - **Até `MISSION_SLOTS` missões em andamento**, na ordem do array `MISSIONS`:
@@ -16,6 +16,7 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
   o nível não permite, mas nunca fica vazia antes do fim. Missão inserida no
   meio do catálogo chega também a quem já passou dali, quando houver vaga. Só
   tem linha em `progression.mission_progress` a missão que já abriu.
+- **Missão `guided`** (ensina uma mecânica nova depois das lições) abre assim que o nível permite e não ocupa vaga.
 - **Só `recordEvents` abre missões**, em laço: a que abre já concluída abre
   outra. Roda depois do lock da lanchonete.
 - `missionUnlockLevel(goal)` diz o nível que libera a meta. O teste do caminho
@@ -26,6 +27,8 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
 - Metas por evento leem esses totais: o que foi feito antes de a missão abrir
   conta, e ela pode abrir já concluída;
   `cook_variety` conta receitas distintas já servidas;
+  `serve_at_five_stars` soma `served_at_five_stars`, os clientes que comeram e deixaram a nota em 5,0;
+  `season_servings` soma `servings_seasoned`, as porções temperadas no balcão, e `use_potions` soma `potion_used`;
   `reach_level` e `expand_cafe` espelham `WorldFacts` (avaliados mesmo sem
   eventos). Progresso é limitado ao alvo e nunca diminui.
 - Concluída (`completed_at`) → aguarda resgate manual. Resgatada
@@ -87,7 +90,7 @@ fetch: ações chegam por props).
 `progression.mission_already_claimed`,
 `progression.already_stamped_today`, `progression.unknown_challenge`,
 `progression.challenge_not_completed`, `progression.challenge_already_claimed`,
-`progression.unknown_boost`, `progression.boost_locked`, `progression.boost_at_max_level`, `progression.boost_bought_today`. Código novo → `domain/errors.ts` e
+`progression.unknown_boost`, `progression.boost_locked`, `progression.boost_bought_today`. Código novo → `domain/errors.ts` e
 `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)

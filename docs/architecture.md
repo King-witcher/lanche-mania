@@ -12,7 +12,7 @@ src/
     catalog/           # conteúdo estático do jogo (receitas, móveis, níveis, missões)
     identity/          # contas, senha, sessões, provedores de login
     cafe/              # layout da lanchonete: grade, móveis posicionados, piso/parede/porta, ampliação
-    kitchen/           # fogões (cozimento, estragar) e balcões (porções)
+    kitchen/           # fogões (cozimento, estragar), balcões (porções) e despensa
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
     progression/       # XP, níveis, missões, desafios
@@ -135,7 +135,11 @@ nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga, e na Vercel 
 - Tempo: `timestamptz`. Dinheiro/contadores: `integer`/`bigint`.
 - Migrações: `src/modules/<m>/infrastructure/migrations/<YYYYMMDDHHMM>__<m>__<o_que>.sql`,
   aplicadas em ordem global pelo prefixo. **Migração aplicada nunca é
-  editada**: crie outra. `npm run db:migrate`.
+  editada**: crie outra. No banco local, `npm run db:migrate`.
+- **Em produção, as migrações rodam sozinhas**: na Vercel, depois que o build dá certo e antes de a versão nova entrar no ar. Não há
+  passo manual ao publicar. Isso é configurado no projeto da Vercel, não neste repositório. Se o build falha, o banco não muda.
+  Por alguns instantes, a versão antiga roda com o banco já migrado: a migração precisa servir às duas. Coluna nova pede default ou
+  aceita null; coluna que saiu de uso só é removida em uma versão seguinte.
 - SQL sempre com tagged template (`sql\`... ${valor}\``), nunca concatenação.
 
 ## Autenticação (identity)

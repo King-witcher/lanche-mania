@@ -1,11 +1,11 @@
 import type { CafeView } from "@/modules/cafe/client";
-import { findFurniture, type FurnitureKind, type StyleLineKey, type SurfaceKind } from "@/modules/catalog";
+import { findFurniture, type FurnitureKind, type StyleLineKey, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
 import { canOffer, type StoveOffer } from "./stove-offer";
 
-export type PanelKind = "menu" | "shop" | "staff" | "missions" | "neighbors";
+export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
 
 /** `lines` shows the same pieces by style line instead of by kind; `chest`, what the player put away; `xp_boost`, the double XP. */
-export type ShopSection = FurnitureKind | SurfaceKind | "lines" | "expansion" | "chest" | "xp_boost";
+export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "chest" | "xp_boost";
 
 /** At most one dialog/panel/tooltip is open at a time. */
 export type Overlay =
@@ -13,10 +13,18 @@ export type Overlay =
   | { kind: "recipes"; stoveId: string }
   | { kind: "stove"; stoveId: string }
   | { kind: "item-tip"; itemId: string }
+  /** The right-click menu of an item. */
+  | { kind: "item-menu"; itemId: string }
   /** Closing or opening the café. */
   | { kind: "door" }
+  /** Confirms the expansion marked beside the room. */
+  | { kind: "expansion"; toTier: number }
   /** The player's names and avatar. */
   | { kind: "profile" }
+  /** The latest release notes, seen again. */
+  | { kind: "whats-new" }
+  /** What each level gives, up to the next one. */
+  | { kind: "levels" }
   | { kind: "sell"; itemId: string }
   /** Offers the next level of a stove, or other models in place of the plain one. */
   | { kind: StoveOffer; stoveId: string }
@@ -24,9 +32,10 @@ export type Overlay =
   | { kind: "discard"; itemId: string }
   | null;
 
-/** The item was sold, or the stove already improved, on another device: the dialog about it shows nothing. */
-export function isMoot(overlay: NonNullable<Overlay>, { items }: Pick<CafeView, "items">): boolean {
-  if (overlay.kind === "sell") return !items.some((item) => item.id === overlay.itemId);
+/** The item was sold, the stove already improved or the room already expanded, on another device: the dialog about it shows nothing. */
+export function isMoot(overlay: NonNullable<Overlay>, { items, tier }: Pick<CafeView, "items" | "tier">): boolean {
+  if (overlay.kind === "expansion") return tier >= overlay.toTier;
+  if (overlay.kind === "sell" || overlay.kind === "item-menu") return !items.some((item) => item.id === overlay.itemId);
   if (overlay.kind !== "upgrade" && overlay.kind !== "swap") return false;
   const stove = findFurniture(items.find((item) => item.id === overlay.stoveId)?.furnitureKey ?? "");
   return !stove || !canOffer(stove, overlay.kind);

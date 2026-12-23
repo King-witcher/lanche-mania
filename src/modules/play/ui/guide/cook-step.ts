@@ -1,4 +1,4 @@
-import { findRecipe, recipeAtStove, RECIPES, type Recipe } from "@/modules/catalog";
+import { findRecipe, recipeAtStove, RECIPES, type Recipe, type RecipeKey } from "@/modules/catalog";
 import { formatDuration, hasCounterFor, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { stoveLevelIn } from "../../application/stove-level";
@@ -8,6 +8,8 @@ import type { NextStep } from "./guide-types";
 type CookGoal = {
   /** Only this dish counts; any dish when omitted. */
   wanted?: Recipe;
+  /** Which dishes count, when several do. */
+  counts?: (recipeKey: RecipeKey) => boolean;
   /** Batches still to be served: enough of them on the stoves means waiting. */
   batches?: number;
   /** What to do at an empty stove. */
@@ -15,11 +17,11 @@ type CookGoal = {
 };
 
 /** What to do in the kitchen now, from the most urgent: serve, start a dish, clean, wait. */
-export function cookStep(snapshot: GameSnapshot, nowMs: number, { wanted, batches = Infinity, choose }: CookGoal): NextStep {
+export function cookStep(snapshot: GameSnapshot, nowMs: number, { wanted, counts = (key) => !wanted || key === wanted.key, batches = Infinity, choose }: CookGoal): NextStep {
   const { counters } = snapshot.kitchen;
   const stoves = snapshot.kitchen.stoves.map((stove) => ({ stove, status: stoveStatusAt(stove, nowMs) }));
   const busy = stoves.filter(({ status }) => status !== "empty" && status !== "spoiled");
-  const counting = busy.filter(({ stove }) => !wanted || stove.recipeKey === wanted.key);
+  const counting = busy.filter(({ stove }) => stove.recipeKey !== null && counts(stove.recipeKey));
   const needsMore = counting.length < batches;
 
   const tend = (dishes: typeof busy): NextStep | null => {

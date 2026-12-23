@@ -1,4 +1,5 @@
-import { takeServings, type Counter } from "../../domain/counter";
+import type { Counter } from "../../domain/counter";
+import { sellServings, type SoldServings } from "../../domain/seasoning";
 import { loadCounter } from "../load";
 import type { KitchenDeps } from "../ports";
 
@@ -10,17 +11,20 @@ export type ConsumeServingsInput = {
   now: Date;
 };
 
-/** Applies what the dining simulation ate. Overdrawing a counter throws. */
+/** Applies what the dining simulation ate, and tells what each serving was sold for. Overdrawing a counter throws. */
 export async function consumeServings(
   { counters }: KitchenDeps,
   { playerId, consumption, now }: ConsumeServingsInput,
-): Promise<void> {
+): Promise<SoldServings[]> {
   // The simulation may list a counter more than once; apply in memory first.
   const changed = new Map<string, Counter>();
+  const sold: SoldServings[] = [];
   for (const { counterId, count } of consumption) {
     if (count === 0) continue;
-    const counter = changed.get(counterId) ?? (await loadCounter(counters, playerId, counterId));
-    changed.set(counterId, takeServings(counter, count));
+    const { counter, sales } = sellServings(changed.get(counterId) ?? (await loadCounter(counters, playerId, counterId)), count);
+    changed.set(counterId, counter);
+    sold.push(...sales);
   }
   await Promise.all([...changed.values()].map((counter) => counters.save(playerId, counter, now)));
+  return sold;
 }

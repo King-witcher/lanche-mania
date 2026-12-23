@@ -1,3 +1,4 @@
+import { POTION_MAX_SHARE } from "@/modules/catalog";
 import { HOUR } from "@/shared/kernel";
 
 export type StoveStatus = "empty" | "cooking" | "ready" | "spoiled";
@@ -24,6 +25,16 @@ export function statusFromTimeline(timeline: StoveTimeline, nowMs: number): Stov
 /** Premium cost to finish cooking now: one per started hour left, at least 1. */
 export function rushCostFor(readyAtMs: number, nowMs: number): number {
   return Math.max(1, Math.ceil(Math.max(0, readyAtMs - nowMs) / HOUR));
+}
+
+/**
+ * What a potion takes off a dish cooking now: its own time, up to a share of the
+ * whole cooking and never more than what is left. Only one per batch, so the
+ * dish still has its original times when this is asked.
+ */
+export function potionSavingFor(cooking: { startedAtMs: number; readyAtMs: number }, savesMs: number, nowMs: number): number {
+  const limit = Math.floor((cooking.readyAtMs - cooking.startedAtMs) * POTION_MAX_SHARE);
+  return Math.max(0, Math.min(savesMs, limit, cooking.readyAtMs - nowMs));
 }
 
 /** Food the player may throw away; a spoiled dish is cleaned instead. */

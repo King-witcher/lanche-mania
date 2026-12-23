@@ -19,11 +19,13 @@ type ProfileDialogProps = {
   player: PlayerView;
   pending: boolean;
   onSave: (changes: ProfileChanges) => void;
+  /** Shows the latest release notes again. */
+  onNews: () => void;
   onClose: () => void;
 };
 
 /** Who the player is for the neighbors: the café's name, their own and the avatar who walks around on visits (GDD §10). */
-export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialogProps) {
+export function ProfileDialog({ player, pending, onSave, onNews, onClose }: ProfileDialogProps) {
   const [cafeName, setCafeName] = useState(player.cafeName ?? "");
   const [displayName, setDisplayName] = useState(player.displayName);
   const [avatarKey, setAvatarKey] = useState(player.avatarKey);
@@ -89,8 +91,11 @@ export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialo
         </fieldset>
       </form>
       {/* Outside the form: leaving is a form of its own. */}
-      <div className="mt-2 flex gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         <LogoutButton />
+        <button type="button" onClick={onNews} className={ui.button}>
+          Novidades
+        </button>
         <button type="submit" form={FORM_ID} disabled={pending} className={cx(ui.button, ui.primary, "flex-1")}>
           Salvar
         </button>

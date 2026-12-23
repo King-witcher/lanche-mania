@@ -18,6 +18,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/decor-sets.ts` | `DECOR_SETS`: conjuntos de enfeites que valem mais juntos |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/progression.ts` | `EXPANSIONS`, fórmulas de XP/nível/garçom |
+| `content/supplies.ts` | `SEASONINGS` e `POTIONS` (juntos, `SUPPLIES`): o que se compra na Despensa e se gasta. `pairsWith`: os pratos em que o tempero rende mais |
 | `content/missions.ts` | `MISSIONS`, na ordem do jogo, e `MISSION_SLOTS` |
 | `content/challenges.ts` | `CHALLENGES` (modelos dos desafios), esforço e prêmio de cada tamanho |
 | `content/special-challenges.ts` | `SPECIAL_CHALLENGES`: missões com data, lançadas à mão |
@@ -30,8 +31,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 ## Regras de chave (inegociáveis)
 
 - [ ] `key` é persistida no banco: **nunca renomeie nem remova** uma chave
-      existente. Para aposentar, mantenha o item e suba `unlockLevel` acima do
-      `MAX_LEVEL` (ou crie um campo de "descontinuado" com decisão registrada).
+      existente. Para aposentar, mantenha o item e crie um campo de
+      "descontinuado", com decisão registrada. Subir o `unlockLevel` não esconde: os níveis não acabam.
 - [ ] Chave nova: `snake_case` em pt-BR sem acento (`torta_de_limao`), única
       no seu array. `name`/`title` em pt-BR com acento.
 - [ ] Referências por chave precisam existir: `MISSIONS[].goal.recipeKey`,
@@ -39,7 +40,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 
 ## Coerência
 
-- [ ] `unlockLevel` entre 1 e `MAX_LEVEL`; item ligado a um item de missão
+- [ ] `unlockLevel` a partir de 1 (não há nível máximo; o conteúdo novo
+      continua do último nível que já tem prato); item ligado a um item de missão
       não pode ser desbloqueado depois da missão que o pede.
 - [ ] Receita: `style` coerente (rápido: minutos; especial: preço alto e poucas
       porções; para render: muitas porções, aguenta a noite). Preço alto **e**

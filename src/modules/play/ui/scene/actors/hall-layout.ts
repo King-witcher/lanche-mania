@@ -27,6 +27,9 @@ export function plateSpot({ chair, table, tableHeight }: Pick<Seat, "chair" | "t
   return { x, y: y - tableHeight, zIndex: zIndexAt(table.x, table.y) + 6 + (side.x + side.y) * 0.1 };
 }
 
+/** Sitting there, we see their face: the table is on the side closer to us. */
+export const facesViewer = ({ chair, table }: Pick<Seat, "chair" | "table">): boolean => table.x >= chair.x && table.y >= chair.y;
+
 /** Derives where actors can walk, sit and wait from the placed furniture. */
 export function hallLayout(size: number, items: readonly PlacedItemView[]): HallLayout {
   const known = items.filter((item) => findFurniture(item.furnitureKey));

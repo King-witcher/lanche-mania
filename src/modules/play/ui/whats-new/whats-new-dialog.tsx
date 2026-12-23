@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { PATCH_NOTE_KINDS, type PatchNoteKind, type Release } from "@/modules/catalog";
+import { PATCH_NOTE_KINDS, type PatchNote, type PatchNoteKind, type Release } from "@/modules/catalog";
 import { PanelShell } from "../panels/panel-shell";
 import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
+import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { NoteItems } from "./note-items";
 
@@ -13,13 +15,16 @@ const KIND_TITLE: Record<PatchNoteKind, string> = {
   improvement: "Melhorias",
 };
 
+/** A note with more art than this takes the whole row. */
+const ITEMS_PER_HALF_ROW = 3;
+
 /** The date is a day, not a moment: UTC on both sides keeps it the same everywhere. */
 const dayFormat = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" });
 const formatDay = (date: string) => dayFormat.format(new Date(`${date}T00:00Z`));
 
 type WhatsNewDialogProps = { releases: readonly Release[]; playerLevel: number; onClose: () => void };
 
-/** Opens by itself with what changed since the last version the player saw. */
+/** Opens by itself with what changed since the last version the player saw, and from the profile with the latest one. */
 export function WhatsNewDialog({ releases, playerLevel, onClose }: WhatsNewDialogProps) {
   const { close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
@@ -30,7 +35,7 @@ export function WhatsNewDialog({ releases, playerLevel, onClose }: WhatsNewDialo
   }, []);
 
   return (
-    <PanelShell title="O que mudou" onClose={close}>
+    <PanelShell title="O que mudou" onClose={close} wide>
       <div className="flex flex-col gap-6">
         {releases.map((release) => (
           <ReleaseNotes key={release.version} release={release} playerLevel={playerLevel} />
@@ -61,11 +66,14 @@ function ReleaseNotes({ release: { version, date, title, notes }, playerLevel }:
         return (
           <section key={kind} className="mt-3">
             <h4 className="gm-title mb-1.5 text-lg leading-tight">{KIND_TITLE[kind]}</h4>
-            <ul className="flex flex-col gap-2">
+            {/* Two notes side by side where they fit; one left alone takes the whole row. */}
+            <ul className="flex flex-wrap gap-2">
               {ofKind.map((note) => (
-                <li key={note.title} className="gm-slot px-3 pt-2 pb-3">
-                  <p className="leading-tight font-bold">{note.title}</p>
-                  <p className="mt-1 text-sm leading-snug">{note.text}</p>
+                <li
+                  key={note.title}
+                  className={cx("gm-slot grow px-3 pt-2 pb-3", (note.items?.length ?? 0) > ITEMS_PER_HALF_ROW ? "basis-full" : "basis-72")}
+                >
+                  <NoteText note={note} />
                   {note.items && <NoteItems itemKeys={note.items} playerLevel={playerLevel} />}
                 </li>
               ))}
@@ -74,5 +82,20 @@ function ReleaseNotes({ release: { version, date, title, notes }, playerLevel }:
         );
       })}
     </article>
+  );
+}
+
+/** Who the note is about, if anyone, stands beside the text. */
+function NoteText({ note: { title, text, character } }: { note: PatchNote }) {
+  return (
+    <div className={cx(character && "flex items-center justify-center gap-4")}>
+      {character && (
+        <Image src={avatarArt(character).front.idle} alt="" width={336} height={390} unoptimized className="h-28 w-auto shrink-0" />
+      )}
+      <div>
+        <p className="leading-tight font-bold">{title}</p>
+        <p className="mt-1 text-sm leading-snug">{text}</p>
+      </div>
+    </div>
   );
 }

@@ -2,6 +2,105 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — O modal de versão só conta novidade que empolga
+
+**Pedido do usuário:** o jogador já percebe as melhorias jogando. Completa
+[Notas de versão em um modal ao abrir o jogo](#2026-12-23--notas-de-versão-em-um-modal-ao-abrir-o-jogo).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| O que entra | Pratos e móveis novos, eventos, mecânica nova ou refeita, balanceamento que muda como se joga | Melhoria de tela, arte redesenhada e correção ficam de fora: escondiam as novidades |
+| Texto | Uma ou duas frases, até 120 letras | Jogo casual: a nota dá vontade de experimentar, e a tela explica as regras na hora |
+| Largura | Mais largo que os outros painéis, com duas notas lado a lado; no celular, uma por linha | Em uma coluna estreita, só duas notas cabiam sem rolar |
+| Rever | Botão "Novidades" no perfil, só com a última versão | É raro e não é da partida, como sair. Histórico completo descartado pelo usuário: basta a última |
+| Personagem | A nota pode mostrar um cliente ao lado do texto | A visita da Aurora não tem prato nem móvel para ilustrar |
+
+## 2026-12-23 — Janela de níveis ao clicar na barra de XP
+
+**Pedido do usuário.** Substitui a linha "Próximo nível" de
+[A loja mostra só a próxima novidade de cada tipo](decoracao.md#2026-12-22--a-loja-mostra-só-a-próxima-novidade-de-cada-tipo).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Mouse em cima | Só quanto XP falta para o próximo nível | O cartão com tudo o que o nível libera era grande demais para uma espiada |
+| Clique ou toque | Abre uma janela com os níveis lado a lado; setas da tela e do teclado passam de um em um | Dá para rever o que cada nível liberou |
+| Até onde vai | Do 2 até o próximo, que já vem selecionado | Mostrar todos continua descartado: estragaria a surpresa. O 1 fica de fora porque ninguém ganha nada ao chegar nele |
+| Próximo nível | Cinza, com cadeado no selo e em cada item, etiqueta "Bloqueado", barra de XP e "Você vai ganhar" | Precisa ficar claro que ainda não é do jogador. O cinza já é o "bloqueado" da loja; o cadeado é arte nova |
+| Lista de cada nível | Completa, sem o "+N" dos parabéns | Aqui o jogador veio justamente para ver tudo |
+| Boost de XP | As porções que faltam aparecem na janela, no próximo nível | Saem do card, que agora tem uma frase só |
+
+## 2026-12-23 — Despensa na barra, e o balcão em números
+
+**Pedido do usuário:** pegar o tempero ou a poção e pôr direto no balcão ou no fogão; e um cartão de balcão com menos texto, com
+ícones, no mesmo padrão do fogão. Substitui "Detalhes" e o "sem botão pulsando" de "Ensinar", de
+[Tempero aparece na cor do balcão](#2026-12-23--tempero-aparece-na-cor-do-balcão-e-a-despensa-entra-na-loja).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Dois caminhos | Pela Despensa, com o item na mão, ou pelo cartão do balcão e o painel do fogão | O primeiro serve para vários seguidos; o segundo, para um só |
+| Item na mão | Só os lugares onde ele serve se destacam, com o ganho escrito. No balcão, o ganho toma o lugar do número de porções | Nenhum balão novo sobre a cena, e a combinação se vê no "+2" ao lado do "+1", sem texto |
+| Botão na barra | Aparece no nível 10, com o primeiro tempero | Antes disso não haveria o que mostrar |
+| Padrão | Passar o mouse mostra, clicar age. Vale para o que muda sozinho: fogão e balcão | O fogão já era assim. Mostrar só no clique descartado: seriam dois cliques para comparar dois balcões |
+| Clique no balcão | O mesmo cartão, com os botões. Continua aberto depois de temperar | No toque não há mouse, e os números mostram o que o tempero fez |
+| O que o cartão diz | Porções e preço, temperadas e bônus, quanto rende ao todo, quanto os balcões duram | Pedido do usuário. Saem o nome do móvel, a decoração e as duas frases de regra; o balcão vazio ainda diz o que é |
+| Mesa, cadeira e enfeite | Continuam no clique | Não mudam sozinhos, e um cartão a cada enfeite sob o mouse atrapalharia |
+
+## 2026-12-23 — A ampliação aparece ao lado da sala
+
+**Pedido do usuário:** mostrar a ampliação nas laterais da lanchonete quando estiver disponível para comprar.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| O que aparece | O terreno que a sala ocuparia, pontilhado nos dois lados da frente, com uma seta verde em cada um | Mostra o tamanho real do que se compra. Placas com o preço, e depois só setas sem o terreno, testadas e trocadas a pedido do usuário |
+| Seta | Arte do Codex vista de cima, que a cena deita no chão, com uma cópia escura embaixo para dar espessura | Fica no ângulo exato do piso. Haste comprida e cabeça pequena: deitada, uma seta curta e gordinha não parece seta |
+| Quando | Do nível que libera até a compra, mesmo sem saldo; sem saldo, fica apagada | Só com saldo descartado: a marca sumiria e voltaria a cada compra |
+| Clique | Abre uma confirmação, com o tamanho e o preço | A última custa 100 mil moedas: um clique errado na cena não pode gastar isso |
+| Edição e visita | Não aparece | Na edição nada disputa com os móveis, e a compra é do dono |
+| Loja | A aba Ampliação continua | É para lá que a missão aponta, e onde se vê o nível da próxima |
+
+## 2026-12-23 — Editor sem botões sobre a sala
+
+**Pedido do usuário:** eram muitos botões na frente dos móveis, e vários sobravam. Substitui "ações junto do selecionado" de
+[Editor de layout por manipulação direta](decoracao.md#2026-12-22--editor-de-layout-por-manipulação-direta).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Lugar | As ações do móvel selecionado vão para a barra de baixo, no lugar de Loja e Baú | Nada cobre a sala, e a barra não cresce. Custo aceito: para abrir a loja, clicar fora do móvel antes |
+| Mover e "Mais um" | Saem | Arrastar já move, e comprar pela loja já continua com outro igual na mão |
+| Evoluir e Trocar | Saem da edição | Estão no Cardápio, no painel do fogão e no botão direito |
+| Vender | Sai com o mouse, onde o botão direito vende fora da edição e `Delete` vende dentro dela. Continua no toque | No toque não há menu do botão direito: sem o botão, não haveria como vender |
+| Nome da entrada | "Mover, guardar ou vender" vira "Editar móvel" | Com o mouse, vender não aparece mais lá |
+
+## 2026-12-23 — Botão direito abre o menu do móvel, e o balão do fogão encolhe
+
+**Pedido do usuário:** evoluir um fogão antes de cozinhar nele, aproveitar o botão direito e tirar informação de cima
+dos fogões lado a lado, onde o texto de um cobria o outro.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Botão direito | No modo jogar, abre um menu ao lado do móvel. Na edição, continua girando | Lá os botões já ficam junto do móvel selecionado, e girar é o que mais se repete |
+| Mover pelo menu | Coloca e volta ao jogo, sem passar pela edição | Quem quer mudar uma peça só não precisa entrar e sair de um modo |
+| Guardar e vender com comida | Aparecem apagados, com o motivo | Sumir com eles pareceria um erro |
+| Toque | Sem menu: tudo o que está nele já se faz tocando | Toque longo descartado por ora: disputa com arrastar a câmera |
+| Balão do fogão | Só o prato, com um anel que se enche. Saem a barra e o tempo escrito | Cabe na largura de um fogão |
+| Tempo | Em uma tooltip, com o mouse em cima: prato, quanto falta e o lembrete do botão direito | O próximo prato a ficar pronto já está no card de clientes/h |
+| Evoluir no Cardápio | O botão, que já existia no rodapé, passa a ser amarelo | Parecia texto, e o usuário não o encontrou |
+
+## 2026-12-23 — Tempero aparece na cor do balcão, e a Despensa entra na Loja
+
+**Pedido do usuário:** cuidar de como a informação aparece, porque a tela já tem muita coisa sobre coisa.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Na cena | O número de porções do balcão, que já existia, fica verde quando o prato sai temperado | Nenhum balão novo. Ícone do pote sobre o balcão e contador na barra do topo descartados: seriam mais uma camada |
+| Detalhes | No cartão do balcão clicado: preço já com o tempero e quantas porções restam | Quem quer saber clica. O preço ali é o que o cliente paga |
+| Pote que acaba | Sem aviso: o número volta à cor de sempre | Perder um bônus barato não merece interromper |
+| Poção | Uma linha no painel do fogão, só com o prato cozinhando, dizendo quanto cada uma tira daquele prato. Some depois de usada | O número real evita gastar a poção cara quando a barata tira o mesmo |
+| Loja | "Despensa" fica no lugar do Boost de XP, com ele em uma das abas. Continuam 7 seções. Substitui "Sozinhas: XP em dobro" de [Loja com 7 seções](#2026-12-23--loja-com-7-seções-e-os-tipos-em-abas) e "Onde" de [XP em dobro por Diamantes](progressao.md#2026-12-22--xp-em-dobro-por-diamantes-contado-em-porções) | Junta o que se gasta, à parte do que mobilia a sala |
+| Quantidade | "Levar 1, 5 ou 10" uma vez só, no alto da aba | Botões de − e + em cada card descartados: seriam 3 controles por item |
+| Ensinar | A missão "Toque de tempero" traz de volta o cartão do guia (`guided`), sem balão nem botão pulsando | As lições já acabaram no nível 10, e o cartão explica o passo a passo onde o jogador já aprendeu a olhar |
+| Quando a missão abre | No nível 10, fora das 3 vagas | Na fila, quem já tem 3 metas longas só a veria depois de concluir duas |
+
 ## 2026-12-23 — Notas de versão em um modal ao abrir o jogo
 
 **Pedido do usuário:** contar ao jogador as mudanças que interessam a ele, desde a última versão que viu.

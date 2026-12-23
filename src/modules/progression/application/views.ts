@@ -45,8 +45,8 @@ export type ProgressView = {
   level: number;
   /** Total XP at which the current level was reached. */
   xpForCurrentLevel: number;
-  /** Total XP needed for the next level; null at MAX_LEVEL. */
-  xpForNextLevel: number | null;
+  /** Total XP needed for the next level. */
+  xpForNextLevel: number;
   /** Active missions and completed-but-unclaimed ones, in catalog order. */
   missions: MissionView[];
   /** Still doing the missions that teach: no challenges yet. */

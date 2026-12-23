@@ -1,4 +1,4 @@
-import { MAX_LEVEL, levelRewardFor, xpToReachLevel } from "@/modules/catalog";
+import { levelRewardFor, xpToReachLevel } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { addXp, levelForXp } from "./levels";
 
@@ -13,8 +13,8 @@ describe("levelForXp", () => {
     expect(levelForXp(threshold)).toBe(5);
   });
 
-  it("is capped at MAX_LEVEL", () => {
-    expect(levelForXp(xpToReachLevel(MAX_LEVEL) * 10)).toBe(MAX_LEVEL);
+  it("never stops, even past the levels that have content", () => {
+    for (const level of [31, 100, 500]) expect(levelForXp(xpToReachLevel(level))).toBe(level);
   });
 });
 
@@ -27,11 +27,6 @@ describe("addXp", () => {
     const result = addXp({ xp: 0, level: 1 }, xpToReachLevel(4));
     expect(result.level).toBe(4);
     expect(result.levelsGained).toEqual([2, 3, 4].map((level) => ({ level, reward: levelRewardFor(level) })));
-  });
-
-  it("gains nothing beyond MAX_LEVEL", () => {
-    const top = { xp: xpToReachLevel(MAX_LEVEL), level: MAX_LEVEL };
-    expect(addXp(top, 1_000).levelsGained).toEqual([]);
   });
 
   it("rejects negative or fractional XP", () => {

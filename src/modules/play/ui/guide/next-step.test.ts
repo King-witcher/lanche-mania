@@ -121,3 +121,49 @@ describe("nextStep: with the café closed", () => {
     expect(step("primeiros_clientes", { isOpen: false }).target).toEqual(onStove("stove-0"));
   });
 });
+
+const PANTRY = { kind: "panel", panel: "pantry" };
+
+describe("nextStep: seasoning dishes", () => {
+  const at = (setup: Setup) => step("toque_de_tempero", { level: 10, ...setup });
+  const pantry = { cheiro_verde: 50 };
+
+  it("buys a jar, cooks something it goes on, and leads to the pantry", () => {
+    expect(at({})).toEqual({
+      text: "Compre um pote de Cheiro-verde na Loja, em Despensa.",
+      target: { kind: "shop", section: "seasoning" },
+    });
+    // A drink takes no seasoning: it does not count as done.
+    const drink = [{ recipeKey: "cafe_coado", servings: 8 }];
+    expect(at({ pantry, counters: drink })).toEqual({ text: expect.stringMatching(/prato salgado/), target: onStove("stove-0") });
+
+    const counters = [{ recipeKey: "coxinha", servings: 8 }];
+    expect(at({ pantry, counters })).toEqual({ text: "Pegue Cheiro-verde na Despensa e toque em um balcão destacado.", target: PANTRY });
+  });
+
+  it("asks for more food when all there is has been seasoned", () => {
+    const counters = [{ recipeKey: "coxinha", servings: 8, seasoningKey: "cheiro_verde", seasonedServings: 8 }];
+    expect(at({ pantry, counters }).target).toEqual(onStove("stove-0"));
+  });
+
+  it("follows the dish that takes the seasoning, and no other", () => {
+    expect(at({ pantry, stoves: [cooking("coxinha", 5 * MINUTE), {}] })).toEqual({ text: "Coxinha fica pronto em 5 min.", target: null });
+    expect(at({ pantry, stoves: [cooking("cafe_coado", MINUTE), {}] }).target).toEqual(onStove("stove-1"));
+    expect(at({ pantry, stoves: [cooking("cafe_coado", MINUTE)] }).text).toMatch(/Os fogões estão ocupados/);
+  });
+
+  it("asks for a sweet when that is what the jar goes on", () => {
+    expect(at({ pantry: { canela: 80 } }).text).toMatch(/escolha um doce/);
+  });
+});
+
+describe("nextStep: using a potion", () => {
+  const at = (setup: Setup) => step("pressa_na_cozinha", { level: 13, ...setup });
+  const pantry = { pocao_ligeira: 1 };
+
+  it("buys one, starts a dish, and leads to the pantry", () => {
+    expect(at({}).target).toEqual({ kind: "shop", section: "potion" });
+    expect(at({ pantry }).target).toEqual(onStove("stove-0"));
+    expect(at({ pantry, stoves: [cooking("coxinha", 60 * MINUTE)] }).target).toEqual(PANTRY);
+  });
+});

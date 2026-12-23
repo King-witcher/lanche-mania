@@ -2,17 +2,21 @@ import type { RecipeKey } from "@/modules/catalog";
 import { DomainError, ensure } from "@/shared/kernel";
 import type { Dish } from "./dish";
 
-/** Invariant: `servings === 0` exactly when `recipeKey === null`. */
+/** Invariants: `servings === 0` exactly when `recipeKey === null`, and `seasonedServings === 0` exactly when `seasoningKey === null`. */
 export type Counter = {
   id: string;
   recipeKey: RecipeKey | null;
   servings: number;
   pricePerServing: number;
   filledAt: Date | null;
+  /** The seasoning the player put here (GDD §4): one kind at a time. */
+  seasoningKey: string | null;
+  /** How many of the servings it covers. */
+  seasonedServings: number;
 };
 
 export function emptyCounter(id: string): Counter {
-  return { id, recipeKey: null, servings: 0, pricePerServing: 0, filledAt: null };
+  return { id, recipeKey: null, servings: 0, pricePerServing: 0, filledAt: null, seasoningKey: null, seasonedServings: 0 };
 }
 
 export function isCounterEmpty(counter: Counter): boolean {
@@ -24,6 +28,7 @@ export function canAccept(counter: Counter, dish: Dish): boolean {
   return isCounterEmpty(counter) || counter.recipeKey === dish.recipeKey;
 }
 
+/** The new servings come without seasoning, even next to seasoned ones. */
 export function addDish(counter: Counter, dish: Dish, now: Date): Counter {
   ensure(canAccept(counter, dish), "kitchen.counter_occupied", { counterId: counter.id });
   return {
@@ -35,7 +40,8 @@ export function addDish(counter: Counter, dish: Dish, now: Date): Counter {
   };
 }
 
-export function takeServings(counter: Counter, count: number): Counter {
+/** `first`: which servings leave first, the seasoned or the plain ones. */
+export function takeServings(counter: Counter, count: number, first: "seasoned" | "plain"): Counter {
   ensure(Number.isInteger(count) && count > 0, "kitchen.invalid_servings", { count });
   ensure(count <= counter.servings, "kitchen.not_enough_servings", {
     counterId: counter.id,
@@ -43,7 +49,11 @@ export function takeServings(counter: Counter, count: number): Counter {
     requested: count,
   });
   const servings = counter.servings - count;
-  return servings === 0 ? emptyCounter(counter.id) : { ...counter, servings };
+  if (servings === 0) return emptyCounter(counter.id);
+
+  const seasonedServings =
+    first === "seasoned" ? Math.max(0, counter.seasonedServings - count) : Math.min(counter.seasonedServings, servings);
+  return { ...counter, servings, seasonedServings, seasoningKey: seasonedServings === 0 ? null : counter.seasoningKey };
 }
 
 /** Throws away every serving on the counter. Nothing is refunded. */

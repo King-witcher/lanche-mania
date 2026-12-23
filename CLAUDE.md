@@ -18,7 +18,7 @@ PixiJS), para jogar em casa na rede local.
 ```bash
 npm run dev          # localhost:3000
 npm run dev:lan      # acessível na rede local
-npm run db:migrate   # aplica migrações pendentes (-- --status para listar)
+npm run db:migrate   # aplica migrações pendentes no banco local (-- --status para listar); em produção, o build da Vercel já aplica
 npm test             # vitest (regras de domínio)
 npm run typecheck
 npm run lint         # biome (não há ESLint nem Prettier)
@@ -60,6 +60,6 @@ Banco de dev: `mania_de_cafe` local (veja `.env.local` / `.env.example`).
 - Subagentes em `.claude/agents/`: `architecture-reviewer`,
   `game-design-keeper`, `sql-reviewer`, `domain-test-writer`.
 - Mudou regra de jogo: atualize o GDD e registre a decisão (skill `record-decision`).
-- Mudou algo que o jogador vai perceber: escreva a nota em `patch-notes/`
+- Criou uma novidade que empolga (prato, evento, mecânica nova ou refeita): escreva a nota em `patch-notes/`
   ([quando e como](patch-notes/README.md)).
 - Antes de concluir uma tarefa: `npm run typecheck && npm run lint && npm test`.

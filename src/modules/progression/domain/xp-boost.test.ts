@@ -1,4 +1,4 @@
-import { MAX_LEVEL, XP_BOOST_PACKS, xpBoostServings } from "@/modules/catalog";
+import { XP_BOOST_PACKS, xpBoostServings } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { boostSales, boughtBoostToday, buyBoost } from "./xp-boost";
 
@@ -24,10 +24,9 @@ describe("buyBoost", () => {
     expect(twice.servingsLeft).toBe(xpBoostServings(small, LEVEL) + xpBoostServings(large, LEVEL));
   });
 
-  it("is refused where it is locked or useless", () => {
+  it("is refused below its level, and at no level after it", () => {
     expect(() => buyBoost(never, large, LEVEL - 1, NOW)).toThrow("progression.boost_locked");
-    expect(() => buyBoost(never, small, MAX_LEVEL, NOW)).toThrow("progression.boost_at_max_level");
-    expect(buyBoost(never, small, MAX_LEVEL - 1, NOW).servingsLeft).toBeGreaterThan(0);
+    expect(buyBoost(never, small, 100, NOW).servingsLeft).toBeGreaterThan(0);
   });
 });
 

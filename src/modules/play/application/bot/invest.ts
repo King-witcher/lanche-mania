@@ -143,7 +143,7 @@ class Shop {
   private menu(change: Partial<HallCapacity>, extraStoves: number) {
     const recipes = RECIPES.filter(({ unlockLevel }) => unlockLevel <= this.level);
     const flow = customersPerHour({ ...this.hall, ...change });
-    return bestMenu(recipes, { level: this.level, stoves: this.stoves + extraStoves, flow });
+    return bestMenu(recipes, { stoves: this.stoves + extraStoves, flow });
   }
 
   private gain(change: Partial<HallCapacity>, extraStoves = 0): number {

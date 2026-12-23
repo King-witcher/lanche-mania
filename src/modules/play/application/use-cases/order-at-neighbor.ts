@@ -28,7 +28,7 @@ export async function orderAtNeighbor(
   await ensureOpen(ctx);
   await ensureBeside(ctx, counterId);
   const counter = (await host.kitchen.getKitchenView(host.playerId)).counters.find((c) => c.id === counterId);
-  // Missing counter or servings are re-checked by consumeServings; here we only need the dish.
+  // Missing counter or servings are re-checked by serveNeighbor; here we only need the dish.
   ensure(counter?.recipeKey, counterEmpty);
   const recipeKey = counter.recipeKey;
 
@@ -50,7 +50,7 @@ export async function orderAtNeighbor(
     ref: recipeKey,
     now,
   });
-  await host.kitchen.consumeServings({ playerId: host.playerId, consumption: [{ counterId, count: plan.servings }], now });
+  await host.kitchen.serveNeighbor({ playerId: host.playerId, counterId, servings: plan.servings, now });
   await host.economy.credit({
     playerId: host.playerId,
     currency: "coins",

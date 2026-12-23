@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_LEVEL, maxWaitersForLevel, waiterHirePrice } from "@/modules/catalog";
+import { levelForWaiters, maxWaitersForLevel, waiterHirePrice } from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
@@ -19,7 +19,7 @@ export function StaffPanel({ snapshot, pending, onClose, onHire }: StaffPanelPro
   const limit = maxWaitersForLevel(progress.level);
   const price = waiterHirePrice(count);
   const atLimit = count >= limit;
-  const nextLevel = levelThatRaisesLimit(progress.level, limit);
+  const nextLevel = levelForWaiters(limit + 1);
   const facts = hallFacts(snapshot);
 
   return (
@@ -84,11 +84,4 @@ function teamAdvice(allBusy: boolean, atLimit: boolean): string {
   if (!allBusy) return "Ainda há garçom livre: mais cadeiras nas mesas trazem mais clientes.";
   if (atLimit) return "Na medida: todos os lugares têm garçom. Para atrair mais gente, cuide da decoração e da reputação.";
   return "Na medida: para crescer, contrate mais um e ponha mais cadeiras.";
-}
-
-function levelThatRaisesLimit(level: number, limit: number): number | null {
-  for (let next = level + 1; next <= MAX_LEVEL; next++) {
-    if (maxWaitersForLevel(next) > limit) return next;
-  }
-  return null;
 }

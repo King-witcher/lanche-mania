@@ -1,3 +1,5 @@
+import type { CharacterKey } from "./types";
+
 /** What a change is to the player. Each kind is a section of the dialog, in the order of `PATCH_NOTE_KINDS`. */
 export type PatchNoteKind = "new" | "balance" | "improvement";
 
@@ -6,8 +8,10 @@ export type PatchNote = {
   title: string;
   /** One or two sentences, to the player. */
   text: string;
-  /** Keys of recipes, furniture or surfaces, to show their art. */
+  /** Keys of recipes, furniture, surfaces, seasonings or potions, to show their art. */
   items?: readonly string[];
+  /** The customer the note is about, to show their picture. */
+  character?: CharacterKey;
 };
 
 export type Release = {

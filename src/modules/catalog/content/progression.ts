@@ -1,14 +1,12 @@
 import type { Expansion, LevelReward, Recipe } from "../types";
 
-export const MAX_LEVEL = 30;
-
 /** Up to here levels come fast, while the missions teach the basics. */
 const LAST_QUICK_LEVEL = 4;
 
 /**
  * Total XP needed to *reach* `level` (level 1 = 0 XP). The cubic part follows
  * the hall, which serves ten times more customers late in the game: without
- * it, whole levels of recipes went by in one visit.
+ * it, whole levels of recipes went by in one visit. There is no last level: it goes on forever.
  */
 export function xpToReachLevel(level: number): number {
   if (level <= 1) return 0;
@@ -20,7 +18,7 @@ const LEVELS_PER_EXTRA_XP = 10;
 
 /**
  * XP comes from selling, not cooking: each customer who eats grants what the
- * dish is worth (GDD §7): 1 up to level 10, 2 up to 20, 3 up to 30. The hall
+ * dish is worth (GDD §7): 1 up to level 10, 2 up to 20, 3 up to 30 and so on. The hall
  * stops growing at level 21 (the last waiter), so without better dishes the
  * late levels would only get longer.
  */
@@ -44,9 +42,18 @@ export const EXPANSIONS: readonly Expansion[] = [
 /** The size the café may reach: its lot in the city is reserved from the start. */
 export const MAX_CAFE_SIZE = Math.max(...EXPANSIONS.map((e) => e.size));
 
+const MAX_WAITERS = 8;
+const LEVELS_PER_WAITER = 3;
+
 /** Waiters: start with 1; one more slot every 3 levels, up to 8 (level 21). */
 export function maxWaitersForLevel(level: number): number {
-  return Math.min(8, 1 + Math.floor(level / 3));
+  return Math.min(MAX_WAITERS, 1 + Math.floor(level / LEVELS_PER_WAITER));
+}
+
+/** First level that allows `waiters`; null when no level does. */
+export function levelForWaiters(waiters: number): number | null {
+  if (waiters > MAX_WAITERS) return null;
+  return Math.max(1, (waiters - 1) * LEVELS_PER_WAITER);
 }
 
 /** Price of hiring the next waiter, given how many are already hired. */

@@ -6,7 +6,7 @@ import type { ScreenModeApi } from "./use-screen-mode";
 
 type Deps = { enabled: boolean; modeApi: ScreenModeApi; layout: LayoutActions; askToSell: (itemId: string) => void };
 
-/** Editor shortcuts: R turns, G stores, Enter places, Delete sells, Ctrl/Cmd+Z undoes, Esc goes one step back. */
+/** Editor shortcuts: R turns, G stores, Enter places, Delete sells, Ctrl/Cmd+Z undoes, Esc goes one step back (also puts a supply down). */
 export function useEditKeys({ enabled, modeApi, layout, askToSell }: Deps): void {
   const { mode, rotatePlacement, back } = modeApi;
   const { rotateItem, storeItem, confirmPlacement, undo } = layout;
@@ -20,7 +20,7 @@ export function useEditKeys({ enabled, modeApi, layout, askToSell }: Deps): void
       if (event.defaultPrevented || event.target instanceof HTMLInputElement) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
-        if (key !== "z" || event.shiftKey || placing) return;
+        if (key !== "z" || event.shiftKey || mode.kind !== "edit") return;
         event.preventDefault();
         undo();
         return;

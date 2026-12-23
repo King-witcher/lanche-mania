@@ -1,12 +1,14 @@
-import { MAX_LEVEL } from "@/modules/catalog";
+import { RECIPES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { unlocksBetween } from "./level-unlocks";
 
-const LEVELS = Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 2);
+/** Levels never end; these are the ones that already have content. */
+const LAST_WITH_CONTENT = Math.max(...RECIPES.map(({ unlockLevel }) => unlockLevel));
+const LEVELS = Array.from({ length: LAST_WITH_CONTENT - 1 }, (_, i) => i + 2);
 
 function noveltiesOf(level: number): number {
-  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, xpBoosts } = unlocksBetween(level - 1, level);
-  const lists = [recipes, lines, items, stoveLevels, xpBoosts];
+  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(level - 1, level);
+  const lists = [recipes, lines, items, stoveLevels, supplies, xpBoosts];
   return lists.reduce((sum, list) => sum + list.length, 0) + Math.min(1, expansions.length) + Math.min(1, waiterSlots);
 }
 

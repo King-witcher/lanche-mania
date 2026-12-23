@@ -6,7 +6,7 @@ import { hallCapacityOf } from "../hall-capacity";
 import { servingsOnCounters } from "../servings";
 import type { GameSnapshot } from "../snapshot";
 import type { BotAction } from "./bot-action";
-import { chooseDish, type Pantry } from "./menu";
+import { chooseDish, type FoodOutlook } from "./menu";
 
 /** Food for less than this on the counters, and none coming in the next few minutes. */
 const RUSH_BELOW_MS = 1 * MINUTE;
@@ -52,15 +52,14 @@ function dishFor(stove: StoveView, snapshot: GameSnapshot): Recipe | null {
   const known = recipes.filter(({ key }) => kinds.has(key));
   const menu = isFull && known.length > 0 ? known : recipes;
 
-  return chooseDish(pantryOf(stove, snapshot), menu, missionDishes(snapshot, recipes));
+  return chooseDish(outlookOf(stove, snapshot), menu, missionDishes(snapshot, recipes));
 }
 
-function pantryOf(stove: StoveView, { serverNow: nowMs, progress, cafe, dining, kitchen }: GameSnapshot): Pantry {
+function outlookOf(stove: StoveView, { serverNow: nowMs, cafe, dining, kitchen }: GameSnapshot): FoodOutlook {
   const others = kitchen.stoves.filter(({ id }) => id !== stove.id);
   const readyAtMs = (other: StoveView) => Math.max(nowMs, other.readyAt ?? nowMs);
   return {
     nowMs,
-    level: progress.level,
     stoves: kitchen.stoves.length,
     flow: customersPerHour({ ...hallCapacityOf(cafe, dining, nowMs), movement: 1 }),
     supply: [

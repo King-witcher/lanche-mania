@@ -1,0 +1,68 @@
+import type { PlacedItemView } from "@/modules/cafe/client";
+import { findFurniture } from "@/modules/catalog";
+import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
+import type { GameSnapshot } from "../../application/snapshot";
+import { suppliesIn, supplyTargets } from "./supply-targets";
+import { OFFER_LABEL, stoveOfferFor, type StoveOffer } from "./stove-offer";
+
+export type ItemMenuAction =
+  | "recipes"
+  | "details"
+  | "serve"
+  | "clean"
+  | "season"
+  | StoveOffer
+  | "discard"
+  | "move"
+  | "rotate"
+  | "store"
+  | "sell";
+
+export type ItemMenuEntry = { action: ItemMenuAction; label: string; disabled?: boolean };
+
+export type ItemMenu = {
+  title: string;
+  entries: ItemMenuEntry[];
+  /** It holds a dish, so it cannot leave the room (GDD §8). */
+  hasFood: boolean;
+};
+
+/** What the right click offers for an item while playing: first what it is for, then what to do with the piece. */
+export function itemMenu(
+  item: PlacedItemView,
+  { kitchen, pantry, progress }: Pick<GameSnapshot, "kitchen" | "pantry" | "progress">,
+  nowMs: number,
+): ItemMenu | null {
+  const furniture = findFurniture(item.furnitureKey);
+  if (!furniture) return null;
+  const stove = kitchen.stoves.find(({ id }) => id === item.id);
+  const servings = kitchen.counters.find(({ id }) => id === item.id)?.servings ?? 0;
+  const hasFood = servings > 0 || (stove !== undefined && stove.recipeKey !== null);
+  const offer = stoveOfferFor(furniture, progress.level);
+
+  const entries: ItemMenuEntry[] = [];
+  if (stove) {
+    const status = stoveStatusAt(stove, nowMs);
+    if (status === "empty") entries.push({ action: "recipes", label: "Escolher receita" });
+    if (status === "cooking") entries.push({ action: "details", label: "Ver o prato" });
+    if (status === "ready") {
+      const disabled = !stove.recipeKey || !hasCounterFor(kitchen.counters, stove.recipeKey);
+      entries.push({ action: "serve", label: disabled ? "Sem balcão livre" : "Servir no balcão", disabled });
+    }
+    if (status === "spoiled") entries.push({ action: "clean", label: "Limpar fogão" });
+    if (offer) entries.push({ action: offer, label: OFFER_LABEL[offer] });
+    if (isDiscardable(status)) entries.push({ action: "discard", label: "Jogar comida fora" });
+  } else if (servings > 0) {
+    const canSeason = suppliesIn(pantry).some((supply) => item.id in supplyTargets(supply, kitchen, nowMs));
+    if (canSeason) entries.push({ action: "season", label: "Temperar" });
+    entries.push({ action: "discard", label: "Jogar comida fora" });
+  }
+
+  entries.push(
+    { action: "move", label: "Mover" },
+    { action: "rotate", label: furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar" },
+    { action: "store", label: "Guardar", disabled: hasFood },
+    { action: "sell", label: "Vender", disabled: hasFood },
+  );
+  return { title: furniture.name, entries, hasFood };
+}

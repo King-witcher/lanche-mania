@@ -4,7 +4,7 @@ import type { HallGuest } from "../../state/hall-guests";
 import { dishView } from "../dish-art";
 import type { ActorSprite } from "./actor-sprite";
 import type { Bike } from "./bike";
-import { plateSpot, type Seat } from "./hall-layout";
+import { facesViewer, plateSpot, type Seat } from "./hall-layout";
 import type { Trip } from "./trip";
 import type { Walker } from "./walker";
 
@@ -49,6 +49,8 @@ export class Customer {
   state: CustomerState = "arriving";
   /** How long they have been in this state. */
   timerMs = 0;
+  /** How long they stayed after eating, for a friend. */
+  lingeredMs = 0;
   private plate: Container | null = null;
 
   constructor({ character, sprite, walker, seat, dishKey, guest, bike, trip }: CustomerParts) {
@@ -95,8 +97,7 @@ export class Customer {
     if (sprite.container.parent !== layer) layer.addChild(sprite.container);
     if (seat && walker.arrived && AT_TABLE.has(this.state)) {
       const toTable = { x: seat.table.x - seat.chair.x, y: seat.table.y - seat.chair.y };
-      const backToViewer = toTable.x < 0 || toTable.y < 0;
-      sprite.place(walker.pos, { lift: SEATED_LIFT, behind: backToViewer });
+      sprite.place(walker.pos, { lift: SEATED_LIFT, behind: !facesViewer(seat) });
       sprite.animate(toTable, "sit", deltaMs);
     } else {
       sprite.place(walker.pos, { outdoors: this.isOutside });

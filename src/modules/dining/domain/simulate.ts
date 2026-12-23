@@ -8,13 +8,13 @@
 import { HOUR } from "@/shared/kernel";
 import { chooseCounter } from "./choose-counter";
 import { movementAt, type Opening } from "./opening";
-import { afterMissed, afterServed, clampReputation, isAtFloor, reputationStars, type ReputationState } from "./reputation";
+import { afterMissed, afterServed, clampReputation, hasFiveStars, isAtFloor, reputationStars, type ReputationState } from "./reputation";
 import { customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
+import { afterClosing, afterOpenMinute } from "./star-visit";
 
 export type CounterSupply = {
   counterId: string;
   servings: number;
-  pricePerServing: number;
 };
 
 export type DiningSimulationInput = {
@@ -23,6 +23,8 @@ export type DiningSimulationInput = {
   reputation: number;
   /** See `ReputationState.floor`; carried between calls like the reputation. */
   reputationFloor: number | null;
+  /** See `StarVisit`; carried between calls like the reputation. */
+  streakMinutes: number;
   arrivalCarry: number;
   seats: number;
   decorScore: number;
@@ -41,12 +43,14 @@ export type DiningSimulationResult = {
   /** Servings eaten per counter; only counters with count > 0. */
   consumption: CounterConsumption[];
   customersServed: number;
+  /** Those of them who left the rating at 5 stars. */
+  servedAtFiveStars: number;
   customersMissed: number;
-  coinsEarned: number;
   reputation: number;
   reputationFloor: number | null;
   /** How many stars the player sees the rating move, for the "why did it change" toast. */
   starsChange: number;
+  streakMinutes: number;
   arrivalCarry: number;
   /** Only whole steps are simulated; the remainder is left for the next call. */
   simulatedUntilMs: number;
@@ -65,10 +69,11 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   const counters = input.counters.map((c) => ({ ...c, eaten: 0 }));
   const startReputation = clampReputation(input.reputation);
   let standing: ReputationState = { reputation: startReputation, floor: input.reputationFloor };
+  let { streakMinutes } = input;
   let carry = input.arrivalCarry;
   let customersServed = 0;
+  let servedAtFiveStars = 0;
   let customersMissed = 0;
-  let coinsEarned = 0;
   const closesAsScheduled = (): ClosingReason | null =>
     input.opening.closesWhenEmpty && counters.every((c) => c.servings <= 0) ? "scheduled" : null;
   // The food may also have left without a customer: thrown away, or eaten by a neighbor.
@@ -92,9 +97,9 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
       if (counter) {
         counter.servings -= 1;
         counter.eaten += 1;
-        coinsEarned += counter.pricePerServing;
         customersServed += 1;
         standing = afterServed(standing);
+        if (hasFiveStars(standing.reputation)) servedAtFiveStars += 1;
         // Before the next customer, who would find nothing to eat.
         closedBecause = closesAsScheduled();
       } else {
@@ -103,6 +108,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
         if (isAtFloor(standing)) closedBecause = "reputation_limit";
       }
     }
+    streakMinutes = afterOpenMinute(streakMinutes, standing.reputation);
   }
 
   return {
@@ -110,11 +116,12 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
       .filter((c) => c.eaten > 0)
       .map((c) => ({ counterId: c.counterId, count: c.eaten })),
     customersServed,
+    servedAtFiveStars,
     customersMissed,
-    coinsEarned,
     reputation: standing.reputation,
     reputationFloor: standing.floor,
     starsChange: reputationStars(standing.reputation) - reputationStars(startReputation),
+    streakMinutes: closedBecause ? afterClosing(streakMinutes) : streakMinutes,
     arrivalCarry: carry,
     simulatedUntilMs: startMs + steps * SIMULATION_STEP_MS,
     closedBecause,

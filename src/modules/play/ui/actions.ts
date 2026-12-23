@@ -12,6 +12,7 @@ import type { PlayWork } from "../application/context";
 import { runPlayerAction } from "../application/run-player-action";
 import type { ActionResult } from "../application/snapshot";
 import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
+import { buySupply as buySupplyUseCase } from "../application/use-cases/buy-supply";
 import { buyXpBoost as buyXpBoostUseCase } from "../application/use-cases/buy-xp-boost";
 import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/choose-recipe";
 import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-cases/claim-all-missions";
@@ -25,6 +26,7 @@ import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-w
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
 import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
 import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
+import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
@@ -35,12 +37,14 @@ import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-
 import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
 import { swapStove as swapStoveUseCase } from "../application/use-cases/swap-stove";
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
+import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
 import { id, invalidInput, tile } from "./action-input";
 
 const key = z.string().min(1).max(64);
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
+const MAX_SUPPLIES_AT_ONCE = 100;
 const rotation = z.literal([0, 90, 180, 270]);
 
 const noArgs = z.object({});
@@ -73,6 +77,17 @@ export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<
 
 export async function rushCooking(stoveId: string): Promise<ActionResult> {
   return perform(stoveArgs, { stoveId }, (args) => (ctx) => rushCookingUseCase(ctx, args));
+}
+
+/** One of the player's potions, on a dish that is cooking. */
+export async function applyPotion(stoveId: string, potionKey: string): Promise<ActionResult> {
+  return perform(z.object({ stoveId: id, potionKey: key }), { stoveId, potionKey }, (args) => (ctx) => applyPotionUseCase(ctx, args));
+}
+
+/** One of the player's seasonings, on some servings of a counter, or on all of them (`null`). */
+export async function seasonCounter(counterId: string, seasoningKey: string, servings: number | null): Promise<ActionResult> {
+  const schema = z.object({ counterId: id, seasoningKey: key, servings: z.number().int().positive().nullable() });
+  return perform(schema, { counterId, seasoningKey, servings }, (args) => (ctx) => seasonCounterUseCase(ctx, args));
 }
 
 export async function serveDish(stoveId: string, counterId?: string): Promise<ActionResult> {
@@ -154,6 +169,13 @@ export async function placeStoredFurniture(
 
 export async function expandCafe(): Promise<ActionResult> {
   return perform(noArgs, {}, () => (ctx) => expandCafeUseCase(ctx));
+}
+
+/** Seasoning jars or potions, several at once. */
+export async function buySupply(supplyKey: string, count: number): Promise<ActionResult> {
+  return perform(z.object({ supplyKey: key, count: z.int().min(1).max(MAX_SUPPLIES_AT_ONCE) }), { supplyKey, count }, (args) => (ctx) =>
+    buySupplyUseCase(ctx, args),
+  );
 }
 
 /** Double XP for the next servings sold. */

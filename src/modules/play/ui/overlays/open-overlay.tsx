@@ -1,18 +1,24 @@
 "use client";
 
+import { RELEASES } from "@/modules/catalog";
 import { scheduleClosing, setCafeOpen, updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
-import { DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
+import { COUNTER_BADGE_CLEARANCE, DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
+import { CounterCard } from "../hud/counter-card";
 import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
-import type { Overlay } from "../interaction/overlay";
+import { isMoot, type Overlay } from "../interaction/overlay";
+import { LevelsDialog } from "../level-up/levels-dialog";
 import { DiscardDialog } from "../panels/discard-dialog";
+import { ExpansionDialog } from "../panels/expansion-dialog";
 import { ProfileDialog, type ProfileChanges } from "../panels/profile-dialog";
 import { StoveModal } from "../panels/stove-modal";
 import { SwapDialog } from "../panels/swap-dialog";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
 import { DOOR_ID } from "../scene/types";
+import { WhatsNewDialog } from "../whats-new/whats-new-dialog";
+import { ItemMenuOverlay } from "./item-menu-overlay";
 import { OpenPanel } from "./open-panel";
 import type { OverlayContext } from "./overlay-context";
 
@@ -53,6 +59,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={() => startEdit(stoveId)}
           onImprove={(offer) => setOverlay({ kind: offer, stoveId })}
+          onBuyPotions={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "potion" })}
           onClose={close}
         />
       );
@@ -61,17 +68,31 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
     case "item-tip": {
       const { itemId } = overlay;
       if (!playing) return null;
+      const filled = snapshot.kitchen.counters.find(({ id, servings }) => id === itemId && servings > 0);
       return (
-        <FollowItem key={itemId} scene={scene} itemId={itemId} avoidHud>
-          <ItemTooltip
-            snapshot={snapshot}
-            itemId={itemId}
-            onEdit={() => startEdit(itemId)}
-            onDiscard={() => askToDiscard(itemId)}
-          />
+        <FollowItem key={itemId} scene={scene} itemId={itemId} clearance={filled ? COUNTER_BADGE_CLEARANCE : 0} avoidHud>
+          {filled ? (
+            <CounterCard
+              snapshot={snapshot}
+              counter={filled}
+              pending={pending}
+              onSeason={(seasoningKey, amount) => {
+                // The card stays open, for as long as if it had just been opened: its numbers show what each click did.
+                setOverlay({ kind: "item-tip", itemId });
+                void kitchen.season(itemId, seasoningKey, amount);
+              }}
+              onEdit={() => startEdit(itemId)}
+              onDiscard={() => askToDiscard(itemId)}
+            />
+          ) : (
+            <ItemTooltip snapshot={snapshot} itemId={itemId} onEdit={() => startEdit(itemId)} />
+          )}
         </FollowItem>
       );
     }
+
+    case "item-menu":
+      return playing ? <ItemMenuOverlay {...context} itemId={overlay.itemId} /> : null;
 
     case "door": {
       if (!playing) return null;
@@ -94,11 +115,31 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
       );
     }
 
+    case "expansion": {
+      if (isMoot(overlay, cafe)) return null;
+      const expand = () => void layout.expand().then((result) => result?.ok && close());
+      return <ExpansionDialog snapshot={snapshot} pending={pending} onConfirm={expand} onClose={close} />;
+    }
+
     case "profile": {
       const save = ({ displayName, cafeName, avatarKey }: ProfileChanges) =>
         void run(() => updateProfile(displayName, cafeName, avatarKey)).then((result) => result?.ok && close());
-      return <ProfileDialog player={snapshot.player} pending={pending} onSave={save} onClose={close} />;
+      return (
+        <ProfileDialog
+          player={snapshot.player}
+          pending={pending}
+          onSave={save}
+          onNews={() => setOverlay({ kind: "whats-new" })}
+          onClose={close}
+        />
+      );
     }
+
+    case "whats-new":
+      return <WhatsNewDialog releases={RELEASES.slice(0, 1)} playerLevel={snapshot.progress.level} onClose={close} />;
+
+    case "levels":
+      return <LevelsDialog progress={snapshot.progress} xpBoost={snapshot.xpBoost} onClose={close} />;
 
     case "discard": {
       const { itemId } = overlay;

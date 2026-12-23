@@ -42,9 +42,12 @@ function isMissionEvent(event: ProgressEvent): event is MissionEvent {
   switch (event.type) {
     case "recipe_cooked":
     case "customers_served":
+    case "served_at_five_stars":
     case "furniture_bought":
     case "decor_placed":
     case "waiter_hired":
+    case "servings_seasoned":
+    case "potion_used":
       return true;
     default:
       return false;

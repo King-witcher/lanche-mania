@@ -1,5 +1,6 @@
 import { STARTING_STATE } from "@/modules/catalog";
 import { ALWAYS_OPEN } from "../domain/opening";
+import { NO_STAR_VISIT } from "../domain/star-visit";
 import { waiterNameFor } from "../domain/waiters";
 import type { DiningDeps } from "./ports";
 
@@ -13,11 +14,11 @@ export async function initDining(deps: DiningDeps, { playerId, now }: InitDining
       opening: ALWAYS_OPEN,
       reputation: STARTING_STATE.reputation,
       reputationFloor: null,
+      starVisit: NO_STAR_VISIT,
       arrivalCarry: 0,
       lastSimulatedAt: now,
       customersServedTotal: 0,
       customersMissedTotal: 0,
-      coinsEarnedTotal: 0,
     },
     now,
   );

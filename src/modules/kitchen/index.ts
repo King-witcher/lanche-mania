@@ -20,8 +20,14 @@ import {
   serveToCounter,
   type ServeToCounterInput,
 } from "./application/use-cases/serve-to-counter";
+import { seasonCounter, type SeasonCounterInput } from "./application/use-cases/season-counter";
+import { serveNeighbor, type ServeNeighborInput } from "./application/use-cases/serve-neighbor";
+import { stockPantry, type StockPantryInput } from "./application/use-cases/stock-pantry";
+import { applyPotion, type ApplyPotionInput } from "./application/use-cases/apply-potion";
 import type { KitchenDeps } from "./application/ports";
+import type { Pantry } from "./domain/pantry";
 import { SqlCounterRepository } from "./infrastructure/sql-counter-repository";
+import { SqlPantryRepository } from "./infrastructure/sql-pantry-repository";
 import { SqlStoveRepository } from "./infrastructure/sql-stove-repository";
 
 /** Kitchen API bound to a db handle (pool or the action's transaction). */
@@ -29,6 +35,7 @@ export function kitchen(db: Db) {
   const deps: KitchenDeps = {
     stoves: new SqlStoveRepository(db),
     counters: new SqlCounterRepository(db),
+    pantries: new SqlPantryRepository(db),
   };
   return {
     registerAppliance: (input: RegisterApplianceInput) => registerAppliance(deps, input),
@@ -41,13 +48,20 @@ export function kitchen(db: Db) {
     discardDish: (input: DiscardDishInput) => discardDish(deps, input),
     discardServings: (input: DiscardServingsInput) => discardServings(deps, input),
     consumeServings: (input: ConsumeServingsInput) => consumeServings(deps, input),
+    serveNeighbor: (input: ServeNeighborInput) => serveNeighbor(deps, input),
     getKitchenView: (playerId: string) => getKitchenView(deps, playerId),
+    getPantry: (playerId: string): Promise<Pantry> => deps.pantries.find(playerId),
+    stockPantry: (input: StockPantryInput) => stockPantry(deps, input),
+    applyPotion: (input: ApplyPotionInput) => applyPotion(deps, input),
+    seasonCounter: (input: SeasonCounterInput) => seasonCounter(deps, input),
   };
 }
 
 export type Kitchen = ReturnType<typeof kitchen>;
 
 export type { CounterView, KitchenView, StoveView } from "./application/views";
+export type { Pantry } from "./domain/pantry";
+export type { SoldServings } from "./domain/seasoning";
 export type { StoveStatus } from "./domain/stove-status";
 export type {
   ApplianceRef,
@@ -58,7 +72,11 @@ export type {
   DiscardServingsInput,
   RegisterApplianceInput,
   RushCookingInput,
+  SeasonCounterInput,
+  ServeNeighborInput,
   ServeToCounterInput,
+  StockPantryInput,
+  ApplyPotionInput,
 };
 export type { ApplianceKind } from "./application/use-cases/register-appliance";
 export type { ServingConsumption } from "./application/use-cases/consume-servings";

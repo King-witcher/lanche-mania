@@ -5,7 +5,8 @@ import { FollowItem } from "../scene/follow-item";
 import { DOOR_ID, type SceneHandle } from "../scene/types";
 
 /** The status bubble of a stove, or the sign over the door, floats above it: the balloon starts higher. */
-const STOVE_BUBBLE_CLEARANCE = 0.6;
+export const STOVE_BUBBLE_CLEARANCE = 0.6;
+export const COUNTER_BADGE_CLEARANCE = 0.3;
 export const DOOR_SIGN_CLEARANCE = 0.3;
 
 type GuideBalloonProps = { scene: RefObject<SceneHandle | null>; itemId: string; text: string };

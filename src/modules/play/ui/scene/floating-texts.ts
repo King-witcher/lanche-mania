@@ -1,4 +1,5 @@
 import { Container } from "pixi.js";
+import type { Payment } from "../state/hall-guests";
 import type { Point } from "./iso";
 import { rewardView } from "./reward-art";
 import { sceneText } from "./text-style";
@@ -25,7 +26,7 @@ export class FloatingTexts {
     this.float(label, at, LIFETIME_MS);
   }
 
-  spawnReward(at: Point, reward: { coins: number; xp: number }): void {
+  spawnReward(at: Point, reward: Payment): void {
     this.float(rewardView(reward), at, REWARD_LIFETIME_MS);
   }
 

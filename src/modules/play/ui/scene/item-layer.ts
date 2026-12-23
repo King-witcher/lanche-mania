@@ -1,17 +1,20 @@
 import { Sprite, type Container } from "pixi.js";
 import type { CafeView } from "@/modules/cafe/client";
+import type { KitchenView } from "@/modules/kitchen/client";
 import { SCENE_COLORS } from "./colors";
 import { CounterIndicator } from "./counter-indicator";
 import { buildItemViews, type ItemView } from "./item-views";
+import { OfferPill, offerSpot } from "./offer-pill";
 import { outlineSprite } from "./sprites";
 import { StoveIndicator } from "./stove-indicator";
-import type { SceneSnapshot, SceneView } from "./types";
+import type { SceneView } from "./types";
 
-/** The placed furniture: its art, the bubbles over stoves and counters, and the outline of the hovered and selected ones. */
+/** The placed furniture: its art, the bubbles over stoves and counters, the offers of what the player holds, and the outline of the ones that stand out. */
 export class ItemLayer {
   private views: ItemView[] = [];
   private stoves = new Map<string, StoveIndicator>();
   private counters = new Map<string, CounterIndicator>();
+  private offers = new Map<string, OfferPill>();
   private outlines: Sprite[] = [];
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
@@ -52,9 +55,25 @@ export class ItemLayer {
     return true;
   }
 
-  updateBubbles({ stoves, counters }: SceneSnapshot["kitchen"], nowMs: number, calls: SceneView["stoveCalls"]): void {
+  updateBubbles({ stoves, counters }: KitchenView, nowMs: number, { stoveCalls: calls, offers = {} }: SceneView): void {
     for (const stove of stoves) this.stoves.get(stove.id)?.update(stove, nowMs, calls?.[stove.id]);
-    for (const counter of counters) this.counters.get(counter.id)?.update(counter);
+    for (const counter of counters) this.counters.get(counter.id)?.update(counter, counter.id in offers);
+    this.showOffers(offers);
+  }
+
+  private showOffers(offers: NonNullable<SceneView["offers"]>): void {
+    for (const [itemId, pill] of this.offers) {
+      if (itemId in offers) continue;
+      pill.destroy();
+      this.offers.delete(itemId);
+    }
+    for (const [itemId, text] of Object.entries(offers)) {
+      const view = this.find(itemId);
+      if (!view) continue;
+      if (!this.offers.has(itemId)) this.addBubble(this.offers, itemId, new OfferPill(offerSpot(view)));
+      this.offers.get(itemId)?.show(text);
+    }
+    this.updateOutlines();
   }
 
   setHovered(itemId: string | null): void {
@@ -70,16 +89,17 @@ export class ItemLayer {
 
   tick(deltaMs: number): void {
     this.elapsedMs += deltaMs;
-    for (const stove of this.stoves.values()) stove.tick(this.elapsedMs);
+    for (const bubble of [...this.stoves.values(), ...this.offers.values()]) bubble.tick(this.elapsedMs);
   }
 
   clear(): void {
     this.clearOutlines();
     for (const { display } of this.views) display.destroy();
-    for (const bubble of [...this.stoves.values(), ...this.counters.values()]) bubble.destroy();
+    for (const bubble of [...this.stoves.values(), ...this.counters.values(), ...this.offers.values()]) bubble.destroy();
     this.views = [];
     this.stoves.clear();
     this.counters.clear();
+    this.offers.clear();
   }
 
   private addBubble<T extends { container: Container }>(map: Map<string, T>, itemId: string, bubble: T): void {
@@ -87,15 +107,16 @@ export class ItemLayer {
     this.bubbles.addChild(bubble.container);
   }
 
-  /** Right behind the art of the item under the mouse and of the selected one. */
+  /** Right behind the art of the item under the mouse, of the selected one and of those with an offer. */
   private updateOutlines(): void {
-    const key = JSON.stringify([this.drawnKey, this.hoveredId, this.selectedId]);
+    const key = JSON.stringify([this.drawnKey, this.hoveredId, this.selectedId, [...this.offers.keys()]]);
     if (key === this.outlineKey) return;
     this.clearOutlines();
     this.outlineKey = key;
     for (const { item, display } of this.views) {
-      if (!(display instanceof Sprite) || (item.id !== this.selectedId && item.id !== this.hoveredId)) continue;
-      const outline = outlineSprite(display, item.id === this.selectedId ? SCENE_COLORS.selection : SCENE_COLORS.hover);
+      const isMarked = item.id === this.selectedId || this.offers.has(item.id);
+      if (!(display instanceof Sprite) || (!isMarked && item.id !== this.hoveredId)) continue;
+      const outline = outlineSprite(display, isMarked ? SCENE_COLORS.selection : SCENE_COLORS.hover);
       if (!outline) continue;
       outline.zIndex = display.zIndex - 0.5;
       this.objects.addChild(outline);

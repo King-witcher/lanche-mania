@@ -1,4 +1,8 @@
+import type { CharacterKey } from "@/modules/catalog";
 import type { GameSnapshot, SyncSummary } from "../../application/snapshot";
+
+/** What a customer leaves; Diamonds, only the one who came because of the 5 stars. */
+export type Payment = { coins: number; xp: number; premium: number };
 
 /**
  * A served customer the scene still has to act out. The server credits the
@@ -10,7 +14,9 @@ export type HallGuest = {
   /** null: any dish on the counters. */
   recipeKey: string | null;
   /** null when there is nothing to show (a neighbor's café: the money is theirs). */
-  pays: { coins: number; xp: number } | null;
+  pays: Payment | null;
+  /** Who it has to be: the one who came because of the 5 stars. Anybody, for the others. */
+  characterKey?: CharacterKey;
   sinceMs: number;
 };
 
@@ -21,17 +27,22 @@ export const MAX_HOLD_MS = 5 * 60_000;
 
 /** The customers of one sync that will walk in, taking turns between the dishes sold. */
 export function guestsFromSync(sync: SyncSummary, nowMs: number): HallGuest[] {
+  // One dish may come in several sales, when a seasoning or the XP boost covered only a part of it.
   const left = sync.sales.map((sale) => ({ ...sale }));
+  const dishes = [...new Set(left.map((sale) => sale.recipeKey))].map((key) => left.filter((sale) => sale.recipeKey === key));
   const guests: HallGuest[] = [];
   const total = Math.min(MAX_GUESTS_PER_SYNC, left.reduce((sum, sale) => sum + sale.servings, 0));
   for (let turn = 0; guests.length < total; turn++) {
-    const sale = left[turn % left.length];
-    if (sale.servings <= 0) continue;
+    const sale = dishes[turn % dishes.length].find(({ servings }) => servings > 0);
+    if (!sale) continue;
     sale.servings -= 1;
+    // The first one: whatever the scene leaves out, it is not the visitor.
+    const visitor = guests.length === 0 ? sync.starVisitor : null;
     guests.push({
       id: `${nowMs}-${guests.length}`,
       recipeKey: sale.recipeKey,
-      pays: { coins: sale.pricePerServing, xp: sale.xpPerServing },
+      pays: { coins: sale.pricePerServing, xp: sale.xpPerServing, premium: visitor?.premium ?? 0 },
+      characterKey: visitor?.characterKey,
       sinceMs: nowMs,
     });
   }
@@ -43,10 +54,14 @@ export function addGuests(current: readonly HallGuest[], sync: SyncSummary, nowM
   return [...current.filter((guest) => nowMs - guest.sinceMs < MAX_HOLD_MS), ...guestsFromSync(sync, nowMs)];
 }
 
-export function heldBy(guests: readonly HallGuest[]): { coins: number; xp: number } {
+export function heldBy(guests: readonly HallGuest[]): Payment {
   return guests.reduce(
-    (sum, { pays }) => ({ coins: sum.coins + (pays?.coins ?? 0), xp: sum.xp + (pays?.xp ?? 0) }),
-    { coins: 0, xp: 0 },
+    (sum, { pays }) => ({
+      coins: sum.coins + (pays?.coins ?? 0),
+      xp: sum.xp + (pays?.xp ?? 0),
+      premium: sum.premium + (pays?.premium ?? 0),
+    }),
+    { coins: 0, xp: 0, premium: 0 },
   );
 }
 
@@ -57,8 +72,8 @@ export function withoutHeld(snapshot: GameSnapshot, guests: readonly HallGuest[]
   const held = heldBy(guests);
   return {
     ...snapshot,
-    // Another device may already have spent the held coins.
-    wallet: { ...wallet, coins: Math.max(0, wallet.coins - held.coins) },
+    // Another device may already have spent what is held.
+    wallet: { ...wallet, coins: Math.max(0, wallet.coins - held.coins), premium: Math.max(0, wallet.premium - held.premium) },
     // The level is already the new one: the bar never goes below its start.
     progress: { ...progress, xp: Math.max(progress.xpForCurrentLevel, progress.xp - held.xp) },
   };

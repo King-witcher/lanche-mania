@@ -16,7 +16,10 @@ import {
   type ScreenMode,
 } from "./screen-mode";
 
-/** Play / edit / place state machine. */
+/** Where to go back to once the item in hand is placed. */
+const returnFrom = (mode: ScreenMode) => (mode.kind === "place" ? mode.returnTo : mode.kind === "edit" ? "edit" : "play");
+
+/** Play / use / edit / place state machine. */
 export function useScreenMode(cafe: CafeView) {
   const [mode, setMode] = useState<ScreenMode>({ kind: "play" });
   // A quick gesture (grab, move, drop) can finish before React renders: events read the mode from here.
@@ -30,13 +33,15 @@ export function useScreenMode(cafe: CafeView) {
     setMode(next);
   }, []);
 
+  const startUsing = useCallback((supplyKey: string) => transition(() => ({ kind: "use", supplyKey })), [transition]);
+
   /** Puts a new item in hand, bought or from the chest. `layout`: the café to look for a free spot in, when it just changed and was not rendered yet. */
   const startPlacing = useCallback(
     (furnitureKey: string, from: NewPlacementOptions = {}, layout: CafeView = cafe) =>
       transition((mode) => ({
         kind: "place",
         placement: initialPlacement(layout, furnitureKey, from),
-        returnTo: mode.kind === "place" ? mode.returnTo : mode.kind,
+        returnTo: returnFrom(mode),
         held: false,
       })),
     [cafe, transition],
@@ -46,7 +51,13 @@ export function useScreenMode(cafe: CafeView) {
   const startMove = useCallback(
     (itemId: string, { held }: { held: boolean }) => {
       const item = cafe.items.find((i) => i.id === itemId);
-      if (item) transition(() => ({ kind: "place", placement: movingPlacement(item), returnTo: "edit", held }));
+      if (!item) return;
+      transition((mode) => ({
+        kind: "place",
+        placement: movingPlacement(item),
+        returnTo: returnFrom(mode),
+        held,
+      }));
     },
     [cafe.items, transition],
   );
@@ -66,7 +77,7 @@ export function useScreenMode(cafe: CafeView) {
   );
   const rotatePlacement = useCallback(() => setPlacement((p) => turn(cafe, p)), [cafe, setPlacement]);
 
-  /** One step out: placing → where it started; selected → nothing selected; editing → playing. */
+  /** One step out: placing → where it started; selected → nothing selected; editing or using a supply → playing. */
   const back = useCallback(
     () =>
       transition((mode) => {
@@ -93,7 +104,7 @@ export function useScreenMode(cafe: CafeView) {
       };
     }
     return {
-      mode: mode.kind,
+      mode: mode.kind === "edit" ? "edit" : "play",
       ghost: null,
       selectedItemId: mode.kind === "edit" ? mode.selectedId : null,
       hiddenItemId: null,
@@ -102,7 +113,7 @@ export function useScreenMode(cafe: CafeView) {
     };
   }, [cafe, mode, placementValid]);
 
-  return { mode, current, sceneView, placementValid, startPlacing, startMove, movePlacement, rotatePlacement, back, select, finishEdit };
+  return { mode, current, sceneView, placementValid, startUsing, startPlacing, startMove, movePlacement, rotatePlacement, back, select, finishEdit };
 }
 
 export type ScreenModeApi = ReturnType<typeof useScreenMode>;

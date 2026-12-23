@@ -2,6 +2,23 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Os níveis não acabam
+
+**Problema** (levantado pelo usuário): o nível parava no 30 e o jogo tratava isso como fim, mas 30 é só até onde o conteúdo
+foi feito.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Nível | Sem máximo: `MAX_LEVEL` saiu do código, e a curva de XP segue a mesma fórmula | Pedido do usuário: o jogo cresce sempre, com conteúdo novo a cada versão. Descartado: parar a barra cheia no 31 até o próximo lançamento |
+| Nível sem novidade | Dá só a recompensa (`50 × N` moedas e 1 Diamante) | O conteúdo de cada nível vem depois |
+| Boost de XP | À venda em qualquer nível a partir do seu. Substitui o "ao 29" de [XP em dobro em dois tamanhos](#2026-12-22--xp-em-dobro-em-dois-tamanhos-desde-o-nível-3) | Só parava porque não havia próximo nível |
+| Claude, o vizinho que joga sozinho | Dá valor ao XP em todos os níveis | Antes o ignorava no 30 |
+| Aposentar item do catálogo | Campo de "descontinuado", quando for preciso | Subir o `unlockLevel` acima do máximo não esconde mais nada |
+
+**Custo aceito:** quem já passou do nível de um prato novo o recebe assim que ele é lançado; muito à frente, recebe vários de
+uma vez. Do 30 em diante cada nível demora mais que o anterior, porque o salão não cresce e, até haver pratos novos, a porção
+para em 3 XP.
+
 ## 2026-12-22 — XP em dobro em dois tamanhos, desde o nível 3
 
 **Problema** (levantado pelo usuário): o XP em dobro só liberava no nível 11, e por causa do limite de novidades, não do

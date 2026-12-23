@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CUSTOMERS_AWAITING_ART, DIALOGUES_AWAITING_ART } from "./cast-awaiting-art";
 import { CUSTOMERS, WAITERS } from "./characters";
 import { DIALOGUES } from "./dialogues";
-import { maxWaitersForLevel, MAX_LEVEL } from "./progression";
+import { maxWaitersForLevel } from "./progression";
 import { RECIPES } from "./recipes";
 
 // Who only waits for their art follows the same rules, so moving them in is safe.
@@ -17,7 +17,7 @@ describe("characters and dialogues", () => {
   it("names everyone once, with a waiter for every slot", () => {
     expect(isUnique(cast.map((c) => c.key))).toBe(true);
     expect(isUnique(cast.map((c) => c.name))).toBe(true);
-    expect(WAITERS.length).toBeGreaterThanOrEqual(maxWaitersForLevel(MAX_LEVEL));
+    expect(WAITERS.length).toBeGreaterThanOrEqual(maxWaitersForLevel(Infinity));
   });
 
   it("gives everyone favorites from the first levels to the last, and every dish one to three fans", () => {
@@ -29,7 +29,8 @@ describe("characters and dialogues", () => {
       expect(levels[1] > 8 && levels[1] < 20, key).toBe(true);
       expect(levels[2], key).toBeGreaterThanOrEqual(20);
     }
-    const fansOf = (people: readonly { favorites: readonly string[] }[], dish: string) => people.filter(({ favorites }) => favorites.includes(dish)).length;
+    const fansOf = (people: readonly { favorites: readonly string[] }[], dish: string) =>
+      people.filter(({ favorites }) => favorites.includes(dish)).length;
     for (const { key } of RECIPES) {
       expect(fansOf(CUSTOMERS, key), key).toBeGreaterThanOrEqual(1);
       // More fans than that and one dish would bring half the cast.
@@ -39,14 +40,17 @@ describe("characters and dialogues", () => {
 
   it("only gives lines to characters that exist", () => {
     const speakersIn = (people: readonly { key: string }[]) => new Set(["customer", "waiter", ...people.map((c) => c.key)]);
-    const strangers = (list: typeof DIALOGUES, known: Set<string>) => list.filter(({ between }) => !between.every((who) => known.has(who))).map((d) => d.key);
+    const strangers = (list: typeof DIALOGUES, known: Set<string>) =>
+      list.filter(({ between }) => !between.every((who) => known.has(who))).map((d) => d.key);
     expect(strangers(DIALOGUES, speakersIn([...CUSTOMERS, ...WAITERS]))).toEqual([]);
     expect(strangers(DIALOGUES_AWAITING_ART, speakersIn(cast))).toEqual([]);
     expect(isUnique(dialogues.map((d) => d.key))).toBe(true);
   });
 
   it("gives everyone somebody to talk to", () => {
-    const met = new Set(dialogues.filter(({ between }) => !between.some((who) => who === "customer" || who === "waiter")).flatMap((d) => d.between));
+    const met = new Set(
+      dialogues.filter(({ between }) => !between.some((who) => who === "customer" || who === "waiter")).flatMap((d) => d.between),
+    );
     expect(cast.filter(({ key }) => !met.has(key)).map(({ key }) => key)).toEqual([]);
   });
 

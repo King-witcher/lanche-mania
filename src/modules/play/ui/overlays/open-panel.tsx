@@ -1,6 +1,7 @@
 "use client";
 
-import { buyXpBoost, hireWaiter, setFavoriteNeighbor } from "../actions";
+import { PantryTray } from "../hud/pantry-tray";
+import { buySupply, buyXpBoost, hireWaiter, setFavoriteNeighbor } from "../actions";
 import type { Overlay } from "../interaction/overlay";
 import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
@@ -17,13 +18,25 @@ type OpenPanelProps = OverlayContext & {
 
 /** The panel of the toolbar button the player pressed. */
 export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
-  const { snapshot, cafe, nowMs, pending, guide, run, modeApi, kitchen, layout, rewards, seenGoals, close } = context;
+  const { snapshot, cafe, nowMs, pending, guide, run, modeApi, kitchen, layout, rewards, seenGoals, setOverlay, close } = context;
 
   switch (open.panel) {
     case "menu":
       return (
         <MenuModal snapshot={snapshot} nowMs={nowMs} wantedRecipeKey={guide?.wantedRecipeKey} kitchen={kitchen} onClose={close} />
       );
+
+    case "pantry": {
+      const pick = (supplyKey: string) => {
+        close();
+        modeApi.startUsing(supplyKey);
+      };
+      const shop = () => {
+        const wanted = guide?.wantedShopSection;
+        setOverlay({ kind: "panel", panel: "shop", shopSection: wanted === "potion" ? wanted : "seasoning" });
+      };
+      return <PantryTray snapshot={snapshot} nowMs={nowMs} onPick={pick} onShop={shop} />;
+    }
 
     case "shop": {
       const place = (furnitureKey: string, options?: { fromChest: true }) => {
@@ -42,6 +55,7 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
           onBuyFurniture={(furnitureKey) => place(furnitureKey)}
           onUseSurface={layout.chooseSurface}
           onExpand={layout.expand}
+          onBuySupply={(supplyKey, count) => void run(() => buySupply(supplyKey, count))}
           onBuyXpBoost={(packKey) => void run(() => buyXpBoost(packKey))}
           onPlaceStored={(furnitureKey) => place(furnitureKey, { fromChest: true })}
         />

@@ -1,4 +1,5 @@
 import type { Counter } from "../domain/counter";
+import type { Pantry } from "../domain/pantry";
 import type { Stove } from "../domain/stove";
 
 /**
@@ -24,7 +25,13 @@ export interface CounterRepository {
   remove(playerId: string, counterId: string): Promise<void>;
 }
 
+export interface PantryRepository {
+  find(playerId: string): Promise<Pantry>;
+  save(playerId: string, pantry: Pantry, now: Date): Promise<void>;
+}
+
 export type KitchenDeps = {
   stoves: StoveRepository;
   counters: CounterRepository;
+  pantries: PantryRepository;
 };

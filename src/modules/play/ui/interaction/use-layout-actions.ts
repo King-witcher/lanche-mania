@@ -129,29 +129,29 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
     (itemId: string) => {
       const item = cafe.items.find((i) => i.id === itemId);
       if (!item || isUnsaved(itemId)) return;
-      select(itemId);
+      if (current().kind === "edit") select(itemId);
       const turned = rotatedInPlace(cafe, item);
       if (turned) moveTo(turned);
       else if (isWallPiece(item.furnitureKey)) notify("Não há espaço livre na outra parede.", "info");
       else notify("Sem espaço para girar aqui. Leve o móvel para um lugar mais livre.", "info");
     },
-    [cafe, moveTo, notify, select],
+    [cafe, current, moveTo, notify, select],
   );
 
   const sellItem = useCallback(
     (itemId: string) => {
       if (!isUnsaved(itemId)) push({ type: "sell", itemId });
-      select(null);
+      if (current().kind === "edit") select(null);
     },
-    [push, select],
+    [current, push, select],
   );
 
   const storeItem = useCallback(
     (itemId: string) => {
       if (!isUnsaved(itemId)) push({ type: "store", itemId });
-      select(null);
+      if (current().kind === "edit") select(null);
     },
-    [push, select],
+    [current, push, select],
   );
 
   const undo = useCallback(() => {
@@ -167,7 +167,7 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
   const clearHistory = useCallback(() => setHistory([]), []);
 
   const chooseSurface = useCallback((surfaceKey: string) => void run(() => applySurface(surfaceKey)), [run]);
-  const expand = useCallback(() => void run(expandCafe), [run]);
+  const expand = useCallback(() => run(expandCafe), [run]);
 
   return {
     affordable,

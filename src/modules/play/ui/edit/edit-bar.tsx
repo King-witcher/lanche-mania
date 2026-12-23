@@ -12,19 +12,26 @@ type EditBarProps = {
   onUndo: () => void;
   /** Seats beyond what the waiters look after. */
   idleSeats: number;
+  onRotate: () => void;
+  onStore: () => void;
+  onSell: () => void;
   onShop: () => void;
   onChest: () => void;
   onDone: () => void;
 };
 
-export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onShop, onChest, onDone }: EditBarProps) {
-  const name = selected && findFurniture(selected.furnitureKey)?.name;
+/**
+ * The only controls of the editor, off the room so they never cover the furniture.
+ * With an item selected, its actions take the place of the shop and the chest.
+ */
+export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onDone, ...on }: EditBarProps) {
+  const furniture = selected ? findFurniture(selected.furnitureKey) : undefined;
   const chair = selected?.kind === "chair" ? seating(cafe).chairs.get(selected.id) : undefined;
   const inChest = cafe.stored.reduce((sum, { quantity }) => sum + quantity, 0);
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
       <p className="pr-3 text-sm leading-tight">
-        <span className="gm-title block text-base">{name ?? "Modo edição"}</span>
+        <span className="gm-title block text-base">{furniture?.name ?? "Modo edição"}</span>
         {chair && !chair.seat ? (
           <span className="font-bold text-[#c2403c]">{SEAT_PROBLEM_TEXT[chair.problem]}</span>
         ) : (
@@ -44,12 +51,29 @@ export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onShop, on
       <button type="button" onClick={onUndo} disabled={!canUndo} title="Atalho: Ctrl+Z" className={cx(ui.button, ui.wood)}>
         Desfazer
       </button>
-      <button type="button" onClick={onShop} className={cx(ui.button, ui.wood)}>
-        Loja
-      </button>
-      <button type="button" onClick={onChest} title="Móveis guardados" className={cx(ui.button, ui.wood)}>
-        Baú{inChest > 0 && ` (${inChest})`}
-      </button>
+      {furniture ? (
+        <>
+          <button type="button" onClick={on.onRotate} title="Atalho: R ou botão direito" className={cx(ui.button, ui.mint)}>
+            {furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar"}
+          </button>
+          <button type="button" onClick={on.onStore} title="Tira da sala sem vender. Atalho: G" className={cx(ui.button, ui.mint)}>
+            Guardar
+          </button>
+          {/* With a mouse, the right-click menu sells without coming here; fingers have no such menu. */}
+          <button type="button" onClick={on.onSell} className={cx(ui.button, ui.danger, "hidden any-pointer-coarse:inline-flex")}>
+            Vender
+          </button>
+        </>
+      ) : (
+        <>
+          <button type="button" onClick={on.onShop} className={cx(ui.button, ui.wood)}>
+            Loja
+          </button>
+          <button type="button" onClick={on.onChest} title="Móveis guardados" className={cx(ui.button, ui.wood)}>
+            Baú{inChest > 0 && ` (${inChest})`}
+          </button>
+        </>
+      )}
       <button type="button" onClick={onDone} className={cx(ui.button, ui.primary)}>
         Concluir
       </button>

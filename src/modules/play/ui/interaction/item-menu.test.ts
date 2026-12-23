@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import type { PlacedItemView } from "@/modules/cafe/client";
+import type { StoveView } from "@/modules/kitchen/client";
+import { MINUTE } from "@/shared/kernel";
+import { NOW, snapshotWith, type Setup } from "../guide/snapshot-fixture";
+import { itemMenu } from "./item-menu";
+
+const placed = (id: string, furnitureKey: string, kind: PlacedItemView["kind"]): PlacedItemView => ({ id, furnitureKey, kind, x: 0, y: 0, rotation: 0 });
+const plainStove = placed("stove-0", "fogao_simples", "stove");
+
+const cookingUntil = (readyAt: number, spoilsAt = readyAt + 60 * MINUTE): Partial<StoveView> => ({
+  recipeKey: "cafe_coado",
+  cookingStartedAt: NOW - 10 * MINUTE,
+  readyAt,
+  spoilsAt,
+});
+
+function menuOf(item: PlacedItemView, setup: Setup) {
+  const menu = itemMenu(item, snapshotWith(setup), NOW)!;
+  const enabled = menu.entries.filter(({ disabled }) => !disabled).map(({ action }) => action);
+  return { ...menu, enabled };
+}
+
+describe("itemMenu", () => {
+  it("improves, stores or sells an empty stove without cooking first", () => {
+    const { enabled } = menuOf(plainStove, { level: 30 });
+    expect(enabled).toEqual(["recipes", "swap", "move", "rotate", "store", "sell"]);
+  });
+
+  it("keeps a stove with a dish in the room, but still lets it be improved", () => {
+    const { enabled, hasFood } = menuOf(plainStove, { level: 30, stoves: [cookingUntil(NOW + MINUTE)] });
+    expect(hasFood).toBe(true);
+    expect(enabled).toEqual(["details", "swap", "discard", "move", "rotate"]);
+  });
+
+  it("serves a ready dish only when a counter can take it", () => {
+    const stoves = [cookingUntil(NOW - MINUTE)];
+    expect(menuOf(plainStove, { stoves }).enabled).toContain("serve");
+    const counters = [{ recipeKey: "pao_de_queijo", servings: 3 }];
+    expect(menuOf(plainStove, { stoves, counters }).enabled).not.toContain("serve");
+  });
+
+  it("cleans a spoiled dish instead of throwing it away", () => {
+    const { enabled } = menuOf(plainStove, { stoves: [cookingUntil(NOW - 2 * MINUTE, NOW - MINUTE)] });
+    expect(enabled).toContain("clean");
+    expect(enabled).not.toContain("discard");
+  });
+
+  it("does not offer the kitchen actions for other furniture", () => {
+    expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["move", "rotate", "store", "sell"]);
+  });
+});

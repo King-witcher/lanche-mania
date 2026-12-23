@@ -1,5 +1,5 @@
 import type { Container } from "pixi.js";
-import type { CharacterKey } from "@/modules/catalog";
+import type { CharacterKey, CustomerCharacter } from "@/modules/catalog";
 import type { HallGuest } from "../../state/hall-guests";
 import { artOf } from "../actor-art";
 import type { Street } from "../backdrop/backdrop";
@@ -8,16 +8,18 @@ import type { Door } from "../door/door";
 import { handleSpot, isClearOfDoor } from "../door/door-shape";
 import { cellKey, isInsideGrid, type Cell } from "../iso";
 import { ActorSprite } from "./actor-sprite";
-import { Arrivals, type Arrival } from "./arrivals";
+import { Arrivals } from "./arrivals";
 import { Bike } from "./bike";
 import { startBikeArrival, startBikeDeparture } from "./bike-trip";
 import { Cast } from "./cast";
+import { chooseSeat } from "./choose-seat";
 import { Customer, type CustomerState } from "./customer";
+import { areFriends } from "./friends";
 import type { Seat } from "./hall-layout";
 import { hasFood, insideDoor, isSameCell, type HallEvents, type HallMood } from "./hall-mood";
 import { findPath } from "./pathfinding";
 import { TaxiStand } from "./taxi-stand";
-import { startArrival, startDeparture } from "./trip";
+import { startArrival, startArrivalWith, startDeparture, type Arriving } from "./trip";
 import { Walker } from "./walker";
 
 const EATING_MS = 10_000;
@@ -25,6 +27,8 @@ const HAPPY_MS = 2_000;
 /** They say thanks once what they paid has risen out of the way. */
 const THANKS_AFTER_MS = 1_800;
 const SAD_LINGER_MS = 2_500;
+/** Done eating, they keep a friend company for up to this long: enough for one still on the way to sit down. */
+const WITH_FRIEND_MS = 20_000;
 /** They comment on the food after the first bites, and on its absence after "Sem comida!" rises. */
 const REMARK_AFTER_MS = { enjoy: 4_000, noFood: 1_200 };
 /** If no waiter can reach the table, the dish "arrives" anyway: the server already served it. */
@@ -36,6 +40,15 @@ const CUSTOMER_COLORS = [0x6c8ebf, 0xe08e6d, 0x9b7fc7, 0x5fa88a, 0xd4a843, 0xc46
 const SEATLESS: ReadonlySet<CustomerState> = new Set(["arriving", "knocking", "leaving", "exiting", "departing", "gone"]);
 const GOING_OUT: ReadonlySet<CustomerState> = new Set(["leaving", "exiting"]);
 const NOT_IN_YET: ReadonlySet<CustomerState> = new Set(["arriving", "knocking"]);
+
+type Newcomer = {
+  character: CustomerCharacter;
+  seat: Seat | null;
+  guest: HallGuest | null;
+  dishKey: string | null;
+  /** The way of the friend they come with. */
+  arriving?: Arriving | null;
+};
 
 /** Everyone who came to eat, from the street to the table and back. */
 export class Customers {
@@ -96,8 +109,10 @@ export class Customers {
   }
 
   tick(mood: HallMood, deltaMs: number): void {
-    const arrival = this.arrivals.next(deltaMs, () => this.freeSeat(mood));
-    if (arrival) this.spawn(arrival, mood);
+    const isHere = (key: CharacterKey) => this.present().has(key);
+    const arrival = this.arrivals.next(deltaMs, () => this.freeSeats(mood).length > 0, isHere);
+    if (arrival?.guest) this.bringGuest(arrival.guest, mood);
+    else if (arrival) this.bringMissed(mood);
     for (const customer of this.everyone) this.update(customer, mood, deltaMs);
     this.removeGone();
   }
@@ -114,20 +129,68 @@ export class Customers {
     this.everyone = [];
   }
 
-  private spawn({ seat, guest }: Arrival, mood: HallMood): void {
-    const keys = this.lastDishKeys;
-    const dishKey = guest?.recipeKey ?? keys[Math.floor(Math.random() * keys.length)] ?? null;
-    const present = new Set([...this.everyone.map((c) => c.character.key), ...this.avatars()]);
-    // Who only looks in never gets to order: no dish brought them.
-    const character = this.cast.next(present, seat ? dishKey : null);
+  /** Somebody who was served, now and then with a friend who was too. */
+  private bringGuest(guest: HallGuest, mood: HallMood): void {
+    const dishKey = this.dishOf(guest);
+    const character = guest.characterKey
+      ? this.cast.invite(guest.characterKey)
+      : this.cast.next({ present: this.unavailable(), staying: this.staying(), dish: dishKey, stars: mood.stars });
+    const { upcoming } = this.arrivals;
+    const friendsDish = this.dishOf(upcoming);
+    const canBringFriend = upcoming !== null && this.freeSeats(mood).length > 1;
+    const present = this.unavailable().add(character.key);
+    const friend = canBringFriend ? this.cast.friendOf(character.key, { present, dish: friendsDish, stars: mood.stars }) : null;
+    const seat = this.seatFor(character.key, mood, friend !== null);
+    const arriving = this.spawn({ character, seat, guest, dishKey }, mood);
+    if (!friend) return;
+    const friendsSeat = this.seatFor(friend.key, mood);
+    this.spawn({ character: friend, seat: friendsSeat, guest: this.arrivals.bringAlong(), dishKey: friendsDish, arriving }, mood);
+  }
+
+  /** Who only looks in never gets to order: no dish brought them. */
+  private bringMissed(mood: HallMood): void {
+    const character = this.cast.next({ present: this.unavailable(), staying: this.staying(), stars: mood.stars });
+    this.spawn({ character, seat: null, guest: null, dishKey: null }, mood);
+  }
+
+  /** Returns their way here, for a friend to share; a bike takes only one. */
+  private spawn({ character, seat, guest, dishKey, arriving = null }: Newcomer, mood: HallMood): Arriving | null {
     const color = CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)];
     const sprite = new ActorSprite({ art: artOf(character), bodyColor: color });
     const walker = new Walker({ x: mood.door.x - 0.4, y: mood.door.y + 0.5 });
-    const bike = character.travels === "bike" ? new Bike(this.street.layer, mood.door) : null;
-    const trip = bike
-      ? startBikeArrival({ sprite, walker }, mood.door, this.street.layer, bike)
-      : startArrival({ sprite, walker }, mood.door, this.street);
-    this.everyone.push(new Customer({ character, sprite, walker, seat, dishKey, guest, bike, trip }));
+    const parts = { character, sprite, walker, seat, dishKey, guest };
+    if (character.travels === "bike") {
+      const bike = new Bike(this.street.layer, mood.door);
+      this.everyone.push(new Customer({ ...parts, bike, trip: startBikeArrival(parts, mood.door, this.street.layer, bike) }));
+      return null;
+    }
+    if (arriving) {
+      this.everyone.push(new Customer({ ...parts, bike: null, trip: startArrivalWith(arriving, parts, this.street) }));
+      return null;
+    }
+    const trip = startArrival(parts, mood.door, this.street);
+    this.everyone.push(new Customer({ ...parts, bike: null, trip }));
+    return trip;
+  }
+
+  /** A guest at a neighbor's comes without a dish: any one on the counters. */
+  private dishOf(guest: HallGuest | null): string | null {
+    const keys = this.lastDishKeys;
+    return guest?.recipeKey ?? keys[Math.floor(Math.random() * keys.length)] ?? null;
+  }
+
+  private present(): Set<CharacterKey> {
+    return new Set([...this.everyone.map((c) => c.character.key), ...this.avatars()]);
+  }
+
+  /** Nobody else can be them: they are here, or about to come. */
+  private unavailable(): Set<CharacterKey> {
+    return new Set([...this.present(), ...this.arrivals.expected]);
+  }
+
+  /** At a table or on the way to one: whoever comes now still finds them. */
+  private staying(): Set<CharacterKey> {
+    return new Set(this.everyone.filter((c) => c.seat).map((c) => c.character.key));
   }
 
   private update(customer: Customer, mood: HallMood, deltaMs: number): void {
@@ -151,7 +214,7 @@ export class Customers {
       case "entering":
         if (!walker.arrived) return;
         customer.setState("waiting");
-        return this.chat.arrived(customer);
+        return customer.guest?.characterKey ? this.chat.announce(customer) : this.chat.arrived(customer);
       case "waiting":
         sprite.setBubble({ kind: "order", recipeKey: customer.dishKey });
         if (customer.timerMs > MAX_WAIT_MS) this.serve(customer);
@@ -162,6 +225,11 @@ export class Customers {
         customer.setState("happy");
         return this.pay(customer);
       case "happy":
+        if (this.waitsForFriend(customer, mood)) {
+          customer.lingeredMs += deltaMs;
+          customer.timerMs = 0;
+          return;
+        }
         sprite.setBubble({ kind: "happy" });
         if (customer.hasJustPassed(THANKS_AFTER_MS, deltaMs)) this.chat.leaving(customer);
         if (customer.timerMs > HAPPY_MS && !this.chat.isTalking(customer)) this.leave(customer, mood);
@@ -192,10 +260,22 @@ export class Customers {
     }
   }
 
-  private freeSeat(mood: HallMood): Seat | null {
+  /** Only before the goodbyes, and never while somebody needs the seat. */
+  private waitsForFriend(customer: Customer, mood: HallMood): boolean {
+    if (!mood.isOpen || customer.timerMs >= THANKS_AFTER_MS || customer.lingeredMs >= WITH_FRIEND_MS) return false;
+    const { key } = customer.character;
+    const hasFriend = this.everyone.some((c) => c.seat && c.state !== "happy" && areFriends(c.character.key, key));
+    return hasFriend && this.freeSeats(mood).length > 0;
+  }
+
+  private freeSeats(mood: HallMood): Seat[] {
     const taken = new Set(this.everyone.map((c) => c.seat?.id));
-    const free = mood.layout.seats.filter((seat) => !taken.has(seat.id));
-    return free.length === 0 ? null : free[Math.floor(Math.random() * free.length)];
+    return mood.layout.seats.filter((seat) => !taken.has(seat.id));
+  }
+
+  private seatFor(key: CharacterKey, mood: HallMood, inPair = false): Seat | null {
+    const friends = this.everyone.flatMap((c) => (c.seat && areFriends(c.character.key, key) ? [c.seat] : []));
+    return chooseSeat(this.freeSeats(mood), { friends, inPair });
   }
 
   /** Through the open door, from the street into the room. */
@@ -204,7 +284,7 @@ export class Customers {
     if (seat && !mood.layout.seats.some((s) => seatSpot(s) === seatSpot(seat))) {
       // Sold or moved while they were on the way: any other seat will do.
       customer.seat = null;
-      customer.seat = this.freeSeat(mood);
+      customer.seat = this.seatFor(customer.character.key, mood);
       if (!customer.seat) {
         this.settle(customer);
         return this.goAway(customer, mood);

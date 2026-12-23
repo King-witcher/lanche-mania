@@ -44,3 +44,23 @@ describe("currentGuide", () => {
     expect(guideWith({ missions: [done] }).step.target).toEqual({ kind: "panel", panel: "missions" });
   });
 });
+
+describe("currentGuide after the lessons", () => {
+  const LEVEL = { key: "nivel_dez", progress: 9, target: 10 };
+  const SEASONING = { key: "toque_de_tempero", progress: 0, target: 30 };
+
+  it("stays away, except for a mission that teaches something new", () => {
+    expect(currentGuide(snapshotWith({ level: 10, learning: false, missions: [LEVEL] }), NOW)).toBeNull();
+    const guide = guideWith({ level: 10, learning: false, missions: [LEVEL, SEASONING] });
+    expect(guide.mission.key).toBe("toque_de_tempero");
+    expect(guide.others).toEqual([]);
+    expect(guide.wantedShopSection).toBe("seasoning");
+    expect(guide.pointing).toBe(false);
+  });
+
+  it("points at the pantry button, which is new, once there is something to use", () => {
+    const counters = [{ recipeKey: "coxinha", servings: 8 }];
+    const guide = guideWith({ level: 10, learning: false, missions: [SEASONING], pantry: { cheiro_verde: 50 }, counters });
+    expect(guide.pointing).toBe(true);
+  });
+});

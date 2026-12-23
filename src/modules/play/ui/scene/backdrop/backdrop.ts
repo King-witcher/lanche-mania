@@ -26,6 +26,8 @@ export class Backdrop implements Street {
   readonly container = new Container();
   /** Its own render group: cars moving here do not touch the rest of the scene. */
   readonly layer = new Container({ sortableChildren: true, isRenderGroup: true });
+  /** Marks on the café's own ground: over the paving, under whatever stands on it. */
+  readonly marks = new Container();
   private readonly ground = new Graphics();
   private readonly shadows = new Graphics();
   private readonly flat = new Container();
@@ -41,7 +43,7 @@ export class Backdrop implements Street {
   private stop: { lane: Lane; stopAt: number } | null = null;
 
   constructor() {
-    this.container.addChild(this.ground, this.shadows, this.flat, this.layer, this.foundation, this.plates);
+    this.container.addChild(this.ground, this.shadows, this.flat, this.marks, this.layer, this.foundation, this.plates);
   }
 
   /** Who lives across the street. Cheap to repeat: it redraws only when somebody changed. */

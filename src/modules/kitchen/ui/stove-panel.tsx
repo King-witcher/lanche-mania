@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { findRecipe } from "@/modules/catalog";
 import type { StoveView } from "../application/views";
+import type { Pantry } from "../domain/pantry";
 import { formatDuration } from "./format-duration";
+import { PotionRow } from "./potion-row";
 import {
   cookProgress,
   msUntilReady,
@@ -18,12 +20,16 @@ export type StovePanelProps = {
   nowMs: number;
   /** Player's Diamantes balance, to enable or disable rushing. */
   premium: number;
+  pantry: Pantry;
   /** True while an action is in flight, to avoid double clicks. */
   pending?: boolean;
   /** False when every counter holds another dish, so a ready one is stuck here. */
   hasCounter: boolean;
   onOpenRecipes: () => void;
   onRush: () => void;
+  onPotion: (potionKey: string) => void;
+  /** Goes to where potions are sold. Without it, the player cannot buy any yet. */
+  onBuyPotions?: () => void;
   onServe: () => void;
   onClean: () => void;
   /** Asks to throw the dish away; the screen confirms first. */
@@ -67,7 +73,7 @@ export function StovePanel(props: StovePanelProps) {
           </div>
         )}
         <div className="mt-2">
-          <ActionButton label="Mover, guardar ou vender" onClick={props.onEdit} tone="muted" />
+          <ActionButton label="Editar móvel" onClick={props.onEdit} tone="muted" />
         </div>
       </div>
     </section>
@@ -76,7 +82,7 @@ export function StovePanel(props: StovePanelProps) {
 
 type BodyProps = StovePanelProps & { status: keyof typeof STATUS_LABEL };
 
-function StoveBody({ status, stove, nowMs, premium, pending, hasCounter, ...on }: BodyProps) {
+function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter, ...on }: BodyProps) {
   switch (status) {
     case "empty":
       return <ActionButton label="Escolher receita" onClick={on.onOpenRecipes} pending={pending} />;
@@ -88,6 +94,7 @@ function StoveBody({ status, stove, nowMs, premium, pending, hasCounter, ...on }
           <ProgressBar value={cookProgress(stove, nowMs) ?? 0} />
           <p className="my-2 text-sm font-semibold text-[#4a2e1b]/80">
             Pronto em {formatDuration(msUntilReady(stove, nowMs) ?? 0)}
+            {stove.potionKey !== null && " · com poção"}
           </p>
           <ActionButton
             label={`Apressar (${cost} ${cost === 1 ? "Diamante" : "Diamantes"})`}
@@ -96,6 +103,7 @@ function StoveBody({ status, stove, nowMs, premium, pending, hasCounter, ...on }
             disabled={premium < cost}
             tone="gold"
           />
+          <PotionRow stove={stove} nowMs={nowMs} pantry={pantry} pending={pending} onPotion={on.onPotion} onBuyPotions={on.onBuyPotions} />
           <DiscardButton onClick={on.onDiscard} pending={pending} />
         </>
       );

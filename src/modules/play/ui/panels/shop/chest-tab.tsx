@@ -17,7 +17,7 @@ export function ChestTab({ stored, room, onPlace }: ChestTabProps) {
   if (stored.length === 0) {
     return (
       <p className="py-10 text-center text-[#fff6e3]/80">
-        O baú está vazio. Para guardar um móvel, clique nele, escolha “Mover, guardar ou vender” e depois “Guardar”.
+        O baú está vazio. Para guardar um móvel, clique nele, escolha “Editar móvel” e depois “Guardar”.
       </p>
     );
   }

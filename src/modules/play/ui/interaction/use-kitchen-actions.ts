@@ -1,27 +1,30 @@
 "use client";
 
 import { useCallback, type RefObject } from "react";
-import { findFurniture, findRecipe, recipeAtStove } from "@/modules/catalog";
-import type { StoveView } from "@/modules/kitchen/client";
+import { findFurniture, findRecipe, findSupply, recipeAtStove } from "@/modules/catalog";
+import { formatDuration, potionSavingAt, seasoningOn, type StoveView } from "@/modules/kitchen/client";
 import { stoveLevelIn } from "../../application/stove-level";
 import {
+  applyPotion,
   chooseRecipe,
   cleanStove,
   discardDish,
   discardServings,
   rushCooking,
+  seasonCounter,
   serveDish,
   swapStove,
   upgradeStove,
 } from "../actions";
 import type { SceneHandle } from "../scene/types";
 import type { RunAction } from "../state/use-game";
+import type { SeasonAmount } from "./use-season-amount";
 
 /** Stove and counter actions with the floating feedback shown over the item on success. */
 export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle | null>) {
   const float = useCallback(
-    (stoveId: string, text: string, tone: "good" | "info" | "bad" = "good") =>
-      scene.current?.floatAtItem(stoveId, text, tone),
+    (itemId: string, text: string, tone: "good" | "info" | "bad" = "good") =>
+      scene.current?.floatAtItem(itemId, text, tone),
     [scene],
   );
 
@@ -69,6 +72,30 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
+  const speedUp = useCallback(
+    async (stove: StoveView, potionKey: string) => {
+      const result = await run(() => applyPotion(stove.id, potionKey));
+      const potion = findSupply(potionKey);
+      if (result?.ok && potion?.kind === "potion") {
+        float(stove.id, `−${formatDuration(potionSavingAt(stove, potion.savesMs, result.snapshot.serverNow))}`);
+      }
+      return result?.ok ?? false;
+    },
+    [run, float],
+  );
+
+  const season = useCallback(
+    async (counterId: string, seasoningKey: string, servings: SeasonAmount) => {
+      const result = await run(() => seasonCounter(counterId, seasoningKey, servings));
+      const counter = result?.ok && result.snapshot.kitchen.counters.find(({ id }) => id === counterId);
+      const seasoned = counter && seasoningOn(counter);
+      // Shared between counters, the jar takes a few clicks: each tells how far this one is.
+      if (seasoned) float(counterId, `+${seasoned.bonus} em ${counter.seasonedServings} de ${counter.servings}`);
+      return result?.ok ?? false;
+    },
+    [run, float],
+  );
+
   const upgrade = useCallback(
     async (stoveId: string, toLevel: number) => {
       const result = await run(() => upgradeStove(stoveId, toLevel));
@@ -96,7 +123,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { choose, serve, clean, rush, upgrade, swap, discard };
+  return { choose, serve, clean, rush, speedUp, season, upgrade, swap, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

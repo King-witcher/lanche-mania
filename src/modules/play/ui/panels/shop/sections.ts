@@ -1,5 +1,5 @@
 import { EQUAL_DECOR_LIMIT } from "@/modules/cafe/client";
-import type { FurnitureKind, SurfaceKind } from "@/modules/catalog";
+import type { FurnitureKind, SupplyKind, SurfaceKind } from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
 import type { ShopSection } from "../../interaction/overlay";
 
@@ -7,6 +7,7 @@ import type { ShopSection } from "../../interaction/overlay";
 export type Section =
   | { type: "furniture"; key: FurnitureKind; label: string; hint?: string }
   | { type: "surface"; key: SurfaceKind; label: string; hint?: string }
+  | { type: "supply"; key: SupplyKind; label: string; hint?: string }
   | { type: "lines" | "expansion" | "xp_boost" | "chest"; key: ShopSection; label: string; hint?: string };
 
 /** An entry of the side menu: its sections are tabs, unless there is only one. */
@@ -67,10 +68,25 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     sections: [{ type: "lines", key: "lines", label: "Coleções", hint: "Peças que ficam bem juntas. Misturar é livre." }],
   },
   {
-    key: "xp_boost",
-    label: "Boost de XP",
-    icon: "gm-icon-xp-boost",
-    sections: [{ type: "xp_boost", key: "xp_boost", label: "Boost de XP", hint: "As próximas porções vendidas dão o dobro de XP. Um pacote por dia." }],
+    key: "pantry",
+    label: "Despensa",
+    icon: "gm-icon-pantry",
+    // What is used up, unlike everything else in the shop.
+    sections: [
+      {
+        type: "supply",
+        key: "seasoning",
+        label: "Temperos",
+        hint: "Pegue na Despensa da barra de baixo e toque em um balcão. Nos pratos com que combina, cada porção paga 1 moeda a mais.",
+      },
+      {
+        type: "supply",
+        key: "potion",
+        label: "Poções",
+        hint: "Pegue na Despensa da barra de baixo e toque em um fogão cozinhando. É uma por prato e tira no máximo metade do tempo.",
+      },
+      { type: "xp_boost", key: "xp_boost", label: "Boost de XP", hint: "As próximas porções vendidas dão o dobro de XP. Um pacote por dia." },
+    ],
   },
   {
     key: "chest",

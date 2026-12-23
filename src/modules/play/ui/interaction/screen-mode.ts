@@ -32,6 +32,8 @@ export type Placement = {
 
 export type ScreenMode =
   | { kind: "play" }
+  /** Still playing, with something from the pantry in hand: a click uses it on a counter or stove. */
+  | { kind: "use"; supplyKey: string }
   | { kind: "edit"; selectedId: string | null }
   /** `held`: the item is being dragged, so releasing the pointer drops it. */
   | { kind: "place"; placement: Placement; returnTo: "play" | "edit"; held: boolean };

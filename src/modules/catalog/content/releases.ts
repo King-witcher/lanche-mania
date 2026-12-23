@@ -15,6 +15,37 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 3,
+    date: "2026-12-23",
+    title: "Uma pitada de tempero",
+    notes: [
+      {
+        kind: "new",
+        title: "Chegaram os temperos",
+        text: "Tempere a comida do balcão e cada porção paga mais. Cada tempero rende ainda mais em alguns pratos: descubra quais!",
+        items: ["cheiro_verde", "canela", "pimenta"],
+      },
+      {
+        kind: "new",
+        title: "Poções para quem tem pressa",
+        text: "Use uma em um prato no fogo e corte até 3 horas de espera.",
+        items: ["pocao_ligeira", "pocao_apressada", "pocao_relampago"],
+      },
+      {
+        kind: "new",
+        title: "Níveis sem fim e cinco pratos novos",
+        text: "O nível 30 não é mais o limite: agora dá para subir para sempre. Do 31 ao 35, cada nível traz um prato.",
+        items: ["limonada_suica", "escondidinho", "file_a_parmegiana", "chocolate_quente", "torta_holandesa"],
+      },
+      {
+        kind: "new",
+        title: "Uma visita ilustre",
+        text: "Fique aberto com 5 estrelas por 6 horas seguidas e a Aurora vem comer. Ela deixa 1 Diamante de presente!",
+        character: "aurora",
+      },
+    ],
+  },
+  {
     version: 2,
     date: "2026-12-23",
     title: "Sala bonita, prato caprichado",

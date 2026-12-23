@@ -1,9 +1,10 @@
 import {
   findExpansion,
   FURNITURE,
-  MAX_LEVEL,
-  maxWaitersForLevel,
+  levelForWaiters,
+  POTIONS,
   RECIPES,
+  SEASONINGS,
   STARTING_STATE,
   type FurnitureKind,
   type MissionGoal,
@@ -26,8 +27,13 @@ export function missionUnlockLevel(goal: MissionGoal): number {
     case "expand_cafe":
       return findExpansion(goal.tier)?.unlockLevel ?? 1;
     case "hire_waiter":
-      return levelWithWaiters(STARTING_STATE.waiters + goal.count);
+      return levelForWaiters(STARTING_STATE.waiters + goal.count) ?? 1;
+    case "season_servings":
+      return Math.min(...SEASONINGS.map(({ unlockLevel }) => unlockLevel));
+    case "use_potions":
+      return Math.min(...POTIONS.map(({ unlockLevel }) => unlockLevel));
     case "serve_customers":
+    case "serve_at_five_stars":
     case "reach_level":
       return 1;
   }
@@ -40,11 +46,5 @@ function furnitureUnlockLevel(kind?: FurnitureKind): number {
 /** Level at which `count` different recipes are unlocked. */
 function levelWithRecipes(count: number): number {
   const levels = RECIPES.map((recipe) => recipe.unlockLevel).sort((a, b) => a - b);
-  return levels[count - 1] ?? MAX_LEVEL;
-}
-
-function levelWithWaiters(waiters: number): number {
-  let level = 1;
-  while (level < MAX_LEVEL && maxWaitersForLevel(level) < waiters) level++;
-  return level;
+  return levels[Math.min(count, levels.length) - 1];
 }

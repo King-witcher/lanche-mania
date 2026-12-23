@@ -13,6 +13,7 @@ export async function loadWorld(ctx: PlayContext): Promise<{ cafeView: CafeView;
   const [cafeView, kitchenView] = await Promise.all([
     ctx.cafe.getCafeView(playerId),
     ctx.kitchen.getKitchenView(playerId),
+    ctx.kitchen.getPantry(playerId),
     ctx.dining.getDiningView(playerId),
     ctx.progression.getProgressView(playerId),
     ctx.progression.getChallengesView(playerId),

@@ -1,8 +1,8 @@
 # kitchen
 
 Fogões (escolher receita, cozinhar, apressar, estragar,
-limpar) e balcões (porções de um prato à espera dos clientes). Regras de
-jogo: GDD seções 4 e 5.
+limpar), balcões (porções de um prato à espera dos clientes) e a despensa
+(temperos e poções). Regras de jogo: GDD seções 4 e 5.
 
 ## Máquina de estados do fogão
 
@@ -14,6 +14,7 @@ cliente.
 empty ──chooseRecipe──▶ cooking
 cooking ──now >= readyAt──▶ ready ──now >= spoilsAt──▶ spoiled
 cooking ──rush (Diamantes)──▶ ready     (readyAt = now, spoilsAt = now + freshMs do nível)
+cooking ──speedUp (poção)──▶ cooking | ready   (só readyAt adianta; uma por prato, `potionKey`)
 ready ──collect / serveToCounter──▶ empty    (porções no balcão)
 spoiled ──clean──▶ empty                     (sem reembolso)
 cooking | ready ──discard──▶ empty           (sem reembolso)
@@ -35,6 +36,14 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   podem ser removidos (`ensureRemovable`).
 - Estado é chaveado por `placed_item_id`, sem FK para `cafe`: o `play`
   chama `registerAppliance`/`removeAppliance` junto com colocar/vender o móvel.
+- **Despensa** (`domain/pantry.ts`, tabela `kitchen.pantry`): uma quantidade por item, que é **porções restantes** no
+  tempero e **unidades** na poção. Nunca fica negativa (check no banco).
+- **Tempero fica no balcão** (`domain/seasoning.ts`): `seasoningKey` e `seasonedServings`, com `0 ≤ seasonedServings ≤ servings` e a
+  chave só enquanto há porção temperada (checks no banco). `pricePerServing` é sempre o do cardápio: o bônus entra na venda
+  (`sellServings`), e um prato temperado só em parte sai em duas linhas, com preços diferentes.
+- Quem tira porção diz quais saem primeiro (`takeServings`): os clientes levam as temperadas; o vizinho (`serveNeighbor`), as outras.
+- **Poção**: `potionSavingFor` diz quanto ela tira, igual no servidor e no cliente. `potion_key` só existe com prato no
+  fogão (check no banco), então todo caminho que esvazia o fogão passa por `emptyStove`.
 - Todo acesso ao repositório é filtrado por `player_id`.
 
 ## API pública
@@ -42,9 +51,11 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 - Server (`@/modules/kitchen`): `kitchen(db)` com `registerAppliance`,
   `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`), `rushCooking`
   (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, counterId }`),
-  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
+  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings` (→ `SoldServings[]`, com o bônus do tempero), `serveNeighbor` (preço do cardápio), `seasonCounter` (`servings`: quantas no máximo, `null` = todas; → `{ servings }` temperadas), `getKitchenView`,
+  `getPantry`, `stockPantry` (→ `price`, para o `play` debitar), `applyPotion`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
+  `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth` (quanto o balcão rende ao todo), `SeasoningRow`, `potionSavingAt`,
   `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos desse fogão; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
@@ -66,5 +77,6 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 `unknown_recipe`, `recipe_locked`, `counter_occupied`,
 `no_counter_available`, `invalid_servings`, `not_enough_servings`,
 `stove_not_empty`, `counter_not_empty`, `nothing_to_discard`,
-`counter_empty`. Textos em `ui/messages.ts`: ao criar
+`counter_empty`, `unknown_supply`, `supply_locked`, `invalid_quantity`,
+`out_of_potions`, `potion_already_used`. Textos em `ui/messages.ts`: ao criar
 um código novo, adicione a mensagem.

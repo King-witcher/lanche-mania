@@ -2,16 +2,17 @@
 import {
   EXPANSIONS,
   FURNITURE,
-  MAX_LEVEL,
   maxWaitersForLevel,
   RECIPES,
   STOVE_LEVELS,
   STYLE_LINES,
+  SUPPLIES,
   SURFACES,
   type Expansion,
   type Furniture,
   type Recipe,
   type StyleLine,
+  type Supply,
   type Surface,
   XP_BOOST_PACKS,
   type XpBoostPack,
@@ -32,6 +33,8 @@ export type LevelUnlocks = {
   waiterSlots: number;
   /** Levels a stove can now be improved to. */
   stoveLevels: number[];
+  /** Seasonings and potions. */
+  supplies: Supply[];
   /** Packs of double XP now for sale. */
   xpBoosts: XpBoostPack[];
 };
@@ -54,11 +57,11 @@ export function unlocksBetween(from: number, to: number): LevelUnlocks {
     }),
     items: pieces.filter((piece) => !inSets.has(piece)),
     expansions: unlocked(EXPANSIONS),
+    supplies: unlocked(SUPPLIES),
     stoveLevels: Object.entries(STOVE_LEVELS).flatMap(([level, { unlockLevel }]) =>
       unlockLevel > from && unlockLevel <= to ? [Number(level)] : [],
     ),
     waiterSlots: maxWaitersForLevel(to) - maxWaitersForLevel(from),
-    // At the last level they are of no use, and the shop no longer sells them.
-    xpBoosts: to < MAX_LEVEL ? unlocked(XP_BOOST_PACKS) : [],
+    xpBoosts: unlocked(XP_BOOST_PACKS),
   };
 }

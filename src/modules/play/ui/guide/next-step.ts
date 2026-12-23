@@ -3,19 +3,24 @@ import {
   findFurniture,
   findRecipe,
   FURNITURE,
+  POTIONS,
+  SEASONINGS,
+  seasoningBonus,
   waiterHirePrice,
   xpToReachLevel,
   type FurnitureKind,
   type Mission,
   type MissionGoal,
   type Price,
+  type Supply,
 } from "@/modules/catalog";
 import type { CafeView } from "@/modules/cafe/client";
-import { stoveStatusAt } from "@/modules/kitchen/client";
+import { quantityOf, stoveStatusAt } from "@/modules/kitchen/client";
 import { missionUnlockLevel } from "@/modules/progression/client";
 import { servingsOnCounters, servingsText } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ShopSection } from "../interaction/overlay";
+import { supplyTargets } from "../interaction/supply-targets";
 import { cookStep } from "./cook-step";
 import { buyMore, coinsShort, oneOf, xpShort } from "./guide-text";
 import type { GuideTarget, NextStep } from "./guide-types";
@@ -42,6 +47,7 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
     case "cook_variety":
       return cookStep(snapshot, nowMs, { choose: "Toque no fogão e escolha um prato com o selo Novo." });
     case "serve_customers":
+    case "serve_at_five_stars":
       return serveStep(snapshot, nowMs, remaining);
     case "reach_level":
       return levelStep(snapshot, nowMs, goal.level);
@@ -58,6 +64,10 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       const text = "Abra a Loja em Ampliação e amplie a sala.";
       return purchaseStep(snapshot, nowMs, { price, what: "ampliar", text, target: { kind: "shop", section: "expansion" } });
     }
+    case "season_servings":
+      return seasonStep(snapshot, nowMs);
+    case "use_potions":
+      return potionStep(snapshot, nowMs);
   }
 }
 
@@ -70,6 +80,10 @@ export function missionShopSection(goal: MissionGoal, cafe: CafeView): ShopSecti
       return "decor";
     case "expand_cafe":
       return "expansion";
+    case "season_servings":
+      return "seasoning";
+    case "use_potions":
+      return "potion";
     default:
       return null;
   }
@@ -91,6 +105,42 @@ function furnitureStep(
     text,
     target: { kind: "shop", section: kind },
   });
+}
+
+/** Buy a jar, have a dish it goes on in a counter, and put it there. */
+function seasonStep(snapshot: GameSnapshot, nowMs: number): NextStep {
+  const jars = SEASONINGS.filter(({ key }) => quantityOf(snapshot.pantry, key) > 0);
+  if (jars.length === 0) return buySupplyStep(snapshot, nowMs, SEASONINGS, "um pote de");
+
+  const usable = jars.find((jar) => hasTarget(jar, snapshot, nowMs));
+  if (usable) return { text: `Pegue ${usable.name} na Despensa e toque em um balcão destacado.`, target: PANTRY };
+  const counts = (recipeKey: string) => {
+    const dish = findRecipe(recipeKey);
+    return dish !== undefined && jars.some((jar) => seasoningBonus(jar, dish) > 0);
+  };
+  const dish = jars[0].course === "savory" ? "um prato salgado" : "um doce";
+  return cookStep(snapshot, nowMs, { counts, batches: 1, choose: `Toque no fogão e escolha ${dish} para temperar.` });
+}
+
+/** Buy a potion, have something cooking, and put it there. */
+function potionStep(snapshot: GameSnapshot, nowMs: number): NextStep {
+  const potions = POTIONS.filter(({ key }) => quantityOf(snapshot.pantry, key) > 0);
+  if (potions.length === 0) return buySupplyStep(snapshot, nowMs, POTIONS, "uma");
+
+  const usable = potions.find((potion) => hasTarget(potion, snapshot, nowMs));
+  if (usable) return { text: `Pegue a ${usable.name} na Despensa e toque em um fogão destacado.`, target: PANTRY };
+  return cookStep(snapshot, nowMs, { choose: "Toque no fogão e escolha um prato demorado para apressar." });
+}
+
+const PANTRY: GuideTarget = { kind: "panel", panel: "pantry" };
+
+const hasTarget = (supply: Supply, { kitchen }: GameSnapshot, nowMs: number) => Object.keys(supplyTargets(supply, kitchen, nowMs)).length > 0;
+
+/** The first one of its kind is also the cheapest. */
+function buySupplyStep(snapshot: GameSnapshot, nowMs: number, [{ name, kind, price }]: readonly Supply[], amount: string): NextStep {
+  const what = `${amount} ${name}`;
+  const text = `Compre ${what} na Loja, em Despensa.`;
+  return purchaseStep(snapshot, nowMs, { price, what, text, target: { kind: "shop", section: kind } });
 }
 
 type Purchase = { price: Price | undefined; what: string; text: string; target: GuideTarget };

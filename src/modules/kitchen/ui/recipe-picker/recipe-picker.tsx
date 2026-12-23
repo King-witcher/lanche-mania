@@ -113,15 +113,15 @@ export function RecipePicker({
         )}
       </div>
       {(improveStove || onEditStove) && (
-        <div className="flex shrink-0 flex-wrap justify-center">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 pt-1">
           {improveStove && (
-            <button type="button" onClick={improveStove.onClick} className="gm-board-tab px-3 py-1 text-sm">
+            <button type="button" onClick={improveStove.onClick} className="gm-btn gm-btn-gold text-sm">
               {improveStove.label}
             </button>
           )}
           {onEditStove && (
             <button type="button" onClick={onEditStove} className="gm-board-tab px-3 py-1 text-sm">
-              Mover, guardar ou vender este fogão
+              Editar este fogão
             </button>
           )}
         </div>

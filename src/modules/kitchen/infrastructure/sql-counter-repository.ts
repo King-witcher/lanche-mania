@@ -8,6 +8,8 @@ type CounterRow = {
   servings: number;
   pricePerServing: number;
   filledAt: Date | null;
+  seasoningKey: string | null;
+  seasonedServings: number;
 };
 
 const toCounter = ({ placedItemId, ...rest }: CounterRow): Counter => ({
@@ -36,7 +38,7 @@ export class SqlCounterRepository implements CounterRepository {
   async listByPlayer(playerId: string): Promise<Counter[]> {
     return this.counters.read(playerId, async () => {
       const rows = await this.db<CounterRow[]>`
-        select placed_item_id, recipe_key, servings, price_per_serving, filled_at
+        select placed_item_id, recipe_key, servings, price_per_serving, filled_at, seasoning_key, seasoned_servings
         from kitchen.counters
         where player_id = ${playerId}
         order by placed_item_id
@@ -52,6 +54,8 @@ export class SqlCounterRepository implements CounterRepository {
         servings = ${counter.servings},
         price_per_serving = ${counter.pricePerServing},
         filled_at = ${counter.filledAt},
+        seasoning_key = ${counter.seasoningKey},
+        seasoned_servings = ${counter.seasonedServings},
         updated_at = ${now}
       where player_id = ${playerId} and placed_item_id = ${counter.id}
     `;

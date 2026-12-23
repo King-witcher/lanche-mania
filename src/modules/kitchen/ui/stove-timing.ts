@@ -1,4 +1,4 @@
-import { rushCostFor, statusFromTimeline, type StoveStatus } from "../domain/stove-status";
+import { potionSavingFor, rushCostFor, statusFromTimeline, type StoveStatus } from "../domain/stove-status";
 import type { StoveView } from "../application/views";
 
 /**
@@ -26,6 +26,13 @@ export function cookProgress(stove: StoveView, nowMs: number): number | null {
   const total = stove.readyAt - stove.cookingStartedAt;
   if (total <= 0) return 1;
   return Math.min(1, Math.max(0, (nowMs - stove.cookingStartedAt) / total));
+}
+
+/** Time a potion would take off now; 0 when the stove is not cooking or this batch already had one. */
+export function potionSavingAt(stove: StoveView, savesMs: number, nowMs: number): number {
+  if (stoveStatusAt(stove, nowMs) !== "cooking" || stove.potionKey !== null) return 0;
+  if (stove.cookingStartedAt === null || stove.readyAt === null) return 0;
+  return potionSavingFor({ startedAtMs: stove.cookingStartedAt, readyAtMs: stove.readyAt }, savesMs, nowMs);
 }
 
 /** Premium cost to rush now, or null when the stove is not cooking. */

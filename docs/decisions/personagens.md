@@ -2,6 +2,42 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — De frente para a câmera, e o silêncio da Renata
+
+Pedidos do usuário.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Onde sentar | Primeiro perto do amigo, depois de frente para a câmera; de costas só quando não há outra | Dá para ver melhor os personagens. Pôr a câmera antes do amigo separaria quem veio junto |
+| Renata calada | Se ela sai sem ter dito nada, quem ficou cochicha sobre isso até 1 min depois | O silêncio dela é que é a notícia. O assunto é a bomba que vem, nunca ela |
+| Frequência | Um cochicho a cada 25 min, no máximo | Com o salão cheio ela sai calada várias vezes por hora, e a graça se perderia. Simulado: cerca de 1 por hora com 240 clientes/h |
+| Balão | Menor, em itálico e um pouco transparente | Parece dito baixinho e continua legível |
+
+## 2026-12-23 — Amigos chegam, sentam e conversam juntos
+
+**Problema** (levantado pelo usuário): amigos se cruzavam sem se notar, e a conversa entre a Dona Teresa e a
+Dalva nunca aparecia. O lugar era sorteado, a visita dura poucos segundos e, com as duas no salão, a conversa delas
+ainda dependia de dois sorteios e de ninguém mais estar falando.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quem é amigo | Quem tem uma conversa em comum que não seja rixa | Sai dos diálogos, sem uma lista à parte para manter. Osvaldo e Waldir, "rivais e grandes amigos", ganharam uma conversa de amizade |
+| Chegar | 35% de chance de trazer um amigo, se já houver outro cliente servido para entrar | A cena só encena quem o servidor simulou: não inventa cliente |
+| Sentar | Mesma mesa, ou a mais próxima | Antes era ao acaso |
+| Esperar | Quem já comeu fica até 20 s com o amigo, se sobrar lugar | Sem isso, um saía quando o outro entrava. O pagamento não espera |
+| Conversar | Amigos à mesa falam primeiro, uma vez por visita | O papo geral ocupava o único balão do salão |
+| Teresa e Dalva | Encontro de 25% para 40%; juntas, a conversa sobre fé sai 60% das vezes (era 25%). O descanso de 25 min fica | Substitui os 25% da decisão de 2026-12-22 |
+
+**Simulado** (100 h de salão por caso, com o código da cena):
+
+| Clientes/h | Conversas entre clientes amigos por hora | Teresa e Dalva falando de fé | Tempo com balão na tela |
+|---|---|---|---|
+| 120 | 3 → 20 | a cada 9 h → 1 h 35 | 21% → 24% |
+| 240 | 5 → 37 | a cada 4 h 20 → 50 min | 28% → 32% |
+| 400 | 8 → 60 | a cada 2 h 15 → 40 min | 36% → 42% |
+
+**Limite conhecido:** com 40 clientes/h entra um de cada vez, e os amigos quase não se encontram.
+
 ## 2026-12-23 — Farid também é libanês; Farid e Renata mudam de visual
 
 | Tema | Decisão | Motivo / alternativa descartada |

@@ -1,5 +1,6 @@
 import { customersPerHour, hallBreakdown, WARM_UP_MS, type HallBreakdown } from "@/modules/dining/client";
-import { HOUR } from "@/shared/kernel";
+import { formatDuration } from "@/modules/kitchen/client";
+import { HOUR, MINUTE } from "@/shared/kernel";
 import { hallCapacityOf } from "../../application/hall-capacity";
 import { servingsOnCounters } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
@@ -16,6 +17,9 @@ export type HallFacts = HallBreakdown & {
   /** Until the flow is back to the usual after reopening; 0 when it already is, or closed. */
   warmUpLeftMs: number;
 };
+
+/** An estimate that only changes when a serving is sold: whole minutes, no ticking seconds. */
+export const foodLastsText = (foodLastsMs: number) => `~${formatDuration(Math.ceil(foodLastsMs / MINUTE) * MINUTE)}`;
 
 /** The numbers behind "clientes/h", from the snapshot (same pure rules the server uses). */
 export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): HallFacts {

@@ -2,6 +2,36 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Manter 5 estrelas traz a Aurora, com 1 Diamante
+
+Pedido do usuário: beneficiar quem mantém 5 estrelas (gorjeta ou Diamantes de vez em quando). Veio de uma revisão
+adversarial da reputação, com quatro subagentes e um simulador.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Regras da nota | Ficam como estão | Batem com o GDD. Avaliação ruim valendo 3 vezes mais quase não muda nada para quem agenda o fechamento; nota puxada para 3 com o tempo faria o 5,0 piscar; fechar custar meia estrela tiraria o 5,0 de quem entra 1 ou 2 vezes por dia |
+| Onde fica a dificuldade | No prêmio: 6 horas seguidas aberta com 5,0 | Quem agenda o fechamento já atende 94% a 98% dos clientes em 5,0; só a nota premiaria dois cliques na porta. Deixar comida para 6 h pede cozinha |
+| Prêmio | 1 Diamante, na mão de uma cliente conhecida | Gorjeta por cliente descartada: seria aumento fixo de preço, e some no arredondamento até o nível 8. Diamante por dia descartado: daria para chegar a 5,0, fechar e receber sem cozinhar |
+| Intervalo | No máximo uma visita a cada 3 dias | Com poucas cadeiras a comida dura tanto que as 6 h saem de graça; sem limite, encolher o salão renderia uns 25 por mês. Os 6 dias da primeira proposta eram de quando a visita só pedia a nota |
+| Depois das 6 h | A visita fica garantida e espera o jogador | Nada se perde por dormir ou fechar. Sequência que zera o prêmio já foi recusada no cartão fidelidade |
+| Missão | "Cinco estrelas": atender um cliente em 5,0, por 2 Diamantes, logo depois das lições | Ensina a agendar o fechamento. Fora das lições para não segurar os desafios de quem ainda não chegou a 5,0 |
+| Avisos | Perda em vermelho, em um aviso só; nota dourada em 5,0; o cartão diz quanto a nota pesa | Perder nota aparecia em verde de sucesso, e fechar por falta de comida, em amarelo de festa |
+
+**Simulado** (visitas em 30 dias, mediana de 5 jogos por caso, com a regra final):
+
+| Ritmo | 14 fogões, agendando | 14 fogões, sem agendar | 6 fogões, agendando | Até 4 lugares, agendando |
+|---|---|---|---|---|
+| De hora em hora | 4 | 0 | 0 | 9 |
+| A cada 4 h | 5 | 2 | 1 | 9 |
+| 2 vezes por dia | 6 | 2 | 1 | 8 |
+| 1 vez por dia | 8 | 4 | 3 | 8 |
+| 2 h por noite | 9 | 6 | 9 | 9 |
+
+O teto é de uns 10 Diamantes por mês, contra 44 do cartão fidelidade.
+
+**Custo aceito:** favorece quem agenda o fechamento e, no começo do jogo, é difícil, porque a comida dura pouco. O salão
+pequeno chega ao teto sem esforço, mas perde mais da metade das vendas.
+
 ## 2026-12-23 — Balcão vazio tira até 2 estrelas, e aí a lanchonete fecha
 
 Substitui o limite de 1 estrela da decisão de 2026-12-22, "Balcão vazio tira no máximo 1 estrela".

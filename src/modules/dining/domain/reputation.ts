@@ -45,6 +45,9 @@ export function reputationStars(reputation: number): number {
   return (MIN_STARS * 10 + tenths) / 10;
 }
 
+/** The very top, as the player sees it: 5.0. */
+export const hasFiveStars = (reputation: number): boolean => reputationStars(reputation) >= MAX_STARS;
+
 /** 0.4..1.2: how much the reputation multiplies the demand. */
 export function reputationFactor(reputation: number): number {
   return 1 + (reputationStars(reputation) - NEUTRAL_STARS) * DEMAND_PER_STAR;

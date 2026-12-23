@@ -1,4 +1,4 @@
-import { MAX_LEVEL, XP_BOOST_MULTIPLIER, xpBoostServings, type XpBoostPack } from "@/modules/catalog";
+import { XP_BOOST_MULTIPLIER, xpBoostServings, type XpBoostPack } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 import { gameDay } from "./game-day";
 
@@ -20,7 +20,6 @@ export function buyBoost(
   now: Date,
 ): { servingsLeft: number; boughtAt: Date } {
   if (level < pack.unlockLevel) throw new DomainError("progression.boost_locked");
-  if (level >= MAX_LEVEL) throw new DomainError("progression.boost_at_max_level");
   if (boughtBoostToday(state, now)) throw new DomainError("progression.boost_bought_today");
   return { servingsLeft: state.servingsLeft + xpBoostServings(pack, level), boughtAt: now };
 }

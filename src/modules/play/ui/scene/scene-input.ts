@@ -17,11 +17,14 @@ export type InputTarget = {
   /** The neighbor whose café in the city is under a world point. */
   neighborAt: (point: Point) => string | null;
   isOnDoor: (point: Point) => boolean;
+  /** The ground of the expansion on offer; false when there is none. */
+  isOnExpansion: (point: Point) => boolean;
   setHovered: (itemId: string | null) => void;
   /** Where the mouse is over the world; null when it is away. */
   setPointer: (point: Point | null) => void;
   setHoveredNeighbor: (neighborId: string | null) => void;
   setDoorHovered: (hovered: boolean) => void;
+  setExpansionHovered: (hovered: boolean) => void;
   setCursor: (cursor: string) => void;
 };
 
@@ -29,7 +32,9 @@ type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
 
 /**
  * Turns pointer gestures into scene events, by mode:
- * - play: click an item, the door, the floor or a neighbor's café in the city;
+ * - play: click an item, the door, the floor, the ground of the next expansion
+ *   or a neighbor's café in the city;
+ *   right click opens the menu of an item;
  * - edit: click selects, right click turns, drag carries an item. With a finger
  *   only the selected item is carried, so dragging elsewhere still pans;
  * - place: the ghost follows the mouse and a click confirms. With a finger, a
@@ -42,6 +47,7 @@ export class SceneInput implements CameraHandlers {
   private pointerKind: PointerKind = "mouse";
   private grabOffset: Point = { x: 0, y: 0 };
   private lastHover: Point | null = null;
+  private hoveredId: string | null = null;
 
   constructor(
     private readonly target: InputTarget,
@@ -53,18 +59,21 @@ export class SceneInput implements CameraHandlers {
     const item = this.itemUnder(world);
     const cell = worldToTile(world);
     const door = !item && this.isDoorUnder(world);
-    const neighborId = item || door ? null : this.neighborUnder(world);
+    const expansion = !item && !door && this.target.isOnExpansion(world);
+    const neighborId = item || door || expansion ? null : this.neighborUnder(world);
     if (door) this.callbacks.onDoorClick?.();
+    else if (expansion) this.callbacks.onExpansionClick?.();
     else if (neighborId) this.callbacks.onNeighborClick?.(neighborId);
     else if (item) this.callbacks.onItemClick(item.item.id, screen);
     else if (this.mode === "edit" || isInsideGrid(cell, this.target.size())) this.callbacks.onTileClick(cell, screen);
   };
 
   onSecondaryTap = (world: Point): void => {
-    if (this.mode === "place") this.callbacks.onEdit?.({ type: "rotate", itemId: null });
-    if (this.mode !== "edit") return;
-    const item = this.itemUnder(world);
-    if (item) this.callbacks.onEdit?.({ type: "rotate", itemId: item.item.id });
+    if (this.mode === "place") return this.callbacks.onEdit?.({ type: "rotate", itemId: null });
+    const itemId = this.itemUnder(world)?.item.id;
+    if (!itemId) return;
+    if (this.mode === "edit") this.callbacks.onEdit?.({ type: "rotate", itemId });
+    else this.callbacks.onItemMenu?.(itemId);
   };
 
   canGrab = (world: Point, kind: PointerKind): boolean => {
@@ -112,14 +121,24 @@ export class SceneInput implements CameraHandlers {
     if (this.grabbed) return;
     const item = this.lastHover && this.mode !== "place" ? this.itemUnder(this.lastHover) : null;
     const door = this.lastHover !== null && !item && this.isDoorUnder(this.lastHover);
-    const neighborId = this.lastHover && !item && !door ? this.neighborUnder(this.lastHover) : null;
+    const expansion = this.lastHover !== null && !item && !door && this.target.isOnExpansion(this.lastHover);
+    const neighborId = this.lastHover && !item && !door && !expansion ? this.neighborUnder(this.lastHover) : null;
     this.target.setHovered(item?.item.id ?? null);
+    this.tellHovered(item?.item.id ?? null);
     this.target.setHoveredNeighbor(neighborId);
     this.target.setDoorHovered(door);
+    this.target.setExpansionHovered(expansion);
     if (this.mode === "place") this.target.setCursor("grabbing");
-    else if (!item) this.target.setCursor(neighborId || door ? "pointer" : "");
+    else if (!item) this.target.setCursor(neighborId || door || expansion ? "pointer" : "");
     else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
   };
+
+  /** `refresh` runs at every update: only a change is news. */
+  private tellHovered(itemId: string | null): void {
+    if (itemId === this.hoveredId) return;
+    this.hoveredId = itemId;
+    this.callbacks.onItemHover?.(itemId);
+  }
 
   private get mode() {
     return this.target.view()?.mode ?? "play";
@@ -157,7 +176,7 @@ export class SceneInput implements CameraHandlers {
   }
 
   private itemUnder(world: Point): ItemView | null {
-    return itemAt(this.target.items(), world, { bubbles: this.mode === "play" });
+    return itemAt(this.target.items(), world, { bubbles: this.mode === "play", offers: this.target.view()?.offers });
   }
 
   /** Furniture in front of the door comes first. */

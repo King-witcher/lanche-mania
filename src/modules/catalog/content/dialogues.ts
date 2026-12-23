@@ -152,6 +152,7 @@ const FRIENDS: readonly Dialogue[] = [
   { key: "marlene_teresa", between: ["marlene", "teresa"], turns: ["Dona Teresa, um dueto?", "Bolero ou hino?", "Começa num e termina no outro!"] },
   { key: "ze_carlos_alex", between: ["ze_carlos", "alex"], turns: ["Tem show da banda no sábado?", "Tem! Leva protetor de ouvido.", "Eu levo é a camiseta!"] },
   { key: "tiao_osvaldo", between: ["tiao", "osvaldo"], turns: ["Ainda entregando carta, Osvaldo?", "Só bom-dia, Tião. Pesa menos."] },
+  { key: "domino_lanche", between: ["waldir", "osvaldo"], turns: ["Guardei um lugar para você, Osvaldo.", "Para eu perder sentado?", "Para a gente comer antes da partida.", "Ah, Waldir. Aí eu aceito."] },
   { key: "show_juntas", between: ["leticia", "bianca"], turns: ["Fiz uma pulseira de One Direction para você.", "É toda preta!", "Tem uma conta azul. É o seu cabelo.", "Nunca mais tiro."] },
   { key: "fas_figurino", between: ["leticia", "bianca"], turns: ["Costura uma jaqueta de brilho para mim?", "Brilho? Eu trabalho com escuridão.", "Brilho preto?", "Agora falamos a mesma língua."] },
   { key: "croqui", between: ["bianca", "minji"], turns: ["Desenha a minha próxima coleção?", "Claro! Que cores?", "Preto, preto-claro e preto-escuro.", "Vou precisar de mais lápis."] },
@@ -254,4 +255,17 @@ const FAITH: readonly Dialogue[] = [
   },
 ];
 
-export const DIALOGUES: readonly Dialogue[] = [...GENERAL, ...FEUDS, ...FRIENDS, ...FAREWELLS, ...BLESSINGS, ...FAITH];
+/** Renata always has news. When she leaves without a word, people suspect something big is coming. */
+const SILENCE: readonly Dialogue[] = (
+  [
+    { key: "renata_calada", between: ["customer", "customer"], turns: ["A Renata saiu sem dizer nada?", "Nem uma palavra.", "Ih. Vem bomba por aí."] },
+    { key: "renata_calada_equipe", between: ["waiter", "waiter"], turns: ["A Renata foi embora calada.", "Calada?! A Renata?", "Segura firme a bandeja. Vem coisa grande."] },
+    { key: "renata_calada_noivados", between: ["customer", "waiter"], turns: ["Você viu? A Renata não contou nada hoje.", "Vi. Da última vez, foram dois noivados.", "E desta vez?", "Nem quero saber. Quero, sim."] },
+    { key: "renata_calada_ceu", between: ["waiter", "customer"], turns: ["Silêncio da Renata é igual a céu parado.", "Antes da tempestade?", "Antes da notícia."] },
+    { key: "renata_calada_pista", between: ["bia", "customer"], turns: ["A Renata saiu em silêncio. Isso é uma pista.", "Pista de quê?", "De que alguém aqui aprontou."] },
+    { key: "renata_calada_domino", between: ["waldir", "customer"], turns: ["A Renata passou e nem falou do meu dominó.", "E isso não é bom?", "É péssimo. Ela está guardando para depois."] },
+    { key: "renata_calada_malu", between: ["malu", "customer"], turns: ["A Renata não me contou nada. Nada!", "Vai ver não tem novidade.", "Sempre tem. Ela só está escolhendo a hora."] },
+  ] satisfies Dialogue[]
+).map((dialogue) => ({ ...dialogue, about: "renata", tone: "whisper" }));
+
+export const DIALOGUES: readonly Dialogue[] = [...GENERAL, ...FEUDS, ...FRIENDS, ...SILENCE, ...FAREWELLS, ...BLESSINGS, ...FAITH];

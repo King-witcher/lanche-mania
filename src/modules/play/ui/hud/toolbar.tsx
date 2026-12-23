@@ -9,13 +9,15 @@ type ToolbarProps = {
   missionsBadge: number;
   /** A goal the player has not looked at yet. */
   missionsNews: boolean;
+  /** From the level of the first seasoning on. */
+  hasPantry: boolean;
   /** Button the current mission points at. */
   highlight: PanelKind | null;
   onToggle: (panel: PanelKind) => void;
 };
 
 /** From the counter outwards: cook, furnish, staff, then goals and the neighborhood. */
-export function Toolbar({ openPanel, missionsBadge, missionsNews, highlight, onToggle }: ToolbarProps) {
+export function Toolbar({ openPanel, missionsBadge, missionsNews, hasPantry, highlight, onToggle }: ToolbarProps) {
   const panelTool = (panel: PanelKind, label: string, badge = 0, news = false) => (
     <Tool
       icon={`gm-icon-${panel}`}
@@ -29,8 +31,9 @@ export function Toolbar({ openPanel, missionsBadge, missionsNews, highlight, onT
   );
 
   return (
-    <nav className={cx(ui.panel, "pointer-events-auto flex justify-center sm:gap-1")} aria-label="Ferramentas">
+    <nav className={cx(ui.panel, "pointer-events-auto flex max-w-full min-w-0 justify-center sm:gap-1")} aria-label="Ferramentas">
       {panelTool("menu", "Cardápio")}
+      {hasPantry && panelTool("pantry", "Despensa")}
       {panelTool("shop", "Loja")}
       {panelTool("staff", "Equipe")}
       {panelTool("missions", "Missões", missionsBadge, missionsNews)}
@@ -44,9 +47,9 @@ type ToolProps = { icon: string; label: string; badge?: number; news?: boolean; 
 /** The icon rises above the wooden sign; the label sits on the paper. */
 export function Tool({ icon, label, badge = 0, news = false, pressed, highlighted, onClick }: ToolProps) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={pressed} className={cx("gm-tool relative w-16 px-1 pb-0.5 sm:w-20", highlighted && "gm-guide-pulse")}>
+    <button type="button" onClick={onClick} aria-pressed={pressed} className={cx("gm-tool relative w-16 min-w-0 px-0.5 pb-0.5 sm:w-20 sm:px-1", highlighted && "gm-guide-pulse")}>
       <span aria-hidden className={cx("gm-icon -mt-5 size-12 sm:-mt-7 sm:size-15", icon)} />
-      <span className="text-sm leading-tight sm:text-base">{label}</span>
+      <span className="text-[clamp(0.7rem,3.3vw,0.875rem)] leading-tight sm:text-base">{label}</span>
       {badge > 0 && (
         <span className="absolute -top-6 right-0 grid size-6 place-items-center rounded-full border-2 border-[#3b2414] bg-[#d9534f] text-sm leading-none text-white">
           {badge}

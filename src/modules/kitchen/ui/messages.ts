@@ -16,6 +16,15 @@ export const messages = {
   "kitchen.invalid_servings": "Quantidade de porções inválida.",
   "kitchen.not_enough_servings": "Não há porções suficientes no balcão.",
   "kitchen.stove_not_empty": "Só dá para guardar ou vender um fogão vazio.",
+  "kitchen.unknown_supply": "Item desconhecido.",
+  "kitchen.supply_locked": "Você ainda não tem nível para este item.",
+  "kitchen.invalid_quantity": "Quantidade inválida.",
+  "kitchen.out_of_potions": "Você não tem mais essa poção. Compre outra na Loja.",
+  "kitchen.out_of_seasoning": "Você não tem mais esse tempero. Compre outro pote na Loja.",
+  "kitchen.seasoning_does_not_fit": "Este tempero não vai neste prato.",
+  "kitchen.other_seasoning": "Este balcão já tem outro tempero. Espere as porções temperadas saírem.",
+  "kitchen.already_seasoned": "Todas as porções deste balcão já estão temperadas.",
+  "kitchen.potion_already_used": "Este prato já recebeu uma poção.",
   "kitchen.counter_not_empty": "Só dá para guardar ou vender um balcão vazio.",
 } as const satisfies Record<string, string>;
 

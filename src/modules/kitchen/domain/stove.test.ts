@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findRecipe, recipeAtStove } from "@/modules/catalog";
-import { DomainError, HOUR, MINUTE, addMs } from "@/shared/kernel";
+import { findRecipe, type Potion, recipeAtStove } from "@/modules/catalog";
+import { DomainError, HOUR, MINUTE, SECOND, addMs } from "@/shared/kernel";
 import {
   chooseRecipe,
   clean,
@@ -9,6 +9,7 @@ import {
   emptyStove,
   rush,
   rushCost,
+  speedUp,
   stoveStatus,
   type Stove,
 } from "./stove";
@@ -121,5 +122,40 @@ describe("rush", () => {
   it("only works while cooking", () => {
     const stove = cookingStove(t0);
     expectCode(() => rush(stove, 0, stove.readyAt!), "kitchen.not_cooking");
+  });
+});
+
+describe("potion", () => {
+  const potion = (savesMs: number): Potion => ({
+    kind: "potion",
+    key: "test",
+    name: "Test",
+    unlockLevel: 1,
+    price: { currency: "coins", amount: 1 },
+    savesMs,
+    visual: { sprite: "" },
+  });
+  const half = recipe.cookMs / 2;
+
+  it("takes its time off, and the dish still spoils when it would", () => {
+    const before = cookingStove(t0);
+    const after = speedUp(before, potion(half - SECOND), t0);
+    expect(after.readyAt).toEqual(addMs(before.readyAt!, SECOND - half));
+    expect(after.spoilsAt).toEqual(before.spoilsAt);
+  });
+
+  it("takes at most half of the cooking, and never more than what is left", () => {
+    const before = cookingStove(t0);
+    expect(speedUp(before, potion(HOUR), t0).readyAt).toEqual(addMs(t0, half));
+    const almostDone = addMs(before.readyAt!, -SECOND);
+    expect(speedUp(before, potion(HOUR), almostDone).readyAt).toEqual(almostDone);
+  });
+
+  it("works once per batch, and only while cooking", () => {
+    const used = speedUp(cookingStove(t0), potion(SECOND), t0);
+    expectCode(() => speedUp(used, potion(SECOND), t0), "kitchen.potion_already_used");
+    expectCode(() => speedUp(emptyStove("s1"), potion(SECOND), t0), "kitchen.not_cooking");
+    expect(speedUp(cookingStove(t0), potion(SECOND), t0).potionKey).toBe("test");
+    expect(collect(used, 0, used.readyAt!).stove.potionKey).toBeNull();
   });
 });

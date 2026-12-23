@@ -36,6 +36,11 @@ contrata garçons.
   (`isAtFloor`, em estrelas mostradas) ela fecha (`closedBecause: "reputation_limit"`); reaberta sem
   comida, o piso continua e ela fecha no próximo cliente.
 
+- Visita da Aurora (`domain/star-visit.ts`; números em `STAR_VISIT`, do catálogo): `star_streak_minutes` conta os minutos
+  simulados com 5,0 e **para na meta**, onde a visita está garantida e nada a tira. Antes da meta, nota abaixo de 5,0 ou
+  fechamento zera; sem lugares, só para de contar. `receiveStarVisit` zera a conta e grava `last_star_visit_at`.
+  `servedAtFiveStars` (missão "Cinco estrelas") conta quem comeu e deixou a nota em 5,0.
+
 ## Invariantes
 
 - **Determinismo**: `simulateDining` é pura. Sem `Math.random`, sem relógio.
@@ -54,18 +59,19 @@ contrata garçons.
 - Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
 - `setOpen({ playerId, isOpen, now })`: fecha ou abre a lanchonete.
 - `scheduleClosing({ playerId, closesWhenEmpty, now })`: agenda (ou cancela) fechar quando a comida acabar; fechada, não faz nada.
+- `receiveStarVisit({ playerId, now })` → `true` uma vez, se a visita está garantida, na data e com a lanchonete aberta. Quem paga e escolhe a hora é o `play`.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
 - `getDiningView(playerId)` → `DiningView`; `getOpening(playerId)` → só se está aberta (a presença pergunta a cada segundo).
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).
 - Erros: `dining.waiter_limit`, `dining.not_initialized`, `dining.closed` (lançado pelo `play` quando um vizinho pede comida ou ajuda).
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
-ela), `movementAt`, `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
+ela), `movementAt`, `reputationFactor`, `visitDueAtMs`, `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
 
 ## O que este módulo NÃO faz
 
 - Não conta lugares nem decoração (o `play` calcula a partir do `cafe`).
 - Não guarda porções dos balcões: recebe `counters` e devolve `consumption`;
   o `play` desconta no `kitchen`.
-- Não mexe em moedas: devolve `coinsEarned` / `price`; o `play` credita ou
+- Não mexe em moedas: devolve `consumption` (o `kitchen` diz por quanto cada porção saiu) e `price`; o `play` credita ou
   debita no `economy` e conta `customers_served` nas missões.

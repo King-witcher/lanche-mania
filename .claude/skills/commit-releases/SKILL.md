@@ -16,15 +16,16 @@ Formato e tom das notas: [patch-notes/README.md](../../../patch-notes/README.md)
 - [ ] Nenhuma nota pronta: pare e avise. A versão do topo de `releases.ts` ainda não foi commitada: pergunte se é para
       acrescentar nela ou abrir outra.
 - [ ] Procure o que ficou sem nota: `git status`, `git log` desde o último commit de `releases.ts` e o topo da linha do tempo de
-      [docs/decisions.md](../../../docs/decisions.md). Escreva a que faltar e diga ao usuário quais acrescentou.
+      [docs/decisions.md](../../../docs/decisions.md). Escreva a que faltar e diga ao usuário quais acrescentou. Só novidade que empolga: melhoria de tela, arte
+      redesenhada e correção ficam de fora, mesmo que haja nota.
 - [ ] Confira cada nota com o código atual: número, nome na tela, chave em `items`. A mudança pode ter sido revista depois.
 
 ## 2. Escrever
 
 - [ ] Nova entrada no topo de `RELEASES`: `version` = a última + 1, `date` = `date +%Y-%m-%d`, `title` = o tema da
       versão em poucas palavras (se o usuário não deu um).
-- [ ] Cada nota vira um item de `notes`: `kind` e `items` do cabeçalho, `title` do `#`, `text` do corpo.
-- [ ] Junte as que falam da mesma coisa. Mire em até 8: acima disso, corte as menores.
+- [ ] Cada nota vira um item de `notes`: `kind`, `items` e `character` do cabeçalho, `title` do `#`, `text` do corpo.
+- [ ] Junte as que falam da mesma coisa. Mire em 3 a 5: acima disso, corte as menores.
 - [ ] Dentro de cada `kind`, a mais importante primeiro. O modal já separa as seções.
 - [ ] Nunca mude nem renumere versão já lançada: cada navegador guarda o número da última que mostrou.
 - [ ] Apague as notas usadas e as cortadas, nunca o README. Diga na resposta o que cortou.

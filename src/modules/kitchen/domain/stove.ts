@@ -1,8 +1,8 @@
-import { recipeAtStove, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
+import { recipeAtStove, type Potion, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
 import { addMs, ensure } from "@/shared/kernel";
 import type { Dish } from "./dish";
 import { requireRecipe } from "./recipe";
-import { isDiscardable, rushCostFor, statusFromTimeline, type StoveStatus } from "./stove-status";
+import { isDiscardable, potionSavingFor, rushCostFor, statusFromTimeline, type StoveStatus } from "./stove-status";
 
 export type Stove = {
   id: string;
@@ -10,6 +10,8 @@ export type Stove = {
   cookingStartedAt: Date | null;
   readyAt: Date | null;
   spoilsAt: Date | null;
+  /** The potion already used on this batch: there is only one per batch. */
+  potionKey: string | null;
 };
 
 export function emptyStove(id: string): Stove {
@@ -19,6 +21,7 @@ export function emptyStove(id: string): Stove {
     cookingStartedAt: null,
     readyAt: null,
     spoilsAt: null,
+    potionKey: null,
   };
 }
 
@@ -58,7 +61,7 @@ export function chooseRecipe(
   });
   const { cookMs, freshMs } = recipeAtStove(recipe, stoveLevel);
   const readyAt = addMs(now, cookMs);
-  return { id: stove.id, recipeKey, cookingStartedAt: now, readyAt, spoilsAt: addMs(readyAt, freshMs) };
+  return { ...emptyStove(stove.id), recipeKey, cookingStartedAt: now, readyAt, spoilsAt: addMs(readyAt, freshMs) };
 }
 
 export function rushCost(stove: Stove, now: Date): number {
@@ -73,6 +76,16 @@ export function rush(stove: Stove, level: StoveLevel, now: Date): { stove: Stove
     stove: { ...stove, readyAt: now, spoilsAt: addMs(now, recipe.freshMs) },
     premiumCost,
   };
+}
+
+/** The time saved goes to the ready dish, as in an improved stove: it spoils when it always would. */
+export function speedUp(stove: Stove, potion: Potion, now: Date): Stove {
+  ensureStatus(stove, now, "cooking", "kitchen.not_cooking");
+  ensure(stove.potionKey === null, "kitchen.potion_already_used", { stoveId: stove.id });
+  const startedAtMs = stove.cookingStartedAt?.getTime() ?? now.getTime();
+  const readyAtMs = stove.readyAt?.getTime() ?? now.getTime();
+  const saved = potionSavingFor({ startedAtMs, readyAtMs }, potion.savesMs, now.getTime());
+  return { ...stove, readyAt: new Date(readyAtMs - saved), potionKey: potion.key };
 }
 
 export function collect(stove: Stove, level: StoveLevel, now: Date): { stove: Stove; dish: Dish } {

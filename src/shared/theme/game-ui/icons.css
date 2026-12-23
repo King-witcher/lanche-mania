@@ -20,11 +20,13 @@
   .gm-icon-clock { background-image: url("/ui/icon_clock.png"); }
   .gm-icon-xp { background-image: url("/ui/icon_xp.png"); }
   .gm-icon-level { background-image: url("/ui/icon_level.png"); }
+  .gm-icon-lock { background-image: url("/ui/icon_lock.png"); }
   .gm-icon-kitchen { background-image: url("/ui/icon_kitchen.png"); }
   .gm-icon-seating { background-image: url("/ui/icon_seating.png"); }
   .gm-icon-decor { background-image: url("/ui/icon_decor.png"); }
   .gm-icon-remodel { background-image: url("/ui/icon_remodel.png"); }
   .gm-icon-lines { background-image: url("/ui/icon_lines.png"); }
+  .gm-icon-pantry { background-image: url("/ui/icon_pantry.png"); }
   .gm-icon-xp-boost { background-image: url("/ui/icon_xp_boost.png"); }
   .gm-icon-beauty { background-image: url("/ui/icon_beauty.png"); }
   .gm-icon-expansion { background-image: url("/ui/icon_expansion.png"); }

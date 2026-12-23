@@ -10,5 +10,4 @@ export type ProgressionErrorCode =
   | "progression.challenge_already_claimed"
   | "progression.unknown_boost"
   | "progression.boost_locked"
-  | "progression.boost_at_max_level"
   | "progression.boost_bought_today";

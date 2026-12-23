@@ -1,4 +1,5 @@
 import { Container, Sprite } from "pixi.js";
+import type { Payment } from "../state/hall-guests";
 import { SCENE_COLORS } from "./colors";
 import { spriteTexture, UI_ICONS } from "./sprites";
 import { sceneText } from "./text-style";
@@ -7,8 +8,8 @@ const ICON_SIZE = 15;
 const ICON_GAP = 2;
 const PART_GAP = 7;
 
-/** "coin +2  xp +1" in one row, centered on (0, 0). */
-export function rewardView({ coins, xp }: { coins: number; xp: number }): Container {
+/** "diamond +1  coin +2  xp +1" in one row, centered on (0, 0). */
+export function rewardView({ coins, xp, premium }: Payment): Container {
   const row = new Container();
   let x = 0;
   const add = (icon: string, name: string, amount: number) => {
@@ -29,6 +30,7 @@ export function rewardView({ coins, xp }: { coins: number; xp: number }): Contai
     row.addChild(label);
     x += label.width;
   };
+  add(UI_ICONS.diamond, "Diamante", premium);
   add(UI_ICONS.coin, "moedas", coins);
   add(UI_ICONS.xp, "XP", xp);
   row.pivot.x = x / 2;

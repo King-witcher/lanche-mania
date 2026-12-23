@@ -13,18 +13,22 @@ export type PathRecord = { missionKey: string; completedAt: Date | null; claimed
  *   and to claim before having to choose.
  * - The path waits at a mission the level does not allow yet, instead of
  *   skipping it: its lesson comes before the next ones.
+ * - One that teaches something new (`guided`) opens as soon as the level allows,
+ *   out of the slots: long goals must not make its lesson late.
  */
 export function missionsToOpen(received: readonly PathRecord[], level: number): Mission[] {
   const records = new Map(received.map((record) => [record.missionKey, record]));
   const [first] = MISSIONS;
   if (!records.get(first.key)?.claimedAt) return records.has(first.key) ? [] : [first];
 
-  const unfinished = MISSIONS.filter((mission) => !records.get(mission.key)?.completedAt);
+  const lessons = MISSIONS.filter(({ key, guided, goal }) => guided && !records.has(key) && missionUnlockLevel(goal) <= level);
+  const unfinished = MISSIONS.filter((mission) => !mission.guided && !records.get(mission.key)?.completedAt);
   const inProgress = unfinished.filter((mission) => records.has(mission.key));
-  return reachable(unfinished, level)
+  const next = reachable(unfinished, level)
     .slice(0, MISSION_SLOTS)
     .filter((mission) => !records.has(mission.key))
     .slice(0, Math.max(0, MISSION_SLOTS - inProgress.length));
+  return [...lessons, ...next];
 }
 
 /** Missions before the first locked one; never none, so there is always a goal on screen. */

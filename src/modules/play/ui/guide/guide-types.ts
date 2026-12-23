@@ -6,7 +6,7 @@ export type GuideTarget =
   /** Closed café: open it. */
   | { kind: "door" }
   | { kind: "shop"; section: ShopSection }
-  | { kind: "panel"; panel: "staff" | "missions" };
+  | { kind: "panel"; panel: "staff" | "missions" | "pantry" };
 
 /** One short sentence saying what to do now. Without a target, the player just waits. */
 export type NextStep = { text: string; target: GuideTarget | null };

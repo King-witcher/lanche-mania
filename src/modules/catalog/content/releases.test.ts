@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findFurniture, findRecipe, findSurface, RELEASES } from "..";
+import { findCustomer, findFurniture, findRecipe, findSupply, findSurface, RELEASES } from "..";
 
 describe("releases", () => {
   it("count down to 1, newest first", () => {
@@ -18,7 +18,12 @@ describe("releases", () => {
 
   it("only show items of the catalog", () => {
     const items = RELEASES.flatMap(({ notes }) => notes.flatMap((note) => note.items ?? []));
-    expect(items.filter((key) => !findRecipe(key) && !findFurniture(key) && !findSurface(key))).toEqual([]);
+    expect(items.filter((key) => !findRecipe(key) && !findFurniture(key) && !findSurface(key) && !findSupply(key))).toEqual([]);
+  });
+
+  it("only show characters of the cast", () => {
+    const characters = RELEASES.flatMap(({ notes }) => notes.flatMap(({ character }) => character ?? []));
+    expect(characters.filter((key) => !findCustomer(key))).toEqual([]);
   });
 
   it("are short enough to be read", () => {

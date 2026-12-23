@@ -1,7 +1,6 @@
 import { formatDuration } from "@/modules/kitchen/client";
-import { MINUTE } from "@/shared/kernel";
 import type { GameSnapshot } from "../../../application/snapshot";
-import type { HallFacts } from "../../state/hall-facts";
+import { foodLastsText, type HallFacts } from "../../state/hall-facts";
 import { nextServing } from "../../state/next-serving";
 import { cx, ui } from "../../theme";
 
@@ -32,8 +31,7 @@ function foodLeft({ servingsOnCounters, foodLastsMs, isOpen }: HallFacts): Timer
   if (servingsOnCounters === 0) return { value: "Acabou", urgent: isOpen };
   if (!isOpen) return { value: "Guardada" };
   if (foodLastsMs === null) return { value: "Sem clientes" };
-  // An estimate that only changes when a serving is sold: whole minutes, no ticking seconds.
-  return { value: `~${formatDuration(Math.ceil(foodLastsMs / MINUTE) * MINUTE)}` };
+  return { value: foodLastsText(foodLastsMs) };
 }
 
 function nextDish(kitchen: GameSnapshot["kitchen"], nowMs: number): TimerValue {

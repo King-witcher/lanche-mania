@@ -10,6 +10,8 @@ const TAIL = 7;
 /** Balloons grow as the camera moves away, up to this much, so they stay readable. */
 const READABLE_ZOOM = 1.15;
 const MAX_SCALE = 2;
+/** Said low: a little see-through, still easy to read. */
+const WHISPER_ALPHA = 0.85;
 
 type Tag = { view: Container; sprite: ActorSprite };
 
@@ -59,11 +61,14 @@ export class SpeechLayer {
 }
 
 /** Name and text on white paper; the tail's tip is the origin. */
-function balloonView({ who, text, feud }: Balloon): Container {
+function balloonView({ who, text, tone }: Balloon): Container {
+  const feud = tone === "feud";
+  const whisper = tone === "whisper";
   const color = feud ? SCENE_COLORS.ghostBad : SCENE_COLORS.text;
   const name = sceneText(who.character.name, 9, feud ? SCENE_COLORS.ghostBad : SCENE_COLORS.terracotta);
-  const words = sceneText(text, 11);
+  const words = sceneText(text, whisper ? 9.5 : 11);
   words.style.fontWeight = "500";
+  if (whisper) words.style.fontStyle = "italic";
   words.style.align = "center";
   words.style.wordWrap = true;
   words.style.wordWrapWidth = TEXT_WIDTH;
@@ -73,7 +78,7 @@ function balloonView({ who, text, feud }: Balloon): Container {
   const top = -TAIL - height;
   name.position.set(0, top + PADDING * 0.75 + name.height / 2);
   words.position.set(0, top + PADDING * 0.75 + name.height + words.height / 2);
-  return new Container({ children: [paper(width, height, color), name, words] });
+  return new Container({ children: [paper(width, height, color), name, words], alpha: whisper ? WHISPER_ALPHA : 1 });
 }
 
 function nameView(name: string, color: number = SCENE_COLORS.text): Container {

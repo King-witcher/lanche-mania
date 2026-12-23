@@ -12,7 +12,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Téo",
     role: "customer",
     personality: "Estudante sonolento que escreve poemas em guardanapos.",
-    favorites: ["cafe_coado", "bolo_de_chocolate", "petit_gateau"],
+    favorites: ["cafe_coado", "bolo_de_chocolate", "chocolate_quente"],
     lines: {
       arrive: ["Cinco minutinhos de cochilo e eu peço.", "Alguém tem uma caneta? Veio uma rima."],
       enjoy: ["Isso aqui merece um poema.", "Acordei. Agora sim, acordei."],
@@ -49,7 +49,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Bia",
     role: "customer",
     personality: "Devora livros de mistério e desconfia de todo mundo.",
-    favorites: ["coxinha", "milk_shake", "banana_split"],
+    favorites: ["coxinha", "milk_shake", "escondidinho"],
     lines: {
       arrive: ["Mesa com vista para a porta. Perfeito.", "Faltam só dois capítulos. Ninguém me conte o final!"],
       enjoy: ["O culpado é o cozinheiro: está bom demais.", "Pista número um: ninguém deixa migalhas."],
@@ -61,7 +61,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Caíque",
     role: "customer",
     personality: "Contador que treina para a maratona e puxa conversa com todo mundo.",
-    favorites: ["acai_na_tigela", "panqueca", "salmao_ao_maracuja"],
+    favorites: ["acai_na_tigela", "panqueca", "limonada_suica"],
     lines: {
       arrive: ["Dez quilômetros antes do lanche. Tá pago!", "E aí, pessoal! Que dia bonito, hein?"],
       enjoy: ["Carboidrato é treino também!", "Mais um desses e eu bato meu recorde."],
@@ -102,6 +102,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
       arrive: ["Cheguei de viagem ontem. Que saudade daqui!", "Oi, gente! Vim de galocha. Vai que hoje eu acerto."],
       enjoy: ["Comi em vinte países e continuo voltando para cá.", "Gente, que delícia! Quem fez merece um abraço."],
       noFood: ["Acontece! Já jantei amendoim em cada aeroporto..."],
+      visit: ["Oi, gente! Vim ver de perto essas cinco estrelas.", "Rodei o mundo, e as cinco estrelas estavam aqui do lado!"],
     },
   },
   {
@@ -265,7 +266,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Malu",
     role: "customer",
     personality: "Bióloga e professora. Almoça entre uma aula e outra, com provas para corrigir.",
-    favorites: ["pudim", "esfiha", "bolo_de_festa"],
+    favorites: ["pudim", "esfiha", "file_a_parmegiana"],
     lines: {
       arrive: ["Tenho quarenta minutos e trinta provas. Primeiro, o almoço.", "Uma mesa perto da janela? Tem um bem-te-vi no poste."],
       enjoy: ["As provas podem esperar mais um pouco.", "Que delícia. Vou me atrasar para a aula."],
@@ -279,8 +280,16 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     personality: "Astrônomo do planetário. Vive no fuso horário das estrelas.",
     favorites: ["pao_na_chapa", "panqueca", "picanha_na_chapa"],
     lines: {
-      arrive: ["Passei a noite com Saturno. Preciso comer.", "Para mim, isto ainda é o café da manhã.", "Rigel quer dizer pé, em árabe. Os meus pedem cadeira."],
-      enjoy: ["De outro mundo. E eu conheço vários.", "Cinco estrelas. Contei duas vezes.", "Alnilam quer dizer fio de pérolas. Combina com o prato."],
+      arrive: [
+        "Passei a noite com Saturno. Preciso comer.",
+        "Para mim, isto ainda é o café da manhã.",
+        "Rigel quer dizer pé, em árabe. Os meus pedem cadeira.",
+      ],
+      enjoy: [
+        "De outro mundo. E eu conheço vários.",
+        "Cinco estrelas. Contei duas vezes.",
+        "Alnilam quer dizer fio de pérolas. Combina com o prato.",
+      ],
       noFood: ["O vácuo. Já estudei isso."],
     },
   },
@@ -301,7 +310,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Breno",
     role: "customer",
     personality: "Professor de dança de salão. Atravessa a rua em passo de valsa.",
-    favorites: ["tapioca", "baiao_de_dois", "churros"],
+    favorites: ["tapioca", "baiao_de_dois", "torta_holandesa"],
     lines: {
       arrive: ["Dois pra lá, dois pra cá, e cheguei.", "Este piso é ótimo para um bolero."],
       enjoy: ["Que harmonia! Este prato sabe conduzir.", "Meus pés estão aplaudindo."],

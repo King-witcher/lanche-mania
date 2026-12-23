@@ -2,7 +2,9 @@ import { Sprite, type Container } from "pixi.js";
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { furnitureShape, furnitureView, type FurnitureShape } from "./draw-furniture";
 import { zIndexOf, type Point } from "./iso";
+import { offerSpot } from "./offer-pill";
 import { isOnSprite } from "./sprites";
+import type { SceneView } from "./types";
 
 export type ItemView = {
   item: PlacedItemView;
@@ -38,10 +40,10 @@ const BUBBLE_OFFSET = 18;
 /**
  * The item under a world point: the front-most whose drawing is right there,
  * so a table shows through the gaps of a chair; otherwise the front-most whose
- * box is near. With `bubbles`, a status bubble counts as its item.
+ * box is near. With `bubbles`, a status bubble counts as its item, and so does an offer over it.
  */
-export function itemAt(views: readonly ItemView[], point: Point, { bubbles }: { bubbles: boolean }): ItemView | null {
-  const bubble = bubbles && bubbleAt(views, point);
+export function itemAt(views: readonly ItemView[], point: Point, { bubbles, offers }: { bubbles: boolean; offers?: SceneView["offers"] }): ItemView | null {
+  const bubble = bubbles && bubbleAt(views, point, offers);
   if (bubble) return bubble;
   return (
     frontMost(views.filter(({ display }) => display instanceof Sprite && isOnSprite(display, point))) ??
@@ -50,13 +52,15 @@ export function itemAt(views: readonly ItemView[], point: Point, { bubbles }: { 
 }
 
 /** The nearest bubble under the point: those of side-by-side stoves overlap. */
-function bubbleAt(views: readonly ItemView[], point: Point): ItemView | null {
+function bubbleAt(views: readonly ItemView[], point: Point, offers: SceneView["offers"] = {}): ItemView | null {
   let nearest: ItemView | null = null;
   let nearestDistance = BUBBLE_HIT_RADIUS;
   for (const view of views) {
     if (view.item.kind !== "stove" && view.item.kind !== "counter") continue;
     const stretch = view.item.kind === "stove" ? STOVE_BUBBLE_STRETCH : 1;
-    const distance = Math.hypot((point.x - view.anchor.x) / stretch, point.y - (view.anchor.y - BUBBLE_OFFSET));
+    const bubble = { x: view.anchor.x, y: view.anchor.y - BUBBLE_OFFSET };
+    const spots = view.item.id in offers ? [bubble, offerSpot(view)] : [bubble];
+    const distance = Math.min(...spots.map((spot) => Math.hypot((point.x - spot.x) / stretch, point.y - spot.y)));
     if (distance >= nearestDistance) continue;
     nearest = view;
     nearestDistance = distance;

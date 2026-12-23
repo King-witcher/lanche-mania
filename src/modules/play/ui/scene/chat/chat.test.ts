@@ -76,6 +76,52 @@ describe("Chat", () => {
     for (const { text } of said) expect(text).not.toContain("{");
   });
 
+  it("lets friends catch up as soon as they are both at the tables", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const [teresa, dalva] = ["teresa", "dalva"].map(person);
+      const { said, run } = hall([teresa, dalva, person("joana"), person("tiao")], seeded(seed));
+      run(6_000);
+      expect([teresa, dalva]).toContain(said[0]?.who);
+      run(3_000);
+      expect([teresa, dalva]).toContain(said[1]?.who);
+    }
+  });
+
+  describe("when Renata leaves", () => {
+    const whispers = new Set(DIALOGUES.filter((d) => d.about === "renata").map((d) => d.turns[0]));
+    const others = ["bia", "joana", "tiao"].map(person);
+    const visit = (speaks: boolean) => {
+      const renata = person("renata");
+      const { chat, said, run } = hall([renata, ...others]);
+      run(3_000);
+      // Chance 0.6 to say something on arrival: ask until she does.
+      while (speaks && !said.some(({ who }) => who === renata)) chat.remark(renata, "arrive");
+      run(100);
+      const before = said.length;
+      run(60_000, others);
+      return { said: said.slice(before), run: (ms: number) => run(ms, others), all: said };
+    };
+
+    it("is whispered about when she said nothing, once in a while", () => {
+      const { said, run, all } = visit(false);
+      expect(whispers.has(said[0].text)).toBe(true);
+      expect(said[0].tone).toBe("whisper");
+      expect(said.every(({ who }) => who.character.key !== "renata")).toBe(true);
+      run(20 * 60_000);
+      expect(all.filter(({ text }) => whispers.has(text))).toHaveLength(1);
+    });
+
+    it("is not when she talked", () => {
+      expect(visit(true).said.some(({ text }) => whispers.has(text))).toBe(false);
+    });
+
+    it("never hears it herself", () => {
+      const { said, run } = hall([person("renata"), ...others]);
+      run(60 * 60_000);
+      expect(said.some(({ text }) => whispers.has(text))).toBe(false);
+    });
+  });
+
   it("ends the conversation when one of them leaves", () => {
     const [osvaldo, waldir] = ["osvaldo", "waldir"].map(person);
     const { chat, said, run } = hall([osvaldo, waldir]);
@@ -97,5 +143,17 @@ describe("Chat", () => {
 
   it("leaves time to read the longest line", () => {
     expect(readingMs("x".repeat(80))).toBeGreaterThan(4_500);
+  });
+
+  it("always lets the visitor of the 5 stars say why they came, after whoever is talking", () => {
+    const [aurora, dudu, joana] = ["aurora", "dudu", "joana"].map(person);
+    const { chat, said, run } = hall([aurora, dudu, joana], () => 0);
+    run(4_000);
+    chat.met(dudu, joana);
+    const turns = said.length;
+    chat.announce(aurora);
+    expect(said).toHaveLength(turns);
+    run(40_000);
+    expect(said.filter(({ who, text }) => who === aurora && aurora.character.lines.visit?.includes(text))).toHaveLength(1);
   });
 });

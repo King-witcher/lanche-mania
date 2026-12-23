@@ -13,12 +13,27 @@ import { EXPANSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
 import { SPECIAL_CHALLENGES } from "./content/special-challenges";
 import { STYLE_LINES } from "./content/style-lines";
+import { SUPPLIES } from "./content/supplies";
 import { XP_BOOST_PACKS } from "./content/xp-boost";
 import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
-import type { Character, DecorSet, Expansion, Furniture, Mission, Price, Recipe, StyleLine, StyleLineKey, Surface, XpBoostPack } from "./types";
+import type { Supply } from "./supply-types";
+import type {
+  Character,
+  DecorSet,
+  Expansion,
+  Furniture,
+  Mission,
+  Price,
+  Recipe,
+  StyleLine,
+  StyleLineKey,
+  Surface,
+  XpBoostPack,
+} from "./types";
 
 export type * from "./challenge-types";
 export type * from "./release-types";
+export type * from "./supply-types";
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
 export { CUSTOMERS, WAITERS } from "./content/characters";
@@ -41,7 +56,7 @@ export { SPECIAL_CHALLENGES } from "./content/special-challenges";
 export {
   EXPANSIONS,
   MAX_CAFE_SIZE,
-  MAX_LEVEL,
+  levelForWaiters,
   levelRewardFor,
   maxWaitersForLevel,
   waiterHirePrice,
@@ -50,10 +65,12 @@ export {
 } from "./content/progression";
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
 export { PATCH_NOTE_KINDS, RELEASES } from "./content/releases";
+export { STAR_VISIT } from "./content/star-visit";
 export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
 export { STARTING_STATE } from "./content/starting-state";
 export { STYLE_LINES } from "./content/style-lines";
+export { POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPPLIES } from "./content/supplies";
 export {
   CITY_LOTS,
   HELPS_PER_NEIGHBOR,
@@ -74,6 +91,7 @@ function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<st
 const recipesByKey = indexBy(RECIPES);
 const furnitureByKey = indexBy(ALL_FURNITURE);
 const surfacesByKey = indexBy(SURFACES);
+const suppliesByKey = indexBy(SUPPLIES);
 const missionsByKey = indexBy(MISSIONS);
 const challengesByKey = indexBy<ChallengeTemplate | SpecialChallenge>([...CHALLENGES, ...SPECIAL_CHALLENGES]);
 const customersByKey = indexBy(CUSTOMERS);
@@ -103,12 +121,12 @@ export function stoveSwapsOf({ stove, price }: Furniture): { to: Furniture; pric
   }));
 }
 export const findSurface = (key: string): Surface | undefined => surfacesByKey.get(key);
+export const findSupply = (key: string): Supply | undefined => suppliesByKey.get(key);
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);
 /** What a drawn or a launched challenge says. */
 export const findChallenge = (key: string): ChallengeTemplate | SpecialChallenge | undefined => challengesByKey.get(key);
 export const findCustomer = (key: string): Character | undefined => customersByKey.get(key);
-export const findExpansion = (tier: number): Expansion | undefined =>
-  EXPANSIONS.find((e) => e.tier === tier);
+export const findExpansion = (tier: number): Expansion | undefined => EXPANSIONS.find((e) => e.tier === tier);
 export const findXpBoostPack = (key: string): XpBoostPack | undefined => XP_BOOST_PACKS.find((pack) => pack.key === key);
 /** Hired waiters are stored by name. */
 export const findWaiter = (name: string): Character | undefined => WAITERS.find((waiter) => waiter.name === name);

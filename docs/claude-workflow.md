@@ -49,7 +49,7 @@ Revisores rodam em paralelo sem problema: peça os dois na mesma mensagem.
 5. **Testes**: `domain-test-writer` nas regras críticas.
 6. **Revisão**: `architecture-reviewer` (+ `sql-reviewer` se teve SQL);
    aplique os achados ALTA/MÉDIA.
-7. **Nota**: o jogador vai perceber? Escreva em [patch-notes/](../patch-notes/README.md).
+7. **Nota**: é novidade que empolga o jogador? Escreva em [patch-notes/](../patch-notes/README.md).
 8. **Fechar**: `npm run typecheck && npm run lint && npm test`.
 
 ## Exemplos de prompt

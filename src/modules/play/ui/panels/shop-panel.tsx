@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { StoredFurniture } from "@/modules/cafe/client";
-import { EXPANSIONS, FURNITURE, SURFACES, XP_BOOST_PACKS, type StyleLineKey } from "@/modules/catalog";
+import { EXPANSIONS, FURNITURE, SUPPLIES, SURFACES, XP_BOOST_PACKS, type StyleLineKey } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { CurrencyIcon } from "../hud/currency";
@@ -15,6 +15,7 @@ import { LinesTab, newLineAt } from "./shop/lines-tab";
 import { groupOf, sectionToOpen, type Section } from "./shop/sections";
 import { isNewAt } from "./shop/shop-card";
 import { SectionTabs, ShopMenu } from "./shop/shop-nav";
+import { SupplyTab } from "./shop/supply-tab";
 import { SurfacesTab } from "./shop/surfaces-tab";
 import { XpBoostTab } from "./shop/xp-boost-tab";
 
@@ -33,6 +34,7 @@ type ShopPanelProps = {
   onBuyFurniture: (furnitureKey: string) => void;
   onUseSurface: (surfaceKey: string) => void;
   onExpand: () => void;
+  onBuySupply: (supplyKey: string, count: number) => void;
   onBuyXpBoost: (packKey: string) => void;
   onPlaceStored: (furnitureKey: string) => void;
 };
@@ -49,6 +51,7 @@ export function ShopPanel({
   onBuyFurniture,
   onUseSurface,
   onExpand,
+  onBuySupply,
   onBuyXpBoost,
   onPlaceStored,
 }: ShopPanelProps) {
@@ -86,6 +89,9 @@ export function ShopPanel({
           {section.type === "surface" && (
             <SurfacesTab snapshot={snapshot} kind={section.key} pending={pending} onUse={onUseSurface} />
           )}
+          {section.type === "supply" && (
+            <SupplyTab key={section.key} snapshot={snapshot} kind={section.key} pending={pending} wanted={wanted} onBuy={onBuySupply} />
+          )}
           {section.type === "lines" && (
             <LinesTab
               snapshot={snapshot}
@@ -111,6 +117,7 @@ function sectionsWithNews({ progress: { level }, cafe }: GameSnapshot): Readonly
   const surfaces = SURFACES.filter((s) => !cafe.ownedSurfaceKeys.includes(s.key));
   const fresh = [...FURNITURE, ...surfaces].filter((item) => isNewAt(level, item.unlockLevel));
   const news = new Set<ShopSection>(fresh.map((item) => item.kind));
+  for (const supply of SUPPLIES) if (isNewAt(level, supply.unlockLevel)) news.add(supply.kind);
   if (newLineAt(level)) news.add("lines");
   if (EXPANSIONS.some((e) => e.tier === cafe.tier + 1 && isNewAt(level, e.unlockLevel))) news.add("expansion");
   if (XP_BOOST_PACKS.some((pack) => isNewAt(level, pack.unlockLevel))) news.add("xp_boost");

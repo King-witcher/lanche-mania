@@ -1,3 +1,4 @@
+import type { Payment } from "../../state/hall-guests";
 import { cellKey, isInsideGrid, type Cell, type Point } from "../iso";
 import type { HallLayout } from "./hall-layout";
 
@@ -7,6 +8,8 @@ export type HallMood = {
   door: Cell;
   /** Closed, whoever is inside finishes eating; then the staff goes home. */
   isOpen: boolean;
+  /** 1..5: a good name brings Aurora more often. */
+  stars: number;
   waiters: readonly { name: string }[];
   /** Recipes on the counters, for guests who come without a dish. */
   dishKeys: string[];
@@ -14,7 +17,7 @@ export type HallMood = {
 
 export type HallEvents = {
   /** Finished eating: what they paid, and where it rises from. */
-  onPaid: (reward: { coins: number; xp: number }, at: Point) => void;
+  onPaid: (reward: Payment, at: Point) => void;
   /** Found no food. */
   onNoFood: (at: Point) => void;
   /** Exactly once per guest, paid on screen or not. */

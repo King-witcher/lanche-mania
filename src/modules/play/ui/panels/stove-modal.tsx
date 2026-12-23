@@ -1,6 +1,6 @@
 "use client";
 
-import { findFurniture, type RecipeKey } from "@/modules/catalog";
+import { findFurniture, POTIONS, type RecipeKey } from "@/modules/catalog";
 import { hasCounterFor, RecipePicker, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { OFFER_LABEL, stoveOfferFor, type StoveOffer } from "../interaction/stove-offer";
@@ -23,6 +23,8 @@ type StoveModalProps = {
   onEdit: () => void;
   /** Opens what there is to make this stove better. */
   onImprove: (offer: StoveOffer) => void;
+  /** Opens the shop where potions are sold. */
+  onBuyPotions: () => void;
   onClose: () => void;
 };
 
@@ -39,6 +41,7 @@ export function StoveModal({
   onDiscard,
   onEdit,
   onImprove,
+  onBuyPotions,
   onClose,
 }: StoveModalProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
@@ -71,10 +74,13 @@ export function StoveModal({
           stove={stove}
           nowMs={nowMs}
           premium={snapshot.wallet.premium}
+          pantry={snapshot.pantry}
           pending={pending}
           hasCounter={stove.recipeKey !== null && hasCounterFor(snapshot.kitchen.counters, stove.recipeKey)}
           onOpenRecipes={onShowRecipes}
           onRush={() => void kitchen.rush(stoveId)}
+          onPotion={(potionKey) => void kitchen.speedUp(stove, potionKey)}
+          onBuyPotions={POTIONS.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level) ? onBuyPotions : undefined}
           onServe={() => void kitchen.serve(stove).then(closeOnSuccess)}
           onClean={() => void kitchen.clean(stoveId).then(closeOnSuccess)}
           onDiscard={onDiscard}
