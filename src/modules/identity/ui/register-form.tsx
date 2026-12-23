@@ -7,7 +7,7 @@ import { registerAction } from "./actions";
 import { AuthCard, Field, FormError, SubmitButton, SwitchLink } from "./form-parts";
 import { initialAuthFormState } from "./form-state";
 
-export function RegisterForm() {
+export function RegisterForm({ asksInvite }: { asksInvite: boolean }) {
   const [state, formAction, pending] = useActionState(registerAction, initialAuthFormState);
 
   return (
@@ -41,6 +41,15 @@ export function RegisterForm() {
           type="password"
           autoComplete="new-password"
         />
+        {asksInvite && (
+          <Field
+            label="Código de convite"
+            name="inviteCode"
+            autoComplete="off"
+            defaultValue={state.inviteCode}
+            hint="Peça para quem cuida do jogo."
+          />
+        )}
         <FormError message={state.error} />
         <SubmitButton pending={pending}>Abrir minha lanchonete</SubmitButton>
       </form>

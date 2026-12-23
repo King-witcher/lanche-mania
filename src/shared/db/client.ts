@@ -8,10 +8,14 @@ import postgres from "postgres";
  */
 export type Db = postgres.Sql | postgres.TransactionSql;
 
+// Vercel runs several instances at once and Supabase's session pooler has few
+// slots: each instance takes little and gives it back when idle.
+const POOL_LIMITS = process.env.VERCEL ? { max: 3, idle_timeout: 10 } : { max: 10 };
+
 export function createSql(url = process.env.DATABASE_URL): postgres.Sql {
   if (!url) throw new Error("DATABASE_URL is not set");
   return postgres(url, {
-    max: 10,
+    ...POOL_LIMITS,
     // snake_case columns <-> camelCase fields, both directions.
     transform: postgres.camel,
     onnotice: () => {},

@@ -3,6 +3,7 @@ export type AuthFormState = {
   error?: string;
   username?: string;
   displayName?: string;
+  inviteCode?: string;
 };
 
 export const initialAuthFormState: AuthFormState = {};

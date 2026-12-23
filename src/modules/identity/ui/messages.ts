@@ -11,6 +11,7 @@ export const identityMessages: Record<string, string> = {
   "identity.password_too_short": `A senha precisa ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`,
   "identity.password_too_long": `A senha pode ter no máximo ${PASSWORD_MAX_LENGTH} caracteres.`,
   "identity.password_mismatch": "As senhas não conferem.",
+  "identity.invalid_invite": "Código de convite incorreto. Peça para quem cuida do jogo.",
   "identity.invalid_credentials": "Usuário ou senha incorretos.",
 };
 

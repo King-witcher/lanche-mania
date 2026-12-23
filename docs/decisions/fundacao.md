@@ -2,6 +2,15 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-22 — Também na internet: Vercel + Supabase
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Banco | Supabase (Postgres 17), com `uuidv7()` criada por migração quando falta | Escolha do usuário. Trocar o tipo dos ids descartado: mexeria em todos os módulos |
+| Conexão | Session pooler; na Vercel, até 3 conexões por instância | O transaction pooler pode travar com o `postgres.js` |
+| Vizinho Claude | Não joga na Vercel | Lá o servidor não fica ligado. Em casa, nada muda |
+| Cadastro | `INVITE_CODE` opcional | Na internet qualquer um criaria conta; em casa segue aberto |
+
 ## 2026-12-22 — Arquivos grandes divididos por assunto
 
 **Problema** (levantado pelo usuário): `decisions.md`, a tela de jogo e a camada de personagens

@@ -110,7 +110,7 @@ cliente com as funções puras de domínio + diferença de relógio servidor.
 **O vizinho Claude** (GDD §12) é a única coisa que roda sem um pedido do navegador:
 `src/instrumentation.ts` → `play/bot-player.ts` (relógio, um turno a cada 30 s) →
 `application/bot/play-turn.ts`, que chama `runPlayerAction` até `nextAction(snapshot)` não ter mais
-nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga.
+nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga, e na Vercel ele nunca joga.
 
 ## Banco de dados
 

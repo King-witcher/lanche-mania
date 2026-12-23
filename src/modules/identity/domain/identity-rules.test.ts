@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DAY, addMs } from "@/shared/kernel";
+import { ensureInvited } from "./invite-code";
 import { normalizeUsername } from "./username";
 import { isSessionExpired, sessionExpiresAt, shouldRenewSession } from "./session-lifetime";
 
@@ -11,6 +12,19 @@ describe("normalizeUsername", () => {
   it("rejects bad length and characters", () => {
     expect(() => normalizeUsername("ab")).toThrow("identity.username_length");
     expect(() => normalizeUsername("joão")).toThrow("identity.username_characters");
+  });
+});
+
+describe("ensureInvited", () => {
+  it("lets anyone in when the server has no code", () => {
+    expect(() => ensureInvited("", undefined)).not.toThrow();
+    expect(() => ensureInvited("", "")).not.toThrow();
+  });
+
+  it("asks for the exact code when there is one", () => {
+    expect(() => ensureInvited(" pao-de-queijo ", "pao-de-queijo")).not.toThrow();
+    expect(() => ensureInvited("", "pao-de-queijo")).toThrow("identity.invalid_invite");
+    expect(() => ensureInvited("Pao-de-queijo", "pao-de-queijo")).toThrow("identity.invalid_invite");
   });
 });
 
