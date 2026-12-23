@@ -43,3 +43,5 @@ next-env.d.ts
 
 # rascunhos de arte gerados (não versionar)
 /asset-drafts/
+*.local.*
+*.local

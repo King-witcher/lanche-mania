@@ -439,6 +439,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
   o último é pago em Diamantes.
+- **Loja**: 7 seções. Cozinha (fogões, balcões), Mesas e cadeiras, Enfeites (de chão, de parede) e Reforma
+  (pisos, paredes, portas, ampliação) se dividem em abas; Coleções, XP em dobro e Baú não têm tipos.
+  Uma seção abre na aba que a missão pede, depois na que tem novidade e, sem nenhuma das duas, na primeira.
 - **Coleções**: quase toda peça da loja é de uma coleção, desenhada para ficar bem junto das
   outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão pontos**: misturar
   é livre. A loja mostra as peças por tipo ou por coleção. **Por tipo**, só o que já liberou, o que o

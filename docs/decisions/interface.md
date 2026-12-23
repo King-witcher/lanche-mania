@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Loja com 7 seções, e os tipos em abas
+
+**Problema** (levantado pelo usuário): a loja tinha 13 seções no mesmo nível, quase todas com 3 cards no nível 10.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Grupos | Cozinha, Mesas e cadeiras, Enfeites e Reforma, com os tipos em abas | Junta o que se compra junto ou segue a mesma regra. Uma lista só por grupo descartada: cada tipo tem sua explicação, e Enfeites teria 24 cards seguidos |
+| Reforma | Pisos, Paredes, Portas e Ampliação, com a Ampliação por último | É o que muda a lanchonete em si. A Ampliação é um card só, quase sempre bloqueado ou já comprado; quando é novidade ou missão, a seção abre nela |
+| Sozinhas | Coleções, XP em dobro e Baú | Coleções mostra as mesmas peças por outro critério, e o XP não tem a ver com a sala. O Baú não vende nada: fica no fim, separado |
+| Ícones | Um por seção, feitos no Codex | Com poucas seções, dá para achar pelo desenho. No celular, viram uma grade de 4 colunas |
+
+**Custo aceito:** um clique a mais para alguns tipos.
+
+**Em aberto:** tirar o Baú da loja.
+
 ## 2026-12-23 — Topo sem o logo: cartão da lanchonete e XP à parte
 
 **Pedido do usuário:** não faz sentido um quadro com "Lanche Mania" e a barra de XP.
