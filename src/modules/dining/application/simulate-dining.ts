@@ -19,8 +19,10 @@ export async function simulateDiningUntil(
   deps: DiningDeps,
   { playerId, seats, decorScore, counters, now }: SimulateDiningInput,
 ): Promise<DiningSimulationResult> {
-  const state = await loadDiningState(deps.states, playerId);
-  const waiters = await deps.waiters.countByPlayer(playerId);
+  const [state, waiters] = await Promise.all([
+    loadDiningState(deps.states, playerId),
+    deps.waiters.countByPlayer(playerId),
+  ]);
 
   const result = simulateDining({
     fromMs: state.lastSimulatedAt.getTime(),

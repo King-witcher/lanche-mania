@@ -12,10 +12,15 @@ import type { NeighborView } from "../snapshot";
 export async function listNeighbors(ctx: PlayContext, known?: LastActive): Promise<NeighborView[]> {
   const others = (await ctx.identity.listUsers()).filter((u) => u.id !== ctx.playerId);
   const ids = others.map((u) => u.id);
-  const levels = new Map((await ctx.progression.listLevels(ids)).map((l) => [l.playerId, l.level]));
-  const activity = [...(await ctx.dining.listLastActive(ids)), ...(known ? [known] : [])];
+  const [playerLevels, lastActives, favoriteIds] = await Promise.all([
+    ctx.progression.listLevels(ids),
+    ctx.dining.listLastActive(ids),
+    ctx.social.listFavorites(ctx.playerId),
+  ]);
+  const levels = new Map(playerLevels.map((l) => [l.playerId, l.level]));
+  const activity = [...lastActives, ...(known ? [known] : [])];
   const lastActive = new Map(activity.map((a) => [a.playerId, a.lastSimulatedAt.getTime()]));
-  const favorites = new Set(await ctx.social.listFavorites(ctx.playerId));
+  const favorites = new Set(favoriteIds);
 
   const neighbors = others.flatMap((u) => {
     const level = levels.get(u.id);

@@ -10,22 +10,16 @@ import { registerIfAppliance } from "./register-if-appliance";
  * visit (two cafés locked in id order). So every step must only insert
  * missing rows (`on conflict do nothing`) and never lock or update an
  * existing row; otherwise two neighbors acting at each other's café could
- * deadlock.
+ * deadlock. The café goes first, so two first visits of the same player queue on it.
  */
 export async function ensurePlayerInitialized(ctx: PlayContext): Promise<void> {
   const { playerId, now } = ctx;
-  const { created, items } = await ctx.cafe.createCafe({ playerId, now });
-
-  if (created) {
-    for (const item of items) await registerIfAppliance(ctx, item);
-  }
-
-  await ctx.economy.openWallet({
-    playerId,
-    coins: STARTING_STATE.coins,
-    premium: STARTING_STATE.premium,
-    now,
-  });
-  await ctx.progression.initProgress({ playerId, now });
-  await ctx.dining.initDining({ playerId, now });
+  const { coins, premium } = STARTING_STATE;
+  const [{ items }] = await Promise.all([
+    ctx.cafe.createCafe({ playerId, now }),
+    ctx.economy.openWallet({ playerId, coins, premium, now }),
+    ctx.progression.initProgress({ playerId, now }),
+    ctx.dining.initDining({ playerId, now }),
+  ]);
+  for (const item of items) await registerIfAppliance(ctx, item);
 }

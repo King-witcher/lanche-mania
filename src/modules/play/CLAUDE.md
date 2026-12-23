@@ -13,6 +13,7 @@ application/
   context.ts                # PlayContext (APIs dos módulos ligadas à transação) e PlayWork
   run-player-action.ts      # pipeline: playInTransaction + runPlayerAction (erros → pt-BR)
   ensure-player-initialized.ts  # cria o estado do jogador no 1º acesso (idempotente)
+  load-world.ts             # lê de uma vez o estado que a ação vai usar; os módulos lembram dele até gravar
   sync-world.ts             # salão até `now`: porções, moedas, XP por cliente (em dobro com o boost), missões de clientes
   grant-xp-with-rewards.ts  # XP → paga recompensas de nível → missões
   record-progress.ts        # eventos + WorldFacts → missões (avisos "Missão concluída")
@@ -59,7 +60,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
       ctx = createPlayContext(tx, playerId, now)
       ensurePlayerInitialized(ctx)   # createCafe (+ registerAppliance), openWallet, initProgress, initDining
       ctx.cafe.lockCafe(playerId)    # select ... for update: serializa as ações do jogador
-      syncWorld(ctx)                 # dining.simulate → kitchen.consumeServings → economy.credit → XP + missões
+      syncWorld(ctx)                 # loadWorld → dining.simulate → kitchen.consumeServings → economy.credit → XP + missões
       recordProgress(ctx)            # a missão aberta pode já estar cumprida (acabou de abrir, ou a meta mudou no catálogo)
       openChallenges(ctx)            # vence os desafios antigos e sorteia os novos
       work(ctx)                      # o caso de uso
@@ -82,6 +83,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Sync antes da ação**: o salão é simulado até `now` antes do caso de uso,
   e só uma vez por transação (simular o mesmo intervalo duas vezes duplicaria
   moedas).
+- **Leituras** (ver "Poucas idas ao banco" na arquitetura): chamar de novo `getCafeView`, `getKitchenView` ou
+  `playerLevel` na mesma ação não custa consulta. Nada disso pode ser lido antes do `lockCafe`: ficaria velho.
+  Leituras independentes vão em `Promise.all`. Parte nova do estado que toda ação lê → `loadWorld`.
 - **Relógio lido uma vez** na borda (`actions.ts` / `loadGame`). Nada em
   `application/` chama `new Date()`/`Date.now()`; tudo usa `ctx.now`.
 - **Ordem dos efeitos** num caso de uso: validar no módulo dono (que devolve

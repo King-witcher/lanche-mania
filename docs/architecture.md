@@ -89,7 +89,7 @@ clique no navegador
     → runPlayerAction(user, now, work) → withTransaction(tx) → PlayContext
         ensurePlayerInitialized(ctx)   # cria café/carteira/progresso/salão no 1º acesso (idempotente)
         ctx.cafe.lockCafe(playerId)    # select ... for update: serializa ações do jogador
-        syncWorld(ctx)                 # dining simula até now → consome porções → credita moedas → missões e desafios
+        syncWorld(ctx)                 # lê o estado de uma vez (loadWorld) → dining simula até now → consome porções → credita moedas → missões e desafios
         openChallenges(ctx)            # vence os desafios antigos e sorteia os novos
         work(ctx)                      # use case do play (application/use-cases/*) compondo módulos
         buildSnapshot(ctx, ...)        # GameSnapshot com as views
@@ -117,6 +117,11 @@ nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga, e na Vercel 
 - Um **schema Postgres por módulo**: `identity.users`, `kitchen.stoves`...
 - IDs: `uuid` com default `uuidv7()`: nativo no Postgres 18; no 17 (Supabase), a migração
   `identity__ensure_uuidv7` cria uma equivalente em `public`.
+- **Poucas idas ao banco**: na Vercel cada consulta atravessa a rede. Leituras independentes vão juntas
+  (`Promise.all`: o driver manda todas de uma vez pela mesma conexão) e o repositório lembra o que já leu
+  na transação (`Memo`, em `shared/db`). Só entra no `Memo` o que o lock da lanchonete protege, nunca lido
+  antes dele, e todo método que grava dá `forget` ou `change`. Por isso `cafe(db)`, `kitchen(db)` etc.
+  valem por uma transação: não guarde a instância.
 - Colunas `snake_case`; o driver converte para `camelCase` no TS.
 - Tempo: `timestamptz`. Dinheiro/contadores: `integer`/`bigint`.
 - Migrações: `src/modules/<m>/infrastructure/migrations/<YYYYMMDDHHMM>__<m>__<o_que>.sql`,

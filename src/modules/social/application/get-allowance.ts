@@ -7,8 +7,12 @@ export type GetAllowanceInput = { visitorId: string; hostId: string; visitorLeve
 export async function getAllowance({ actions }: SocialDeps, input: GetAllowanceInput): Promise<AllowanceView> {
   const { visitorId, hostId, visitorLevel, now } = input;
   const since = windowStart(now);
-  const appetite = appetiteAllowance(visitorLevel, await actions.listOrdersSince(visitorId, since), now);
-  const helps = helpAllowance(await actions.listHelpsSince(visitorId, hostId, since), now);
+  const [orders, recentHelps] = await Promise.all([
+    actions.listOrdersSince(visitorId, since),
+    actions.listHelpsSince(visitorId, hostId, since),
+  ]);
+  const appetite = appetiteAllowance(visitorLevel, orders, now);
+  const helps = helpAllowance(recentHelps, now);
   return {
     appetiteMax: appetite.max,
     appetiteLeft: appetite.left,

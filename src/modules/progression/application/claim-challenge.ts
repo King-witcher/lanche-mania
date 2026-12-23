@@ -15,6 +15,6 @@ export async function claimChallenge(
   if (record.claimedAt) throw new DomainError("progression.challenge_already_claimed", undefined, { challengeId });
   if (!record.completedAt) throw new DomainError("progression.challenge_not_completed", undefined, { challengeId });
 
-  await challenges.markClaimed(record.id, now);
+  await challenges.markClaimed(playerId, record.id, now);
   return { key: record.key, reward: record.reward };
 }

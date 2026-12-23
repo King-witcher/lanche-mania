@@ -19,9 +19,19 @@ export async function buildVisitSnapshot(
   hostActivity: LastActive | undefined,
 ): Promise<VisitSnapshot> {
   const visitorLevel = await playerLevel(visitor);
-  const cafeView = await host.cafe.getCafeView(host.playerId);
-  const diningView = await host.dining.getDiningView(host.playerId);
-  const neighbors = await listNeighbors(visitor, hostActivity);
+  const [cafeView, kitchenView, diningView, neighbors, wallet, allowance] = await Promise.all([
+    host.cafe.getCafeView(host.playerId),
+    host.kitchen.getKitchenView(host.playerId),
+    host.dining.getDiningView(host.playerId),
+    listNeighbors(visitor, hostActivity),
+    visitor.economy.getWalletView(visitor.playerId),
+    visitor.social.getAllowance({
+      visitorId: visitor.playerId,
+      hostId: host.playerId,
+      visitorLevel,
+      now: visitor.now,
+    }),
+  ]);
   const hostView = neighbors.find((n) => n.id === host.playerId);
   ensure(hostView, SocialError.neighborNotFound);
 
@@ -30,22 +40,17 @@ export async function buildVisitSnapshot(
     visitor: {
       player: { id: user.id, username: user.username, displayName: user.displayName },
       level: visitorLevel,
-      wallet: await visitor.economy.getWalletView(visitor.playerId),
+      wallet,
     },
     host: hostView,
     cafe: cafeView,
-    kitchen: await host.kitchen.getKitchenView(host.playerId),
+    kitchen: kitchenView,
     dining: {
       ...diningView,
       customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView, host.now.getTime())),
     },
     lastSync: hostSync,
-    allowance: await visitor.social.getAllowance({
-      visitorId: visitor.playerId,
-      hostId: host.playerId,
-      visitorLevel,
-      now: visitor.now,
-    }),
+    allowance,
     neighbors,
     notices: [...visitor.notices],
   };

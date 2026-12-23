@@ -2,6 +2,17 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-22 — Menos idas ao banco por ação
+
+**Problema** (levantado pelo usuário): na Vercel, "Salvando..." levava vários segundos. Uma ação fazia
+82 consultas, uma depois da outra, e o servidor estava longe do banco.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Leituras repetidas | O repositório lembra o que leu na transação (`Memo`) e esquece ao gravar | 82 → 44 consultas sem mexer nos casos de uso. Passar o estado de mão em mão descartado: mudaria a assinatura de quase todos |
+| Leituras independentes | Vão juntas, em `Promise.all`; `loadWorld` pede o estado de uma vez | Com 120 ms até o banco, mover um móvel foi de 9,8 s para 2,4 s. Uma consulta única com tudo descartada: cruzaria os schemas dos módulos |
+| Conexão parada na Vercel | Fecha depois de 30 s (antes, 10 s) | A sync é a cada 15 s: com 10 s, cada uma abria conexão nova, que é bem mais lenta na primeira vez |
+
 ## 2026-12-22 — Só Biome, sem ESLint nem Prettier
 
 | Tema | Decisão | Motivo / alternativa descartada |

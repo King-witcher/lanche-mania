@@ -6,8 +6,8 @@ export type CreateCafeInput = { playerId: string; now: Date };
 
 /**
  * `created: false` means the café already existed and nothing changed.
- * On creation, `items` lets `play` register the starting stoves/counters
- * in the kitchen module.
+ * `items` are the ones just placed (none then), so `play` can register the
+ * starting stoves/counters in the kitchen module.
  */
 export type CreateCafeResult = { created: boolean; items: PlacedItemView[] };
 
@@ -18,9 +18,7 @@ export async function createCafe(deps: CafeDeps, input: CreateCafeInput): Promis
     { playerId, expansionTier: 0, floorKey, wallKey, doorKey },
     now,
   );
-  if (!created) {
-    return { created: false, items: (await deps.items.listByPlayer(playerId)).map(toPlacedItemView) };
-  }
+  if (!created) return { created: false, items: [] };
 
   const startingItems = STARTING_STATE.furniture.map(({ key, x, y, rotation }) => ({
     furnitureKey: key,

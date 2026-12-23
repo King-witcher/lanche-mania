@@ -1,5 +1,5 @@
 import type { ChallengeGoal, ChallengeSize, ChallengeTrack } from "@/modules/catalog";
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { ChallengeRecord, ChallengeRepository, NewChallenge } from "../application/challenge-ports";
 import type { ChallengeState } from "../domain/challenges/challenge-progress";
 import type { RecentChallenge } from "../domain/challenges/draw-challenges";
@@ -20,17 +20,22 @@ type ChallengeRow = {
 };
 
 export class SqlChallengeRepository implements ChallengeRepository {
+  private readonly open = new Memo<ChallengeRecord[]>();
+  private readonly deadlines = new Memo<{ track: ChallengeTrack; endsAt: Date }[]>();
+
   constructor(private readonly db: Db) {}
 
   async listOpen(playerId: string): Promise<ChallengeRecord[]> {
-    const rows = await this.db<ChallengeRow[]>`
-      select id, track, size, challenge_key, goal, reward_coins, reward_premium,
-             progress, seen, ends_at, completed_at, claimed_at
-        from progression.challenges
-       where player_id = ${playerId} and claimed_at is null and expired_at is null
-       order by opened_at, id
-    `;
-    return rows.map(toRecord);
+    return this.open.read(playerId, async () => {
+      const rows = await this.db<ChallengeRow[]>`
+        select id, track, size, challenge_key, goal, reward_coins, reward_premium,
+               progress, seen, ends_at, completed_at, claimed_at
+          from progression.challenges
+         where player_id = ${playerId} and claimed_at is null and expired_at is null
+         order by opened_at, id
+      `;
+      return rows.map(toRecord);
+    });
   }
 
   async find(playerId: string, id: string): Promise<ChallengeRecord | null> {
@@ -44,12 +49,15 @@ export class SqlChallengeRepository implements ChallengeRepository {
   }
 
   async latestDeadlines(playerId: string, since: Date): Promise<{ track: ChallengeTrack; endsAt: Date }[]> {
-    return this.db<{ track: ChallengeTrack; endsAt: Date }[]>`
-      select track, max(ends_at) as ends_at
-        from progression.challenges
-       where player_id = ${playerId} and ends_at > ${since}
-       group by track
-    `;
+    return this.deadlines.read(
+      `${playerId}:${since.getTime()}`,
+      async () => this.db<{ track: ChallengeTrack; endsAt: Date }[]>`
+        select track, max(ends_at) as ends_at
+          from progression.challenges
+         where player_id = ${playerId} and ends_at > ${since}
+         group by track
+      `,
+    );
   }
 
   async listRecent(playerId: string, track: ChallengeTrack, limit: number): Promise<RecentChallenge[]> {
@@ -82,14 +90,24 @@ export class SqlChallengeRepository implements ChallengeRepository {
                 ${reward.coins}, ${reward.premium}, ${progress}, ${now}, ${endsAt})
       `;
     }
+    this.open.forget(playerId);
+    this.deadlines.clear();
   }
 
-  async saveProgress(id: string, { progress, seen }: ChallengeState, completedAt: Date | null): Promise<void> {
+  async saveProgress(
+    playerId: string,
+    id: string,
+    { progress, seen }: ChallengeState,
+    completedAt: Date | null,
+  ): Promise<void> {
     await this.db`
       update progression.challenges
          set progress = ${progress}, seen = ${seen as string[]}::text[], completed_at = ${completedAt}
-       where id = ${id}
+       where id = ${id} and player_id = ${playerId}
     `;
+    this.open.change(playerId, (known) =>
+      known.map((challenge) => (challenge.id === id ? { ...challenge, progress, seen, completedAt } : challenge)),
+    );
   }
 
   async expire(playerId: string, now: Date): Promise<void> {
@@ -99,12 +117,14 @@ export class SqlChallengeRepository implements ChallengeRepository {
        where player_id = ${playerId} and claimed_at is null and expired_at is null
          and completed_at is null and ends_at <= ${now}
     `;
+    this.open.forget(playerId);
   }
 
-  async markClaimed(id: string, now: Date): Promise<void> {
+  async markClaimed(playerId: string, id: string, now: Date): Promise<void> {
     await this.db`
-      update progression.challenges set claimed_at = ${now} where id = ${id}
+      update progression.challenges set claimed_at = ${now} where id = ${id} and player_id = ${playerId}
     `;
+    this.open.forget(playerId);
   }
 }
 

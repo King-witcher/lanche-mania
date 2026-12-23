@@ -66,6 +66,7 @@ Server (`@/modules/progression`): `progression(db)` →
 - `openChallenges({ playerId, describePlayer, now }): Promise<void>`
 - `claimChallenge({ playerId, challengeId, now }): Promise<{ key, reward: { coins, premium } }>`
 - `getChallengesView(playerId): Promise<ChallengeView[]>`
+- `getLevel(playerId): Promise<number>`
 - `getProgressView(playerId): Promise<ProgressView>` (`learning`: ainda nas missões que ensinam)
 - `stampLoyaltyCard({ playerId, playerLevel, now }): Promise<{ card, stamp, reward: { coins, premium } }>`
 - `getLoyaltyView(playerId, now): Promise<LoyaltyView>`

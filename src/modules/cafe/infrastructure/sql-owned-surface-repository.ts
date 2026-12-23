@@ -1,15 +1,19 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { OwnedSurfaceRepository } from "../application/ports";
 
 export class SqlOwnedSurfaceRepository implements OwnedSurfaceRepository {
+  private readonly keys = new Memo<string[]>();
+
   constructor(private readonly db: Db) {}
 
   async listKeys(playerId: string): Promise<string[]> {
-    const rows = await this.db<{ surfaceKey: string }[]>`
-      select surface_key from cafe.owned_surfaces
-      where player_id = ${playerId}
-      order by acquired_at, surface_key`;
-    return rows.map((row) => row.surfaceKey);
+    return this.keys.read(playerId, async () => {
+      const rows = await this.db<{ surfaceKey: string }[]>`
+        select surface_key from cafe.owned_surfaces
+        where player_id = ${playerId}
+        order by acquired_at, surface_key`;
+      return rows.map((row) => row.surfaceKey);
+    });
   }
 
   async add(playerId: string, surfaceKeys: readonly string[], now: Date): Promise<void> {
@@ -18,5 +22,6 @@ export class SqlOwnedSurfaceRepository implements OwnedSurfaceRepository {
     await this.db`
       insert into cafe.owned_surfaces ${this.db(values, "playerId", "surfaceKey", "acquiredAt")}
       on conflict do nothing`;
+    this.keys.forget(playerId);
   }
 }

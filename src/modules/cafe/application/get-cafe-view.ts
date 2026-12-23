@@ -5,9 +5,11 @@ import { toPlacedItemView, type CafeView } from "./views";
 
 export async function getCafeView(deps: CafeDeps, playerId: string): Promise<CafeView> {
   const cafe = await requireCafe(deps, playerId);
-  const items = await deps.items.listByPlayer(playerId);
-  const stored = await deps.stored.listByPlayer(playerId);
-  const ownedSurfaceKeys = await deps.surfaces.listKeys(playerId);
+  const [items, stored, ownedSurfaceKeys] = await Promise.all([
+    deps.items.listByPlayer(playerId),
+    deps.stored.listByPlayer(playerId),
+    deps.surfaces.listKeys(playerId),
+  ]);
   const size = sizeForTier(cafe.expansionTier);
   const room = { items, floorKey: cafe.floorKey, wallKey: cafe.wallKey, doorKey: cafe.doorKey };
 

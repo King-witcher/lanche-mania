@@ -30,7 +30,8 @@ export async function openChallenges(
   { progress, challenges }: ProgressionDeps,
   { playerId, describePlayer, now }: OpenChallengesInput,
 ): Promise<void> {
-  await challenges.expire(playerId, now);
+  const open = await challenges.listOpen(playerId);
+  if (open.some(({ completedAt, endsAt }) => !completedAt && endsAt <= now)) await challenges.expire(playerId, now);
 
   // Older deadlines change nothing: the break after a timed goal is the longest wait.
   const latest = await challenges.latestDeadlines(playerId, addMs(now, -TIMED_BREAK_DAYS * DAY));

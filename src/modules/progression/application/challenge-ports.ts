@@ -24,8 +24,8 @@ export interface ChallengeRepository {
   /** Which of these launched ones the player already got. */
   listReceived(playerId: string, specialKeys: readonly string[]): Promise<string[]>;
   add(playerId: string, challenges: readonly (NewChallenge & ChallengeState)[], now: Date): Promise<void>;
-  saveProgress(id: string, state: ChallengeState, completedAt: Date | null): Promise<void>;
+  saveProgress(playerId: string, id: string, state: ChallengeState, completedAt: Date | null): Promise<void>;
   /** Closes the ones whose deadline passed before they were done. */
   expire(playerId: string, now: Date): Promise<void>;
-  markClaimed(id: string, now: Date): Promise<void>;
+  markClaimed(playerId: string, id: string, now: Date): Promise<void>;
 }

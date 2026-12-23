@@ -10,13 +10,15 @@ export async function advanceChallenges(
   { playerId, events, facts, now }: RecordEventsInput,
 ): Promise<string[]> {
   const completed: string[] = [];
+  const saves: Promise<void>[] = [];
   for (const record of await challenges.listOpen(playerId)) {
     if (record.completedAt) continue;
     const next = advance(record.goal, record, record.endsAt > now ? events : lateEvents(events), facts, gameDay(now));
     const done = isDone(record.goal, next);
     if (next === record && !done) continue;
-    await challenges.saveProgress(record.id, next, done ? now : null);
+    saves.push(challenges.saveProgress(playerId, record.id, next, done ? now : null));
     if (done) completed.push(challengeText(record.key, record.goal).title);
   }
+  await Promise.all(saves);
   return completed;
 }

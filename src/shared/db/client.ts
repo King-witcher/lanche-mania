@@ -9,8 +9,10 @@ import postgres from "postgres";
 export type Db = postgres.Sql | postgres.TransactionSql;
 
 // Vercel runs several instances at once and Supabase's session pooler has few
-// slots: each instance takes little and gives it back when idle.
-const POOL_LIMITS = process.env.VERCEL ? { max: 3, idle_timeout: 10 } : { max: 10 };
+// slots: each instance takes little and gives it back when idle. The wait is longer
+// than the 15 s between syncs of an open game: a new connection starts cold,
+// and in it the first run of each query costs one more round trip.
+const POOL_LIMITS = process.env.VERCEL ? { max: 3, idle_timeout: 30 } : { max: 10 };
 
 export function createSql(url = process.env.DATABASE_URL): postgres.Sql {
   if (!url) throw new Error("DATABASE_URL is not set");

@@ -11,8 +11,12 @@ export async function getProgressView(
   { progress }: ProgressionDeps,
   playerId: string,
 ): Promise<ProgressView> {
-  const state = requireProgress(await progress.find(playerId), playerId);
-  const path = await progress.listMissions(playerId);
+  const [found, path, tallies] = await Promise.all([
+    progress.find(playerId),
+    progress.listMissions(playerId),
+    progress.listTallies(playerId),
+  ]);
+  const state = requireProgress(found, playerId);
   const unclaimed = path.filter((r) => !r.claimedAt);
   const open = new Map(unclaimed.map((r) => [r.missionKey, r]));
   const thresholds = xpThresholds(state.level);
@@ -26,7 +30,7 @@ export async function getProgressView(
       toMissionView(m.key, missionTarget(m.goal), open.get(m.key)!),
     ),
     learning: !finishedLessons(path),
-    servedRecipeKeys: subjectsOf(await progress.listTallies(playerId), "recipe_cooked"),
+    servedRecipeKeys: subjectsOf(tallies, "recipe_cooked"),
   };
 }
 

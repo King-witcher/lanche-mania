@@ -39,12 +39,13 @@ export async function recordEvents(
   let toEvaluate = path;
   const completedMissionKeys: string[] = [];
   do {
-    for (const record of toEvaluate) {
-      const evaluated = await evaluate(deps, record, tallies, input);
-      if (evaluated === record) continue;
-      path = path.map((r) => (r === record ? evaluated : r));
-      if (evaluated.completedAt) completedMissionKeys.push(record.missionKey);
-    }
+    const evaluated = await Promise.all(toEvaluate.map((record) => evaluate(deps, record, tallies, input)));
+    toEvaluate.forEach((record, i) => {
+      const next = evaluated[i];
+      if (next === record) return;
+      path = path.map((r) => (r === record ? next : r));
+      if (next.completedAt) completedMissionKeys.push(record.missionKey);
+    });
     const keys = missionsToOpen(path, facts.level).map((mission) => mission.key);
     await progress.activateMissions(playerId, keys, now);
     toEvaluate = keys.map((missionKey) => ({ missionKey, progress: 0, completedAt: null, claimedAt: null }));

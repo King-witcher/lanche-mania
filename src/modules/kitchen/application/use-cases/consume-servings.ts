@@ -22,5 +22,5 @@ export async function consumeServings(
     const counter = changed.get(counterId) ?? (await loadCounter(counters, playerId, counterId));
     changed.set(counterId, takeServings(counter, count));
   }
-  for (const counter of changed.values()) await counters.save(playerId, counter, now);
+  await Promise.all([...changed.values()].map((counter) => counters.save(playerId, counter, now)));
 }

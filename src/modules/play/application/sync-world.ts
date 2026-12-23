@@ -4,6 +4,7 @@ import type { KitchenView } from "@/modules/kitchen";
 import type { ProgressEvent } from "@/modules/progression";
 import type { PlayContext } from "./context";
 import { grantXpWithRewards } from "./grant-xp-with-rewards";
+import { loadWorld } from "./load-world";
 import type { SaleSummary, SyncSummary } from "./snapshot";
 
 /**
@@ -15,8 +16,8 @@ import type { SaleSummary, SyncSummary } from "./snapshot";
  */
 export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   const { playerId, now } = ctx;
-  const { seats, decorScore } = await ctx.cafe.getCafeView(playerId);
-  const kitchenView = await ctx.kitchen.getKitchenView(playerId);
+  const { cafeView, kitchenView } = await loadWorld(ctx);
+  const { seats, decorScore } = cafeView;
 
   const result = await ctx.dining.simulate({
     playerId,

@@ -1,4 +1,4 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { CounterRepository } from "../application/ports";
 import type { Counter } from "../domain/counter";
 
@@ -16,6 +16,8 @@ const toCounter = ({ placedItemId, ...rest }: CounterRow): Counter => ({
 });
 
 export class SqlCounterRepository implements CounterRepository {
+  private readonly counters = new Memo<Counter[]>();
+
   constructor(private readonly db: Db) {}
 
   async register(playerId: string, counterId: string): Promise<void> {
@@ -24,25 +26,23 @@ export class SqlCounterRepository implements CounterRepository {
       values (${counterId}, ${playerId})
       on conflict (placed_item_id) do nothing
     `;
+    this.counters.forget(playerId);
   }
 
   async find(playerId: string, counterId: string): Promise<Counter | null> {
-    const [row] = await this.db<CounterRow[]>`
-      select placed_item_id, recipe_key, servings, price_per_serving, filled_at
-      from kitchen.counters
-      where player_id = ${playerId} and placed_item_id = ${counterId}
-    `;
-    return row ? toCounter(row) : null;
+    return (await this.listByPlayer(playerId)).find(({ id }) => id === counterId) ?? null;
   }
 
   async listByPlayer(playerId: string): Promise<Counter[]> {
-    const rows = await this.db<CounterRow[]>`
-      select placed_item_id, recipe_key, servings, price_per_serving, filled_at
-      from kitchen.counters
-      where player_id = ${playerId}
-      order by placed_item_id
-    `;
-    return rows.map(toCounter);
+    return this.counters.read(playerId, async () => {
+      const rows = await this.db<CounterRow[]>`
+        select placed_item_id, recipe_key, servings, price_per_serving, filled_at
+        from kitchen.counters
+        where player_id = ${playerId}
+        order by placed_item_id
+      `;
+      return rows.map(toCounter);
+    });
   }
 
   async save(playerId: string, counter: Counter, now: Date): Promise<void> {
@@ -55,11 +55,13 @@ export class SqlCounterRepository implements CounterRepository {
         updated_at = ${now}
       where player_id = ${playerId} and placed_item_id = ${counter.id}
     `;
+    this.counters.forget(playerId);
   }
 
   async remove(playerId: string, counterId: string): Promise<void> {
     await this.db`
       delete from kitchen.counters where player_id = ${playerId} and placed_item_id = ${counterId}
     `;
+    this.counters.forget(playerId);
   }
 }

@@ -12,15 +12,18 @@ export async function buildSnapshot(
   lastSync: SyncSummary,
 ): Promise<GameSnapshot> {
   const { playerId } = ctx;
-  const wallet = await ctx.economy.getWalletView(playerId);
-  const progress = await ctx.progression.getProgressView(playerId);
-  const challenges = await ctx.progression.getChallengesView(playerId);
-  const loyalty = await ctx.progression.getLoyaltyView(playerId, ctx.now);
-  const xpBoost = await ctx.progression.getXpBoostView(playerId, ctx.now);
-  const cafeView = await ctx.cafe.getCafeView(playerId);
-  const kitchenView = await ctx.kitchen.getKitchenView(playerId);
-  const diningView = await ctx.dining.getDiningView(playerId);
-  const neighbors = await listNeighbors(ctx);
+  const [wallet, progress, challenges, loyalty, xpBoost, cafeView, kitchenView, diningView, neighbors] =
+    await Promise.all([
+      ctx.economy.getWalletView(playerId),
+      ctx.progression.getProgressView(playerId),
+      ctx.progression.getChallengesView(playerId),
+      ctx.progression.getLoyaltyView(playerId, ctx.now),
+      ctx.progression.getXpBoostView(playerId, ctx.now),
+      ctx.cafe.getCafeView(playerId),
+      ctx.kitchen.getKitchenView(playerId),
+      ctx.dining.getDiningView(playerId),
+      listNeighbors(ctx),
+    ]);
 
   return {
     serverNow: ctx.now.getTime(),

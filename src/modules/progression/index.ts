@@ -4,6 +4,7 @@ import { buyXpBoost, type BuyXpBoostInput } from "./application/buy-xp-boost";
 import { claimChallenge, type ClaimChallengeInput } from "./application/claim-challenge";
 import { claimMission, type ClaimMissionInput } from "./application/claim-mission";
 import { getChallengesView } from "./application/get-challenges-view";
+import { getLevel } from "./application/get-level";
 import { getLoyaltyView } from "./application/get-loyalty-view";
 import { getProgressView } from "./application/get-progress-view";
 import { getXpBoostView } from "./application/get-xp-boost-view";
@@ -29,6 +30,7 @@ export function progression(db: Db) {
     openChallenges: (input: OpenChallengesInput) => openChallenges(deps, input),
     claimChallenge: (input: ClaimChallengeInput) => claimChallenge(deps, input),
     getChallengesView: (playerId: string) => getChallengesView(deps, playerId),
+    getLevel: (playerId: string) => getLevel(deps, playerId),
     getProgressView: (playerId: string) => getProgressView(deps, playerId),
     stampLoyaltyCard: (input: StampLoyaltyCardInput) => stampLoyaltyCard(deps, input),
     getLoyaltyView: (playerId: string, now: Date) => getLoyaltyView(deps, playerId, now),

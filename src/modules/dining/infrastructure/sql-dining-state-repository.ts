@@ -1,4 +1,4 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { DiningState, DiningStateRepository, LastActive } from "../application/ports";
 
 // bigint columns arrive as strings from postgres.js.
@@ -14,16 +14,20 @@ type DiningStateRow = Omit<
 };
 
 export class SqlDiningStateRepository implements DiningStateRepository {
+  private readonly states = new Memo<DiningState | undefined>();
+
   constructor(private readonly db: Db) {}
 
   async find(playerId: string): Promise<DiningState | undefined> {
-    const [row] = await this.db<DiningStateRow[]>`
-      select player_id, is_open, reopened_at, reputation, reputation_floor, arrival_carry, last_simulated_at,
-             customers_served_total, customers_missed_total, coins_earned_total
-      from dining.dining_state
-      where player_id = ${playerId}
-    `;
-    return row && toState(row);
+    return this.states.read(playerId, async () => {
+      const [row] = await this.db<DiningStateRow[]>`
+        select player_id, is_open, reopened_at, reputation, reputation_floor, arrival_carry, last_simulated_at,
+               customers_served_total, customers_missed_total, coins_earned_total
+        from dining.dining_state
+        where player_id = ${playerId}
+      `;
+      return row && toState(row);
+    });
   }
 
   async listLastActive(playerIds: readonly string[]): Promise<LastActive[]> {
@@ -45,6 +49,7 @@ export class SqlDiningStateRepository implements DiningStateRepository {
       on conflict (player_id) do nothing
       returning player_id
     `;
+    this.states.forget(state.playerId);
     return rows.length > 0;
   }
 
@@ -63,6 +68,7 @@ export class SqlDiningStateRepository implements DiningStateRepository {
         updated_at = ${now}
       where player_id = ${state.playerId}
     `;
+    this.states.forget(state.playerId);
   }
 }
 

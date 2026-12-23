@@ -1,4 +1,4 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import { isRotation, type PlacedItem, type PlacementCandidate } from "../domain";
 import type { PlacedItemRepository } from "../application/ports";
 
@@ -11,23 +11,23 @@ function toPlacedItem(row: PlacedItemRow): PlacedItem {
 }
 
 export class SqlPlacedItemRepository implements PlacedItemRepository {
+  private readonly items = new Memo<PlacedItem[]>();
+
   constructor(private readonly db: Db) {}
 
   async listByPlayer(playerId: string): Promise<PlacedItem[]> {
-    const rows = await this.db<PlacedItemRow[]>`
-      select id, furniture_key, x, y, rotation
-      from cafe.placed_items
-      where player_id = ${playerId}
-      order by placed_at, id`;
-    return rows.map(toPlacedItem);
+    return this.items.read(playerId, async () => {
+      const rows = await this.db<PlacedItemRow[]>`
+        select id, furniture_key, x, y, rotation
+        from cafe.placed_items
+        where player_id = ${playerId}
+        order by placed_at, id`;
+      return rows.map(toPlacedItem);
+    });
   }
 
   async findById(playerId: string, itemId: string): Promise<PlacedItem | null> {
-    const [row] = await this.db<PlacedItemRow[]>`
-      select id, furniture_key, x, y, rotation
-      from cafe.placed_items
-      where player_id = ${playerId} and id = ${itemId}`;
-    return row ? toPlacedItem(row) : null;
+    return (await this.listByPlayer(playerId)).find((item) => item.id === itemId) ?? null;
   }
 
   async insertMany(
@@ -47,6 +47,7 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
     const rows = await this.db<PlacedItemRow[]>`
       insert into cafe.placed_items ${this.db(values, "playerId", "furnitureKey", "x", "y", "rotation", "placedAt")}
       returning id, furniture_key, x, y, rotation`;
+    this.items.forget(playerId);
     return rows.map(toPlacedItem);
   }
 
@@ -55,9 +56,11 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
       update cafe.placed_items
       set furniture_key = ${item.furnitureKey}, x = ${item.x}, y = ${item.y}, rotation = ${item.rotation}
       where player_id = ${playerId} and id = ${item.id}`;
+    this.items.forget(playerId);
   }
 
   async delete(playerId: string, itemId: string): Promise<void> {
     await this.db`delete from cafe.placed_items where player_id = ${playerId} and id = ${itemId}`;
+    this.items.forget(playerId);
   }
 }

@@ -1,4 +1,4 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { MissionRecord, PlayerLevel, ProgressRepository } from "../application/ports";
 import type { XpState } from "../domain/levels";
 import type { LoyaltyState } from "../domain/loyalty";
@@ -6,6 +6,11 @@ import type { EventTally } from "../domain/tallies";
 import type { XpBoostState } from "../domain/xp-boost";
 
 export class SqlProgressRepository implements ProgressRepository {
+  private readonly xp = new Memo<XpState | null>();
+  private readonly tallies = new Memo<EventTally[]>();
+  private readonly missions = new Memo<MissionRecord[]>();
+  private readonly boosts = new Memo<XpBoostState>();
+
   constructor(private readonly db: Db) {}
 
   async createIfMissing(playerId: string, now: Date): Promise<void> {
@@ -17,10 +22,12 @@ export class SqlProgressRepository implements ProgressRepository {
   }
 
   async find(playerId: string): Promise<XpState | null> {
-    const [row] = await this.db<XpState[]>`
-      select xp, level from progression.player_progress where player_id = ${playerId}
-    `;
-    return row ?? null;
+    return this.xp.read(playerId, async () => {
+      const [row] = await this.db<XpState[]>`
+        select xp, level from progression.player_progress where player_id = ${playerId}
+      `;
+      return row ?? null;
+    });
   }
 
   async listLevels(playerIds: readonly string[]): Promise<PlayerLevel[]> {
@@ -37,33 +44,42 @@ export class SqlProgressRepository implements ProgressRepository {
        where player_id = ${playerId}
          for update
     `;
+    this.xp.set(playerId, row ?? null);
     return row ?? null;
   }
 
-  async save(playerId: string, state: XpState, now: Date): Promise<void> {
+  async save(playerId: string, { xp, level }: XpState, now: Date): Promise<void> {
     await this.db`
       update progression.player_progress
-         set xp = ${state.xp}, level = ${state.level}, updated_at = ${now}
+         set xp = ${xp}, level = ${level}, updated_at = ${now}
        where player_id = ${playerId}
     `;
+    this.xp.set(playerId, { xp, level });
   }
 
   async addTallies(playerId: string, tallies: readonly EventTally[]): Promise<void> {
     if (tallies.length === 0) return;
     const rows = tallies.map(({ eventType, subject, total }) => ({ playerId, eventType, subject, total }));
-    await this.db`
+    const updated = await this.db<EventTally[]>`
       insert into progression.event_tallies as t ${this.db(rows, "playerId", "eventType", "subject", "total")}
       on conflict (player_id, event_type, subject) do update
          set total = t.total + excluded.total
+      returning event_type, subject, total
     `;
+    const isUpdated = (known: EventTally) =>
+      updated.some(({ eventType, subject }) => eventType === known.eventType && subject === known.subject);
+    this.tallies.change(playerId, (known) => [...known.filter((tally) => !isUpdated(tally)), ...updated]);
   }
 
   async listTallies(playerId: string): Promise<EventTally[]> {
-    return this.db<EventTally[]>`
-      select event_type, subject, total
-        from progression.event_tallies
-       where player_id = ${playerId}
-    `;
+    return this.tallies.read(
+      playerId,
+      async () => this.db<EventTally[]>`
+        select event_type, subject, total
+          from progression.event_tallies
+         where player_id = ${playerId}
+      `,
+    );
   }
 
   async activateMissions(playerId: string, missionKeys: string[], now: Date): Promise<void> {
@@ -73,23 +89,22 @@ export class SqlProgressRepository implements ProgressRepository {
       insert into progression.mission_progress ${this.db(rows, "playerId", "missionKey", "activatedAt")}
       on conflict (player_id, mission_key) do nothing
     `;
+    this.missions.forget(playerId);
   }
 
   async listMissions(playerId: string): Promise<MissionRecord[]> {
-    return this.db<MissionRecord[]>`
-      select mission_key, progress, completed_at, claimed_at
-        from progression.mission_progress
-       where player_id = ${playerId}
-    `;
+    return this.missions.read(
+      playerId,
+      async () => this.db<MissionRecord[]>`
+        select mission_key, progress, completed_at, claimed_at
+          from progression.mission_progress
+         where player_id = ${playerId}
+      `,
+    );
   }
 
   async findMission(playerId: string, missionKey: string): Promise<MissionRecord | null> {
-    const [row] = await this.db<MissionRecord[]>`
-      select mission_key, progress, completed_at, claimed_at
-        from progression.mission_progress
-       where player_id = ${playerId} and mission_key = ${missionKey}
-    `;
-    return row ?? null;
+    return (await this.listMissions(playerId)).find((mission) => mission.missionKey === missionKey) ?? null;
   }
 
   async saveMissionProgress(
@@ -103,6 +118,9 @@ export class SqlProgressRepository implements ProgressRepository {
          set progress = ${progress}, completed_at = ${completedAt}
        where player_id = ${playerId} and mission_key = ${missionKey}
     `;
+    this.missions.change(playerId, (known) =>
+      known.map((mission) => (mission.missionKey === missionKey ? { ...mission, progress, completedAt } : mission)),
+    );
   }
 
   async markClaimed(playerId: string, missionKey: string, now: Date): Promise<void> {
@@ -111,6 +129,7 @@ export class SqlProgressRepository implements ProgressRepository {
          set claimed_at = ${now}
        where player_id = ${playerId} and mission_key = ${missionKey}
     `;
+    this.missions.forget(playerId);
   }
 
   async findLoyalty(playerId: string): Promise<LoyaltyState> {
@@ -130,10 +149,12 @@ export class SqlProgressRepository implements ProgressRepository {
   }
 
   async findXpBoost(playerId: string): Promise<XpBoostState> {
-    const [row] = await this.db<XpBoostState[]>`
-      select servings_left, bought_at from progression.xp_boosts where player_id = ${playerId}
-    `;
-    return row ?? { servingsLeft: 0, boughtAt: null };
+    return this.boosts.read(playerId, async () => {
+      const [row] = await this.db<XpBoostState[]>`
+        select servings_left, bought_at from progression.xp_boosts where player_id = ${playerId}
+      `;
+      return row ?? { servingsLeft: 0, boughtAt: null };
+    });
   }
 
   async saveXpBoost(playerId: string, { servingsLeft, boughtAt }: { servingsLeft: number; boughtAt: Date }): Promise<void> {
@@ -143,11 +164,13 @@ export class SqlProgressRepository implements ProgressRepository {
       on conflict (player_id) do update
          set servings_left = excluded.servings_left, bought_at = excluded.bought_at
     `;
+    this.boosts.forget(playerId);
   }
 
   async saveXpBoostLeft(playerId: string, servingsLeft: number): Promise<void> {
     await this.db`
       update progression.xp_boosts set servings_left = ${servingsLeft} where player_id = ${playerId}
     `;
+    this.boosts.forget(playerId);
   }
 }

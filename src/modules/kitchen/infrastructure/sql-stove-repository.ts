@@ -1,4 +1,4 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { StoveRepository } from "../application/ports";
 import type { Stove } from "../domain/stove";
 
@@ -14,6 +14,8 @@ type StoveRow = {
 const toStove = ({ placedItemId, ...rest }: StoveRow): Stove => ({ id: placedItemId, ...rest });
 
 export class SqlStoveRepository implements StoveRepository {
+  private readonly stoves = new Memo<Stove[]>();
+
   constructor(private readonly db: Db) {}
 
   async register(playerId: string, stoveId: string): Promise<void> {
@@ -22,25 +24,23 @@ export class SqlStoveRepository implements StoveRepository {
       values (${stoveId}, ${playerId})
       on conflict (placed_item_id) do nothing
     `;
+    this.stoves.forget(playerId);
   }
 
   async find(playerId: string, stoveId: string): Promise<Stove | null> {
-    const [row] = await this.db<StoveRow[]>`
-      select placed_item_id, recipe_key, prep_steps_done, cooking_started_at, ready_at, spoils_at
-      from kitchen.stoves
-      where player_id = ${playerId} and placed_item_id = ${stoveId}
-    `;
-    return row ? toStove(row) : null;
+    return (await this.listByPlayer(playerId)).find(({ id }) => id === stoveId) ?? null;
   }
 
   async listByPlayer(playerId: string): Promise<Stove[]> {
-    const rows = await this.db<StoveRow[]>`
-      select placed_item_id, recipe_key, prep_steps_done, cooking_started_at, ready_at, spoils_at
-      from kitchen.stoves
-      where player_id = ${playerId}
-      order by placed_item_id
-    `;
-    return rows.map(toStove);
+    return this.stoves.read(playerId, async () => {
+      const rows = await this.db<StoveRow[]>`
+        select placed_item_id, recipe_key, prep_steps_done, cooking_started_at, ready_at, spoils_at
+        from kitchen.stoves
+        where player_id = ${playerId}
+        order by placed_item_id
+      `;
+      return rows.map(toStove);
+    });
   }
 
   async save(playerId: string, stove: Stove, now: Date): Promise<void> {
@@ -54,11 +54,13 @@ export class SqlStoveRepository implements StoveRepository {
         updated_at = ${now}
       where player_id = ${playerId} and placed_item_id = ${stove.id}
     `;
+    this.stoves.forget(playerId);
   }
 
   async remove(playerId: string, stoveId: string): Promise<void> {
     await this.db`
       delete from kitchen.stoves where player_id = ${playerId} and placed_item_id = ${stoveId}
     `;
+    this.stoves.forget(playerId);
   }
 }

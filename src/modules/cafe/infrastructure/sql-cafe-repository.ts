@@ -1,8 +1,10 @@
-import type { Db } from "@/shared/db";
+import { Memo, type Db } from "@/shared/db";
 import type { AppliedSurfaces } from "../domain";
 import type { CafeRecord, CafeRepository } from "../application/ports";
 
 export class SqlCafeRepository implements CafeRepository {
+  private readonly cafes = new Memo<CafeRecord | null>();
+
   constructor(private readonly db: Db) {}
 
   async insertIfMissing(cafe: CafeRecord, now: Date): Promise<boolean> {
@@ -15,11 +17,13 @@ export class SqlCafeRepository implements CafeRepository {
   }
 
   async find(playerId: string): Promise<CafeRecord | null> {
-    const [row] = await this.db<CafeRecord[]>`
-      select player_id, expansion_tier, floor_key, wall_key, door_key
-      from cafe.cafes
-      where player_id = ${playerId}`;
-    return row ?? null;
+    return this.cafes.read(playerId, async () => {
+      const [row] = await this.db<CafeRecord[]>`
+        select player_id, expansion_tier, floor_key, wall_key, door_key
+        from cafe.cafes
+        where player_id = ${playerId}`;
+      return row ?? null;
+    });
   }
 
   async lock(playerId: string): Promise<CafeRecord | null> {
@@ -28,6 +32,7 @@ export class SqlCafeRepository implements CafeRepository {
       from cafe.cafes
       where player_id = ${playerId}
       for update`;
+    this.cafes.set(playerId, row ?? null);
     return row ?? null;
   }
 
@@ -35,6 +40,7 @@ export class SqlCafeRepository implements CafeRepository {
     await this.db`
       update cafe.cafes set expansion_tier = ${tier}, updated_at = ${now}
       where player_id = ${playerId}`;
+    this.cafes.forget(playerId);
   }
 
   async updateSurfaces(playerId: string, surfaces: AppliedSurfaces, now: Date): Promise<void> {
@@ -42,6 +48,7 @@ export class SqlCafeRepository implements CafeRepository {
       update cafe.cafes
       set floor_key = ${surfaces.floorKey}, wall_key = ${surfaces.wallKey}, door_key = ${surfaces.doorKey}, updated_at = ${now}
       where player_id = ${playerId}`;
+    this.cafes.forget(playerId);
   }
 
   async touch(playerId: string, now: Date): Promise<void> {
