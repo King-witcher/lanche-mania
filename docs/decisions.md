@@ -26,6 +26,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | Data | Decisão | Tema |
 |---|---|---|
 | 2026-12-23 | [Cada peça vale a sua nota: sai o combinar, entram os conjuntos](decisions/decoracao.md#2026-12-23--cada-peça-vale-a-sua-nota-sai-o-combinar-entram-os-conjuntos) | Móveis, decoração e editor |
+| 2026-12-23 | [Samir é libanês](decisions/personagens.md#2026-12-23--samir-é-libanês) | Personagens |
 | 2026-12-23 | [Fechar quando a comida acabar](decisions/salao.md#2026-12-23--fechar-quando-a-comida-acabar) | Salão, cozinha e reputação |
 | 2026-12-22 | [Menos idas ao banco por ação](decisions/fundacao.md#2026-12-22--menos-idas-ao-banco-por-ação) | Fundação e organização |
 | 2026-12-22 | [Só Biome, sem ESLint nem Prettier](decisions/fundacao.md#2026-12-22--só-biome-sem-eslint-nem-prettier) | Fundação e organização |

@@ -2,6 +2,13 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Samir é libanês
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Origem | Libanês, no lugar de só "árabe" | Pedido do usuário: "árabe" era genérico demais |
+| Bastidores | É professor de história e ateu. Fica só no [guia](../characters.md), sem explicitar no jogo | Pedido do usuário: ajuda a escrever a voz dele, mas não é assunto. No jogo, segue apresentado como livreiro |
+
 ## 2026-12-22 — Até 8 garçons: entram Wesley e Ivo; Malu vira adulta
 
 **Problema** (levantado pelo usuário): depois do nível 15 não entrava mais

@@ -136,12 +136,13 @@ Da Bianca ao Otávio, os 8 últimos clientes têm **arte provisória** em SVG, a
 - **Evitar**: o clichê do japonês calado ou do turista com câmera.
 
 ### Samir (`samir`)
-- **Quem é**: árabe, livreiro. Transforma qualquer pedido em uma longa história.
+- **Quem é**: libanês, livreiro. Transforma qualquer pedido em uma longa história.
+- **Bastidores** (não explicitar no jogo): é professor de história e ateu.
 - **Voz**: acolhedora, de contador de histórias. Cita a avó exigente.
 - **Relações**: provoca o Kenji. Vende livros para a Bia. Tenta contar histórias à Patrícia.
 - **Favoritos**: tapioca, moqueca, petit gâteau.
 - **Visual**: cabelo preto ondulado, barba aparada, camisa creme, colete vinho, cachecol areia e terracota.
-- **Evitar**: supor a religião dele, que nunca foi definida.
+- **Evitar**: dar a ele falas de fé, ou fazer do ateísmo ou da sala de aula um assunto.
 
 ### Oksana (`oksana`)
 - **Quem é**: ucraniana, florista animada que dá nome a cada planta da loja.
