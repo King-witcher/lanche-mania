@@ -7,8 +7,8 @@ import { FRAME } from "./door-shape";
 
 const HEIGHT = 20;
 const ABOVE_FRAME = 4;
-/** Room for the name of whoever waits at the door. */
-const NAME_HEIGHT = 26;
+/** Whoever waits outside has their name right over the sign: this much lower, the two never touch. */
+const BELOW_NAME = 9;
 
 /** Over the door of a café that is closed, or set to close when the food runs out, in the style of the stoves' bubbles. */
 export class DoorSign {
@@ -41,7 +41,7 @@ export class DoorSign {
   }
 
   makeRoomForName(isSomeoneWaiting: boolean): void {
-    this.container.y = this.restingY - (isSomeoneWaiting ? NAME_HEIGHT : 0);
+    this.container.y = this.restingY + (isSomeoneWaiting ? BELOW_NAME : 0);
   }
 }
 

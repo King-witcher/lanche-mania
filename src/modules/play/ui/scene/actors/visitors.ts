@@ -15,10 +15,10 @@ import { Walker } from "./walker";
 
 /** News of a walk arrive a little late: they hurry up to this much to be on time. */
 const MAX_HURRY = 1.8;
-/** The leaf opens before they reach it, in tiles from the doorway. */
+/** The leaf opens before they reach it, in tiles from the doorway. Who waits at a closed café (`doorstepCell`) is out of its reach. */
 const DOOR_REACH = { outside: -1.4, inside: 1 };
-/** Waiting at a closed café they step to the middle of the doorway, or the wall would hide half of them. */
-const WAITING_STEP: Point = { x: 0.2, y: -0.2 };
+/** Waiting at a closed café they step back from the shut door, or the wall would hide their face. */
+const WAITING_STEP: Point = { x: -0.4, y: 0 };
 const WAITING_STEP_MS = 250;
 
 type Visitor = {

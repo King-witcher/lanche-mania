@@ -1,4 +1,4 @@
-# Módulo `progression`: XP, níveis, missões, desafios, cartão fidelidade e XP em dobro
+# Módulo `progression`: XP, níveis, missões, desafios, cartão fidelidade e boost de XP
 
 Dono do **XP/nível** do jogador e do **progresso das missões** (caminho guiado do
 catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desafios** (do dia, com prazo e especiais). Regras do jogo: GDD seção 7.
@@ -39,7 +39,7 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
   por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); faltar nunca tira
   carimbo. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
   lanchonete.
-- **XP em dobro** (`domain/xp-boost.ts`, tabela `progression.xp_boosts`): conta **porções**, não tempo, então a sync
+- **Boost de XP** (`domain/xp-boost.ts`, tabela `progression.xp_boosts`): conta **porções**, não tempo, então a sync
   não precisa saber quando ele acaba. `spendXpBoost` recebe as vendas da sync e as devolve com o XP que valem; a que só foi
   coberta em parte volta como duas (some as porções, não conte as linhas). `buyXpBoost` e `spendXpBoost` leem e gravam
   sem trava própria: exigem o lock da lanchonete. XP de missão e de vizinho não passa por aqui.

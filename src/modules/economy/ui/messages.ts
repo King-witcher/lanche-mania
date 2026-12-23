@@ -20,7 +20,7 @@ export const ledgerReasonLabels: Record<LedgerReason, string> = {
   surface_purchase: "Compra de piso, parede ou porta",
   waiter_hire: "Contratação de garçom",
   rush: "Apressar prato",
-  xp_boost: "XP em dobro",
+  xp_boost: "Boost de XP",
   level_reward: "Recompensa de nível",
   mission_reward: "Recompensa de missão",
   challenge_reward: "Recompensa de desafio",

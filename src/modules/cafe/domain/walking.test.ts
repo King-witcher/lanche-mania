@@ -18,7 +18,7 @@ describe("walkPath", () => {
 
   it("goes back out to the doorstep, even with furniture on the door's tile", () => {
     const path = walkPath(room(at("vaso_planta", 0, 8)), { x: 1, y: 8 }, [doorstepCell(10)]);
-    expect(path).toEqual([{ x: 1, y: 8 }, { x: 0, y: 8 }, { x: -1, y: 8 }]);
+    expect(path).toEqual([{ x: 1, y: 8 }, { x: 0, y: 8 }, { x: -1, y: 8 }, { x: -2, y: 8 }]);
   });
 
   it("goes to the closest side of a piece, never over furniture", () => {

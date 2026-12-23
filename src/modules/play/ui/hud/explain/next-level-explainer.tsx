@@ -28,7 +28,7 @@ export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel }, xp
       <ExplainText>Faltam {formatCoins(xpForNextLevel - xp)} XP.</ExplainText>
       {xpBoost.servingsLeft > 0 && (
         <ExplainTip>
-          XP em dobro {xpBoost.servingsLeft === 1 ? "na próxima porção vendida" : `nas próximas ${formatCoins(xpBoost.servingsLeft)} porções vendidas`}.
+          Boost de XP: o dobro {xpBoost.servingsLeft === 1 ? "na próxima porção vendida" : `nas próximas ${formatCoins(xpBoost.servingsLeft)} porções vendidas`}.
         </ExplainTip>
       )}
       <p className="mt-1 flex items-center gap-3">
@@ -52,7 +52,7 @@ export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel }, xp
       {xpBoosts.map(({ key, name }) => (
         <p key={key} className="mt-3 flex items-center gap-2 font-semibold">
           <span aria-hidden className="gm-icon gm-icon-xp-boost size-7" />
-          {name} de XP em dobro à venda na Loja
+          {name} de boost de XP à venda na Loja
         </p>
       ))}
     </>

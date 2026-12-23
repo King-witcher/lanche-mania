@@ -2,6 +2,15 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — A porta da lanchonete fechada não abre para o visitante
+
+**Pedido do usuário:** com a lanchonete do vizinho fechada, dá para chegar na porta, mas não abri-la.
+
+**Decisão:** o visitante espera na calçada em frente à porta (`doorstepCell`, duas casas para fora), fora do
+alcance que abre a folha. Ela só abre quando ele entra ou sai.
+
+**Alternativa descartada:** esperar colado na porta fechada. A parede esconderia o avatar inteiro, e nem ele nem o dono o veriam.
+
 ## 2026-12-23 — Visita andando, e o dono vê
 
 **Pedido do usuário:** andar pelo restaurante do vizinho. Toda ação exige andar até lá, o dono vê o

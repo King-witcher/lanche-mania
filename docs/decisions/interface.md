@@ -2,6 +2,13 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — "XP em dobro" vira "Boost de XP"
+
+**Decisão** (pedida pelo usuário): o nome na tela e no GDD passa a ser **Boost de XP**, com dois chevrons verdes para cima no ícone,
+o sinal mais comum de "aumento". As decisões antigas ficam com o nome da época.
+
+**Alternativa descartada:** seta com um chevron embaixo. Pequena, parece o ícone de XP, que já é uma seta.
+
 ## 2026-12-23 — A loja mostra quanto a peça vale, sem comparar
 
 **Decisão** (pedida pelo usuário): todo card mostra a nota da própria peça, sem sinal. Piso, parede e porta deixam de mostrar a

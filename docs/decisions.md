@@ -25,10 +25,12 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | ["XP em dobro" vira "Boost de XP"](decisions/interface.md#2026-12-23--xp-em-dobro-vira-boost-de-xp) | Interface |
 | 2026-12-23 | [A loja mostra quanto a peça vale, sem comparar](decisions/interface.md#2026-12-23--a-loja-mostra-quanto-a-peça-vale-sem-comparar) | Interface |
 | 2026-12-23 | [Balcão vazio tira até 2 estrelas, e aí a lanchonete fecha](decisions/salao.md#2026-12-23--balcão-vazio-tira-até-2-estrelas-e-aí-a-lanchonete-fecha) | Salão, cozinha e reputação |
 | 2026-12-23 | [Topo sem molduras, tela cheia e menos texto na loja](decisions/interface.md#2026-12-23--topo-sem-molduras-tela-cheia-e-menos-texto-na-loja) | Interface |
 | 2026-12-23 | [Loja com 7 seções, e os tipos em abas](decisions/interface.md#2026-12-23--loja-com-7-seções-e-os-tipos-em-abas) | Interface |
+| 2026-12-23 | [A porta da lanchonete fechada não abre para o visitante](decisions/vizinhos.md#2026-12-23--a-porta-da-lanchonete-fechada-não-abre-para-o-visitante) | Vizinhos |
 | 2026-12-23 | [Visita andando, e o dono vê](decisions/vizinhos.md#2026-12-23--visita-andando-e-o-dono-vê) | Vizinhos |
 | 2026-12-23 | [Lanchonete, jogador e usuário têm nomes separados](decisions/vizinhos.md#2026-12-23--lanchonete-jogador-e-usuário-têm-nomes-separados) | Vizinhos |
 | 2026-12-23 | [Topo sem o logo: cartão da lanchonete e XP à parte](decisions/interface.md#2026-12-23--topo-sem-o-logo-cartão-da-lanchonete-e-xp-à-parte) | Interface |

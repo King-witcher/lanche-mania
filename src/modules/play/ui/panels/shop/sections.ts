@@ -68,9 +68,9 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
   },
   {
     key: "xp_boost",
-    label: "XP em dobro",
+    label: "Boost de XP",
     icon: "gm-icon-xp-boost",
-    sections: [{ type: "xp_boost", key: "xp_boost", label: "XP em dobro", hint: "As próximas porções vendidas dão o dobro de XP. Um pacote por dia." }],
+    sections: [{ type: "xp_boost", key: "xp_boost", label: "Boost de XP", hint: "As próximas porções vendidas dão o dobro de XP. Um pacote por dia." }],
   },
   {
     key: "chest",

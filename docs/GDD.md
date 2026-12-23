@@ -31,7 +31,7 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 | Moeda | Como ganha | Usa para |
 |---|---|---|
 | **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; carimbo do dia (§7) | receitas, móveis, evolução de fogões, pisos, paredes e portas, ampliações, garçons, pedir comida no vizinho |
-| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, metas com prazo, missões especiais, carimbo do dia (§7) | apressar um prato; móveis especiais; XP em dobro (§7) |
+| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, metas com prazo, missões especiais, carimbo do dia (§7) | apressar um prato; móveis especiais; boost de XP (§7) |
 
 - Nunca há dinheiro real. Toda alteração de saldo gera uma linha no
   **extrato** (ledger) com motivo, para auditoria e depuração.
@@ -255,7 +255,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   a lanchonete antes de sair.
 - A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
   reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
-  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o XP em dobro ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e os conjuntos completos (e
+  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o boost de XP ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e os conjuntos completos (e
   quantos lugares estão sem garçom); o de Moedas e Diamantes, de onde vêm; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
   vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
@@ -269,7 +269,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   dão XP. Cozinhar e pôr no balcão não dá XP: prato encalhado não conta.
 - Vizinhos também dão XP, com limites (§12): comer na lanchonete de um
   vizinho (1 XP por porção para cada lado) e ajudar na cozinha dele.
-- **XP em dobro**: na Loja, até o nível 29. As próximas porções vendidas no salão dão o dobro de XP, até com o jogador
+- **Boost de XP**: na Loja, até o nível 29. As próximas porções vendidas no salão dão o dobro de XP, até com o jogador
   offline.
 
   | Pacote | Porções | Preço | Libera no nível |
@@ -288,7 +288,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - Subir de nível dá `50 × N` moedas e 1 Diamante, e libera receitas,
   móveis, superfícies, garçons e ampliações.
 - **Poucas novidades por nível**: cerca de 4 em média, somando pratos, loja, vaga de
-  garçom, ampliação, nível de fogão e XP em dobro. Um nível pode ter mais quando fizer sentido, se os vizinhos
+  garçom, ampliação, nível de fogão e boost de XP. Um nível pode ter mais quando fizer sentido, se os vizinhos
   compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,5). Duas ou mais peças da
   mesma coleção (§8) que liberam juntas contam como uma novidade só e aparecem
   assim nos parabéns: "Coleção Retrô: 2 peças".
@@ -305,7 +305,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   |---|---|
   | 1 | cozinhar, servir, cadeiras e mesas |
   | 2 | decoração; pratos que esperam o jogador voltar |
-  | 3 | segundo garçom; XP em dobro na Loja |
+  | 3 | segundo garçom; boost de XP na Loja |
   | 4 | segundo balcão (dois pratos à venda) |
   | 5 | terceiro fogão; pratos para a noite |
   | 6 | primeira ampliação |
@@ -441,7 +441,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
   o último é pago em Diamantes.
 - **Loja**: 7 seções. Cozinha (fogões, balcões), Mesas e cadeiras, Enfeites (de chão, de parede) e Reforma
-  (pisos, paredes, portas, ampliação) se dividem em abas; Coleções, XP em dobro e Baú não têm tipos.
+  (pisos, paredes, portas, ampliação) se dividem em abas; Coleções, Boost de XP e Baú não têm tipos.
   Uma seção abre na aba que a missão pede, depois na que tem novidade e, sem nenhuma das duas, na primeira.
 - **Coleções**: quase toda peça da loja é de uma coleção, desenhada para ficar bem junto das
   outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão pontos**: misturar
@@ -529,8 +529,8 @@ jogo, não no cadastro.
 - **Metade do balcão**: cada pedido leva no máximo metade das porções do
   balcão (arredondado para baixo), para sobrar comida aos clientes do dono
   (sem comida, cliente vai embora e a reputação cai, §6).
-- **Lanchonete fechada** (§6): o visitante fica na porta, vendo a sala no escuro, e **não faz nenhuma ação**:
-  não anda, não pede e não ajuda. Se ela fechar durante a visita, ele sai até a porta; quando abre, ele entra.
+- **Lanchonete fechada** (§6): o visitante chega até a porta, mas **ela não abre**: ele espera na calçada, vendo a sala no escuro,
+  e **não faz nenhuma ação**: não anda, não pede e não ajuda. Se ela fechar durante a visita, ele sai até a porta; quando abre, ele entra.
 - **Apetite** (limite do pedido): `5 + nível do visitante` porções por 24 h,
   somando todos os vizinhos. Janela móvel: cada pedido "volta" 24 h depois
   de feito. Sem apetite, não dá para pedir.
