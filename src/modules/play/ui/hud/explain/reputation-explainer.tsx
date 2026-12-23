@@ -13,7 +13,8 @@ export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
       <ExplainTitle>Reputação: {formatStars(snapshot.dining.reputation)} ★</ExplainTitle>
       <ExplainText>
         Clientes que comem na lanchonete deixam avaliações positivas. Quem não encontra comida avalia mal, mas a nota
-        cai no máximo 1 estrela a cada vez que o balcão fica vazio. Quanto melhor a reputação, maior o movimento.
+        cai no máximo 2 estrelas a cada vez que o balcão fica vazio: aí a lanchonete fecha sozinha. Quanto melhor a
+        reputação, maior o movimento.
       </ExplainText>
       <ExplainTip>
         Deixe porções no balcão antes de sair do jogo, para durar até você voltar. Se não der, toque na porta e

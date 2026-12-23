@@ -35,6 +35,7 @@ export type { HireWaiterResult } from "./application/hire-waiter";
 export type { LastActive } from "./application/ports";
 export type { DiningView, WaiterView } from "./application/views";
 export type {
+  ClosingReason,
   CounterConsumption,
   CounterSupply,
   DiningSimulationResult,

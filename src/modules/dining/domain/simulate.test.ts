@@ -83,21 +83,34 @@ describe("simulateDining", () => {
     expect(result.arrivalCarry).toBeCloseTo(0.33);
   });
 
-  it("is the same in one call or in many, up to the 1 star limit", () => {
-    const whole = simulateDining({ ...base, toMs: 40 * HOUR });
-    let carried = { fromMs: 0, reputation: base.reputation, reputationFloor: base.reputationFloor, arrivalCarry: 0 };
-    let missed = 0;
-    for (let toMs = 7 * MINUTE + 1_234; toMs <= 40 * HOUR; toMs += 7 * MINUTE) {
-      const part = simulateDining({ ...base, ...carried, toMs });
-      const { reputation, reputationFloor, arrivalCarry } = part;
-      carried = { fromMs: part.simulatedUntilMs, reputation, reputationFloor, arrivalCarry };
-      missed += part.customersMissed;
-    }
-    const rest = simulateDining({ ...base, ...carried, toMs: 40 * HOUR });
+  it("closes after losing 2 stars without food, the same in one call or in many", () => {
+    const hall = { ...base, seats: 14, waiters: 2, reputation: 87.5 };
+    const whole = simulateDining({ ...hall, toMs: 40 * HOUR });
+    expect(whole.closedBecause).toBe("reputation_limit");
+    expect(reputationStars(whole.reputation)).toBe(2.5);
+    expect(whole.simulatedUntilMs).toBe(40 * HOUR);
 
-    expect(missed + rest.customersMissed).toBe(whole.customersMissed);
-    expect(rest.reputation).toBeCloseTo(whole.reputation);
-    expect(reputationStars(whole.reputation)).toBe(2);
+    let input = hall;
+    let missed = 0;
+    let closedBecause = null;
+    for (let toMs = 7 * MINUTE + 1_234; !closedBecause && toMs <= 40 * HOUR; toMs += 7 * MINUTE) {
+      const part = simulateDining({ ...input, toMs });
+      const { reputation, reputationFloor, arrivalCarry } = part;
+      input = { ...input, fromMs: part.simulatedUntilMs, reputation, reputationFloor, arrivalCarry };
+      missed += part.customersMissed;
+      closedBecause = part.closedBecause;
+    }
+
+    expect(closedBecause).toBe("reputation_limit");
+    expect(missed).toBe(whole.customersMissed);
+    expect(input.reputation).toBeCloseTo(whole.reputation);
+  });
+
+  it("reopened without food, closes at the next customer instead of losing 2 more stars", () => {
+    const { reputation, reputationFloor } = simulateDining({ ...base, reputation: 100, toMs: 40 * HOUR });
+    const again = simulateDining({ ...base, reputation, reputationFloor, toMs: 40 * HOUR });
+
+    expect(again).toMatchObject({ closedBecause: "reputation_limit", customersMissed: 1 });
   });
 
   it("simulates at most 7 days", () => {
@@ -107,7 +120,7 @@ describe("simulateDining", () => {
 
     expect(capped).toEqual(week);
     expect(capped.simulatedUntilMs).toBe(now);
-    expect(reputationStars(capped.reputation)).toBe(4);
+    expect(reputationStars(capped.reputation)).toBe(3);
   });
 
   it("does nothing without waiters", () => {
@@ -151,18 +164,18 @@ describe("simulateDining", () => {
     it("sells everything and closes before anyone finds the counters empty", () => {
       const result = simulateDining({ ...hall, toMs: 8 * HOUR, counters });
 
-      expect(result).toMatchObject({ closed: true, customersServed: 73, customersMissed: 0, coinsEarned: 40 * 2 + 33 * 3 });
+      expect(result).toMatchObject({ closedBecause: "scheduled", customersServed: 73, customersMissed: 0, coinsEarned: 40 * 2 + 33 * 3 });
       expect(result.reputation).toBeGreaterThan(base.reputation);
       // The closed hours are over, as when the player closes it.
       expect(result.simulatedUntilMs).toBe(8 * HOUR);
     });
 
     it("stays open while there is food", () => {
-      expect(simulateDining({ ...hall, toMs: 10 * MINUTE, counters }).closed).toBe(false);
+      expect(simulateDining({ ...hall, toMs: 10 * MINUTE, counters }).closedBecause).toBeNull();
     });
 
     it("closes at once when the food left without a customer", () => {
-      expect(simulateDining({ ...hall, counters: [] })).toMatchObject({ closed: true, customersMissed: 0, reputation: 50 });
+      expect(simulateDining({ ...hall, counters: [] })).toMatchObject({ closedBecause: "scheduled", customersMissed: 0, reputation: 50 });
     });
   });
 

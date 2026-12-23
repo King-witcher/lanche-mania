@@ -21,9 +21,10 @@ describe("awaySummaryLines", () => {
     ]);
   });
 
-  it("names the empty counter as the cause of a reputation loss", () => {
+  it("names the empty counter as the cause of a reputation loss, and tells how to avoid it", () => {
     expect(awaySummaryLines({ ...quiet, customersMissed: 30, starsChange: -0.5 }, 0)).toEqual([
       "30 clientes foram embora: o balcão estava vazio • reputação −0,5 ★",
+      expect.stringContaining("feche a lanchonete"),
     ]);
   });
 });

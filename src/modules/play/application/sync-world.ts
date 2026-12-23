@@ -1,11 +1,16 @@
 import { findRecipe, xpPerServing } from "@/modules/catalog";
-import type { CounterConsumption, CounterSupply } from "@/modules/dining";
+import type { ClosingReason, CounterConsumption, CounterSupply } from "@/modules/dining";
 import type { KitchenView } from "@/modules/kitchen";
 import type { ProgressEvent } from "@/modules/progression";
 import type { PlayContext } from "./context";
 import { grantXpWithRewards } from "./grant-xp-with-rewards";
 import { loadWorld } from "./load-world";
 import type { SaleSummary, SyncSummary } from "./snapshot";
+
+const CLOSED_BY_ITSELF: Record<ClosingReason, string> = {
+  scheduled: "A comida acabou e a lanchonete fechou, como você pediu.",
+  reputation_limit: "Sem comida no balcão, a lanchonete fechou sozinha para a nota não cair mais. Sirva um prato e abra pela porta.",
+};
 
 /**
  * Brings the dining hall up to `now` (GDD §6): simulates the customers since
@@ -39,7 +44,7 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   // From the dishes as they were sold: the boost may have split one in two.
   const events = hallEvents(result, sold);
   if (events.length > 0) await grantXpWithRewards(ctx, xpEarned, events);
-  if (result.closed) ctx.notices.push("A comida acabou e a lanchonete fechou, como você pediu.");
+  if (result.closedBecause) ctx.notices.push(CLOSED_BY_ITSELF[result.closedBecause]);
 
   return {
     customersServed: result.customersServed,

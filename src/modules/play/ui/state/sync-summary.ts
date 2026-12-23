@@ -6,6 +6,8 @@ import { guestsFromSync, heldBy } from "./hall-guests";
 /** Customers without food the scene acts out per sync; more than this means the player was away. */
 export const MAX_MISSED_PER_SYNC = 2;
 
+const CLOSING_TIP = "Dica: antes de sair, toque na porta e feche a lanchonete. Fechada, a nota não cai.";
+
 /**
  * Toast lines for a long absence. In normal play there are none: the scene
  * shows each customer paying or leaving. Only the sales the scene will not act
@@ -28,7 +30,8 @@ export function awaySummaryLines(sync: SyncSummary, nowMs: number): string[] {
   }
   if (missed > MAX_MISSED_PER_SYNC) {
     const text = `${formatCoins(missed)} clientes foram embora: o balcão estava vazio`;
-    lines.push(sync.starsChange < 0 ? `${text} • reputação ${formatSigned(sync.starsChange)} ★` : text);
+    if (sync.starsChange < 0) lines.push(`${text} • reputação ${formatSigned(sync.starsChange)} ★`, CLOSING_TIP);
+    else lines.push(text);
   }
   return lines;
 }

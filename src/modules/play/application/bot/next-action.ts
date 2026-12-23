@@ -1,3 +1,4 @@
+import { servingsOnCounters } from "../servings";
 import type { GameSnapshot } from "../snapshot";
 import { nextMove } from "./arrange";
 import type { BotAction } from "./bot-action";
@@ -7,7 +8,9 @@ import { investNext, plannedSeats } from "./invest";
 
 type Habit = (snapshot: GameSnapshot) => Iterable<BotAction>;
 
-const openUp: Habit = ({ dining }) => (dining.opening.isOpen ? [] : [{ type: "open" }]);
+/** Only with food: opening with none would close again at the first customer (GDD §6) and restart the warm-up. */
+const openUp: Habit = ({ dining, kitchen }) =>
+  !dining.opening.isOpen && servingsOnCounters(kitchen) > 0 ? [{ type: "open" }] : [];
 
 const claimMissions: Habit = ({ progress, challenges }) =>
   progress.missions.some(({ completed, claimed }) => completed && !claimed) || challenges.some(({ completed }) => completed)

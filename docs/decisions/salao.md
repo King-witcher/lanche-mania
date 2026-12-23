@@ -2,6 +2,25 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Balcão vazio tira até 2 estrelas, e aí a lanchonete fecha
+
+Substitui o limite de 1 estrela da decisão de 2026-12-22, "Balcão vazio tira no máximo 1 estrela".
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite | 1 → 2 estrelas por período sem comida | Pedido do usuário: já dá para fechar antes de sair, então esquecer pode custar mais. Sem limite descartado: uma noite de 8 h levaria um salão grande de 4,5 a 1,4 |
+| No limite | A lanchonete fecha sozinha | Pedido do usuário. Reabrir é do jogador, e o movimento volta em 30 min |
+| Quando chega lá | Conta a nota mostrada: 2 estrelas a menos, ou 1,0 | A média nunca chega exatamente a 1; sem isso, quem parte de 3 ou menos não fecharia |
+| Reabrir sem comida | Fecha no próximo cliente, sem renovar o limite | Só quem come renova; senão, reabrir vazia custaria mais 2 estrelas |
+| Dica | No aviso de ausência com queda de nota e no cartão da porta fechada | Quem é novo ainda não sabe que dá para fechar |
+| Claude (vizinho) | Só abre com comida no balcão | Abrir vazia a faria fechar e reabrir sem parar |
+
+**Efeito** (conta com comida sempre no balcão na volta): de 4,5 a 2,5 são 196 clientes sem comida, e
+392 atendidos para voltar (com 1 estrela, 275): cerca de 14 h em um salão de 30 clientes/h e 4 h em um de 100/h.
+
+**Custo aceito:** com a nota já em 1,0, o primeiro cliente sem comida fecha a lanchonete. Quem
+parte de 3 estrelas demora a fechar (748 clientes sem comida), porque a queda perde força perto de 1.
+
 ## 2026-12-23 — Sem etapas de preparo: escolheu, já cozinha
 
 Substitui a linha "Preparo" da rodada inicial (2026-12-21) e a etapa de preparo da ajuda entre

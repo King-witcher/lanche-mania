@@ -41,7 +41,7 @@ export async function simulateDiningUntil(
   await deps.states.save(
     {
       ...state,
-      opening: result.closed ? openOrClose(state.opening, false, now.getTime()) : state.opening,
+      opening: result.closedBecause ? openOrClose(state.opening, false, now.getTime()) : state.opening,
       reputation: result.reputation,
       reputationFloor: result.reputationFloor,
       arrivalCarry: result.arrivalCarry,

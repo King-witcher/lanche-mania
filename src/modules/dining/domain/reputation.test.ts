@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterMissed, afterServed, reputationFactor, reputationStars, type ReputationState } from "./reputation";
+import { afterMissed, afterServed, isAtFloor, reputationFactor, reputationStars, type ReputationState } from "./reputation";
 
 const gain = (reputation: number) => afterServed({ reputation, floor: null }).reputation - reputation;
 const loss = (reputation: number) => reputation - afterMissed({ reputation, floor: null }).reputation;
@@ -47,14 +47,25 @@ describe("reputation", () => {
     expect(afterMissed({ reputation: 0, floor: null }).reputation).toBe(0);
   });
 
-  it("loses at most 1 star per stretch without food", () => {
+  it("loses at most 2 stars per stretch without food", () => {
     const miss = (state: ReputationState, times: number) => Array.from({ length: times }).reduce(afterMissed, state);
 
     const firstStretch = miss({ reputation: 100, floor: null }, 5_000);
-    expect(reputationStars(firstStretch.reputation)).toBe(4);
+    expect(reputationStars(firstStretch.reputation)).toBe(3);
     expect(miss(firstStretch, 5_000)).toEqual(firstStretch);
 
     const secondStretch = miss(afterServed(firstStretch), 5_000);
-    expect(reputationStars(secondStretch.reputation)).toBeCloseTo(3, 1);
+    expect(reputationStars(secondStretch.reputation)).toBe(1);
+  });
+
+  it("reaches the limit when the player sees 2 stars less, or 1 star", () => {
+    const starsAtFloor = (reputation: number) => {
+      let state = afterMissed({ reputation, floor: null });
+      for (let missed = 1; !isAtFloor(state) && missed < 5_000; missed++) state = afterMissed(state);
+      return reputationStars(state.reputation);
+    };
+
+    expect([100, 87.5, 50, 10].map(starsAtFloor)).toEqual([3, 2.5, 1, 1]);
+    expect(isAtFloor({ reputation: 0, floor: null })).toBe(false);
   });
 });

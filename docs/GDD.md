@@ -181,9 +181,10 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   avaliações recentes: cada uma puxa a nota 1/250 da distância até ela. Por isso
   reputação baixa sobe rápido, alta cai rápido, e em 3 estrelas subir e cair
   custam o mesmo.
-- **Limite de queda**: cada vez que o balcão fica vazio, a nota cai no máximo **1
-  estrela**, seja por 4 h ou por dias. O limite só se renova quando alguém volta a
-  comer.
+- **Limite de queda**: cada vez que o balcão fica vazio, a nota cai no máximo **2
+  estrelas** (e nunca abaixo de 1). Ao chegar aí, a lanchonete **fecha sozinha** e um aviso conta o
+  porquê. O limite só se renova quando alguém volta a comer: reaberta sem comida, ela fecha de novo
+  no primeiro cliente.
 - **Multiplicador da reputação**: 4 estrelas é o normal (×1) e cada estrela vale
   0,2: de ×0,4 com 1 estrela a ×1,2 com 5.
 - **Nota truncada**: conta e tela usam a nota em décimos, sem arredondar para cima: 4,999
@@ -251,7 +252,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   já foi contada).
 - **Só a ausência longa vira aviso**: quando a sincronização traz mais clientes
   do que a cena encena, um aviso curto resume as vendas dos demais, que entram
-  no saldo na hora, e quantos foram embora sem comer.
+  no saldo na hora, e quantos foram embora sem comer. Se a nota caiu, uma dica lembra de fechar
+  a lanchonete antes de sair.
 - A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
   reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
   uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o XP em dobro ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e os conjuntos completos (e

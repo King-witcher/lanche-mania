@@ -42,6 +42,11 @@ export function DoorTooltip({ snapshot, pending, onSetOpen, onSchedule }: DoorTo
           {isOpen && hasFood && !closesWhenEmpty && ` Ainda há comida no balcão: aberta, ela continua vendendo${lasts ? ` por ${lasts}` : ""}.`}
         </ExplainTip>
       )}
+      {!isOpen && (
+        <ExplainTip>
+          Com comida no balcão, dá para agendar antes de sair: ela vende tudo e fecha sozinha, sem perder nota.
+        </ExplainTip>
+      )}
       {isOpen && (hasFood || closesWhenEmpty) && (
         <button
           type="button"

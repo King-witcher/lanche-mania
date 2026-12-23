@@ -24,8 +24,8 @@ const REVIEW_WEIGHT = 1 / 250;
  */
 const MIN_GAIN = REPUTATION_PER_TENTH * REVIEW_WEIGHT;
 
-/** What one stretch without food may take, however long it lasts: 1 star. */
-const MAX_LOSS_WITHOUT_FOOD = REPUTATION_PER_STAR;
+/** What one stretch without food may take, however long it lasts: 2 stars. */
+const MAX_LOSS_WITHOUT_FOOD = 2 * REPUTATION_PER_STAR;
 
 /** At this many stars the reputation neither adds nor takes customers... */
 const NEUTRAL_STARS = 4;
@@ -65,6 +65,14 @@ export function afterServed({ reputation }: ReputationState): ReputationState {
 export function afterMissed({ reputation, floor }: ReputationState): ReputationState {
   const lowest = floor ?? clampReputation(reputation - MAX_LOSS_WITHOUT_FOOD);
   return { reputation: Math.max(lowest, pull(reputation, MIN_REPUTATION)), floor: lowest };
+}
+
+/**
+ * This stretch without food took all it may, so the café closes. In the stars
+ * the player sees: an average only gets closer and closer to 1, never there.
+ */
+export function isAtFloor({ reputation, floor }: ReputationState): boolean {
+  return floor !== null && reputationStars(reputation) <= reputationStars(floor);
 }
 
 function pull(reputation: number, review: number): number {
