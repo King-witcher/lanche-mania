@@ -54,11 +54,10 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
 export function FurnitureDetails({ furniture, room }: { furniture: Furniture; room: RoomPieces }) {
   const { key, kind, size, line } = furniture;
   const isBig = size.width * size.depth > 1;
-  const points = decorPoints(furniture, room);
   return (
     <>
       {line && <p>{styleLine(line).name}</p>}
-      {points && <p>{decorText(points)}</p>}
+      <p>{decorText(decorPoints(furniture, room))}</p>
       {isBig && <p>{kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`}</p>}
       {stoveUpgradeOf(furniture) && <p>Evolui até o nível 3</p>}
       <SetList sets={setLines(key, room)} />

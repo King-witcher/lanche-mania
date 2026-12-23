@@ -39,13 +39,18 @@ type PackCardProps = { pack: XpBoostPack; snapshot: GameSnapshot; disabled: bool
 function PackCard({ pack, snapshot: { progress, wallet, xpBoost }, disabled, onBuy }: PackCardProps) {
   const locked = pack.unlockLevel > progress.level;
   const affordable = canAfford(wallet, pack.price);
+  const isLargest = pack === XP_BOOST_PACKS.at(-1);
   const servings = formatCoins(xpBoostServings(pack, Math.max(progress.level, pack.unlockLevel)));
   return (
     <li className="gm-board-card relative flex flex-col items-center p-3 text-center">
       {isNewAt(progress.level, pack.unlockLevel) && <NewTag className="absolute top-2 left-2" />}
-      <p className="gm-title mt-4 text-3xl leading-none text-[#f8c945]">{servings}</p>
-      <p className="text-sm">{xpBoost.servingsLeft > 0 ? "porções a mais" : "porções"}</p>
-      <p className="gm-title mt-2 mb-3 leading-tight">{pack.name}</p>
+      <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>
+        <span aria-hidden className={cx("gm-icon gm-icon-xp-boost", isLargest ? "size-24" : "size-16")} />
+      </div>
+      <p className="gm-title mt-2 leading-tight">{pack.name}</p>
+      <p className="mt-0.5 mb-2 text-sm">
+        <strong className="gm-title text-[#f8c945]">{servings}</strong> {xpBoost.servingsLeft > 0 ? "porções a mais" : "porções"}
+      </p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
           <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {pack.unlockLevel}</span>

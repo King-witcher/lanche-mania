@@ -50,7 +50,8 @@ export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel }, xp
         </p>
       ))}
       {xpBoosts.map(({ key, name }) => (
-        <p key={key} className="mt-3 font-semibold">
+        <p key={key} className="mt-3 flex items-center gap-2 font-semibold">
+          <span aria-hidden className="gm-icon gm-icon-xp-boost size-7" />
           {name} de XP em dobro à venda na Loja
         </p>
       ))}

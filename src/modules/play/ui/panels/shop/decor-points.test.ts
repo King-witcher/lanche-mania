@@ -12,31 +12,24 @@ const room = (...keys: string[]): RoomPieces => ({
 });
 
 describe("decorPoints", () => {
-  it("shows the points a piece adds, whatever the room already has", () => {
-    const vase = furniture("vaso_planta");
-    const points = { text: `+${vase.decorScore}` };
-    expect(decorPoints(vase, room())).toEqual(points);
-    expect(decorPoints(vase, room("fonte_pedra", "aquario"))).toEqual(points);
+  it("shows what the piece is worth, whatever the room has", () => {
+    const chair = furniture("cadeira_gala");
+    expect(decorPoints(chair, room())).toEqual({ score: chair.decorScore });
+    expect(decorPoints(chair, room("cadeira_gala", "cadeira_madeira"))).toEqual({ score: chair.decorScore });
+  });
+
+  it("does not compare a floor, a wall or a door to the one in use", () => {
+    const inUse = { ...room(), floorKey: "piso_xadrez" };
+    for (const key of ["piso_madeira", "piso_xadrez", "piso_assoalho", "porta_vermelha"]) {
+      const surface = findSurface(key)!;
+      expect(decorPoints(surface, inUse)).toEqual({ score: surface.decorScore });
+    }
   });
 
   it("warns when one more equal piece no longer counts", () => {
+    const vase = furniture("vaso_planta");
     const vases = Array<string>(4).fill("vaso_planta");
-    expect(decorPoints(furniture("vaso_planta"), room(...vases))).toEqual({ text: "+0", note: "Você já tem 4: só 4 iguais contam." });
-  });
-
-  it("shows the score of a chair, the same whatever the room has", () => {
-    const { decorScore } = furniture("cadeira_gala");
-    expect(decorPoints(furniture("cadeira_gala"), room())).toEqual({ text: `${decorScore}` });
-    expect(decorPoints(furniture("cadeira_gala"), room("cadeira_gala", "cadeira_madeira"))).toEqual({ text: `${decorScore}` });
-    expect(decorPoints(furniture("cadeira_madeira"), room("cadeira_gala"))).toEqual({ text: "0" });
-  });
-
-  it("shows what a floor, a wall or a door changes, compared to the one in use", () => {
-    const checkered = { ...room("cadeira_estofada", "mesa_marmore"), floorKey: "piso_xadrez" };
-    expect(decorPoints(findSurface("piso_assoalho")!, checkered)).toEqual({ text: "+5" });
-    expect(decorPoints(findSurface("piso_madeira")!, checkered)).toEqual({ text: "−3" });
-    expect(decorPoints(findSurface("piso_xadrez")!, checkered)).toBeNull();
-    expect(decorPoints(findSurface("parede_lambri")!, checkered)).toEqual({ text: "+8" });
-    expect(decorPoints(findSurface("porta_vermelha")!, checkered)).toEqual({ text: "+10" });
+    expect(decorPoints(vase, room(...vases.slice(1)))).toEqual({ score: vase.decorScore });
+    expect(decorPoints(vase, room(...vases))).toEqual({ score: vase.decorScore, note: "Você já tem 4: só 4 iguais contam." });
   });
 });

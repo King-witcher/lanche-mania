@@ -158,9 +158,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Trocar fogão, balcão, mesa, cadeira, piso, parede ou porta por outro de nota maior nunca tira pontos**, e
   misturar coleções (§8) é livre. Enfeite novo também nunca tira. O que baixa os pontos é tirar um enfeite (o que pode
   desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
-- A loja mostra em **pontos inteiros**, ao lado de uma flor, o que cada peça vale. Enfeite soma direto ("+3"); piso, parede e
-  porta mostram a diferença para o que está em uso; cadeira, mesa, balcão e fogão mostram a nota da peça ("8"), que entra na
-  média. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
+- A loja mostra, ao lado de uma flor, **quanto vale cada peça**, em pontos inteiros. É sempre a nota dela, nunca a
+  diferença para o que está em uso. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
   as outras peças e quanto soma, com um ✓ quando está completo. O card de clientes/h lista os conjuntos completos.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.

@@ -2,6 +2,13 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — A loja mostra quanto a peça vale, sem comparar
+
+**Decisão** (pedida pelo usuário): todo card mostra a nota da própria peça, sem sinal. Piso, parede e porta deixam de mostrar a
+diferença para o que está em uso, o que substitui essa parte de
+[Enfeite nunca tira pontos](decoracao.md#2026-12-22--enfeite-nunca-tira-pontos-e-a-loja-mostra-a-nota-da-peça).
+Enfeite que já tem 4 iguais na sala mostra a nota apagada, e a tooltip explica.
+
 ## 2026-12-23 — Topo sem molduras, tela cheia e menos texto na loja
 
 Pedidos do usuário. Substitui o cartão da lanchonete e o quadro da barra de XP de

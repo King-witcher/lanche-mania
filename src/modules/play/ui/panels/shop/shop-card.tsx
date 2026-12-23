@@ -8,7 +8,7 @@ import { DecorValue } from "./decor-value";
 
 type ShopCardProps = {
   name: string;
-  points: DecorPoints | null;
+  points: DecorPoints;
   /** What only shows on the tooltip. */
   details: ReactNode;
   art: ReactNode;
@@ -37,7 +37,7 @@ export function ShopCard({ name, points, details, art, price, unlockLevel, playe
       {!missionTag && !owned && isNewAt(playerLevel, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
       <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>{art}</div>
       <p className="gm-title mt-2 leading-tight">{name}</p>
-      <p className="mt-0.5 mb-2 min-h-6">{points && <DecorValue points={points} />}</p>
+      <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={points} /></p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
           <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {unlockLevel}</span>

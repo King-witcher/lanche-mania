@@ -26,7 +26,6 @@ export function ChestTab({ stored, room, onPlace }: ChestTabProps) {
       {stored.map(({ furnitureKey, quantity }) => {
         const furniture = findFurniture(furnitureKey);
         if (!furniture) return null;
-        const points = decorPoints(furniture, room);
         return (
           <BoardCard key={furnitureKey} name={furniture.name} details={<FurnitureDetails furniture={furniture} room={room} />}>
             <span className="gm-title absolute top-2 left-3 text-lg text-[#f8c945]">×{quantity}</span>
@@ -34,7 +33,7 @@ export function ChestTab({ stored, room, onPlace }: ChestTabProps) {
               <FurnitureArt furniture={furniture} />
             </div>
             <p className="gm-title mt-2 leading-tight">{furniture.name}</p>
-            <p className="mt-0.5 mb-2 min-h-6">{points && <DecorValue points={points} />}</p>
+            <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={decorPoints(furniture, room)} /></p>
             <button
               type="button"
               onClick={() => onPlace(furnitureKey)}

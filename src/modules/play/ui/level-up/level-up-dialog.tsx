@@ -77,7 +77,8 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
       )}
 
       {xpBoosts.map(({ key, name }) => (
-        <p key={key} className="mt-3 text-center text-sm font-semibold">
+        <p key={key} className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">
+          <span aria-hidden className="gm-icon gm-icon-xp-boost size-7" />
           {name} de XP em dobro: agora à venda na Loja, em Diamantes.
         </p>
       ))}

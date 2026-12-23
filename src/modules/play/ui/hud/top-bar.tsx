@@ -35,8 +35,8 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
   return (
     <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
       <h1 className="sr-only">{GAME_TITLE}</h1>
-      <div data-hud className="pointer-events-auto relative pt-2">
-        <p className="gm-title gm-outlined pointer-events-none absolute top-0 left-15 z-10 max-w-40 truncate px-0.5 leading-tight sm:max-w-56 sm:text-lg">
+      <div data-hud className="pointer-events-auto relative pt-3">
+        <p className="gm-title gm-outlined pointer-events-none absolute top-0 left-16 z-10 max-w-36 truncate px-0.5 leading-tight sm:max-w-56 sm:text-lg">
           {cafeTitle(snapshot.player)}
         </p>
         <InfoPopover
@@ -56,7 +56,7 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
         </InfoPopover>
       </div>
 
-      <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-lg:order-1 sm:gap-2 lg:pt-2">
+      <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-lg:order-1 sm:gap-2 lg:pt-6">
         <InfoPopover
           label={`Moedas: ${formatCoins(wallet.coins)}. Como funcionam`}
           triggerClassName={chipButton}
@@ -105,7 +105,7 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
         {pending && <span className={cx(ui.chip, "animate-pulse max-sm:absolute max-sm:top-full max-sm:right-2")}>Salvando...</span>}
       </div>
 
-      <div data-hud className="pointer-events-auto ml-auto flex items-center gap-1 sm:gap-2">
+      <div data-hud className="pointer-events-auto ml-auto flex items-center gap-1 sm:gap-2 lg:pt-5.5">
         <MusicToggle enabled={music.enabled} onToggle={music.toggle} />
         <FullscreenToggle />
         <ProfileButton player={snapshot.player} onOpen={onProfile} />

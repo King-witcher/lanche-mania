@@ -93,7 +93,7 @@ function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; 
       {tooMany ? (
         `Você tem mais de ${EQUAL_DECOR_LIMIT} iguais: as que passam disso não somam decoração.`
       ) : (
-        <DecorValue points={{ text: averaged ? `${decorScore}` : `+${decorScore}` }} />
+        <DecorValue points={{ score: decorScore }} />
       )}
       {averaged && ` ${AVERAGE_TEXT[kind as keyof typeof AVERAGE_TEXT]}`}
       <SetList sets={setLines(furniture.key, cafe)} />

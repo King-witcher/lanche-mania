@@ -40,7 +40,7 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pen
       details={
         <>
           {surface.line && <p>{styleLine(surface.line).name}</p>}
-          {points && <p>{decorText(points)}</p>}
+          <p>{decorText(points)}</p>
         </>
       }
       art={<SurfaceArt surface={surface} />}
