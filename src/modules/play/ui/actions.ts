@@ -29,6 +29,7 @@ import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
+import { scheduleClosing as scheduleClosingUseCase } from "../application/use-cases/schedule-closing";
 import { setCafeOpen as setCafeOpenUseCase } from "../application/use-cases/set-cafe-open";
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
@@ -165,6 +166,11 @@ export async function applySurface(surfaceKey: string): Promise<ActionResult> {
 /** Opens or closes the café: closed, nobody comes in. */
 export async function setCafeOpen(isOpen: boolean): Promise<ActionResult> {
   return perform(z.object({ isOpen: z.boolean() }), { isOpen }, (args) => (ctx) => setCafeOpenUseCase(ctx, args));
+}
+
+/** Sets the café to close by itself when the food runs out, or cancels it. */
+export async function scheduleClosing(closesWhenEmpty: boolean): Promise<ActionResult> {
+  return perform(z.object({ closesWhenEmpty: z.boolean() }), { closesWhenEmpty }, (args) => (ctx) => scheduleClosingUseCase(ctx, args));
 }
 
 // neighbors

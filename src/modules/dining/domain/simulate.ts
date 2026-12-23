@@ -27,7 +27,7 @@ export type DiningSimulationInput = {
   seats: number;
   decorScore: number;
   waiters: number;
-  /** The same for the whole window: opening and closing sync the hall first. */
+  /** As the window starts: the player's changes sync the hall first. Only `closesWhenEmpty` may close it midway. */
   opening: Opening;
   counters: readonly CounterSupply[];
 };
@@ -47,6 +47,8 @@ export type DiningSimulationResult = {
   arrivalCarry: number;
   /** Only whole steps are simulated; the remainder is left for the next call. */
   simulatedUntilMs: number;
+  /** The food ran out in a café set to close when it does: from then on nobody came. */
+  closed: boolean;
 };
 
 const STEPS_PER_HOUR = HOUR / SIMULATION_STEP_MS;
@@ -64,8 +66,11 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   let customersServed = 0;
   let customersMissed = 0;
   let coinsEarned = 0;
+  const closesNow = () => input.opening.closesWhenEmpty && counters.every((c) => c.servings <= 0);
+  // The food may also have left without a customer: thrown away, or eaten by a neighbor.
+  let closed = closesNow();
 
-  for (let step = 0; step < steps; step++) {
+  for (let step = 0; step < steps && !closed; step++) {
     const { seats, decorScore, waiters } = input;
     const movement = movementAt(input.opening, startMs + step * SIMULATION_STEP_MS);
     const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, waiters, movement });
@@ -78,7 +83,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     carry = Math.max(0, expected - arrivals);
 
     const minute = Math.floor(startMs / SIMULATION_STEP_MS) + step;
-    for (let nth = 0; nth < arrivals; nth++) {
+    for (let nth = 0; nth < arrivals && !closed; nth++) {
       const counter = chooseCounter(counters, { minute, nth });
       if (counter) {
         counter.servings -= 1;
@@ -86,6 +91,8 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
         coinsEarned += counter.pricePerServing;
         customersServed += 1;
         standing = afterServed(standing);
+        // Before the next customer, who would find nothing to eat.
+        closed = closesNow();
       } else {
         customersMissed += 1;
         standing = afterMissed(standing);
@@ -105,5 +112,6 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     starsChange: reputationStars(standing.reputation) - reputationStars(startReputation),
     arrivalCarry: carry,
     simulatedUntilMs: startMs + steps * SIMULATION_STEP_MS,
+    closed,
   };
 }

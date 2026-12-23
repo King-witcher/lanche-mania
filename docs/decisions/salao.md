@@ -2,6 +2,25 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Fechar quando a comida acabar
+
+Substitui a linha "Quando fecha" da decisão de 2026-12-22 sobre fechar a lanchonete, que
+tinha descartado esta opção. Fechar na hora continua existindo.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Agendar | O cartão da porta ganha "Fechar quando a comida acabar" | Pedido do usuário: a comida ainda dura horas, e ele não quer esperar sentado para fechar |
+| Quando fecha | Logo depois da última porção do balcão, dentro da simulação | Ninguém encontra o balcão vazio, então a nota não cai. Descartado: agendar por horário, que erraria para mais ou para menos |
+| Prato no fogão | Não segura a lanchonete aberta | Só o jogador serve; esperar por ele seria ficar aberta sem comida |
+| Cancelar | No mesmo cartão, até ela fechar; a porta mostra "Fecha ao acabar" | Pedido do usuário. Sem a placa, quem voltasse a jogar levaria um fechamento de surpresa, e reabrir custa 30 min de movimento |
+| Repetição | Vale uma vez: fechar ou abrir apaga o agendamento | Ligado para sempre, tiraria de vez o risco do balcão vazio |
+
+**Custo aceito:** quem agenda sempre que sai não perde mais nota por ausência. O custo passa a ser o
+movimento da reabertura.
+
+**Como:** `closesWhenEmpty` em `dining/domain/opening.ts`, aplicado por `simulateDining`; coluna
+`closes_when_empty` em `dining.dining_state`.
+
 ## 2026-12-22 — Nota de estrelas truncada em décimos
 
 | Tema | Decisão | Motivo / alternativa descartada |

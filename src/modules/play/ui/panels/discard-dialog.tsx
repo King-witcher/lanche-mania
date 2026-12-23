@@ -73,6 +73,7 @@ function foodOn({ cafe, kitchen, dining }: GameSnapshot, itemId: string, nowMs: 
   const counter = kitchen.counters.find((c) => c.id === itemId);
   const recipe = counter?.recipeKey ? findRecipe(counter.recipeKey) : undefined;
   if (!counter || !recipe) return null;
+  const { isOpen, closesWhenEmpty } = dining.opening;
   const lastOnCounters = kitchen.counters.every((c) => c.id === itemId || c.servings === 0);
-  return { from: "counter", dish: recipe.name, servings: counter.servings, costsReputation: lastOnCounters && dining.opening.isOpen };
+  return { from: "counter", dish: recipe.name, servings: counter.servings, costsReputation: lastOnCounters && isOpen && !closesWhenEmpty };
 }

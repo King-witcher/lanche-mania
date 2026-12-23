@@ -70,7 +70,7 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
       })),
     },
     dining: {
-      opening: { isOpen, reopenedAtMs: null },
+      opening: { isOpen, reopenedAtMs: null, closesWhenEmpty: false },
       reputation: 50,
       waiters: [{ id: "w", name: "W" }],
       customersServedTotal: 0,

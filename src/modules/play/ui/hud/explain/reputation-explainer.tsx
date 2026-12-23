@@ -17,7 +17,7 @@ export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
       </ExplainText>
       <ExplainTip>
         Deixe porções no balcão antes de sair do jogo, para durar até você voltar. Se não der, toque na porta e
-        feche a lanchonete: a nota não muda enquanto ela estiver fechada.
+        feche a lanchonete, na hora ou quando a comida acabar: fechada, a nota não muda.
         {facts.isOpen && facts.servingsOnCounters === 0
           ? " Agora o balcão está vazio."
           : facts.foodLastsMs !== null && ` O que está lá agora dura cerca de ${formatDuration(facts.foodLastsMs)}.`}

@@ -1,3 +1,4 @@
+import { openOrClose } from "../domain/opening";
 import { simulateDining, type CounterSupply, type DiningSimulationResult } from "../domain/simulate";
 import { loadDiningState } from "./load-state";
 import type { DiningDeps } from "./ports";
@@ -40,6 +41,7 @@ export async function simulateDiningUntil(
   await deps.states.save(
     {
       ...state,
+      opening: result.closed ? openOrClose(state.opening, false, now.getTime()) : state.opening,
       reputation: result.reputation,
       reputationFloor: result.reputationFloor,
       arrivalCarry: result.arrivalCarry,

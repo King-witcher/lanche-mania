@@ -39,6 +39,7 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   // From the dishes as they were sold: the boost may have split one in two.
   const events = hallEvents(result, sold);
   if (events.length > 0) await grantXpWithRewards(ctx, xpEarned, events);
+  if (result.closed) ctx.notices.push("A comida acabou e a lanchonete fechou, como você pediu.");
 
   return {
     customersServed: result.customersServed,

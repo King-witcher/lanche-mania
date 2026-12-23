@@ -132,7 +132,7 @@ describe("simulateDining", () => {
 
   it("brings nobody while closed: food, reputation and its limit stay as they were", () => {
     const counters = [{ counterId: "c", servings: 100, pricePerServing: 1 }];
-    const opening = { isOpen: false, reopenedAtMs: null };
+    const opening = { isOpen: false, reopenedAtMs: null, closesWhenEmpty: false };
     const result = simulateDining({ ...base, toMs: 2 * DAY, reputationFloor: 40, arrivalCarry: 0.4, opening, counters });
 
     expect(result).toMatchObject({ consumption: [], customersServed: 0, customersMissed: 0, reputation: 50, reputationFloor: 40 });
@@ -140,10 +140,36 @@ describe("simulateDining", () => {
     expect(result.simulatedUntilMs).toBe(2 * DAY);
   });
 
+  describe("set to close when the food runs out", () => {
+    // 28 seats: more than one customer in some minutes, so the food also runs out in the middle of one.
+    const hall = { ...base, seats: 28, waiters: 4, opening: { ...ALWAYS_OPEN, closesWhenEmpty: true } };
+    const counters = [
+      { counterId: "a", servings: 40, pricePerServing: 2 },
+      { counterId: "b", servings: 33, pricePerServing: 3 },
+    ];
+
+    it("sells everything and closes before anyone finds the counters empty", () => {
+      const result = simulateDining({ ...hall, toMs: 8 * HOUR, counters });
+
+      expect(result).toMatchObject({ closed: true, customersServed: 73, customersMissed: 0, coinsEarned: 40 * 2 + 33 * 3 });
+      expect(result.reputation).toBeGreaterThan(base.reputation);
+      // The closed hours are over, as when the player closes it.
+      expect(result.simulatedUntilMs).toBe(8 * HOUR);
+    });
+
+    it("stays open while there is food", () => {
+      expect(simulateDining({ ...hall, toMs: 10 * MINUTE, counters }).closed).toBe(false);
+    });
+
+    it("closes at once when the food left without a customer", () => {
+      expect(simulateDining({ ...hall, counters: [] })).toMatchObject({ closed: true, customersMissed: 0, reputation: 50 });
+    });
+  });
+
   it("brings customers back little by little after reopening, in one call or in many", () => {
     const fromMs = 12_345;
     const hall = { ...base, seats: 14, waiters: 2, counters: [{ counterId: "c", servings: 1_000, pricePerServing: 1 }] };
-    const reopened = { ...hall, fromMs, opening: { isOpen: true, reopenedAtMs: fromMs } };
+    const reopened = { ...hall, fromMs, opening: { ...ALWAYS_OPEN, reopenedAtMs: fromMs } };
     const whole = simulateDining({ ...reopened, toMs: fromMs + WARM_UP_MS });
 
     let input = reopened;

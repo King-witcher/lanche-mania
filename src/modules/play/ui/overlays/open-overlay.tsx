@@ -1,6 +1,6 @@
 "use client";
 
-import { setCafeOpen } from "../actions";
+import { scheduleClosing, setCafeOpen } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
 import { DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
 import { DoorTooltip } from "../hud/door-tooltip";
@@ -73,13 +73,21 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
 
     case "door": {
       if (!playing) return null;
+      const { isOpen, closesWhenEmpty } = snapshot.dining.opening;
+      const hasSign = !isOpen || closesWhenEmpty;
       const setOpen = (isOpen: boolean) => {
         close();
         void run(() => setCafeOpen(isOpen));
       };
       return (
-        <FollowItem scene={scene} itemId={DOOR_ID} clearance={snapshot.dining.opening.isOpen ? 0 : DOOR_SIGN_CLEARANCE} avoidHud>
-          <DoorTooltip snapshot={snapshot} pending={pending} onSetOpen={setOpen} />
+        <FollowItem scene={scene} itemId={DOOR_ID} clearance={hasSign ? DOOR_SIGN_CLEARANCE : 0} avoidHud>
+          <DoorTooltip
+            snapshot={snapshot}
+            pending={pending}
+            onSetOpen={setOpen}
+            // The card stays open: it is what shows that the café is now waiting to close.
+            onSchedule={(scheduled) => void run(() => scheduleClosing(scheduled))}
+          />
         </FollowItem>
       );
     }

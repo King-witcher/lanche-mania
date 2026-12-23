@@ -127,7 +127,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   pronto ainda no fogão.
 - **Jogar fora**: o jogador pode descartar todas as porções de um balcão,
   sempre com confirmação e sem reembolso. Se era a única comida nos balcões,
-  a confirmação avisa que a reputação vai cair (§6), a não ser com a lanchonete fechada.
+  a confirmação avisa que a reputação vai cair (§6), a não ser com a lanchonete fechada ou com o fechamento agendado.
 - Um balcão com porções não pode ser vendido nem guardado no baú (§8), e o último
   balcão e o último fogão ficam sempre na sala.
 
@@ -208,6 +208,12 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   ou abrir. É de graça e quando o jogador quiser; não há botão na barra. Serve para sair sem ter como encher o balcão.
   - **Fechada**, ninguém chega: nada vende, nada dá XP e a reputação não muda. A comida do
     balcão fica guardada. Os fogões seguem o relógio: cozinham e o prato pronto pode estragar.
+  - **Fechar quando a comida acabar**: com comida no balcão, o cartão também deixa agendar. Ela segue
+    vendendo e fecha sozinha logo depois da última porção, mesmo com o jogador fora: ninguém encontra o
+    balcão vazio, e a reputação não cai. Servir mais comida adia o fechamento. Só conta o que está no
+    balcão, não o que está no fogão. Enquanto está agendado, a porta mostra "Fecha ao acabar", e o mesmo
+    cartão cancela ou fecha na hora. Ao fechar, um aviso conta o que houve (menos se foi a ajuda de um vizinho que
+    atualizou o salão, §12: aí só a placa "Fechado" mostra). Vale uma vez: ao reabrir, é preciso agendar de novo.
   - **Reaberta**, o movimento volta aos poucos: começa em 25% e chega ao normal em **30 min**.
     Fechar de novo recomeça a conta. É o custo de fechar: compensa em ausências de mais de
     uns 30 min, não para cobrir cada balcão vazio com o jogador por perto.

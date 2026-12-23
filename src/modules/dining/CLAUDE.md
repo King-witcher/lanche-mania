@@ -28,6 +28,9 @@ contrata garçons.
 - Aberta ou fechada (`domain/opening.ts`): fechada, `movementAt` é 0 (ninguém chega, a nota congela e o
   relógio do salão anda); reaberta, vai de 25% a 100% em `WARM_UP_MS`. Abrir a que já
   está aberta não faz nada: senão zeraria a contagem.
+- Fechamento agendado (`closesWhenEmpty`, só com ela aberta): `simulateDining` fecha logo depois da última
+  porção, no meio da janela se for o caso, antes de alguém achar o balcão vazio (`closed` no resultado).
+  Fechar ou abrir apaga o agendamento.
 - Queda máxima de 1 estrela por período sem comida: `reputation_floor` guarda o piso
   entre simulações (o salão roda em janelas curtas) e volta a null quando alguém come.
 
@@ -38,7 +41,8 @@ contrata garçons.
   mesmo resultado (há teste para isso). Animações do cliente são cosméticas: a cena encena os clientes que `lastSync` reportou.
 - A simulação de um intervalo roda uma única vez: `play` a chama dentro da
   transação com o lock da lanchonete e aplica o resultado na mesma transação.
-- `opening` vale para a janela inteira simulada: simule até `now` antes de `setOpen` (o pipeline do `play` já faz).
+- `opening` vale para a janela inteira simulada (só o fechamento agendado age no meio dela): simule até `now` antes de
+  `setOpen` e `scheduleClosing` (o pipeline do `play` já faz).
 
 ## API pública
 
@@ -47,6 +51,7 @@ contrata garçons.
 - `simulate({ playerId, seats, decorScore, counters, now })` → `DiningSimulationResult`.
 - Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
 - `setOpen({ playerId, isOpen, now })`: fecha ou abre a lanchonete.
+- `scheduleClosing({ playerId, closesWhenEmpty, now })`: agenda (ou cancela) fechar quando a comida acabar; fechada, não faz nada.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
 - `getDiningView(playerId)` → `DiningView`.
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).

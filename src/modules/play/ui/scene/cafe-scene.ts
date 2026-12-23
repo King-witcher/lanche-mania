@@ -199,7 +199,7 @@ export class CafeScene implements SceneHandle {
   /** Bubbles and the door's sign: they would cover the furniture being edited. */
   private updateOverlay({ kitchen, dining }: SceneSnapshot, nowMs: number, view: SceneView): void {
     this.overlay.visible = view.mode === "play";
-    this.doorSign.container.visible = !dining.opening.isOpen;
+    this.doorSign.show(dining.opening);
     this.items.updateBubbles(kitchen, nowMs, view.stoveCalls);
   }
 

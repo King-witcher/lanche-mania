@@ -125,7 +125,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   pagamento: o dinheiro é do dono.
 - **XP em dobro**: `syncWorld` passa as vendas por `progression.spendXpBoost`. `lastSync.sales` já traz o XP dobrado por
   porção (a cena e o saldo retido leem dali), e um prato pode vir em duas linhas; os eventos dos desafios saem das vendas originais.
-- **Fechar a lanchonete** (`use-cases/set-cafe-open.ts`): clicar na porta (`onDoorClick`, só com
+- **Fechar a lanchonete** (`use-cases/set-cafe-open.ts`; agendar: `schedule-closing.ts`, e quem fecha é a `syncWorld`): clicar na porta (`onDoorClick`, só com
   `SceneView.doorIsButton`) abre o `DoorTooltip`. A porta não é móvel: na cena ela atende por `DOOR_ID`. A cena só encena. `ActorLayer` acerta na
   hora o dinheiro de quem não chegou a entrar, `actors/shift.ts` leva os garçons para casa e de
   volta (pode mudar de ideia no meio), e `room-lights.ts` escurece a sala quando `needsLight` é

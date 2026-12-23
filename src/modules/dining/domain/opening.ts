@@ -5,9 +5,11 @@ export type Opening = {
   isOpen: boolean;
   /** When it last opened again; null for a café that never closed. */
   reopenedAtMs: number | null;
+  /** Set by the player: it closes by itself when the last serving is eaten. Never true while closed. */
+  closesWhenEmpty: boolean;
 };
 
-export const ALWAYS_OPEN: Opening = { isOpen: true, reopenedAtMs: null };
+export const ALWAYS_OPEN: Opening = { isOpen: true, reopenedAtMs: null, closesWhenEmpty: false };
 
 /**
  * How long the usual flow takes to come back. It is what closing costs: with
@@ -29,5 +31,10 @@ export function movementAt({ isOpen, reopenedAtMs }: Opening, atMs: number): num
 /** Opening an open café changes nothing: its movement does not start over. */
 export function openOrClose(opening: Opening, isOpen: boolean, nowMs: number): Opening {
   if (opening.isOpen === isOpen) return opening;
-  return { isOpen, reopenedAtMs: isOpen ? nowMs : opening.reopenedAtMs };
+  return { isOpen, reopenedAtMs: isOpen ? nowMs : opening.reopenedAtMs, closesWhenEmpty: false };
+}
+
+/** Sets or cancels closing when the food runs out. A closed café has nothing to wait for. */
+export function scheduleClosing(opening: Opening, closesWhenEmpty: boolean): Opening {
+  return opening.isOpen ? { ...opening, closesWhenEmpty } : opening;
 }

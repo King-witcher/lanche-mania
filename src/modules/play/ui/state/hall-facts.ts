@@ -13,6 +13,8 @@ export type HallFacts = HallBreakdown & {
   /** How long the counters last at the usual flow (reopening, the current one is still growing); null when nobody comes. */
   foodLastsMs: number | null;
   isOpen: boolean;
+  /** Set to close by itself when the counters run out. */
+  closesWhenEmpty: boolean;
   /** Until the flow is back to the usual after reopening; 0 when it already is, or closed. */
   warmUpLeftMs: number;
 };
@@ -21,7 +23,7 @@ export type HallFacts = HallBreakdown & {
 export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): HallFacts {
   const capacity = hallCapacityOf(cafe, dining, serverNow);
   const breakdown = hallBreakdown(capacity);
-  const { isOpen, reopenedAtMs } = dining.opening;
+  const { isOpen, reopenedAtMs, closesWhenEmpty } = dining.opening;
   const usualFlow = isOpen ? customersPerHour({ ...capacity, movement: 1 }) : 0;
   const chairStatuses = [...seating(cafe).chairs.values()];
   const chairProblems: Record<SeatProblem, number> = { no_table: 0, not_facing: 0, no_access: 0 };
@@ -34,6 +36,7 @@ export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): H
     servingsOnCounters: servings,
     foodLastsMs: usualFlow > 0 ? (servings / usualFlow) * HOUR : null,
     isOpen,
+    closesWhenEmpty,
     warmUpLeftMs: isOpen && reopenedAtMs !== null ? Math.max(0, reopenedAtMs + WARM_UP_MS - serverNow) : 0,
   };
 }

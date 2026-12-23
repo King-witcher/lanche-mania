@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOUR } from "@/shared/kernel";
-import { ALWAYS_OPEN, FIRST_MOVEMENT, movementAt, openOrClose, WARM_UP_MS } from "./opening";
+import { ALWAYS_OPEN, FIRST_MOVEMENT, movementAt, openOrClose, scheduleClosing, WARM_UP_MS } from "./opening";
 
 describe("opening", () => {
   it("goes from the usual movement to none, and back little by little", () => {
@@ -16,12 +16,23 @@ describe("opening", () => {
   });
 
   it("does not start over when an open café is opened again", () => {
-    const reopened = openOrClose({ isOpen: false, reopenedAtMs: null }, true, HOUR);
+    const reopened = openOrClose({ isOpen: false, reopenedAtMs: null, closesWhenEmpty: false }, true, HOUR);
     expect(openOrClose(reopened, true, 2 * HOUR)).toBe(reopened);
   });
 
   it("starts over each time it closes, however briefly", () => {
-    const closedAgain = openOrClose({ isOpen: true, reopenedAtMs: 0 }, false, 5 * HOUR);
+    const closedAgain = openOrClose({ isOpen: true, reopenedAtMs: 0, closesWhenEmpty: false }, false, 5 * HOUR);
     expect(movementAt(openOrClose(closedAgain, true, 5 * HOUR + 1), 5 * HOUR + 1)).toBe(FIRST_MOVEMENT);
+  });
+
+  it("schedules closing only while open, cancels it, and forgets it once closed", () => {
+    const scheduled = scheduleClosing(ALWAYS_OPEN, true);
+    expect(scheduled).toEqual({ ...ALWAYS_OPEN, closesWhenEmpty: true });
+    expect(scheduleClosing(scheduled, false)).toEqual(ALWAYS_OPEN);
+
+    const closed = openOrClose(scheduled, false, HOUR);
+    expect(closed.closesWhenEmpty).toBe(false);
+    expect(scheduleClosing(closed, true)).toBe(closed);
+    expect(openOrClose(closed, true, 2 * HOUR).closesWhenEmpty).toBe(false);
   });
 });

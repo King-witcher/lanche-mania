@@ -4,7 +4,7 @@ import type { RefObject } from "react";
 import { FollowItem } from "../scene/follow-item";
 import { DOOR_ID, type SceneHandle } from "../scene/types";
 
-/** The status bubble of a stove, or the sign of a closed door, floats above it: the balloon starts higher. */
+/** The status bubble of a stove, or the sign over the door, floats above it: the balloon starts higher. */
 const STOVE_BUBBLE_CLEARANCE = 0.6;
 export const DOOR_SIGN_CLEARANCE = 0.3;
 
