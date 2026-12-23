@@ -3,14 +3,20 @@ import { CUSTOMERS } from "@/modules/catalog";
 import { Cast } from "./cast";
 
 function seeded(seed: number): () => number {
-  return () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
+  let state = seed;
+  return () => {
+    state = (state * 16_807) % 2_147_483_647;
+    return state / 2_147_483_647;
+  };
 }
 
 describe("Cast", () => {
   it("lets who just came rest, and still shows everyone", () => {
     const cast = new Cast(seeded(3));
     const came = Array.from({ length: 300 }, () => cast.next(new Set()).key);
-    came.forEach((key, i) => expect(came.slice(Math.max(0, i - 4), i)).not.toContain(key));
+    came.forEach((key, i) => {
+      expect(came.slice(Math.max(0, i - 4), i)).not.toContain(key);
+    });
     expect(new Set(came).size).toBe(CUSTOMERS.length);
   });
 

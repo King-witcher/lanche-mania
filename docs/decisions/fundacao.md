@@ -2,6 +2,14 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-22 — Só Biome, sem ESLint nem Prettier
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Lint e formatação | Só o Biome (`biome.jsonc`), com avisos contando como erro | Escolha do usuário: uma ferramenta só |
+| Fronteiras entre módulos | As mesmas do ESLint, em `noRestrictedImports` | Continuam automáticas |
+| Custo aceito | Saem as regras do React Compiler que vinham no pacote do Next para ESLint | O Biome não tem equivalentes para todas; as de hooks (ordem e dependências) continuam |
+
 ## 2026-12-22 — Também na internet: Vercel + Supabase
 
 | Tema | Decisão | Motivo / alternativa descartada |

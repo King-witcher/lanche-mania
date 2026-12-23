@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-22 | [Só Biome, sem ESLint nem Prettier](decisions/fundacao.md#2026-12-22--só-biome-sem-eslint-nem-prettier) | Fundação e organização |
 | 2026-12-22 | [Também na internet: Vercel + Supabase](decisions/fundacao.md#2026-12-22--também-na-internet-vercel--supabase) | Fundação e organização |
 | 2026-12-22 | [Pratos rápidos: cada um rende mais que o anterior](decisions/economia.md#2026-12-22--pratos-rápidos-cada-um-rende-mais-que-o-anterior) | Economia e balanceamento |
 | 2026-12-22 | [Enfeite nunca tira pontos, e a loja mostra a nota da peça](decisions/decoracao.md#2026-12-22--enfeite-nunca-tira-pontos-e-a-loja-mostra-a-nota-da-peça) | Móveis, decoração e editor |

@@ -51,7 +51,7 @@ export class GhostView {
   }
 
   contains(point: Point): boolean {
-    return this.shape !== null && this.shape.hitArea.contains(point.x, point.y + LIFT);
+    return this.shape?.hitArea.contains(point.x, point.y + LIFT) ?? false;
   }
 
   private glideTo(spot: Point): void {

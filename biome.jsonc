@@ -1,0 +1,116 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!next-env.d.ts", "!public", "!.claude", "!**/*.svg"] },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 140,
+    // Dense tables and drawings, laid out by hand: one line per item reads better.
+    "includes": ["**", "!art", "!src/modules/catalog/content/dialogues.ts"]
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "domains": { "next": "recommended", "react": "recommended" },
+    "rules": {
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "useExhaustiveDependencies": "error",
+        // `return this.leave()` to stop early is a pattern of the scene.
+        "noVoidTypeReturn": "off"
+      },
+      "style": { "noNonNullAssertion": "off", "useTemplate": "off", "noDescendingSpecificity": "off" },
+      "complexity": { "noCommaOperator": "off" },
+      "a11y": {
+        // Dialogs put the focus on their main button; the clicks without a key only repeat a close button.
+        "noAutofocus": "off",
+        "useKeyWithClickEvents": "off",
+        "useSemanticElements": "off"
+      }
+    }
+  },
+  // Module boundaries (see docs/architecture.md). The options of the last override
+  // that matches a file replace the others, so each one repeats what it still needs.
+  "overrides": [
+    {
+      // From outside, a module is reached only through `@/modules/<m>` or `@/modules/<m>/client`.
+      "includes": ["src/**/*.ts", "src/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/modules/*/**", "!@/modules/*/client"],
+                    "message": "Import a module only via '@/modules/<m>' or '@/modules/<m>/client'."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // Game modules never import each other (only catalog + shared); `play` orchestrates.
+      "includes": ["src/modules/**/*.ts", "src/modules/**/*.tsx", "!src/modules/play/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/modules/**", "!@/modules/catalog", "!@/modules/catalog/client"],
+                    "message": "Game modules must not import each other (only 'catalog', via its public API). Orchestrate in the 'play' module."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // Domain code is pure.
+      "includes": ["src/modules/*/domain/**/*.ts", "src/modules/*/domain/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/modules/**", "!@/modules/catalog", "!@/modules/catalog/client"],
+                    "message": "Game modules must not import each other (only 'catalog', via its public API). Orchestrate in the 'play' module."
+                  },
+                  {
+                    "group": ["@/shared/db", "@/shared/db/**", "postgres", "server-only"],
+                    "message": "Domain code has no I/O."
+                  },
+                  {
+                    "group": ["react", "react-dom", "next", "next/**", "pixi.js"],
+                    "message": "Domain code has no UI/framework."
+                  },
+                  {
+                    "group": ["../application/**", "../infrastructure/**", "../ui/**"],
+                    "message": "Domain depends on nothing outward."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // Vitest is imported by name here, so a local helper called `after` is not a hook.
+      "includes": ["**/*.test.ts"],
+      "linter": { "rules": { "suspicious": { "noDuplicateTestHooks": "off" } } }
+    }
+  ]
+}

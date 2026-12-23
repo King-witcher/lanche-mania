@@ -139,7 +139,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   sem nada aberto; depois disso só o cartão guia. O balão nunca recebe cliques.
 - Em arquivos `"use server"` só se exportam funções async; helpers ficam
   sem `export`. Nomes que começam com `use` em chamadas disparam a regra de
-  hooks do ESLint: por isso a ação é `applySurface` e o caso de uso `applySurfaceStyle`.
+  hooks do Biome: por isso a ação é `applySurface` e o caso de uso `applySurfaceStyle`.
 
 ## Erros
 

@@ -120,7 +120,7 @@ export function ShopPanel({
               </button>
             ))}
           </div>
-          <p className="gm-title flex gap-4 px-2.5 tabular-nums sm:mt-auto sm:flex-col sm:gap-1 sm:pb-2" aria-label="Seu saldo">
+          <p className="gm-title flex gap-4 px-2.5 tabular-nums sm:mt-auto sm:flex-col sm:gap-1 sm:pb-2" role="group" aria-label="Seu saldo">
             {(["coins", "premium"] as const).map((currency) => (
               <span key={currency} className="inline-flex items-center gap-1.5">
                 <CurrencyIcon currency={currency} className="size-6" />

@@ -47,7 +47,7 @@ Regra de dependência: `ui → application → domain` e
 ## Fronteiras entre módulos
 
 1. De fora, um módulo só é acessado por `@/modules/<m>` (server) ou
-   `@/modules/<m>/client`. Imports profundos são bloqueados pelo ESLint.
+   `@/modules/<m>/client`. Imports profundos são bloqueados pelo Biome.
 2. Módulos de jogo (`cafe`, `kitchen`, `dining`, `economy`, `progression`,
    `identity`, `social`) **não importam uns aos outros**. Podem importar apenas
    `catalog` e `shared`.

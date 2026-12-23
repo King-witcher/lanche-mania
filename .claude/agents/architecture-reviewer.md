@@ -12,7 +12,7 @@ buscas; nada que escreva, instale ou acesse o banco.
 
 - `docs/architecture.md` — camadas, fronteiras, API pública, fluxo de uma ação
 - `CLAUDE.md` (regras inegociáveis) e o `CLAUDE.md` de cada módulo tocado
-- `eslint.config.mjs` — fronteiras já automatizadas
+- `biome.jsonc` — fronteiras já automatizadas
 
 ## Escopo
 

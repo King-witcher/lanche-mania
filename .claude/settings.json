@@ -9,7 +9,7 @@
       "Bash(npm run db:migrate -- --status)",
       "Bash(npx vitest *)",
       "Bash(npx tsc *)",
-      "Bash(npx eslint *)"
+      "Bash(npx biome lint *)"
     ]
   }
 }

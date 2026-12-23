@@ -142,7 +142,8 @@ export function createBand(ctx: BaseAudioContext, destination: AudioNode, second
         case "bass":
           return bass(event.midi, time, duration);
         case "comp":
-          return event.midis.forEach((note) => electricPiano(note, time, duration));
+          for (const note of event.midis) electricPiano(note, time, duration);
+          return;
         case "shaker":
           return noiseHit(shakerBus, time, 0.08 * event.velocity, 0.025);
         case "click":

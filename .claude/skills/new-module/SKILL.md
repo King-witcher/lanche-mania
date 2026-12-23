@@ -38,7 +38,7 @@ src/modules/<m>/
 
 Dentro do módulo use **imports relativos**; de fora, só `@/modules/<m>` e
 `@/modules/<m>/client`. Pode importar `@/shared/*` e `@/modules/catalog`.
-O ESLint (`eslint.config.mjs`) já aplica as fronteiras a qualquer pasta em
+O Biome (`biome.jsonc`) já aplica as fronteiras a qualquer pasta em
 `src/modules/*`; não precisa registrar nada.
 
 ## Esqueleto mínimo

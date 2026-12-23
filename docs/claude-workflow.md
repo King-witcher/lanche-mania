@@ -12,7 +12,7 @@ estão em [GDD.md](GDD.md), [architecture.md](architecture.md) e
 | `CLAUDE.md` do módulo | `src/modules/<m>/CLAUDE.md` | Invariantes, erros e tabelas do módulo; carregado ao tocar o módulo |
 | Skills | `.claude/skills/<nome>/SKILL.md` | Receitas passo a passo; o Claude ativa sozinho pela descrição, ou você chama `/<nome>` |
 | Subagentes | `.claude/agents/<nome>.md` | Revisores/escritores com contexto próprio; devolvem só o resultado |
-| Permissões | `.claude/settings.json` | Libera sem pergunta: typecheck, lint, test, vitest, tsc, eslint, db:migrate. `psql` continua pedindo |
+| Permissões | `.claude/settings.json` | Libera sem pergunta: typecheck, lint, test, vitest, tsc, biome lint, db:migrate. `psql` continua pedindo |
 
 ## Skills
 

@@ -1,4 +1,4 @@
-import { Container, Graphics, Rectangle, Sprite } from "pixi.js";
+import { Container, Graphics, type Rectangle, Sprite } from "pixi.js";
 import { SCENE_COLORS } from "../colors";
 import type { Point } from "../iso";
 import { isOnSprite, outlineSprite, spriteTexture } from "../sprites";

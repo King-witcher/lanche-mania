@@ -34,7 +34,9 @@ describe("pickDialogue", () => {
     for (let i = 0; i < 300; i++) {
       const { dialogue, speakers } = pickDialogue({ present, isResting: nobodyRests, random })!;
       expect(speakers[0]).not.toBe(speakers[1]);
-      dialogue.between.forEach((part, k) => expect([speakers[k].character.key, speakers[k].character.role]).toContain(part));
+      dialogue.between.forEach((part, k) => {
+        expect([speakers[k].character.key, speakers[k].character.role]).toContain(part);
+      });
     }
   });
 

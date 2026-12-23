@@ -21,7 +21,8 @@ npm run dev:lan      # acessível na rede local
 npm run db:migrate   # aplica migrações pendentes (-- --status para listar)
 npm test             # vitest (regras de domínio)
 npm run typecheck
-npm run lint
+npm run lint         # biome (não há ESLint nem Prettier)
+npm run format       # biome, reescreve os arquivos
 ```
 
 Banco de dev: `mania_de_cafe` local (veja `.env.local` / `.env.example`).
