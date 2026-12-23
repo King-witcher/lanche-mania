@@ -1,5 +1,4 @@
 import {
-  findSurface,
   EXPANSIONS,
   FURNITURE,
   maxWaitersForLevel,
@@ -10,6 +9,7 @@ import {
   type Furniture,
   type Price,
 } from "@/modules/catalog";
+import { decorScore, type RoomPieces } from "@/modules/cafe/client";
 import { customersPerHour, SEATS_PER_WAITER, type HallCapacity } from "@/modules/dining/client";
 import { hallCapacityOf } from "../hall-capacity";
 import type { GameSnapshot } from "../snapshot";
@@ -63,6 +63,8 @@ export function investNext(snapshot: GameSnapshot): BotAction[] {
     return canPay && (wish === best || coinsOf(wish) / wish.gain < hoursToBest) ? [action] : [];
   });
 }
+
+const looksOf = (room: RoomPieces): Partial<HallCapacity> => ({ decorScore: decorScore(room) });
 
 /** The café as a list of possible purchases. */
 class Shop {
@@ -120,17 +122,16 @@ class Shop {
   }
 
   *decor(): Generator<Investment> {
-    const { decorScore } = this.hall;
+    const { cafe } = this.snapshot;
     for (const piece of this.unlocked("decor")) {
       const steps = this.place(piece, this.count("decor"));
-      if (steps) yield { gain: this.gain({ decorScore: decorScore + piece.decorScore }), steps };
+      if (steps) yield { gain: this.gain(looksOf({ ...cafe, items: [...cafe.items, { furnitureKey: piece.key }] })), steps };
     }
-    const current = findSurface(this.snapshot.cafe.doorKey);
-    const currentScore = current?.kind === "door" ? current.decorScore : 0;
     for (const door of SURFACES) {
       if (door.kind !== "door" || door.unlockLevel > this.level) continue;
-      const gain = this.gain({ decorScore: decorScore - currentScore + door.decorScore });
-      yield { gain, steps: [{ price: door.price, action: { type: "change_door", surfaceKey: door.key } }] };
+      const gain = this.gain(looksOf({ ...cafe, doorKey: door.key }));
+      const price = cafe.ownedSurfaceKeys.includes(door.key) ? coins(0) : door.price;
+      yield { gain, steps: [{ price, action: { type: "change_door", surfaceKey: door.key } }] };
     }
   }
 

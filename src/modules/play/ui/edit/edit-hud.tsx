@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { shopKeyOf } from "@/modules/catalog";
 import { countSeats, type CafeView } from "@/modules/cafe/client";
 import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
@@ -22,10 +23,11 @@ type EditHudProps = {
   onShop: () => void;
   onChest: () => void;
   onSell: (itemId: string) => void;
+  onUpgrade: (stoveId: string) => void;
 };
 
 /** Controls of the layout editor: the bottom bar and the actions next to the selected item. */
-export function EditHud({ cafe, waiters, modeApi, layout, scene, onShop, onChest, onSell }: EditHudProps) {
+export function EditHud({ cafe, waiters, modeApi, layout, scene, onShop, onChest, onSell, onUpgrade }: EditHudProps) {
   const { mode } = modeApi;
   if (mode.kind === "play") return null;
   const waiterSeats = seatsForWaiters(waiters);
@@ -55,11 +57,12 @@ export function EditHud({ cafe, waiters, modeApi, layout, scene, onShop, onChest
         <FollowItem key={selected.id} scene={scene} itemId={selected.id}>
           <ItemActions
             item={selected}
-            canBuyAnother={layout.affordable(selected.furnitureKey)}
+            canBuyAnother={layout.affordable(shopKeyOf(selected.furnitureKey))}
             onRotate={() => layout.rotateItem(selected.id)}
             onMove={() => modeApi.startMove(selected.id, { held: false })}
             onStore={() => layout.storeItem(selected.id)}
-            onBuyAnother={() => modeApi.startPlacing(selected.furnitureKey, { near: selected, rotation: selected.rotation })}
+            onBuyAnother={() => modeApi.startPlacing(shopKeyOf(selected.furnitureKey), { near: selected, rotation: selected.rotation })}
+            onUpgrade={() => onUpgrade(selected.id)}
             onSell={() => onSell(selected.id)}
           />
         </FollowItem>

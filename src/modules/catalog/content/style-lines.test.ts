@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { FURNITURE, STYLE_LINES, SURFACES, type Furniture, type Surface } from "..";
+import { ALL_FURNITURE, FURNITURE, STYLE_LINES, SURFACES, type Furniture, type Surface } from "..";
 import { DOORS_AWAITING_ART, FURNITURE_AWAITING_ART } from "./awaiting-art";
 
 const KINDS = ["stove", "counter", "table", "chair", "decor", "wall_decor", "floor", "wall", "door"];
 const pieces = [...FURNITURE, ...SURFACES];
+/** The improved stoves too: they are never on sale, but they are in the room. */
+const everyPiece = [...ALL_FURNITURE, ...SURFACES];
 const awaitingArt = [...FURNITURE_AWAITING_ART, ...DOORS_AWAITING_ART];
 
 const artOf = (piece: Furniture | Surface): string[] => {
@@ -30,14 +32,32 @@ describe("style lines", () => {
   });
 });
 
+describe("style lines through the levels", () => {
+  const levelsOf = (line: string, kind: string) => FURNITURE.filter((f) => f.line === line && f.kind === kind).map((f) => f.unlockLevel);
+
+  it("bring every chair together with a table of its line", () => {
+    for (const { key, name } of STYLE_LINES) {
+      const tables = levelsOf(key, "table");
+      expect(levelsOf(key, "chair").filter((level) => !tables.includes(level)), name).toEqual([]);
+    }
+  });
+
+  it("never bring a whole line at once", () => {
+    for (const { key, name } of STYLE_LINES) {
+      const levels = pieces.filter((piece) => piece.line === key && piece.unlockLevel > 1).map((piece) => piece.unlockLevel);
+      expect(Math.max(...levels.map((level) => levels.filter((l) => l === level).length)), name).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
 describe("shop pieces", () => {
   it("never share a key", () => {
-    const keys = [...pieces, ...awaitingArt].map((piece) => piece.key);
+    const keys = [...everyPiece, ...awaitingArt].map((piece) => piece.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
   it("have all their art in public/", () => {
-    expect(pieces.flatMap(artOf).filter((url) => !hasFile(url))).toEqual([]);
+    expect(everyPiece.flatMap(artOf).filter((url) => !hasFile(url))).toEqual([]);
   });
 
   it("go on sale as soon as their art is ready", () => {

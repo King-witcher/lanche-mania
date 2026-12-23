@@ -1,13 +1,13 @@
 "use client";
 
-import { seating } from "@/modules/cafe/client";
-import { findFurniture, findRecipe } from "@/modules/catalog";
-import { DECOR_BONUS_PER_POINT, MAX_DECOR_BONUS } from "@/modules/dining/client";
+import { EQUAL_DECOR_LIMIT, seating } from "@/modules/cafe/client";
+import { findFurniture, findRecipe, type Furniture } from "@/modules/catalog";
 import { formatDuration } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { PriceTag } from "./currency";
-import { formatPercent, SEAT_PROBLEM_TEXT } from "../format";
+import { SEAT_PROBLEM_TEXT } from "../format";
+import { copiesOf, isAveraged, pointsText } from "../panels/shop/decor-points";
 import { hallFacts } from "../state/hall-facts";
 
 type ItemTooltipProps = {
@@ -36,7 +36,7 @@ export function ItemTooltip({ snapshot, itemId, onEdit, onDiscard }: ItemTooltip
       {item.kind === "chair" && <ChairLines snapshot={snapshot} chairId={item.id} />}
       {item.kind === "table" && <TableLines snapshot={snapshot} tableId={item.id} />}
       {furniture.decorScore > 0 && (
-        <DecorLine snapshot={snapshot} decorScore={furniture.decorScore} />
+        <DecorLine snapshot={snapshot} furniture={furniture} />
       )}
       <button type="button" onClick={onEdit} className={cx(ui.button, ui.mint, "pointer-events-auto mt-1.5 w-full")}>
         Mover, guardar ou vender
@@ -81,16 +81,26 @@ function CounterLines({ snapshot, counterId }: { snapshot: GameSnapshot; counter
   );
 }
 
-function DecorLine({ snapshot, decorScore }: { snapshot: GameSnapshot; decorScore: number }) {
-  const current = hallFacts(snapshot).decorBonus;
+function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
+  const { kind, decorScore } = furniture;
+  const averaged = isAveraged(kind);
+  const tooMany = !averaged && copiesOf(furniture, cafe) > EQUAL_DECOR_LIMIT;
   return (
     <p className={ui.muted}>
-      +{decorScore} de decoração: +{formatPercent(decorScore * DECOR_BONUS_PER_POINT)} de clientes (até +
-      {formatPercent(MAX_DECOR_BONUS)} no total). Bônus atual {formatPercent(current)}
-      {current >= MAX_DECOR_BONUS ? ", já no máximo: mais decoração não traz clientes." : "."}
+      {tooMany
+        ? `Você tem mais de ${EQUAL_DECOR_LIMIT} iguais: as que passam disso não somam decoração.`
+        : `Decoração: ${pointsText(decorScore)}.`}
+      {averaged && ` ${AVERAGE_TEXT[kind as keyof typeof AVERAGE_TEXT]}`}
     </p>
   );
 }
+
+const AVERAGE_TEXT = {
+  stove: "Conta a média de todos os fogões.",
+  counter: "Conta a média de todos os balcões.",
+  table: "Conta a média de todas as mesas.",
+  chair: "Conta a média de todas as cadeiras.",
+} as const;
 
 function TableLines({ snapshot, tableId }: { snapshot: GameSnapshot; tableId: string }) {
   const seats = [...seating(snapshot.cafe).chairs.values()].filter((c) => c.seat && c.tableId === tableId).length;

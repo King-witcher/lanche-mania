@@ -6,7 +6,7 @@ import type { CafeView } from "@/modules/cafe/client";
 import type { DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView } from "@/modules/kitchen/client";
-import type { ChallengeView, LoyaltyView, ProgressView } from "@/modules/progression/client";
+import type { ChallengeView, LoyaltyView, ProgressView, XpBoostView } from "@/modules/progression/client";
 
 export type PlayerView = { id: string; username: string; displayName: string };
 
@@ -19,7 +19,7 @@ export type NeighborView = PlayerView & {
   cityLot: number | null;
 };
 
-/** Servings of one dish sold to the hall's customers. */
+/** Servings of one dish sold to the hall's customers. A dish the double XP covered only in part comes as two. */
 export type SaleSummary = { recipeKey: string; servings: number; pricePerServing: number; xpPerServing: number };
 
 /** What happened in the dining room since the previous sync, for the scene to act out. */
@@ -30,7 +30,7 @@ export type SyncSummary = {
   xpEarned: number;
   /** How many stars the player sees the rating move over the simulated interval. */
   starsChange: number;
-  /** What the served customers ate, by counter: adds up to `customersServed`, `coinsEarned` and `xpEarned`. */
+  /** What the served customers ate: the servings add up to `customersServed`, `coinsEarned` and `xpEarned`. */
   sales: SaleSummary[];
 };
 
@@ -42,6 +42,7 @@ export type GameSnapshot = {
   progress: ProgressView;
   challenges: ChallengeView[];
   loyalty: LoyaltyView;
+  xpBoost: XpBoostView;
   cafe: CafeView;
   kitchen: KitchenView;
   dining: DiningView & { customersPerHour: number };

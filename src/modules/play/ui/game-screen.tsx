@@ -12,7 +12,7 @@ import { MissionCard } from "./guide/mission-card";
 import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
-import type { Overlay, PanelKind } from "./interaction/overlay";
+import { isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
 import { useLayoutActions } from "./interaction/use-layout-actions";
@@ -74,12 +74,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, modeApi, notify: pushToast });
   const handlers = useSceneHandlers({ snapshot, nowMs, pending, modeApi, kitchen, layout, setOverlay, visit });
   const askToSell = useCallback((itemId: string) => setOverlay({ kind: "sell", itemId }), []);
-  // The item may have been sold on another device: then there is no dialog on screen.
-  const nothingOpen = overlay === null || (overlay.kind === "sell" && !cafe.items.some((i) => i.id === overlay.itemId));
+  const nothingOpen = overlay === null || isMoot(overlay, cafe);
   useEditKeys({ enabled: nothingOpen, modeApi, layout, askToSell });
 
   // What opens by itself waits for the player to finish what is open.
-  const idle = mode.kind === "play" && overlay === null;
+  const idle = mode.kind === "play" && nothingOpen;
   const celebrating = idle ? levelUp : null;
   const stamping = idle && levelUpKnown && !levelUp && dailyCard.open;
   const guide = currentGuide(snapshot, nowMs);
@@ -140,6 +139,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           onShop={() => togglePanel("shop")}
           onChest={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" })}
           onSell={askToSell}
+          onUpgrade={(stoveId) => setOverlay({ kind: "upgrade", stoveId })}
         />
       )}
 

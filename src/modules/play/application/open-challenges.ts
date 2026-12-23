@@ -1,3 +1,4 @@
+import { shopKeyOf } from "@/modules/catalog";
 import type { PlayContext } from "./context";
 import { playerLevel } from "./player-level";
 
@@ -14,11 +15,12 @@ export async function openChallenges(ctx: PlayContext): Promise<void> {
 async function describePlayer(ctx: PlayContext) {
   const { items, stored, ownedSurfaceKeys } = await ctx.cafe.getCafeView(ctx.playerId);
   const others = (await ctx.identity.listUsers()).map((user) => user.id).filter((id) => id !== ctx.playerId);
-  const furnitureKeys = items.map((item) => item.furnitureKey);
+  // An improved stove is still the piece the shop sells.
+  const furnitureKeys = items.map((item) => shopKeyOf(item.furnitureKey));
   return {
     level: await playerLevel(ctx),
     hasNeighbors: (await ctx.progression.listLevels(others)).length > 0,
     furnitureKeys,
-    ownedKeys: [...furnitureKeys, ...stored.map((piece) => piece.furnitureKey), ...ownedSurfaceKeys],
+    ownedKeys: [...furnitureKeys, ...stored.map((piece) => shopKeyOf(piece.furnitureKey)), ...ownedSurfaceKeys],
   };
 }

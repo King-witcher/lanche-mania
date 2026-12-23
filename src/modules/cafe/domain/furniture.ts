@@ -1,4 +1,4 @@
-import { findFurniture, type Furniture } from "@/modules/catalog";
+import { findFurniture, shopKeyOf, stoveUpgradeOf, type Furniture } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireFurniture(key: string): Furniture {
@@ -14,4 +14,21 @@ export function ensureFurnitureUnlocked(furniture: Furniture, playerLevel: numbe
       unlockLevel: furniture.unlockLevel,
     });
   }
+}
+
+/** An improved stove is never bought ready: it comes from one the player has. */
+export function ensureForSale({ key }: Furniture): void {
+  if (shopKeyOf(key) !== key) throw new DomainError("cafe.not_for_sale", undefined, { key });
+}
+
+/**
+ * The next level of a placed stove and its cost. `toLevel` is the one the player agreed to pay
+ * for: a repeated request, or one from an outdated screen, must not buy the level after it.
+ */
+export function requireStoveUpgrade(furniture: Furniture, toLevel: number, playerLevel: number) {
+  const upgrade = stoveUpgradeOf(furniture);
+  if (!upgrade) throw new DomainError("cafe.not_upgradable", undefined, { key: furniture.key });
+  if (upgrade.to.stove?.level !== toLevel) throw new DomainError("cafe.stove_changed", undefined, { key: furniture.key });
+  ensureFurnitureUnlocked(upgrade.to, playerLevel);
+  return upgrade;
 }

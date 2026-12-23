@@ -12,6 +12,7 @@ import { placeStoredItem, type PlaceStoredItemInput } from "./application/place-
 import type { CafeDeps } from "./application/ports";
 import { removeItem, type RemoveItemInput } from "./application/remove-item";
 import { storeItem, type StoreItemInput } from "./application/store-item";
+import { upgradeStove, type UpgradeStoveInput } from "./application/upgrade-stove";
 import { SqlCafeRepository } from "./infrastructure/sql-cafe-repository";
 import { SqlOwnedSurfaceRepository } from "./infrastructure/sql-owned-surface-repository";
 import { SqlPlacedItemRepository } from "./infrastructure/sql-placed-item-repository";
@@ -33,6 +34,7 @@ export function cafe(db: Db) {
     removeItem: (input: RemoveItemInput) => removeItem(deps, input),
     storeItem: (input: StoreItemInput) => storeItem(deps, input),
     placeStoredItem: (input: PlaceStoredItemInput) => placeStoredItem(deps, input),
+    upgradeStove: (input: UpgradeStoveInput) => upgradeStove(deps, input),
     expand: (input: ExpandCafeInput) => expandCafe(deps, input),
     acquireSurface: (input: AcquireSurfaceInput) => acquireSurface(deps, input),
     applySurface: (input: ApplySurfaceInput) => applySurface(deps, input),
@@ -48,6 +50,7 @@ export type { MoveItemInput } from "./application/move-item";
 export type { RemoveItemInput } from "./application/remove-item";
 export type { StoreItemInput } from "./application/store-item";
 export type { PlaceStoredItemInput } from "./application/place-stored-item";
+export type { UpgradeStoveInput, UpgradeStoveResult } from "./application/upgrade-stove";
 export type { ExpandCafeInput, ExpandCafeResult } from "./application/expand-cafe";
 export type { AcquireSurfaceInput, AcquireSurfaceResult } from "./application/acquire-surface";
 export type { ApplySurfaceInput } from "./application/apply-surface";

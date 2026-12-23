@@ -26,7 +26,8 @@ type TopBarProps = {
 };
 
 export function TopBar({ snapshot, pending, music }: TopBarProps) {
-  const { wallet, progress, dining } = snapshot;
+  const { wallet, progress, dining, xpBoost } = snapshot;
+  const boosted = xpBoost.servingsLeft > 0 && progress.xpForNextLevel !== null;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
   return (
     <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
@@ -37,7 +38,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
           </h1>
         </div>
         <InfoPopover
-          label={xpLabel(progress)}
+          label={xpLabel(progress, boosted)}
           triggerClassName="rounded-xl text-left hover:brightness-95"
           trigger={
             <XpBar
@@ -45,10 +46,11 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
               xp={progress.xp}
               xpForCurrentLevel={progress.xpForCurrentLevel}
               xpForNextLevel={progress.xpForNextLevel}
+              boosted={boosted}
             />
           }
         >
-          <NextLevelExplainer progress={progress} />
+          <NextLevelExplainer progress={progress} xpBoost={xpBoost} />
         </InfoPopover>
       </div>
 
@@ -110,7 +112,7 @@ export function TopBar({ snapshot, pending, music }: TopBarProps) {
 }
 
 /** The button's name replaces what the bar shows, so it carries the numbers too. */
-function xpLabel({ level, xp, xpForNextLevel }: GameSnapshot["progress"]): string {
+function xpLabel({ level, xp, xpForNextLevel }: GameSnapshot["progress"], boosted: boolean): string {
   if (xpForNextLevel === null) return `Nível ${level}, o máximo`;
-  return `Nível ${level}: ${formatCoins(xp)} de ${formatCoins(xpForNextLevel)} XP. O que o próximo nível libera`;
+  return `Nível ${level}: ${formatCoins(xp)} de ${formatCoins(xpForNextLevel)} XP${boosted ? ", em dobro agora" : ""}. O que o próximo nível libera`;
 }

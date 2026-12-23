@@ -5,15 +5,16 @@
 import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
 import { DOORS } from "./content/doors";
-import { FURNITURE } from "./content/furniture";
+import { ALL_FURNITURE } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
 import { PAINTS } from "./content/paints";
 import { EXPANSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
 import { SPECIAL_CHALLENGES } from "./content/special-challenges";
 import { STYLE_LINES } from "./content/style-lines";
+import { XP_BOOST_PACKS } from "./content/xp-boost";
 import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
-import type { Character, Expansion, Furniture, Mission, Recipe, StyleLine, StyleLineKey, Surface } from "./types";
+import type { Character, Expansion, Furniture, Mission, Price, Recipe, StyleLine, StyleLineKey, Surface, XpBoostPack } from "./types";
 
 export type * from "./challenge-types";
 export type * from "./types";
@@ -21,7 +22,7 @@ export { RECIPES } from "./content/recipes";
 export { CUSTOMERS, WAITERS } from "./content/characters";
 export { DIALOGUES } from "./content/dialogues";
 export { DOORS } from "./content/doors";
-export { FURNITURE, furnitureRefund } from "./content/furniture";
+export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 export {
   CHALLENGE_EFFORT,
   CHALLENGES,
@@ -45,6 +46,8 @@ export {
   xpToReachLevel,
 } from "./content/progression";
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
+export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
+export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
 export { STARTING_STATE } from "./content/starting-state";
 export { STYLE_LINES } from "./content/style-lines";
 export {
@@ -65,7 +68,7 @@ function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<st
 }
 
 const recipesByKey = indexBy(RECIPES);
-const furnitureByKey = indexBy(FURNITURE);
+const furnitureByKey = indexBy(ALL_FURNITURE);
 const surfacesByKey = indexBy(SURFACES);
 const missionsByKey = indexBy(MISSIONS);
 const challengesByKey = indexBy<ChallengeTemplate | SpecialChallenge>([...CHALLENGES, ...SPECIAL_CHALLENGES]);
@@ -77,6 +80,13 @@ export const styleLine = (key: StyleLineKey): StyleLine => linesByKey[key];
 /** Lookups return undefined for unknown keys; callers decide how to fail. */
 export const findRecipe = (key: string): Recipe | undefined => recipesByKey.get(key);
 export const findFurniture = (key: string): Furniture | undefined => furnitureByKey.get(key);
+/** The piece the shop sells for this one: itself, or the first level of an improved stove. */
+export const shopKeyOf = (key: string): string => findFurniture(key)?.stove?.modelKey ?? key;
+/** The next level of a stove and what it takes to get there; undefined at the last one, and for any other piece. */
+export function stoveUpgradeOf({ stove, price }: Furniture): { to: Furniture; price: Price } | undefined {
+  const to = stove && ALL_FURNITURE.find((f) => f.stove?.modelKey === stove.modelKey && f.stove.level === stove.level + 1);
+  return to && { to, price: { currency: price.currency, amount: to.price.amount - price.amount } };
+}
 export const findSurface = (key: string): Surface | undefined => surfacesByKey.get(key);
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);
 /** What a drawn or a launched challenge says. */
@@ -84,5 +94,6 @@ export const findChallenge = (key: string): ChallengeTemplate | SpecialChallenge
 export const findCustomer = (key: string): Character | undefined => customersByKey.get(key);
 export const findExpansion = (tier: number): Expansion | undefined =>
   EXPANSIONS.find((e) => e.tier === tier);
+export const findXpBoostPack = (key: string): XpBoostPack | undefined => XP_BOOST_PACKS.find((pack) => pack.key === key);
 /** Hired waiters are stored by name. */
 export const findWaiter = (name: string): Character | undefined => WAITERS.find((waiter) => waiter.name === name);

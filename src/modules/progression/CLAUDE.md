@@ -1,4 +1,4 @@
-# Módulo `progression`: XP, níveis, missões, desafios e cartão fidelidade
+# Módulo `progression`: XP, níveis, missões, desafios, cartão fidelidade e XP em dobro
 
 Dono do **XP/nível** do jogador e do **progresso das missões** (caminho guiado do
 catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desafios** (do dia, com prazo e especiais). Regras do jogo: GDD seção 7.
@@ -39,6 +39,10 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
   por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); faltar nunca tira
   carimbo. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
   lanchonete.
+- **XP em dobro** (`domain/xp-boost.ts`, tabela `progression.xp_boosts`): conta **porções**, não tempo, então a sync
+  não precisa saber quando ele acaba. `spendXpBoost` recebe as vendas da sync e as devolve com o XP que valem; a que só foi
+  coberta em parte volta como duas (some as porções, não conte as linhas). `buyXpBoost` e `spendXpBoost` leem e gravam
+  sem trava própria: exigem o lock da lanchonete. XP de missão e de vizinho não passa por aqui.
 
 - **Desafios** (`domain/challenges/`, tabela `progression.challenges`): `challenge-goals.ts` lista o que o jogador
   pode receber, `draw-challenges.ts` sorteia (semente = jogador + dia, então o sorteio é repetível) e
@@ -65,9 +69,12 @@ Server (`@/modules/progression`): `progression(db)` →
 - `getProgressView(playerId): Promise<ProgressView>` (`learning`: ainda nas missões que ensinam)
 - `stampLoyaltyCard({ playerId, playerLevel, now }): Promise<{ card, stamp, reward: { coins, premium } }>`
 - `getLoyaltyView(playerId, now): Promise<LoyaltyView>`
+- `buyXpBoost({ playerId, packKey, playerLevel, now }): Promise<{ price }>` (pacotes em `XP_BOOST_PACKS`, do catálogo)
+- `spendXpBoost({ playerId, sales }): Promise<sales>` (cada venda com `servings` e `xpPerServing`)
+- `getXpBoostView(playerId, now): Promise<XpBoostView>`
 - `listLevels(playerIds): Promise<PlayerLevel[]>` (só quem tem progresso; usado na lista de vizinhos)
 
-Client (`@/modules/progression/client`): tipos (`ProgressView`, `LoyaltyView`,
+Client (`@/modules/progression/client`): tipos (`ProgressView`, `LoyaltyView`, `XpBoostView`,
 `MissionView`, `ProgressEvent`, `WorldFacts`, `XpGain`), `levelForXp`, `missionUnlockLevel`,
 `messages`, componentes `XpBar`, `MissionsPanel`, `ChallengeList`, `LoyaltyCard` e `MissionReward` (apresentacionais, sem
 fetch: ações chegam por props).
@@ -78,13 +85,14 @@ fetch: ações chegam por props).
 `progression.unknown_mission`, `progression.mission_not_completed`,
 `progression.mission_already_claimed`,
 `progression.already_stamped_today`, `progression.unknown_challenge`,
-`progression.challenge_not_completed`, `progression.challenge_already_claimed`. Código novo → `domain/errors.ts` e
+`progression.challenge_not_completed`, `progression.challenge_already_claimed`,
+`progression.unknown_boost`, `progression.boost_locked`, `progression.boost_at_max_level`, `progression.boost_bought_today`. Código novo → `domain/errors.ts` e
 `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
 - Não paga recompensas: `grantXp` só informa `levelsGained` e
-  `claimMission`, `claimChallenge` e `stampLoyaltyCard` só devolvem `reward`. O `play` credita moedas/premium no
+  `claimMission`, `claimChallenge` e `stampLoyaltyCard` só devolvem `reward` (e `buyXpBoost`, o `price`). O `play` credita moedas/premium no
   `economy`, chama `grantXp(reward.xp)` e depois `recordEvents` (eventos
   vazios + fatos atuais) para avaliar metas de nível e abrir as próximas missões.
 - Não descobre fatos do mundo: o `play` monta `WorldFacts` (nível, tier de

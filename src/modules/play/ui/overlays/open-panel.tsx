@@ -1,6 +1,6 @@
 "use client";
 
-import { hireWaiter, setFavoriteNeighbor } from "../actions";
+import { buyXpBoost, hireWaiter, setFavoriteNeighbor } from "../actions";
 import type { Overlay } from "../interaction/overlay";
 import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
@@ -32,7 +32,7 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
       };
       return (
         <ShopPanel
-          snapshot={snapshot}
+          snapshot={{ ...snapshot, cafe }}
           stored={cafe.stored}
           pending={pending}
           initialSection={open.shopSection}
@@ -42,6 +42,7 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
           onBuyFurniture={(furnitureKey) => place(furnitureKey)}
           onUseSurface={layout.chooseSurface}
           onExpand={layout.expand}
+          onBuyXpBoost={(packKey) => void run(() => buyXpBoost(packKey))}
           onPlaceStored={(furnitureKey) => place(furnitureKey, { fromChest: true })}
         />
       );

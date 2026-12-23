@@ -23,7 +23,10 @@ export type CafeView = {
   /** The chest: owned pieces that are not in the room (no seats, no decor). */
   stored: StoredFurniture[];
   seats: number;
+  /** Points of looks, with those for matching. Always a whole number. */
   decorScore: number;
+  /** The part of `decorScore` that comes from pieces of the same line. */
+  matchPoints: number;
 };
 
 export function toPlacedItemView(item: PlacedItem): PlacedItemView {

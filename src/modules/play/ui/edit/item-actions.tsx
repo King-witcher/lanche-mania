@@ -1,6 +1,6 @@
 "use client";
 
-import { findFurniture } from "@/modules/catalog";
+import { findFurniture, shopKeyOf, stoveUpgradeOf } from "@/modules/catalog";
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { PriceTag } from "../hud/currency";
 import { cx, ui } from "../theme";
@@ -12,6 +12,7 @@ type ItemActionsProps = {
   onMove: () => void;
   onStore: () => void;
   onBuyAnother: () => void;
+  onUpgrade: () => void;
   onSell: () => void;
 };
 
@@ -19,9 +20,11 @@ type ItemActionsProps = {
  * What can be done with the selected item, right next to it. Only one row of
  * buttons, without a frame: a card here would cover the furniture around.
  */
-export function ItemActions({ item, canBuyAnother, onRotate, onMove, onStore, onBuyAnother, onSell }: ItemActionsProps) {
+export function ItemActions({ item, canBuyAnother, onRotate, onMove, onStore, onBuyAnother, onUpgrade, onSell }: ItemActionsProps) {
   const furniture = findFurniture(item.furnitureKey);
-  if (!furniture) return null;
+  // Another improved stove comes from the shop at level 1.
+  const forSale = furniture && findFurniture(shopKeyOf(furniture.key));
+  if (!furniture || !forSale) return null;
 
   return (
     <div className="gm-pop flex flex-wrap justify-center gap-1" role="toolbar" aria-label={furniture.name}>
@@ -39,14 +42,19 @@ export function ItemActions({ item, canBuyAnother, onRotate, onMove, onStore, on
       >
         Guardar
       </button>
+      {stoveUpgradeOf(furniture) && (
+        <button type="button" onClick={onUpgrade} className={cx(ui.button, ui.gold, "pointer-events-auto")}>
+          Evoluir
+        </button>
+      )}
       <button
         type="button"
         onClick={onBuyAnother}
         disabled={!canBuyAnother}
-        title={canBuyAnother ? "Comprar outro igual" : "Saldo insuficiente"}
+        title={canBuyAnother ? (forSale === furniture ? "Comprar outro igual" : "Comprar outro, no nível 1") : "Saldo insuficiente"}
         className={cx(ui.button, ui.gold, "pointer-events-auto")}
       >
-        Mais um <PriceTag {...furniture.price} />
+        Mais um <PriceTag {...forSale.price} />
       </button>
       <button type="button" onClick={onSell} title="Atalho: Delete" className={cx(ui.button, ui.danger, "pointer-events-auto")}>
         Vender

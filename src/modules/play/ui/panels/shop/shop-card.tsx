@@ -8,6 +8,8 @@ type ShopCardProps = {
   /** Style line it belongs to. */
   line: string;
   detail?: string;
+  /** Of the line the player's room has the most of. */
+  matches?: boolean;
   art: ReactNode;
   price: Price;
   unlockLevel: number;
@@ -24,7 +26,7 @@ type ShopCardProps = {
 };
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
-export function ShopCard({ name, line, detail, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
+export function ShopCard({ name, line, detail, matches, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
   // What was bought before its level went up can still be used.
   const locked = !owned && unlockLevel > playerLevel;
   const missionTag = wanted && !locked;
@@ -35,7 +37,10 @@ export function ShopCard({ name, line, detail, art, price, unlockLevel, playerLe
       <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>{art}</div>
       <p className="gm-title mt-2 leading-tight">{name}</p>
       <p className="text-xs text-[#f8c945]/90">{line}</p>
-      <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">{detail}</p>
+      <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">
+        {detail}
+        {matches && <span className="block font-bold text-[#a9dfc6]">Combina com a sua sala</span>}
+      </p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
           <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {unlockLevel}</span>
@@ -67,7 +72,7 @@ export function MissionTag({ className }: { className?: string }) {
 /** Unlocked by the level the player is at, so it stands out until the next one. */
 export const isNewAt = (playerLevel: number, unlockLevel: number) => unlockLevel === playerLevel && unlockLevel > 1;
 
-function NewTag({ className }: { className?: string }) {
+export function NewTag({ className }: { className?: string }) {
   return <span className={cx("gm-title rounded-full bg-[#fff6e3] px-2 text-xs leading-5 text-[#3b2414]", className)}>Novo</span>;
 }
 

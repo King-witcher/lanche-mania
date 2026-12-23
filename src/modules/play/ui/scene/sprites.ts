@@ -1,5 +1,5 @@
 import { Assets, Matrix, Sprite, Texture } from "pixi.js";
-import { DOORS, FURNITURE, RECIPES, SURFACES } from "@/modules/catalog";
+import { ALL_FURNITURE, DOORS, RECIPES, SURFACES } from "@/modules/catalog";
 import { actorArtUrls } from "./actor-art";
 import { backdropArtUrls } from "./backdrop/backdrop-art";
 
@@ -13,7 +13,7 @@ const textures = new Map<string, Texture>();
 
 function allSpriteUrls(): string[] {
   const urls = [
-    ...FURNITURE.flatMap((f) => (f.visual.sprite ? [f.visual.sprite.front, f.visual.sprite.back ?? []].flat() : [])),
+    ...ALL_FURNITURE.flatMap((f) => (f.visual.sprite ? [f.visual.sprite.front, f.visual.sprite.back ?? []].flat() : [])),
     ...RECIPES.flatMap((r) => r.visual.sprite ?? []),
     ...actorArtUrls(),
     ...backdropArtUrls(),

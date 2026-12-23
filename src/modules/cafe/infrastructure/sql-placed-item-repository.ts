@@ -53,7 +53,7 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
   async update(playerId: string, item: PlacedItem): Promise<void> {
     await this.db`
       update cafe.placed_items
-      set x = ${item.x}, y = ${item.y}, rotation = ${item.rotation}
+      set furniture_key = ${item.furnitureKey}, x = ${item.x}, y = ${item.y}, rotation = ${item.rotation}
       where player_id = ${playerId} and id = ${item.id}`;
   }
 

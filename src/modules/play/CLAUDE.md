@@ -13,12 +13,13 @@ application/
   context.ts                # PlayContext (APIs dos módulos ligadas à transação) e PlayWork
   run-player-action.ts      # pipeline: playInTransaction + runPlayerAction (erros → pt-BR)
   ensure-player-initialized.ts  # cria o estado do jogador no 1º acesso (idempotente)
-  sync-world.ts             # salão até `now`: porções, moedas, XP por cliente, missões de clientes
+  sync-world.ts             # salão até `now`: porções, moedas, XP por cliente (em dobro com o boost), missões de clientes
   grant-xp-with-rewards.ts  # XP → paga recompensas de nível → missões
   record-progress.ts        # eventos + WorldFacts → missões (avisos "Missão concluída")
   level-unlocks.ts          # o que cada nível libera (puro: usado nos parabéns e no card de XP)
   release-item.ts           # tira um móvel da sala (vender ou guardar): fogão/balcão precisa estar vazio
   register-if-appliance.ts  # o inverso: fogão/balcão que entra na sala entra na cozinha
+  stove-level.ts            # nível de um fogão, lido da sala, para a cozinha e a tela
   hall-capacity.ts, servings.ts  # contas puras que servidor e tela dividem
   failure.ts                # erro → código e texto pt-BR (as duas pipelines usam)
   pay-reward.ts, player-level.ts, build-snapshot.ts, messages.ts
@@ -118,6 +119,8 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   por cliente (comeu, perdeu a cadeira ou a edição abriu); sem isso o saldo da
   tela fica baixo até `MAX_HOLD_MS`. Na visita os clientes não mostram
   pagamento: o dinheiro é do dono.
+- **XP em dobro**: `syncWorld` passa as vendas por `progression.spendXpBoost`. `lastSync.sales` já traz o XP dobrado por
+  porção (a cena e o saldo retido leem dali), e um prato pode vir em duas linhas; os eventos dos desafios saem das vendas originais.
 - **Fechar a lanchonete** (`use-cases/set-cafe-open.ts`): clicar na porta (`onDoorClick`, só com
   `SceneView.doorIsButton`) abre o `DoorTooltip`. A porta não é móvel: na cena ela atende por `DOOR_ID`. A cena só encena. `ActorLayer` acerta na
   hora o dinheiro de quem não chegou a entrar, `actors/shift.ts` leva os garçons para casa e de

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="406" viewBox="0 0 384 406">
+<path d="M15,276.72L49,276.72L49,304.72Q32,318.72 15,304.72Z" fill="#cfd6e2" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M335,276.72L369,276.72L369,304.72Q352,318.72 335,304.72Z" fill="#cfd6e2" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M167,367.44000000000005L217,367.44000000000005L217,395.44000000000005Q192,409.44000000000005 167,395.44000000000005Z" fill="#cfd6e2" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="matrix(1,0.56,0,1,5,108.72000000000001)">
+<path d="M0,0L187,0L187,168L0,168Z" fill="#62cbbf" />
+<clipPath id="c1">
+<path d="M0,0L187,0L187,168L0,168Z"/>
+</clipPath>
+<g clip-path="url(#c1)">
+<path d="M0,0L80,0L0,130Z" fill="#ffffff" opacity=".14"/>
+</g>
+<path d="M0,56L187,56" fill="none" stroke="#3c1c0a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(52,30) skewY(-17.55058850749875)">
+<circle cx="0" cy="0" r="16" fill="#fff0cf" stroke="#3c1c0a" stroke-width="5"/>
+<path d="M0,-11L0,-1" fill="none" stroke="#3c1c0a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g transform="translate(118,30) skewY(-17.55058850749875)">
+<circle cx="0" cy="0" r="16" fill="#fff0cf" stroke="#3c1c0a" stroke-width="5"/>
+<path d="M0,-11L0,-1" fill="none" stroke="#3c1c0a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<path d="M44,82L142,82Q150,82 150,90L150,140Q150,148 142,148L44,148Q36,148 36,140L36,90Q36,82 44,82Z" fill="#544750" />
+<clipPath id="c2">
+<path d="M44,82L142,82Q150,82 150,90L150,140Q150,148 142,148L44,148Q36,148 36,140L36,90Q36,82 44,82Z"/>
+</clipPath>
+<g clip-path="url(#c2)">
+<path d="M50,115L66,92" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".38"/>
+<path d="M66,118.96000000000001L82,98" fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".38"/>
+</g>
+<path d="M44,82L142,82Q150,82 150,90L150,140Q150,148 142,148L44,148Q36,148 36,140L36,90Q36,82 44,82Z" fill="none" stroke="#3c1c0a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M44,82L140,82" fill="none" stroke="#3c1c0a" stroke-width="21" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M44,82L140,82" fill="none" stroke="#cfd6e2" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M44,79L138,79" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/>
+<path d="M0,0L187,0L187,168L0,168Z" fill="none" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g transform="matrix(1,-0.56,0,1,192,213.44000000000003)">
+<path d="M0,0L187,0L187,168L0,168Z" fill="#46ada2" />
+<clipPath id="c3">
+<path d="M0,0L187,0L187,168L0,168Z"/>
+</clipPath>
+<g clip-path="url(#c3)">
+<path d="M0,168L0,120.96L187,50.4L187,168Z" fill="#000000" opacity=".13"/>
+</g>
+<path d="M0,0L187,0L187,168L0,168Z" fill="none" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<path d="M192,4L379,108.72000000000001L192,213.44000000000003L5,108.72000000000001Z" fill="#fff0cf" />
+<clipPath id="c4">
+<path d="M192,4L379,108.72000000000001L192,213.44000000000003L5,108.72000000000001Z"/>
+</clipPath>
+<g clip-path="url(#c4)">
+<path d="M192,4L252,38L65,142.72000000000003L5,108.72000000000001Z" fill="#ffffff" opacity=".2"/>
+</g>
+<path d="M192,4L379,108.72000000000001L192,213.44000000000003L5,108.72000000000001Z" fill="none" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(126,106.72000000000001) scale(1.12)">
+<path d="M-46,0A46,28 0 1 1 46,0A46,28 0 1 1 -46,0Z" fill="#2a1a14" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<clipPath id="c5">
+<path d="M-46,0A46,28 0 1 1 46,0A46,28 0 1 1 -46,0Z"/>
+</clipPath>
+<g clip-path="url(#c5)">
+<path d="M-46,-14L46,-14" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M-46,0L46,0" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M-46,14L46,14" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M0,-30L0,30" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<path d="M-46,0A46,28 0 1 1 46,0A46,28 0 1 1 -46,0Z" fill="none" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<g transform="translate(258,106.72000000000001) scale(1.12)">
+<path d="M-46,0A46,28 0 1 1 46,0A46,28 0 1 1 -46,0Z" fill="#2a1a14" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<clipPath id="c6">
+<path d="M-46,0A46,28 0 1 1 46,0A46,28 0 1 1 -46,0Z"/>
+</clipPath>
+<g clip-path="url(#c6)">
+<path d="M-46,-14L46,-14" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M-46,0L46,0" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M-46,14L46,14" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M0,-30L0,30" fill="none" stroke="#7a6a74" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<path d="M-46,0A46,28 0 1 1 46,0A46,28 0 1 1 -46,0Z" fill="none" stroke="#3c1c0a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+</svg>

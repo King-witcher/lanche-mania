@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, type RefObject } from "react";
-import { findRecipe } from "@/modules/catalog";
+import { findRecipe, recipeAtStove } from "@/modules/catalog";
 import { currentPrepStep, type StoveView } from "@/modules/kitchen/client";
+import { stoveLevelIn } from "../../application/stove-level";
 import {
   chooseRecipe,
   cleanStove,
@@ -11,6 +12,7 @@ import {
   discardServings,
   rushCooking,
   serveDish,
+  upgradeStove,
 } from "../actions";
 import type { SceneHandle } from "../scene/types";
 import type { RunAction } from "../state/use-game";
@@ -48,7 +50,10 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     async (stove: StoveView) => {
       const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
       const result = await run(() => serveDish(stove.id));
-      if (result?.ok && recipe) float(stove.id, `+${recipe.servings} porções`);
+      if (result?.ok && recipe) {
+        const { servings } = recipeAtStove(recipe, stoveLevelIn(result.snapshot.cafe, stove.id));
+        float(stove.id, `+${servings} porções`);
+      }
       return result?.ok ?? false;
     },
     [run, float],
@@ -72,6 +77,15 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
+  const upgrade = useCallback(
+    async (stoveId: string, toLevel: number) => {
+      const result = await run(() => upgradeStove(stoveId, toLevel));
+      if (result?.ok) float(stoveId, `Nível ${toLevel}!`);
+      return result?.ok ?? false;
+    },
+    [run, float],
+  );
+
   const discard = useCallback(
     async (itemId: string, from: "stove" | "counter") => {
       const result = await run(() => (from === "stove" ? discardDish(itemId) : discardServings(itemId)));
@@ -81,7 +95,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { choose, prepStep, serve, clean, rush, discard };
+  return { choose, prepStep, serve, clean, rush, upgrade, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

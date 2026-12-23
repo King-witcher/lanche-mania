@@ -61,7 +61,7 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
       </button>
       {open && (
         // Padding instead of margin: the pointer crosses the gap without closing the card.
-        <div className={cx("absolute top-full z-40 pt-2", align === "left" ? "left-0" : "right-0")}>
+        <div ref={keepOnScreen} className={cx("absolute top-full z-40 pt-2", align === "left" ? "left-0" : "right-0")}>
           <div id={cardId} role="region" aria-label={label} className={cx(ui.tip, "w-88 max-w-[90vw] p-1.5 text-sm")}>
             {children}
           </div>
@@ -69,4 +69,17 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
       )}
     </div>
   );
+}
+
+const SCREEN_MARGIN = 8;
+
+/** On a phone the HUD wraps, and a card aligned to its button could open past the edge of the screen. */
+function keepOnScreen(card: HTMLDivElement | null) {
+  if (!card) return;
+  // React may run this twice on the same card: measure where it would be, not where it was moved to.
+  card.style.translate = "";
+  const { left, right } = card.getBoundingClientRect();
+  const lastX = document.documentElement.clientWidth - SCREEN_MARGIN;
+  const shift = left < SCREEN_MARGIN ? SCREEN_MARGIN - left : Math.min(0, lastX - right);
+  card.style.translate = `${shift}px 0`;
 }

@@ -1,4 +1,4 @@
-import type { Recipe, RecipeKey } from "@/modules/catalog";
+import { recipeAtStove, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
 import { addMs, ensure } from "@/shared/kernel";
 import type { Dish } from "./dish";
 import { requireRecipe } from "./recipe";
@@ -62,10 +62,11 @@ export function chooseRecipe(
 
 export function completePrepStep(
   stove: Stove,
+  level: StoveLevel,
   now: Date,
 ): { stove: Stove; cookingStarted: boolean } {
   ensureStatus(stove, now, "preparing", "kitchen.not_preparing");
-  const recipe = recipeOn(stove);
+  const recipe = recipeAtStove(recipeOn(stove), level);
   const prepStepsDone = stove.prepStepsDone + 1;
   if (prepStepsDone < recipe.prepSteps.length) {
     return { stove: { ...stove, prepStepsDone }, cookingStarted: false };
@@ -88,18 +89,18 @@ export function rushCost(stove: Stove, now: Date): number {
   return rushCostFor(stove.readyAt?.getTime() ?? now.getTime(), now.getTime());
 }
 
-export function rush(stove: Stove, now: Date): { stove: Stove; premiumCost: number } {
+export function rush(stove: Stove, level: StoveLevel, now: Date): { stove: Stove; premiumCost: number } {
   const premiumCost = rushCost(stove, now);
-  const recipe = recipeOn(stove);
+  const recipe = recipeAtStove(recipeOn(stove), level);
   return {
     stove: { ...stove, readyAt: now, spoilsAt: addMs(now, recipe.freshMs) },
     premiumCost,
   };
 }
 
-export function collect(stove: Stove, now: Date): { stove: Stove; dish: Dish } {
+export function collect(stove: Stove, level: StoveLevel, now: Date): { stove: Stove; dish: Dish } {
   ensureStatus(stove, now, "ready", "kitchen.not_ready");
-  const recipe = recipeOn(stove);
+  const recipe = recipeAtStove(recipeOn(stove), level);
   return {
     stove: emptyStove(stove.id),
     dish: {

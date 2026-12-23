@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { RECIPES, type RecipeKey } from "@/modules/catalog";
+import { recipeAtStove, RECIPES, type RecipeKey, type StoveLevel } from "@/modules/catalog";
 import { Coins } from "./coins";
 import { RecipeCard } from "./recipe-card";
 import { recipeMenu, type StyleFilter } from "./recipe-menu";
@@ -10,6 +10,8 @@ import { RecipeTip } from "./recipe-tip";
 import { useRecipeTip } from "./use-recipe-tip";
 
 export type RecipePickerProps = {
+  /** Level of the stove the dish goes to: the board shows its times and servings. */
+  stoveLevel: StoveLevel;
   playerLevel: number;
   coins: number;
   /** Dish the current mission asks for: it comes first, with a "Missão" tag. */
@@ -20,6 +22,8 @@ export type RecipePickerProps = {
   onChoose?: (recipeKey: RecipeKey) => void;
   /** Leaves the board to move, rotate or sell the stove it was opened from. */
   onEditStove?: () => void;
+  /** Leaves the board to see the next level of the stove it was opened from. */
+  onUpgradeStove?: () => void;
   /** Takes the place of the text under "Todos", e.g. to say which stove the dish goes to. */
   hint?: string;
   onClose: () => void;
@@ -27,19 +31,21 @@ export type RecipePickerProps = {
 
 /** The menu board: a grid of dishes, filtered by style. Fixed height, so switching filters never moves it. */
 export function RecipePicker({
+  stoveLevel,
   playerLevel,
   coins,
   wantedRecipeKey,
   servedRecipeKeys,
   onChoose,
   onEditStove,
+  onUpgradeStove,
   hint,
   onClose,
 }: RecipePickerProps) {
   const [filter, setFilter] = useState<StyleFilter>("all");
   const { tip, peek, unpeek, togglePin, close } = useRecipeTip();
   const tipId = useId();
-  const recipes = recipeMenu(RECIPES, { playerLevel, filter, wantedRecipeKey });
+  const recipes = recipeMenu(RECIPES.map((recipe) => recipeAtStove(recipe, stoveLevel)), { playerLevel, filter, wantedRecipeKey });
   const style = STYLE_FILTERS.find((f) => f.key === filter)!;
   const readOnly = !onChoose;
 
@@ -103,10 +109,19 @@ export function RecipePicker({
           <p className="py-10 text-center text-[#fff6e3]/80">Nenhum prato deste estilo ainda. Suba de nível para liberar.</p>
         )}
       </div>
-      {onEditStove && (
-        <button type="button" onClick={onEditStove} className="gm-board-tab shrink-0 self-center px-3 py-1 text-sm">
-          Mover, guardar ou vender este fogão
-        </button>
+      {(onUpgradeStove || onEditStove) && (
+        <div className="flex shrink-0 flex-wrap justify-center">
+          {onUpgradeStove && (
+            <button type="button" onClick={onUpgradeStove} className="gm-board-tab px-3 py-1 text-sm">
+              Evoluir este fogão
+            </button>
+          )}
+          {onEditStove && (
+            <button type="button" onClick={onEditStove} className="gm-board-tab px-3 py-1 text-sm">
+              Mover, guardar ou vender este fogão
+            </button>
+          )}
+        </div>
       )}
       {tip && <RecipeTip key={tip.recipe.key} id={tipId} {...tip} onClose={close} />}
     </div>

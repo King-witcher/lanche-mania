@@ -1,9 +1,10 @@
 "use client";
 
-import { findRecipe } from "@/modules/catalog";
+import { findRecipe, recipeAtStove } from "@/modules/catalog";
 import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { servingsText } from "../../application/servings";
+import { stoveLevelIn } from "../../application/stove-level";
 import { cx, ui } from "../theme";
 import { DialogCard, Modal } from "./panel-shell";
 
@@ -61,12 +62,13 @@ export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onC
   );
 }
 
-function foodOn({ kitchen, dining }: GameSnapshot, itemId: string, nowMs: number): Food | null {
+function foodOn({ cafe, kitchen, dining }: GameSnapshot, itemId: string, nowMs: number): Food | null {
   const stove = kitchen.stoves.find((s) => s.id === itemId);
   if (stove) {
     const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
     if (!recipe || !isDiscardable(stoveStatusAt(stove, nowMs))) return null;
-    return { from: "stove", dish: recipe.name, servings: recipe.servings, costsReputation: false };
+    const { servings } = recipeAtStove(recipe, stoveLevelIn(cafe, itemId));
+    return { from: "stove", dish: recipe.name, servings, costsReputation: false };
   }
   const counter = kitchen.counters.find((c) => c.id === itemId);
   const recipe = counter?.recipeKey ? findRecipe(counter.recipeKey) : undefined;

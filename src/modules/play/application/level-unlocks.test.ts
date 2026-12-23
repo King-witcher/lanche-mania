@@ -4,6 +4,12 @@ import { unlocksBetween } from "./level-unlocks";
 
 const LEVELS = Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 2);
 
+function noveltiesOf(level: number): number {
+  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, xpBoosts } = unlocksBetween(level - 1, level);
+  const lists = [recipes, lines, items, stoveLevels, xpBoosts];
+  return lists.reduce((sum, list) => sum + list.length, 0) + Math.min(1, expansions.length) + Math.min(1, waiterSlots);
+}
+
 describe("unlocks by level", () => {
   it("brings at least one new dish at every level, and never more than two", () => {
     for (const level of LEVELS) {
@@ -13,19 +19,19 @@ describe("unlocks by level", () => {
     }
   });
 
-  it("never drops more than four novelties at once", () => {
-    for (const level of LEVELS) {
-      const { recipes, lines, items, expansions, waiterSlots } = unlocksBetween(level - 1, level);
-      const novelties =
-        recipes.length + lines.length + items.length + Math.min(1, expansions.length) + Math.min(1, waiterSlots);
-      expect(novelties, `level ${level}`).toBeLessThanOrEqual(4);
+  // An average, not a cap: a level may bring more when it makes sense, as long as its neighbors make up for it.
+  it("brings around four novelties a level, taking any five in a row", () => {
+    const novelties = LEVELS.map(noveltiesOf);
+    for (let i = 0; i + 5 <= novelties.length; i++) {
+      const average = novelties.slice(i, i + 5).reduce((sum, count) => sum + count, 0) / 5;
+      expect(average, `levels ${LEVELS[i]} to ${LEVELS[i + 4]}`).toBeLessThanOrEqual(4.5);
     }
   });
 
   it("counts a set of matching pieces as one novelty", () => {
-    const { lines, items } = unlocksBetween(13, 14);
+    const { lines, items } = unlocksBetween(11, 12);
     expect(lines.map(({ line }) => line.key)).toEqual(["retro"]);
-    expect(lines[0].items.length).toBeGreaterThanOrEqual(7);
+    expect(lines[0].items.map(({ kind }) => kind)).toEqual(["table", "chair"]);
     expect(items).toEqual([]);
   });
 

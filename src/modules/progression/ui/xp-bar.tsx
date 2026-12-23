@@ -1,14 +1,18 @@
 "use client";
 
+import { XP_BOOST_MULTIPLIER } from "@/modules/catalog";
+
 export type XpBarProps = {
   level: number;
   xp: number;
   xpForCurrentLevel: number;
   /** null at the maximum level. */
   xpForNextLevel: number | null;
+  /** Sales are giving double XP. */
+  boosted?: boolean;
 };
 
-export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel }: XpBarProps) {
+export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel, boosted }: XpBarProps) {
   const span = xpForNextLevel === null ? 0 : xpForNextLevel - xpForCurrentLevel;
   const ratio = span > 0 ? Math.min(1, Math.max(0, (xp - xpForCurrentLevel) / span)) : 1;
   const label = xpForNextLevel === null ? `${xp} XP (máximo)` : `${xp} / ${xpForNextLevel} XP`;
@@ -19,7 +23,10 @@ export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel }: XpBarPro
         {level}
       </span>
       <span className="flex w-32 flex-col gap-0.5 sm:w-40">
-        <span className="gm-title text-sm leading-tight text-[#4a2e1b]">Nível {level}</span>
+        <span className="gm-title flex items-center justify-between text-sm leading-tight text-[#4a2e1b]">
+          Nível {level}
+          {boosted && <span className="rounded-full bg-[#4a2e1b] px-1.5 text-[0.6875rem] text-[#f8c945]">{XP_BOOST_MULTIPLIER}× XP</span>}
+        </span>
         <span className="gm-bar">
           <span className="gm-bar-fill" style={{ width: `${ratio * 100}%` }} />
         </span>

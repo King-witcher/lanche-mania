@@ -1,11 +1,13 @@
 // Runs the drawing code of the names given: art/svg/ first, then their PNGs in public/sprites/.
-// A name is a person's key, or a door's or wall piece's file. usage: npm run art:draw -- bianca porta_indiana_folha
+// A name is a person's key, or the file of a door, stove or wall piece. usage: npm run art:draw -- bianca porta_indiana_folha
 import fs from "node:fs";
 import path from "node:path";
 import { exportPngs } from "../export-png.mjs";
 import { person } from "./body.mjs";
 import { DOORS } from "./doors.mjs";
 import { POSES } from "./rig.mjs";
+import { STOVES } from "./stoves.mjs";
+import { TOP_STOVES } from "./stoves-top.mjs";
 import { WALL } from "./wall.mjs";
 
 const PEOPLE = path.join(import.meta.dirname, "people");
@@ -31,6 +33,7 @@ const people = await Promise.all(fs.readdirSync(PEOPLE).sort().map(async (file) 
 const drawings = {
   ...Object.fromEntries(people.map(([key, look]) => [key, () => drawPerson(key, look)])),
   ...Object.fromEntries(Object.entries(DOORS).map(([name, draw]) => [name, () => save(`door/${name}`, draw())])),
+  ...Object.fromEntries(Object.entries({ ...STOVES, ...TOP_STOVES }).map(([name, draw]) => [name, () => save(`furniture/${name}`, draw())])),
   ...Object.fromEntries(Object.entries(WALL).map(([name, draw]) => [name, () => save(`wall/${name}`, draw())])),
 };
 

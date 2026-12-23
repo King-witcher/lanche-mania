@@ -1,9 +1,10 @@
-import type { FurnitureKind, StyleLineKey, SurfaceKind } from "@/modules/catalog";
+import type { CafeView } from "@/modules/cafe/client";
+import { findFurniture, stoveUpgradeOf, type FurnitureKind, type StyleLineKey, type SurfaceKind } from "@/modules/catalog";
 
 export type PanelKind = "menu" | "shop" | "staff" | "missions" | "neighbors";
 
-/** `lines` shows the same pieces by style line instead of by kind; `chest`, what the player put away. */
-export type ShopSection = FurnitureKind | SurfaceKind | "lines" | "expansion" | "chest";
+/** `lines` shows the same pieces by style line instead of by kind; `chest`, what the player put away; `xp_boost`, the double XP. */
+export type ShopSection = FurnitureKind | SurfaceKind | "lines" | "expansion" | "chest" | "xp_boost";
 
 /** At most one dialog/panel/tooltip is open at a time. */
 export type Overlay =
@@ -14,6 +15,16 @@ export type Overlay =
   /** Closing or opening the café. */
   | { kind: "door" }
   | { kind: "sell"; itemId: string }
+  /** Offers the next level of a stove. */
+  | { kind: "upgrade"; stoveId: string }
   /** Confirms throwing away the food on a stove or counter. */
   | { kind: "discard"; itemId: string }
   | null;
+
+/** The item was sold, or the stove improved to the end, on another device: the dialog about it shows nothing. */
+export function isMoot(overlay: NonNullable<Overlay>, { items }: Pick<CafeView, "items">): boolean {
+  if (overlay.kind === "sell") return !items.some((item) => item.id === overlay.itemId);
+  if (overlay.kind !== "upgrade") return false;
+  const stove = findFurniture(items.find((item) => item.id === overlay.stoveId)?.furnitureKey ?? "");
+  return !stove || !stoveUpgradeOf(stove);
+}

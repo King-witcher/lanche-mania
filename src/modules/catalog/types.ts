@@ -51,7 +51,7 @@ export type Recipe = {
 
 export type StyleLineKey = "caseira" | "classica" | "retro" | "industrial" | "indiana" | "gala";
 
-/** Furniture, wall pieces, floor, wall and door made to go together: every line has at least one of each. */
+/** Furniture, wall pieces, floor, wall and door made to go together: every line has at least one of each, and matching brings customers (GDD §6). */
 export type StyleLine = {
   key: StyleLineKey;
   name: string;
@@ -66,16 +66,25 @@ export type FurnitureKind = "stove" | "counter" | "table" | "chair" | "decor" | 
 
 export type FurnitureKey = string;
 
+/** How improved a stove is (GDD §4). */
+export type StoveLevel = 1 | 2 | 3;
+
 export type Furniture = {
   key: FurnitureKey;
   name: string;
   kind: FurnitureKind;
-  line: StyleLineKey;
+  /** null: a loose piece. It never counts for matching a line, so it is worth about 25% more on its own. */
+  line: StyleLineKey | null;
   unlockLevel: number;
   price: Price;
   /** Footprint in tiles at rotation 0. Rotations 90/270 swap width/depth. Wall pieces are 1 deep. */
   size: { width: number; depth: number };
-  /** Adds to the café attractiveness (see GDD "Reputação"). */
+  /** Only on stoves. `modelKey` is the piece the shop sells, the same at every level. */
+  stove?: { level: StoveLevel; modelKey: FurnitureKey };
+  /**
+   * Points of looks (GDD §6). Decor and wall pieces add up. Of stoves, counters,
+   * tables and chairs the room gets the average: this is what the whole set is worth.
+   */
   decorScore: number;
   /**
    * `height` (px) is the top of the piece in the scene: hit area, status
@@ -102,7 +111,7 @@ export type Rotation = 0 | 90 | 180 | 270;
 
 // ------------------------------------------------ floors, walls and doors
 
-type Style = { key: string; name: string; line: StyleLineKey; unlockLevel: number; price: Price };
+type Style = { key: string; name: string; line: StyleLineKey | null; unlockLevel: number; price: Price };
 
 export type PaintSurface = Style & {
   kind: "floor" | "wall";
@@ -135,6 +144,17 @@ export type SurfaceKind = Surface["kind"];
 // ------------------------------------------------------------ progression
 
 export type LevelReward = { coins: number; premium: number };
+
+/** Double XP for some servings (GDD §7). */
+export type XpBoostPack = {
+  /** Saved in the ledger: never rename. */
+  key: string;
+  name: string;
+  unlockLevel: number;
+  /** Servings it covers, times the player's level. */
+  servingsPerLevel: number;
+  price: Price;
+};
 
 export type Expansion = {
   /** 0 is the starting size. */

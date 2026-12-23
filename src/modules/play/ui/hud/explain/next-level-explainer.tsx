@@ -5,10 +5,10 @@ import type { GameSnapshot } from "../../../application/snapshot";
 import { UnlockRow } from "../../level-up/unlock-row";
 import { expansionTile, itemTile, lineTile, recipeTile } from "../../level-up/unlock-tiles";
 import { PriceTag } from "../currency";
-import { ExplainText, ExplainTitle } from "./explain-parts";
+import { ExplainText, ExplainTip, ExplainTitle } from "./explain-parts";
 
 /** What the next level pays and unlocks (GDD §7), before the player gets there. */
-export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel } }: Pick<GameSnapshot, "progress">) {
+export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel }, xpBoost }: Pick<GameSnapshot, "progress" | "xpBoost">) {
   if (xpForNextLevel === null) {
     return (
       <>
@@ -19,13 +19,18 @@ export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel } }: 
   }
 
   const next = level + 1;
-  const { recipes, lines, items, expansions, waiterSlots } = unlocksBetween(level, next);
+  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, xpBoosts } = unlocksBetween(level, next);
   const reward = levelRewardFor(next);
 
   return (
     <>
       <ExplainTitle>No nível {next}</ExplainTitle>
       <ExplainText>Faltam {formatCoins(xpForNextLevel - xp)} XP.</ExplainText>
+      {xpBoost.servingsLeft > 0 && (
+        <ExplainTip>
+          XP em dobro {xpBoost.servingsLeft === 1 ? "na próxima porção vendida" : `nas próximas ${formatCoins(xpBoost.servingsLeft)} porções vendidas`}.
+        </ExplainTip>
+      )}
       <p className="mt-1 flex items-center gap-3">
         <span>Você ganha</span>
         <PriceTag currency="coins" amount={reward.coins} />
@@ -39,6 +44,16 @@ export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel } }: 
           Vaga para mais um garçom
         </p>
       )}
+      {stoveLevels.map((stoveLevel) => (
+        <p key={stoveLevel} className="mt-3 font-semibold">
+          Fogões podem evoluir para o nível {stoveLevel}
+        </p>
+      ))}
+      {xpBoosts.map(({ key, name }) => (
+        <p key={key} className="mt-3 font-semibold">
+          {name} de XP em dobro à venda na Loja
+        </p>
+      ))}
     </>
   );
 }

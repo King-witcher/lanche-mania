@@ -3,6 +3,7 @@ import type { MissionRecord, PlayerLevel, ProgressRepository } from "../applicat
 import type { XpState } from "../domain/levels";
 import type { LoyaltyState } from "../domain/loyalty";
 import type { EventTally } from "../domain/tallies";
+import type { XpBoostState } from "../domain/xp-boost";
 
 export class SqlProgressRepository implements ProgressRepository {
   constructor(private readonly db: Db) {}
@@ -125,6 +126,28 @@ export class SqlProgressRepository implements ProgressRepository {
       values (${playerId}, ${stamps}, ${lastStampedAt})
       on conflict (player_id) do update
          set stamps = excluded.stamps, last_stamped_at = excluded.last_stamped_at
+    `;
+  }
+
+  async findXpBoost(playerId: string): Promise<XpBoostState> {
+    const [row] = await this.db<XpBoostState[]>`
+      select servings_left, bought_at from progression.xp_boosts where player_id = ${playerId}
+    `;
+    return row ?? { servingsLeft: 0, boughtAt: null };
+  }
+
+  async saveXpBoost(playerId: string, { servingsLeft, boughtAt }: { servingsLeft: number; boughtAt: Date }): Promise<void> {
+    await this.db`
+      insert into progression.xp_boosts (player_id, servings_left, bought_at)
+      values (${playerId}, ${servingsLeft}, ${boughtAt})
+      on conflict (player_id) do update
+         set servings_left = excluded.servings_left, bought_at = excluded.bought_at
+    `;
+  }
+
+  async saveXpBoostLeft(playerId: string, servingsLeft: number): Promise<void> {
+    await this.db`
+      update progression.xp_boosts set servings_left = ${servingsLeft} where player_id = ${playerId}
     `;
   }
 }

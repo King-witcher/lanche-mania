@@ -1,4 +1,4 @@
-import type { RecipeKey } from "@/modules/catalog";
+import type { RecipeKey, StoveLevel } from "@/modules/catalog";
 import { addDish, chooseCounterFor } from "../../domain/counter";
 import { collect } from "../../domain/stove";
 import { loadCounter, loadStove } from "../load";
@@ -7,6 +7,7 @@ import type { KitchenDeps } from "../ports";
 export type ServeToCounterInput = {
   playerId: string;
   stoveId: string;
+  stoveLevel: StoveLevel;
   /** Omit to let the kitchen pick (same dish first, then an empty counter). */
   counterId?: string;
   now: Date;
@@ -20,10 +21,10 @@ export type ServeToCounterResult = {
 
 export async function serveToCounter(
   { stoves, counters }: KitchenDeps,
-  { playerId, stoveId, counterId, now }: ServeToCounterInput,
+  { playerId, stoveId, stoveLevel, counterId, now }: ServeToCounterInput,
 ): Promise<ServeToCounterResult> {
   const stove = await loadStove(stoves, playerId, stoveId);
-  const collected = collect(stove, now);
+  const collected = collect(stove, stoveLevel, now);
   const { dish } = collected;
 
   const counter = counterId

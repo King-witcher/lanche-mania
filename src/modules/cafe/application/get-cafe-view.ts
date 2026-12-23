@@ -1,4 +1,4 @@
-import { countSeats, decorScore, sizeForTier } from "../domain";
+import { countSeats, decorScore, matchPoints, sizeForTier } from "../domain";
 import { requireCafe } from "./load-cafe";
 import type { CafeDeps } from "./ports";
 import { toPlacedItemView, type CafeView } from "./views";
@@ -9,6 +9,7 @@ export async function getCafeView(deps: CafeDeps, playerId: string): Promise<Caf
   const stored = await deps.stored.listByPlayer(playerId);
   const ownedSurfaceKeys = await deps.surfaces.listKeys(playerId);
   const size = sizeForTier(cafe.expansionTier);
+  const room = { items, floorKey: cafe.floorKey, wallKey: cafe.wallKey, doorKey: cafe.doorKey };
 
   return {
     tier: cafe.expansionTier,
@@ -20,6 +21,7 @@ export async function getCafeView(deps: CafeDeps, playerId: string): Promise<Caf
     items: items.map(toPlacedItemView),
     stored,
     seats: countSeats({ size, items }),
-    decorScore: decorScore(items, cafe.doorKey),
+    decorScore: decorScore(room),
+    matchPoints: matchPoints(room),
   };
 }

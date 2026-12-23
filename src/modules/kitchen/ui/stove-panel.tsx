@@ -32,6 +32,8 @@ export type StovePanelProps = {
   onDiscard: () => void;
   /** Goes to the layout editor with this stove selected. */
   onEdit: () => void;
+  /** Offers the next level of this stove. Without it, the stove is at its last one. */
+  onUpgrade?: () => void;
   onClose: () => void;
 };
 
@@ -62,6 +64,11 @@ export function StovePanel(props: StovePanelProps) {
       </div>
       <div className="px-2 pb-2 text-center">
         <StoveBody {...props} status={status} />
+        {props.onUpgrade && (
+          <div className="mt-2">
+            <ActionButton label="Evoluir fogão" onClick={props.onUpgrade} tone="muted" />
+          </div>
+        )}
         <div className="mt-2">
           <ActionButton label="Mover, guardar ou vender" onClick={props.onEdit} tone="muted" />
         </div>

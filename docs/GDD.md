@@ -30,8 +30,8 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 
 | Moeda | Como ganha | Usa para |
 |---|---|---|
-| **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; carimbo do dia (§7) | receitas, móveis, pisos, paredes e portas, ampliações, garçons, pedir comida no vizinho |
-| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, metas com prazo, missões especiais, carimbo do dia (§7) | apressar um prato; móveis especiais |
+| **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; carimbo do dia (§7) | receitas, móveis, evolução de fogões, pisos, paredes e portas, ampliações, garçons, pedir comida no vizinho |
+| **Diamantes** (premium) | só jogando: +1 por nível, algumas missões, metas com prazo, missões especiais, carimbo do dia (§7) | apressar um prato; móveis especiais; XP em dobro (§7) |
 
 - Nunca há dinheiro real. Toda alteração de saldo gera uma linha no
   **extrato** (ledger) com motivo, para auditoria e depuração.
@@ -59,6 +59,29 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   O cozimento só começa depois da última etapa.
 - **Vizinho ajudando** (§12): um vizinho pode fazer uma etapa de preparo ou
   limpar um fogão estragado na sua cozinha.
+- **Níveis do fogão**: todo fogão evolui no lugar, do nível 1 ao 3, pago em
+  moedas. O bônus é o mesmo em todos os modelos: o estilo é escolha de gosto.
+
+  | Nível | Libera no nível do jogador | Tempo no fogo | Porções |
+  |---|---|---|---|
+  | 1 | o do modelo | normal | normal |
+  | 2 | 11 (ou o do modelo) | −10% | +5% |
+  | 3 | 22 (ou o do modelo) | −20% | +10% |
+
+  A loja só vende o nível 1. Dá para evoluir com um prato no fogo: o tempo dele
+  não muda, e as porções seguem o nível na hora de servir. O tempo poupado
+  aumenta o prazo do prato pronto, que nunca estraga antes do que estragaria no
+  nível 1. O fogão evoluído pode ir para o baú, e a venda devolve metade
+  de tudo o que foi pago nele. Também dá um pouco mais de decoração.
+
+  | Modelo | Comprar | Evoluir ao 2 | Evoluir ao 3 |
+  |---|---|---|---|
+  | Simples | 200 | 2.500 | 12.000 |
+  | Industrial | 450 | 2.950 | 12.000 |
+  | Retrô | 900 | 3.400 | 12.000 |
+  | Tandoor | 1.500 | 4.000 | 12.000 |
+  | Esmaltado | 10.000 | 12.500 | 12.000 |
+  | De gala | 12.500 | 15.000 | 12.000 |
 - **Apressar**: com Diamantes, um prato cozinhando fica pronto na hora.
   Custo = `max(1, ceil(horas restantes))`.
 - **Jogar fora**: um prato cozinhando ou pronto pode ser descartado para
@@ -79,6 +102,9 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   - **Para render**: muitas porções (e, como cada porção vendida dá XP, mais
     XP). Demora mais e segura o balcão enquanto o jogador está fora.
 - Uma receita nova nunca é pior em tudo do que outra que o jogador já tem.
+- Cada prato rápido novo rende mais por minuto de fogão que o rápido anterior, da tapioca em
+  diante. Café e suco ficam fora da conta: rendem muito para acelerar o começo, mas pedem uma
+  fornada a cada 1 a 3 min.
 - Balanceamento-alvo (uso doméstico, jogo casual): custo ≈ 30% do bruto
   (`porções × preço`; o café coado, ~17%, e o suco de laranja, ~23%, ficam
   abaixo de propósito, para acelerar o começo), então todo prato vendido inteiro dá lucro; tudo
@@ -89,7 +115,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
   Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra; por ele, o
-  prato vai para o primeiro fogão livre. Sem fogão livre, é só para consulta
+  prato vai para o fogão livre de maior nível, e os tempos e porções são os dele. Sem fogão livre, é só para consulta
   (clicar no prato mostra os detalhes).
 
 ## 5. Balcão
@@ -120,8 +146,37 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
   Uma mesa 1×1 aceita até 4 cadeiras (a passagem pode chegar pelas costas
   delas), e duas mesas encostadas, até 6 em volta. Cada cadeira conta uma vez.
-- **Decoração**: bônus = `min(50%, soma de decorScore × 1%)`, somando os
-  móveis e a **porta em uso** (§8).
+- **Decoração**: bônus de clientes = `pontos / (pontos + 80)`. Não há teto: cada ponto
+  sempre atrai alguém, e cada um vale um pouco menos que o anterior (25 pontos,
+  +24%; 80, +50%; 150, +65%; 240, +75%). O total é sempre inteiro. Os pontos da sala são:
+  - fogões, balcões, mesas e cadeiras pela **média** de cada tipo: o que conta é
+    a qualidade do conjunto, não quantos há;
+  - decoração e enfeites de parede pela **soma**, só as **4 primeiras peças iguais**;
+  - a **porta em uso** (§8);
+  - os pontos de **combinar**.
+- **Combinar**: cada linha de estilo (§8) vale o **quadrado de quantos tipos de peça ela
+  preenche** na sala, e os pontos de todas as linhas se somam. São 9 tipos: fogão, balcão,
+  mesa, cadeira, decoração, enfeite de parede, piso, parede e porta.
+
+  | Tipos completos da mesma linha | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Pontos | 1 | 4 | 9 | 16 | 25 | 36 | 49 | 64 | 81 |
+
+  - Um tipo pode estar preenchido em parte: com 7 de 28 cadeiras da linha, conta 0,25. Cada
+    peça trocada já ajuda, e ajuda mais quanto mais o resto da sala combina.
+  - É o mesmo que 81 pontos vezes o quadrado da fração da sala em cada linha. Por isso uma sala
+    dividida entre duas linhas vale metade de uma inteira, e entre três, um terço.
+  - Decoração e enfeites de parede têm **4 vagas** cada; 4 peças da linha preenchem o tipo. As
+    vagas ficam com as peças que dão mais pontos, e as que sobram não contam para combinar. Por isso
+    **colocar um enfeite nunca tira pontos; trocar uma peça, ou acrescentar uma cadeira, mesa, balcão
+    ou fogão de outra linha, pode tirar**.
+  - As peças simples do começo (sem pontos ou grátis) entram na divisão, mas não combinam. As
+    **avulsas** não ajudam nem atrapalham.
+- A loja mostra em **pontos inteiros** o que cada peça vale sozinha. Enfeite e porta somam direto
+  ("+3 pontos"; a porta, a diferença para a que está em uso). Cadeira, mesa, balcão e fogão mostram a
+  nota da peça ("Decoração 8"), e a aba avisa que vale a média de todos. Os pontos de combinar só
+  aparecem no card de clientes/h, dentro do total e na dica. A loja só avisa que peças da mesma linha
+  valem mais juntas e marca com "Combina com a sua sala" as da linha que mais preenche a sala.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
 - **Fluxo** (clientes/hora) = `lugares com garçom × 5 × multiplicador da
@@ -209,7 +264,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   no saldo na hora, e quantos foram embora sem comer.
 - A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
   reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
-  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração (e
+  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o XP em dobro ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e quantos pontos vêm de combinar (e
   quantos lugares estão sem garçom); o de Moedas e Diamantes, de onde vêm; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
   vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
@@ -223,15 +278,29 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   dão XP. Cozinhar e pôr no balcão não dá XP: prato encalhado não conta.
 - Vizinhos também dão XP, com limites (§12): comer na lanchonete de um
   vizinho (1 XP por porção para cada lado) e ajudar na cozinha dele.
+- **XP em dobro**: na Loja, até o nível 29. As próximas porções vendidas no salão dão o dobro de XP, até com o jogador
+  offline.
+
+  | Pacote | Porções | Preço | Libera no nível |
+  |---|---|---|---|
+  | Pequeno | `15 × nível` | 3 Diamantes | 3 |
+  | Grande | `30 × nível` | 5 Diamantes | 8 |
+
+  - **Conta porções, não horas**: sem vendas ele espera, e quem entra pouco aproveita tanto quanto quem entra muito.
+  - **Um pacote por dia**, de qualquer tamanho; o dia vira às 4 h, como no cartão. Comprar antes de acabar soma às porções que faltam.
+  - Se as porções que faltam não cobrem todas as vendas de uma ausência, valem primeiro para os pratos que dão mais XP.
+  - Não dobra o XP de missões nem o de vizinhos (§12), que têm limite próprio.
+  - Enquanto dura, a barra de XP mostra "2× XP", e o card dela, quantas porções faltam.
 - XP total para alcançar o nível N = `8 × (N² − 1) + 8 × max(0, N − 4)³`;
   nível máximo 30. Os 4 primeiros níveis passam rápido; depois a curva
   acompanha o salão, que cresce muito.
 - Subir de nível dá `50 × N` moedas e 1 Diamante, e libera receitas,
   móveis, superfícies, garçons e ampliações.
-- **Poucas novidades por nível**: de 1 a 4, somando pratos, loja, vaga de
-  garçom e ampliação (o teste de `level-unlocks` garante). Três ou mais peças da
+- **Poucas novidades por nível**: cerca de 4 em média, somando pratos, loja, vaga de
+  garçom, ampliação, nível de fogão e XP em dobro. Um nível pode ter mais quando fizer sentido, se os vizinhos
+  compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,5). Duas ou mais peças da
   mesma linha (§8) que liberam juntas contam como uma novidade só e aparecem
-  assim nos parabéns: "Linha Retrô: 7 peças".
+  assim nos parabéns: "Linha Retrô: 2 peças".
 - **Parabéns**: ao subir de nível, uma janela mostra o nível novo, a recompensa
   e o que liberou no cardápio e na loja. Cada lista tem uma linha só; se passar
   de 3, mostra 2 e "+N". Vários níveis de uma vez (ex.: de volta depois da noite)
@@ -245,7 +314,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   |---|---|
   | 1 | cozinhar, servir, cadeiras e mesas |
   | 2 | decoração; pratos que esperam o jogador voltar |
-  | 3 | segundo garçom |
+  | 3 | segundo garçom; XP em dobro na Loja |
   | 4 | segundo balcão (dois pratos à venda) |
   | 5 | terceiro fogão; pratos para a noite |
   | 6 | primeira ampliação |
@@ -375,36 +444,39 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
   trocados à vontade entre os já comprados.
 - **Porta**: é a primeira coisa que o cliente vê, então a que está em uso soma
-  bastante decoração (de +6 a +25, até metade do bônus máximo) sem ocupar
+  bastante decoração (de +6 a +25) sem ocupar
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
   com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
   o último é pago em Diamantes.
-- **Linhas de estilo**: toda peça da loja, do fogão à porta, é de uma linha, e cada
+- **Linhas de estilo**: quase toda peça da loja, do fogão à porta, é de uma linha, e cada
   linha tem pelo menos uma peça de cada tipo (fogão, balcão, mesa, cadeira,
   decoração, enfeite de parede, piso, parede e porta), para montar a sala inteira no mesmo
   estilo. A loja mostra as peças por tipo ou por linha. **Por tipo**, só o que já liberou, o que o
   jogador já comprou e a próxima novidade daquele tipo, mesmo que falte mais de um nível (o cardápio
-  faz igual, com os pratos do próximo nível). **Por linha**, todas, para planejar. Combinar é só beleza: não
-  há bônus permanente por completar uma linha, e misturar é livre (uma meta com prazo pode pedir 5 peças, §7).
+  faz igual, com os pratos do próximo nível). **Por linha**, todas, para planejar. Combinar
+  atrai clientes (§6), e misturar é livre.
+- **Cada linha aparece aos poucos**, no máximo 2 peças por nível: a mesa e a cadeira chegam juntas, e as
+  peças que mais decoram, no fim. As linhas se sobrepõem, para sempre haver mais de uma crescendo.
+- **Peças avulsas** (vaso, estante, aquário, fonte): sem linha, valem uns 25% a mais de decoração.
 
-  | Linha | Estilo | A maior parte libera |
+  | Linha | Estilo | Peças novas nos níveis |
   |---|---|---|
-  | Caseira | madeira clara, verde-sálvia e creme | do nível 1 ao 13 |
-  | Clássica | mogno, veludo vermelho, mármore e latão | nível 11 |
-  | Retrô | turquesa, creme e cromado | nível 14 |
-  | Industrial | ferro preto, madeira bruta e tijolo | nível 16 |
-  | Indiana | madeira entalhada, latão, açafrão, magenta e índigo | nível 18 |
-  | Gala | azul-marinho, dourado e mármore | nível 24 |
+  | Caseira | madeira clara, verde-sálvia e creme | 1 a 14 |
+  | Clássica | mogno, veludo vermelho, mármore e latão | 4 a 27 |
+  | Retrô | turquesa, creme e cromado | 7 a 17 |
+  | Industrial | ferro preto, madeira bruta e tijolo | 9 a 20 |
+  | Indiana | madeira entalhada, latão, açafrão, magenta e índigo | 18 a 27 |
+  | Gala | azul-marinho, dourado e mármore | 22 a 30 |
 
   Todas as peças estão na loja. Têm arte provisória, em SVG: portas industrial e indiana,
-  tapeçaria do elefante, espelho de gala e relógio de sol. Peça nova só entra na loja com
+  tapeçaria do elefante, espelho de gala, relógio de sol e 12 níveis de fogão (o 2 e o 3 do
+  simples, o 1 e o 3 dos outros). Peça nova só entra na loja com
   a arte pronta; até lá, espera em `catalog/content/awaiting-art.ts`.
 
-- **Peças de luxo**: do nível 21 ao 30, a loja libera uma por nível, em moedas
-  (300 mil ao todo), e no 24 também a linha Gala. É o destino das moedas depois da última ampliação: valem
-  pela beleza e não aceleram o jogo, já que nessa fase a decoração costuma
-  estar no máximo e a equipe, completa. O fogão esmaltado cozinha como
-  os outros. Em cada tipo, a peça paga em Diamantes continua a que mais decora.
+- **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas
+  (290 mil ao todo), e do 24 em diante também a linha Gala. É o destino das moedas depois da última
+  ampliação: cada uma ainda atrai clientes, mas pouco, e quase não acelera o jogo. O fogão esmaltado cozinha como
+  os outros do mesmo nível. Em cada tipo, a peça paga em Diamantes continua a que mais decora.
 
 ## 9. Jogador novo
 
@@ -478,4 +550,3 @@ jogo, não no cadastro.
   garçons com nome/avatar de vizinhos, recados.
 - Itens limitados de eventos sazonais (as missões especiais já existem, §7).
 - Presente por cartão fidelidade completo (um enfeite, entregue no baú).
-- Bônus permanente por montar a sala inteira com uma linha de estilo.

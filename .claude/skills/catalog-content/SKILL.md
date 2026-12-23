@@ -49,9 +49,13 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
       `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
       altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: +1 por nível).
-- [ ] Toda peça da loja tem uma `line`, e a arte segue os materiais e as cores dela.
-      Linha nova precisa de uma peça de cada tipo (`style-lines.test.ts`). Três ou mais
-      peças da linha no mesmo nível contam como uma novidade.
+- [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço, decoração e arte dos 3 níveis
+      (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo.
+- [ ] `decorScore` de fogão, balcão, mesa e cadeira é o que o **conjunto inteiro** vale (a sala usa a média); de
+      decoração, parede e porta, o que a peça soma. Peça avulsa: `line: null` e ~25% mais pontos.
+- [ ] Peça de linha tem `line`, e a arte segue os materiais e as cores dela.
+      Linha nova precisa de uma peça de cada tipo (`style-lines.test.ts`). No máximo 2
+      peças da linha por nível, que contam como uma novidade; cadeira nova chega com uma mesa da linha.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de
       parede; `visual.height` é a altura do topo da arte (a parede tem 96). Não ocupa
       piso, então custa mais que um móvel com os mesmos pontos.

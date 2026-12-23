@@ -13,7 +13,7 @@ cliente.
 ```
 empty ──chooseRecipe──▶ preparing ──completePrepStep (última)──▶ cooking
 cooking ──now >= readyAt──▶ ready ──now >= spoilsAt──▶ spoiled
-cooking ──rush (Diamantes)──▶ ready     (readyAt = now, spoilsAt = now + freshMs)
+cooking ──rush (Diamantes)──▶ ready     (readyAt = now, spoilsAt = now + freshMs do nível)
 ready ──collect / serveToCounter──▶ empty    (porções no balcão)
 spoiled ──clean──▶ empty                     (sem reembolso)
 cooking | ready ──discard──▶ empty           (sem reembolso)
@@ -45,13 +45,15 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta), `StovePanel`.
+  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos e porções desse fogão), `StovePanel`.
 
 ## O que este módulo NÃO faz
 
 - Não mexe em moedas, Diamantes, XP ou missões: devolve custos e
   recompensas e o `play` debita/credita na mesma transação.
 - Não lê nível do jogador: recebe `playerLevel` no input.
+- Não sabe qual móvel é o fogão: recebe `stoveLevel` em `completePrepStep`, `rushCooking` e
+  `serveToCounter` (tempo e prazo pelo nível ao começar a cozinhar; porções, pelo nível ao servir).
 - Não simula clientes: o `dining` decide quanto foi consumido e o `play`
   aplica com `consumeServings`.
 - Não sabe onde o móvel está na grade (isso é do `cafe`).

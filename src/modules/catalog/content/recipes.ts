@@ -8,6 +8,9 @@ import type { Recipe } from "../types";
  *   when the player comes back and on wanting coins or XP;
  * - cost ≈ 30% of gross (servings × pricePerServing). Café coado (~17%) and
  *   suco de laranja (~23%) are cheaper on purpose, to speed up the first hours;
+ * - each quick dish earns more per minute of stove than the one before it, so a new
+ *   one is an upgrade. Coffee and juice are left out: they pay for the first hours
+ *   and cost a batch every minute or three (recipes.test.ts);
  * - specials make few servings on purpose: with a high price and plenty of
  *   servings, one dish would beat all the others;
  * - freshMs is generous for casual home play: everything survives a ~4 h
@@ -183,7 +186,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 6,
     cost: 36,
     prepSteps: ["Abrir a massa", "Rechear e fechar"],
-    cookMs: 12 * MINUTE,
+    cookMs: 8 * MINUTE,
     freshMs: 6 * HOUR,
     servings: 24,
     pricePerServing: 5,
@@ -241,7 +244,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 8,
     cost: 47,
     prepSteps: ["Abrir a massa", "Rechear"],
-    cookMs: 15 * MINUTE,
+    cookMs: 10 * MINUTE,
     freshMs: 6 * HOUR,
     servings: 26,
     pricePerServing: 6,
@@ -299,7 +302,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 10,
     cost: 59,
     prepSteps: ["Bater o sorvete", "Pôr a calda"],
-    cookMs: 10 * MINUTE,
+    cookMs: 9 * MINUTE,
     freshMs: 4 * HOUR,
     servings: 28,
     pricePerServing: 7,
@@ -343,7 +346,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 12,
     cost: 71,
     prepSteps: ["Sovar a massa", "Rechear"],
-    cookMs: 20 * MINUTE,
+    cookMs: 11 * MINUTE,
     freshMs: 8 * HOUR,
     servings: 34,
     pricePerServing: 7,
@@ -388,7 +391,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 15,
     cost: 96,
     prepSteps: ["Separar as gemas", "Misturar o coco"],
-    cookMs: 30 * MINUTE,
+    cookMs: 14 * MINUTE,
     freshMs: 10 * HOUR,
     servings: 40,
     pricePerServing: 8,
@@ -433,7 +436,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 18,
     cost: 119,
     prepSteps: ["Desfiar o bacalhau", "Enrolar os bolinhos"],
-    cookMs: 25 * MINUTE,
+    cookMs: 15 * MINUTE,
     freshMs: 10 * HOUR,
     servings: 44,
     pricePerServing: 9,
@@ -523,7 +526,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 24,
     cost: 156,
     prepSteps: ["Cortar a banana", "Montar as bolas de sorvete"],
-    cookMs: 20 * MINUTE,
+    cookMs: 18 * MINUTE,
     freshMs: 6 * HOUR,
     servings: 52,
     pricePerServing: 10,
@@ -568,7 +571,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 27,
     cost: 185,
     prepSteps: ["Derreter o chocolate", "Bater a massa"],
-    cookMs: 30 * MINUTE,
+    cookMs: 20 * MINUTE,
     freshMs: 10 * HOUR,
     servings: 56,
     pricePerServing: 11,

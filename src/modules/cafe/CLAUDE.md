@@ -23,8 +23,11 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   ao lado de um balcão. Precisa do `size` da grade. Cada cadeira conta uma
   vez; `seating` também diz o motivo (`no_table`, `not_facing`, `no_access`)
   e a casa de onde o garçom serve (a cena usa a mesma conta).
-- `decorScore` = soma do `decorScore` do catálogo de todos os móveis e da
-  porta em uso (as outras compradas não contam).
+- `decorScore` (`domain/decor.ts`): média por tipo em `AVERAGED_KINDS` (fogão, balcão, mesa, cadeira) +
+  soma de decoração e enfeites, até `EQUAL_DECOR_LIMIT` iguais + porta em uso + pontos de combinar. Sempre inteiro.
+  `piecePoints` é a parte sem combinar.
+- `matchPoints` (`domain/matching.ts`): soma, por linha, do quadrado de quantos tipos ela preenche (0..9, com frações).
+  Decoração e parede têm 4 vagas cada, que ficam com as peças que dão mais pontos: um enfeite a mais nunca tira pontos. Avulsas (`line: null`) ficam fora da conta e peças simples não pontuam.
 - **Baú** (`cafe.stored_furniture`): peças do jogador fora da sala, só chave e
   quantidade (a peça volta com outro id). `storeItem` segue as regras de `removeItem`;
   `placeStoredItem` não checa nível. Guardado não conta em `seats` nem `decorScore`.
@@ -35,17 +38,19 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - O último fogão e o último balcão não podem ser removidos
   (`ensureNotLastAppliance`): os extras têm nível mínimo, e sem eles o
   jogador novo ficaria preso.
+- `upgradeStove` troca a `furniture_key` do fogão no lugar, com o mesmo id (o prato continua nele).
+  Recebe o `toLevel` que o jogador confirmou e recusa outro. Fogão evoluído nunca é comprado pronto (`ensureForSale`).
 - `createCafe` é idempotente (`on conflict do nothing`).
 
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `expand`,
+`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `expand`,
 `acquireSurface`, `applySurface`, `getCafeView`. Tipos: `CafeView`,
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
+`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `mainLine` (linha que mais preenche a sala), `isPlainPiece`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
@@ -54,12 +59,12 @@ view e `messages` (pt-BR por código de erro).
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
 `cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
-`cafe.last_counter`, `cafe.not_in_chest`. Ao criar um código novo,
+`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.not_upgradable`, `cafe.stove_changed`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
-- Não cobra nem reembolsa: `expand` e `acquireSurface` devolvem o `price`;
+- Não cobra nem reembolsa: `expand`, `upgradeStove` e `acquireSurface` devolvem o `price`;
   `placeItem` não sabe o preço; o reembolso de 50% na venda é do `play`.
 - Não conhece fogões/balcões em uso: antes de `removeItem`/`storeItem`, o `play`
   tira o móvel do `kitchen` (que recusa um com comida), e registra fogões/balcões

@@ -1,4 +1,4 @@
-import { findMission } from "@/modules/catalog";
+import { findMission, shopKeyOf } from "@/modules/catalog";
 import type { ProgressEvent, WorldFacts } from "@/modules/progression";
 import type { PlayContext } from "./context";
 import { playerLevel } from "./player-level";
@@ -7,7 +7,7 @@ import { playerLevel } from "./player-level";
 export async function currentWorldFacts(ctx: PlayContext): Promise<WorldFacts> {
   const level = await playerLevel(ctx);
   const { tier, items } = await ctx.cafe.getCafeView(ctx.playerId);
-  return { level, expansionTier: tier, furnitureKeys: items.map((item) => item.furnitureKey) };
+  return { level, expansionTier: tier, furnitureKeys: items.map((item) => shopKeyOf(item.furnitureKey)) };
 }
 
 /**

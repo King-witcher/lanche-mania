@@ -25,6 +25,15 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-22 | [Pratos rápidos: cada um rende mais que o anterior](decisions/economia.md#2026-12-22--pratos-rápidos-cada-um-rende-mais-que-o-anterior) | Economia e balanceamento |
+| 2026-12-22 | [Enfeite nunca tira pontos, e a loja mostra a nota da peça](decisions/decoracao.md#2026-12-22--enfeite-nunca-tira-pontos-e-a-loja-mostra-a-nota-da-peça) | Móveis, decoração e editor |
+| 2026-12-22 | [Combinar pelo quadrado da fração de cada linha](decisions/decoracao.md#2026-12-22--combinar-pelo-quadrado-da-fração-de-cada-linha) | Móveis, decoração e editor |
+| 2026-12-22 | [Combinar vale mais a cada tipo, e tudo em pontos inteiros](decisions/decoracao.md#2026-12-22--combinar-vale-mais-a-cada-tipo-e-tudo-em-pontos-inteiros) | Móveis, decoração e editor |
+| 2026-12-22 | [XP em dobro em dois tamanhos, desde o nível 3](decisions/progressao.md#2026-12-22--xp-em-dobro-em-dois-tamanhos-desde-o-nível-3) | Progressão |
+| 2026-12-22 | [Novidades por nível: média no lugar de limite](decisions/progressao.md#2026-12-22--novidades-por-nível-média-no-lugar-de-limite) | Progressão |
+| 2026-12-22 | [Linhas aos poucos, decoração sem teto e bônus de combinar](decisions/decoracao.md#2026-12-22--linhas-aos-poucos-decoração-sem-teto-e-bônus-de-combinar) | Móveis, decoração e editor |
+| 2026-12-22 | [XP em dobro por Diamantes, contado em porções](decisions/progressao.md#2026-12-22--xp-em-dobro-por-diamantes-contado-em-porções) | Progressão |
+| 2026-12-22 | [Fogões evoluem em 3 níveis](decisions/economia.md#2026-12-22--fogões-evoluem-em-3-níveis) | Economia e balanceamento |
 | 2026-12-22 | [A loja mostra só a próxima novidade de cada tipo](decisions/decoracao.md#2026-12-22--a-loja-mostra-só-a-próxima-novidade-de-cada-tipo) | Móveis, decoração e editor |
 | 2026-12-22 | [Desafios do dia, metas com prazo e missões especiais](decisions/progressao.md#2026-12-22--desafios-do-dia-metas-com-prazo-e-missões-especiais) | Progressão |
 | 2026-12-22 | [Claude, o vizinho que joga sozinho](decisions/vizinhos.md#2026-12-22--claude-o-vizinho-que-joga-sozinho) | Vizinhos |

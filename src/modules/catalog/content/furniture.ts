@@ -2,20 +2,23 @@ import type { Furniture, Price } from "../types";
 import { CHAIRS } from "./furniture/chairs";
 import { COUNTERS } from "./furniture/counters";
 import { DECOR } from "./furniture/decor";
-import { STOVES } from "./furniture/stoves";
+import { STOVES, UPGRADED_STOVES } from "./furniture/stoves";
 import { TABLES } from "./furniture/tables";
 import { WALL_DECOR } from "./furniture/wall-decor";
 
 /**
- * Every piece belongs to a style line (content/style-lines.ts). Pieces of a line
+ * What the shop sells. Most pieces belong to a style line (content/style-lines.ts); the others are loose. Pieces of a line
  * that unlock together count as one novelty of that level.
  *
  * From level 21 on, prices are luxury prices: the coins pile up after the last
  * expansion, and these pieces, the paints and the doors are where they go. They
- * are for looks: by then the decor bonus is usually at its +50% cap.
+ * are for looks: by then each point of decor brings few customers.
  * Where a kind has a piece paid in Diamonds, that one decorates the most.
  */
 export const FURNITURE: readonly Furniture[] = [...STOVES, ...COUNTERS, ...TABLES, ...CHAIRS, ...DECOR, ...WALL_DECOR];
+
+/** Every piece there can be in a room or in the chest: what is on sale and the improved stoves. */
+export const ALL_FURNITURE: readonly Furniture[] = [...FURNITURE, ...UPGRADED_STOVES];
 
 /** Selling a piece gives back half its price, rounded down, in the same currency (GDD §3). */
 export function furnitureRefund({ currency, amount }: Price): Price {

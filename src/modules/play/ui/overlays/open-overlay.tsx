@@ -8,6 +8,7 @@ import { ItemTooltip } from "../hud/item-tooltip";
 import type { Overlay } from "../interaction/overlay";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { StoveModal } from "../panels/stove-modal";
+import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
 import { DOOR_ID } from "../scene/types";
 import { OpenPanel } from "./open-panel";
@@ -49,6 +50,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={() => startEdit(stoveId)}
+          onUpgrade={() => setOverlay({ kind: "upgrade", stoveId })}
           onClose={close}
         />
       );
@@ -91,6 +93,19 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           nowMs={nowMs}
           pending={pending}
           onConfirm={(from) => void kitchen.discard(itemId, from).then((ok) => ok && close())}
+          onClose={close}
+        />
+      );
+    }
+
+    case "upgrade": {
+      const { stoveId } = overlay;
+      return (
+        <UpgradeDialog
+          snapshot={snapshot}
+          stoveId={stoveId}
+          pending={pending}
+          onConfirm={(toLevel) => void kitchen.upgrade(stoveId, toLevel).then((ok) => ok && close())}
           onClose={close}
         />
       );

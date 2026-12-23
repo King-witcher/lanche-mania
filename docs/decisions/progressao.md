@@ -2,6 +2,90 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-22 — XP em dobro em dois tamanhos, desde o nível 3
+
+**Problema** (levantado pelo usuário): o XP em dobro só liberava no nível 11, e por causa do limite de novidades, não do
+balanceamento. Substitui as linhas "Medida", "Quando" e "Preço" de
+[XP em dobro por Diamantes](#2026-12-22--xp-em-dobro-por-diamantes-contado-em-porções).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pacotes | Pequeno: `15 × nível` porções por 3 Diamantes. Grande: `30 × nível` por 5 | Quem tem poucos Diamantes também aproveita |
+| Pequeno | Do nível 3 ao 29 | No 1 e no 2 o jogador ainda aprende o básico, e os níveis passam em horas |
+| Grande | Do nível 8 ao 29 (era 11) | Vale 38% do nível 8, mas 50% do 7 e mais de 100% até o 5, que pede só 144 XP |
+| Limite | Segue um por dia, de qualquer tamanho | Um de cada por dia somaria `45 × nível` |
+
+**Simulação** (mesmo robô, com as regras novas de decoração; compra o maior pacote que pode, todo dia), em dias:
+
+| Ritmo | Nível 11: sem → com | Nível 30: sem | Só o grande, do 11 | Os dois pacotes |
+|---|---|---|---|---|
+| 1× por dia | 9 → 8 | 60 | 46 (−23%) | 44 (−27%) |
+| 2× por dia | 5 → 4,5 | 23 | 21 (−11%) | 20 (−14%) |
+| A cada 3 h | 2,4 → 2,2 | 16 | 14 (−9%) | 14 (−9%) |
+| A cada 1 h | 1,7 → 1,5 | 11 | 10 (−8%) | 10 (−8%) |
+| Jogando à noite | 2,4 → 2,2 | 14 | 12 (−8%) | 12 (−9%) |
+
+**Custo aceito:** o jogador chega ao nível 11 com 7 a 25 Diamantes a menos (tinha cerca de 45).
+
+## 2026-12-22 — Novidades por nível: média no lugar de limite
+
+**Problema** (levantado pelo usuário): o limite rígido de 4 novidades por nível decidia onde as coisas entravam, em vez de o
+jogo decidir.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Regra | Média de até 4,5 em 5 níveis seguidos (`level-unlocks.test.ts`). Substitui "no máximo 4 novidades por nível" de [Desbloqueios espalhados](#2026-12-22--desbloqueios-espalhados-até-o-nível-30-e-parabéns-ao-subir) | Um nível pode ter 5 ou 6. A média do jogo inteiro foi descartada: deixaria um nível com 15 passar |
+| Hoje | Média de 3,6 no jogo; os níveis 3, 6 e 9 têm 5 | Só o 3 passou de 4 por causa do XP em dobro; os outros dois, pelas mudanças abaixo |
+| Pratos | Segue de 1 a 2 por nível | Sempre há algo novo para cozinhar |
+
+**O que mudou de lugar** (o usuário pediu para seguir o que faz sentido para o jogo):
+
+| Novidade | Nível | Motivo |
+|---|---|---|
+| Estante de livros | 8 → 6 | Chega com a primeira ampliação, que abria espaço sem nenhuma peça nova para pôr nele |
+| Fogão industrial | 10 → 9 | O mesmo, com a segunda ampliação |
+| Evoluir fogões ao nível 2 | 13 → 11 | Uma mecânica nova quando os pratos caem de 2 para 1 por nível, e entre as ampliações do 9 e do 12. Substitui o 13 de [Fogões evoluem em 3 níveis](economia.md#2026-12-22--fogões-evoluem-em-3-níveis) |
+| Porta de vitral | 17 → 16 | Eram duas portas no 17, e só uma pode estar em uso |
+| Porta de teca com latão | 27 → 24 | O mesmo no 27; o 24 só tinha 2 novidades |
+
+Nada foi para um nível mais alto: ninguém perde o que já podia comprar. As linhas de estilo e os pratos ficaram como estavam.
+
+**Simulação** (mesmo robô, 24 sementes): o nível 30 chega entre 1% antes e 3% depois. Dentro da variação do robô.
+
+## 2026-12-22 — XP em dobro por Diamantes, contado em porções
+
+**Problema** (levantado pelo usuário): um item que acelerasse o XP daria um uso aos Diamantes, que sobram (a loja só
+tem 40 em compras), mas podia quebrar o ritmo dos níveis.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Medida | Dobro de XP nas próximas `30 × nível` porções vendidas | 2× ou 3× por um dia inteiro (ideia original) descartado: corta de 23 a 53% do caminho até o nível 30, ajuda mais quem entra toda hora, e a ausência ou o balcão vazio o desperdiçam |
+| Limite | Um por dia, que vira às 4 h; comprar antes de acabar soma | Sem limite, os Diamantes guardados virariam vários níveis de uma vez |
+| Preço | 5 Diamantes | Por 4, quem entra 1× por dia aceleraria 28%; nos outros ritmos nada muda e sobram ~10 Diamantes a mais. 5 é o que paga uma meta com prazo |
+| Quando | Do nível 11 ao 29 | O 10 já tem 4 novidades, o limite por nível. No 30 o XP não serve para nada |
+| O que dobra | Só as vendas do salão | Missões são prêmio fixo; o XP de vizinhos tem limite próprio |
+| Quando não cobre tudo | Primeiro os pratos que dão mais XP | Dividir em proporção seria mais difícil de explicar e puniria quem vende pratos variados |
+| Onde | Seção própria na Loja; selo "2× XP" na barra e porções que faltam no card dela | Um botão no card de XP, que abre só de passar o mouse, levaria a compras sem querer |
+| Cartão e desafios | Seguem sem dar XP | **Custo aceito**: os Diamantes deles agora viram XP, até o limite diário |
+
+**Simulação** (robô com moedas, compras e estoque, 24 sementes, 7 fogões; compra o boost sempre que pode, depois de separar
+40 Diamantes para os móveis), em dias até o nível 30:
+
+| Ritmo | Sem | Com | Usos | 2× por 24 h, 10 Diamantes | 3× por 24 h, 10 Diamantes |
+|---|---|---|---|---|---|
+| 1× por dia | 60 | 46 (−23%) | 26 | −23% | −36% |
+| 2× por dia | 23 | 21 (−11%) | 14 | −24% | −39% |
+| A cada 3 h | 16 | 14 (−10%) | 12 | −38% | −49% |
+| A cada 1 h | 11 | 10 (−8%) | 10 | −39% | −53% |
+| Jogando à noite | 14 | 12 (−8%) | 11 | −37% | −44% |
+
+**Custo aceito:** quem sobe mais rápido junta menos moedas até o nível 30 (1× por dia, 335 → 184 mil; nos outros ritmos,
+~20 a 30% menos). As ampliações continuam cabendo, mas as peças de luxo ficam para depois do 30. Com 3× por um dia, quem
+entra a cada 3 h ou menos chegava lá sem a última ampliação.
+
+**Como:** números em `catalog/content/xp-boost.ts`, regra em `progression/domain/xp-boost.ts`, tabela
+`progression.xp_boosts`; o `play` cobra com o motivo `xp_boost` e aplica no `syncWorld`. O vizinho Claude não compra.
+
 ## 2026-12-22 — Desafios do dia, metas com prazo e missões especiais
 
 **Problema** (levantado pelo usuário): as missões acabam, e com elas parte da renda e do gosto de ter um objetivo. Entre os

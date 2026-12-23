@@ -14,10 +14,12 @@ export const CUSTOMERS_PER_SEAT_PER_HOUR = 5;
  */
 export const SEATS_PER_WAITER = 7;
 
-/** Demand bonus per decor point (1% each)... */
-export const DECOR_BONUS_PER_POINT = 0.01;
-/** ...capped at +50%, so decor helps but seats and waiters still matter. */
-export const MAX_DECOR_BONUS = 0.5;
+/**
+ * Decor brings `limit × points / (points + halfway)` more customers: every point
+ * counts, each a little less than the one before. `halfway` points bring half
+ * of the limit (+50%), and the limit, twice the customers, is never reached.
+ */
+export const DECOR_CURVE = { limit: 1, halfway: 80 };
 
 /** The simulation advances in whole steps of this size. */
 export const SIMULATION_STEP_MS = MINUTE;
@@ -34,7 +36,8 @@ export type HallCapacity = {
 };
 
 export function decorBonus(decorScore: number): number {
-  return Math.min(MAX_DECOR_BONUS, Math.max(0, decorScore * DECOR_BONUS_PER_POINT));
+  const points = Math.max(0, decorScore);
+  return (DECOR_CURVE.limit * points) / (points + DECOR_CURVE.halfway);
 }
 
 /** How many seats this team can look after. */

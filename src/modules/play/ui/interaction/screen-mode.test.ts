@@ -23,6 +23,7 @@ const cafe = (items: PlacedItemView[]): CafeView => ({
   items: [placed("c", "balcao_madeira", "counter", 0, 0), ...items],
   seats: 0,
   decorScore: 0,
+  matchPoints: 0,
 });
 
 const put = (furnitureKey: string, x: number, y: number, rotation: Rotation = 0, movingItemId: string | null = null): Placement => ({

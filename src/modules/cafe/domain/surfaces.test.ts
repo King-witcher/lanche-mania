@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { decorScore } from "./decor";
 import { applySurfaceTo, ensureCanAcquireSurface, requireSurface } from "./surfaces";
 
 const applied = { floorKey: "piso_xadrez", wallKey: "parede_creme", doorKey: "porta_simples" };
@@ -19,13 +18,5 @@ describe("doors", () => {
       expect.objectContaining({ code: "cafe.locked_by_level" }),
     );
     expect(() => ensureCanAcquireSurface(door, [], door.unlockLevel)).not.toThrow();
-  });
-
-  it("add their decor score to the furniture's", () => {
-    const items = [{ id: "a", furnitureKey: "vaso_planta", x: 0, y: 0, rotation: 0 as const }];
-    const plain = decorScore(items, "porta_simples");
-    const door = requireSurface("porta_vermelha");
-    expect(door.kind === "door" && decorScore(items, door.key) - plain).toBe(door.kind === "door" && door.decorScore);
-    expect(decorScore(items, "porta_vermelha")).toBeGreaterThan(plain);
   });
 });

@@ -1,9 +1,12 @@
 "use client";
 
-import { FURNITURE, styleLine, type Furniture, type FurnitureKind } from "@/modules/catalog";
+import type { RoomPieces } from "@/modules/cafe/client";
+import { FURNITURE, stoveUpgradeOf, type Furniture, type FurnitureKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
+import { decorPoints, matchesRoom } from "./decor-points";
 import { FurnitureArt } from "./item-art";
+import { lineName } from "./line-name";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 
@@ -32,8 +35,9 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
   return (
     <ShopCard
       name={furniture.name}
-      line={styleLine(furniture.line).name}
-      detail={furnitureDetail(furniture)}
+      line={lineName(furniture.line)}
+      detail={furnitureDetail(furniture, snapshot.cafe)}
+      matches={matchesRoom(furniture, snapshot.cafe)}
       art={<FurnitureArt furniture={furniture} />}
       price={furniture.price}
       unlockLevel={furniture.unlockLevel}
@@ -47,9 +51,12 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
 }
 
 /** The size only matters when it is not the usual single tile. */
-export function furnitureDetail({ kind, size, decorScore }: Furniture): string {
+export function furnitureDetail(furniture: Furniture, room: RoomPieces): string {
+  const { kind, size } = furniture;
   const parts: string[] = [];
   if (size.width * size.depth > 1) parts.push(kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`);
-  if (decorScore > 0) parts.push(`+${decorScore} decoração`);
+  const points = decorPoints(furniture, room);
+  if (points) parts.push(points);
+  if (stoveUpgradeOf(furniture)) parts.push("Evolui até o nível 3");
   return parts.join(" · ");
 }

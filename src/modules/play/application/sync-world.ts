@@ -9,8 +9,9 @@ import type { SaleSummary, SyncSummary } from "./snapshot";
 /**
  * Brings the dining hall up to `now` (GDD §6): simulates the customers since
  * the last sync, takes the servings they ate from the counters, credits what
- * they paid, grants the XP of each dish eaten (GDD §7) and counts them for
- * missions. Must run once per action, after the café lock, so an interval is never simulated twice.
+ * they paid, grants the XP of each dish eaten (GDD §7), doubled while the
+ * player's boost lasts, and counts them for missions. Must run once per action,
+ * after the café lock, so an interval is never simulated twice.
  */
 export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   const { playerId, now } = ctx;
@@ -31,9 +32,11 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   if (result.coinsEarned > 0) {
     await ctx.economy.credit({ playerId, currency: "coins", amount: result.coinsEarned, reason: "customers", now });
   }
-  const sales = salesOf(result.consumption, kitchenView);
+  const sold = salesOf(result.consumption, kitchenView);
+  const sales = await ctx.progression.spendXpBoost({ playerId, sales: sold });
   const xpEarned = sales.reduce((sum, sale) => sum + sale.servings * sale.xpPerServing, 0);
-  const events = hallEvents(result, sales);
+  // From the dishes as they were sold: the boost may have split one in two.
+  const events = hallEvents(result, sold);
   if (events.length > 0) await grantXpWithRewards(ctx, xpEarned, events);
 
   return {

@@ -2,6 +2,91 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-22 — Enfeite nunca tira pontos, e a loja mostra a nota da peça
+
+Pedido do usuário. Substitui as linhas "Decoração e parede" e "Loja" e o "Custo aceito" dos enfeites em
+[Combinar pelo quadrado da fração de cada linha](#2026-12-22--combinar-pelo-quadrado-da-fração-de-cada-linha).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Enfeites de outra linha | Não diluem mais: são 4 vagas no chão e 4 na parede, que ficam com as peças que dão mais pontos | O enfeite é um extra; a cadeira ocupa o lugar de uma que combinaria. E a Clássica só tem enfeite de chão no nível 22. Contar 4 por linha, sem disputa de vagas, descartado: encher a sala de enfeites de todas as linhas passaria dos 81 |
+| Bônus separado por tipo, mais um entre tipos | Não criar | A fórmula já é isso: dos 81 pontos, 9 são de cada tipo com ele mesmo e 72 dos pares de tipos |
+| Cadeira, mesa, balcão e fogão na loja | "Todas assim: +7 pontos" → "Decoração 8", a nota da peça | Uma cadeira entre 28 soma uns 0,3 ponto, e a tela só mostra inteiros. A nota é fixa e dá para comparar |
+| Avisar que combinar vale mais | Uma frase nas abas e o selo "Combina com a sua sala", sem números | Os pontos dependem da sala toda |
+
+**Custo aceito:** trocar a sala inteira de uma linha para outra ainda passa por um vale: 81 → uns 41 → 81.
+
+## 2026-12-22 — Combinar pelo quadrado da fração de cada linha
+
+Pedido do usuário. Substitui a linha "Combinar" e, na loja, a parte "com a parte de combinar separada" da linha "Na tela" de
+[Combinar vale mais a cada tipo, e tudo em pontos inteiros](#2026-12-22--combinar-vale-mais-a-cada-tipo-e-tudo-em-pontos-inteiros),
+e as linhas "Combinar" e "Quando um tipo combina" da decisão anterior a ela.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Fórmula | `tipos × (tipos − 1)` da melhor linha → soma, por linha, do quadrado de quantos tipos ela preenche (até 81) | Ideia do usuário: um total fixo vezes o quadrado da fração. Meio a meio vale metade; em três, um terço. Antes, com 28 cadeiras, só a 14ª mudava algo |
+| Onde se mede a fração | Na sala inteira, juntando os 9 tipos | Separada por tipo, cadeiras clássicas com mesas industriais dariam o bônus cheio, e o objetivo é a sala combinar |
+| Valor estético da peça | Não multiplica o bônus | A peça bonita já vale mais sozinha. Multiplicar contaria duas vezes e deixaria a Caseira quase sem bônus |
+| Decoração e parede | 4 peças da linha preenchem o tipo | Sem mínimo, um quadro sozinho valeria a parede inteira |
+| Loja | Mostra só o que a peça vale sozinha; sai o progresso por linha | Pedido do usuário. O bônus depende da sala toda |
+| Card de clientes/h | Ícones no lugar dos nomes: cadeira, estrela e vaso | Pedido do usuário. O nome continua para leitor de tela e ao passar o mouse |
+
+**Simulação** (12 sementes), dias até o nível 30, regra anterior → esta: 1× por dia, 58,8 → 58,9; 2× por dia,
+23,3 → 23,4; a cada 3 h, 15,7 → 15,6; a cada 1 h, 10,8 → 10,9; à noite, 13,1 → 13,2. Bônus de quem joga de hora em
+hora: nível 5, +29%; 10, +53%; 20, +71%; 30, +80%. A curva não mudou.
+
+**Custo aceito:** uma peça de outra linha dilui a sala. Numa sala toda Clássica com 4 enfeites, a luminária Caseira
+soma 3 pontos, mas tira 4 de combinar. E trocar a sala inteira de uma linha para outra passa por um vale: 81 → uns 41 → 81.
+
+## 2026-12-22 — Combinar vale mais a cada tipo, e tudo em pontos inteiros
+
+Pedido do usuário. Substitui as linhas "Curva" e "Combinar" de
+[Linhas aos poucos, decoração sem teto e bônus de combinar](#2026-12-22--linhas-aos-poucos-decoração-sem-teto-e-bônus-de-combinar).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Combinar | Degraus de +3%, +6% e +10% com 3, 5 e 8 tipos → `tipos × (tipos − 1)` pontos (2 por par que combina): 2, 6, 12, 20, 30, 42, 56 e 72 | Nos degraus, o 4º, o 6º e o 7º tipo não valiam nada. Por pares, cada tipo combina com todos os que já estavam lá e vale mais que o anterior. Potência (2, 4, 8...) descartada: os últimos tipos valeriam mais que todo o resto da sala |
+| Onde soma | Nos pontos da sala, dentro da curva | Uma conta só, e tudo aparece em pontos. Contra: rende menos clientes numa sala que já tem muitos pontos. Os 72 pontos, mais que um conjunto completo da Gala, compensam |
+| Curva | `80% × p / (p + 80)` → `p / (p + 80)` | O começo tinha ficado fraco. Com 80 pontos a sala tem os +50% do teto antigo. `p / (p + 60)` descartada: no fim passa de +83% |
+| Na tela | Pontos no lugar de "% de clientes", com a parte de combinar separada. Total arredondado na regra, não só na tela | Pedido do usuário: número inteiro. Arredondar na regra mantém tela e conta iguais |
+
+**Simulação** (12 sementes, como na decisão anterior), dias até o nível 30, na regra do teto de 50% → agora: 1× por dia,
+59,2 → 58,8; 2× por dia, 23,3 → 23,3; a cada 3 h, 15,6 → 15,7; a cada 1 h, 11,1 → 10,8; à noite, 13,6 → 13,1.
+Bônus de quem joga de hora em hora: nível 5, +27%; 10, +52%; 20, +70%; 30, +79%.
+
+## 2026-12-22 — Linhas aos poucos, decoração sem teto e bônus de combinar
+
+**Problema** (levantado pelo usuário): cada linha aparecia inteira num nível só e parava de crescer, e nada
+compensava montar a sala combinando. O teto de +50% enchia com 25 vasos (1.500 moedas) ou só com as
+cadeiras e mesas (224 pontos na Gala), então nenhum bônus novo teria efeito.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Curva | `min(50%, pontos × 1%)` → `80% × p / (p + 80)` | Ideia do usuário: sem teto, cada ponto vale menos que o anterior, e o começo quase não muda. `(100 + x) / 100` é uma reta e não desacelera; raiz e logaritmo crescem sem limite. Testados 60%/60 e 100%/100: o ritmo é parecido, mas o primeiro dá pouco motivo para decorar no fim, e o segundo passa de +85% |
+| Fogão, balcão, mesa e cadeira | Contam pela média do tipo | Pela soma, dezenas de cadeiras apagariam qualquer enfeite |
+| Peças iguais | Só as 4 primeiras de decoração e de parede | 100 vasos custam 6 mil moedas e dariam +63% |
+| Combinar | +3%, +6% e +10% com 3, 5 e 8 dos 9 tipos, multiplicando fora da curva. Substitui "Bônus por linha completa: fora" de [Linhas de estilo e enfeites de parede](#2026-12-22--linhas-de-estilo-e-enfeites-de-parede) | Dentro da curva, encolheria no fim do jogo. Os 9 não são exigidos: a porta da Gala custa Diamantes |
+| Quando um tipo combina | Metade das peças dele é da linha | Trocar cadeiras uma a uma não tira o bônus de uma vez |
+| Peças simples do começo | Não combinam (sem pontos ou grátis) | A sala inicial já teria 6 tipos da Caseira: bônus de graça, perdido na primeira cadeira melhor. Na simulação, com elas valendo, o robô passava quase o jogo todo na Caseira |
+| Avulsas | Vaso, estante, aquário e fonte: ~25% mais pontos, sem linha | Não podem combinar. Cadeira e mesa ficam sempre em alguma linha |
+| Níveis | No máximo 2 peças da linha por nível, mesa e cadeira juntas, linhas sobrepostas. O conjunto que conta como uma novidade passa de 3 para 2 peças | Substitui a linha "Níveis" da mesma decisão. Cadeira sem mesa que combine foi o problema original |
+| Pontos | Refeitos: nas peças de conjunto, valem pelo conjunto (cadeira de gala 3 → 22) | A média tirou o peso da quantidade |
+| Preços | Estante 400 → 600; cadeira de gala 2.000 → 1.500 | A estante dava pontos demais por moeda; o conjunto da Gala (56 cadeiras) ficava fora do alcance |
+
+**Simulação** (robô, 12 sementes por ritmo, 7 fogões), dias até o nível 30, antes → depois: 1× por dia,
+59,2 → 59,1; 2× por dia, 23,3 → 23,8; a cada 3 h, 15,6 → 15,6; a cada 1 h, 11,1 → 11,0; jogando à noite,
+13,6 → 13,5. Bônus no nível 30: quem joga muito vai de +50% a uns +75%; quem entra 1× por dia, de +50% a +22%,
+porque aí o limite são os fogões, não os clientes. As moedas ganharam destino: jogando muito, o robô chega ao 30 com
+uns 25 a 38 mil, contra 200 a 225 mil.
+
+**Melhor linha por nível** (só moedas, 2 de cada enfeite): 10, Clássica; 15, Clássica; 20, Industrial;
+25, Clássica e Indiana; 30, Gala e Clássica.
+
+**Custo aceito:** salas cheias de vasos iguais perdem clientes na hora da troca. Ninguém perde peça nem moeda.
+
+**Pendente:** peças fortes de fim de jogo. Caseira para em 5 dos 9 tipos (faltam balcão, mesa, cadeira e parede que
+combinem), e Retrô e Industrial param de crescer nos níveis 17 e 20.
+
 ## 2026-12-22 — A loja mostra só a próxima novidade de cada tipo
 
 **Problema** (levantado pelo usuário): não havia onde ver o que cada nível libera, e a loja mostrava tudo

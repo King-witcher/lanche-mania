@@ -48,7 +48,7 @@ export const MISSIONS: readonly Mission[] = [
     key: "ambiente_agradavel",
     title: "Ambiente agradável",
     description: "Coloque 2 itens de decoração.",
-    tip: "Cada ponto de decoração traz 1% mais clientes, até 50%.",
+    tip: "Sala bonita atrai mais clientes. Varie: de cada peça, só 4 iguais contam.",
     goal: { type: "place_decor", count: 2 },
     reward: { coins: 100, premium: 1, xp: 5 },
   },

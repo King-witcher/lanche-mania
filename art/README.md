@@ -2,11 +2,12 @@
 
 Fonte dos PNGs que foram desenhados em SVG: 8 clientes (Bianca, Letícia, Renata, Malu, Farid,
 Zuleide, Breno e Otávio), 2 garçons (Wesley e Ivo), as portas industrial e indiana,
-a tapeçaria do elefante, o espelho de gala e o relógio de sol. O resto da arte veio do Codex e só
+a tapeçaria do elefante, o espelho de gala, o relógio de sol e 12 níveis de fogão (o 2 e o 3 do
+simples, o 1 e o 3 dos outros). O resto da arte veio do Codex e só
 existe em PNG.
 
 ```
-draw/   código que desenha: people/<chave>.mjs, doors.mjs e wall.mjs
+draw/   código que desenha: people/<chave>.mjs, doors.mjs, stoves.mjs, stoves-top.mjs e wall.mjs
 svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 ```
 
@@ -15,7 +16,8 @@ svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 | Quero | Faça |
 |---|---|
 | Mudar cor, roupa ou cabelo em todas as poses | Edite `draw/people/<chave>.mjs` e rode `npm run art:draw -- <chave>` |
-| Mudar uma porta ou enfeite | Edite `draw/doors.mjs` ou `draw/wall.mjs` e rode `npm run art:draw -- <arquivo>` |
+| Mudar uma porta, fogão ou enfeite | Edite `draw/doors.mjs`, `draw/stoves.mjs` ou `draw/wall.mjs` e rode `npm run art:draw -- <arquivo>` |
+| Mudar o nível 3 de um fogão | Edite `draw/stoves-top.mjs`. O corpo é o PNG do nível 2, embutido no SVG: mudou o nível 2, rode o 3 de novo |
 | Retocar um SVG à mão | Edite em `svg/` e rode `npm run art:png -- <arquivo>` |
 
 - `art:draw` **reescreve os SVGs** do que foi pedido: um retoque feito à mão se perde.

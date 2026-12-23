@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRecipe } from "@/modules/catalog";
+import { findRecipe, recipeAtStove } from "@/modules/catalog";
 import { DomainError, HOUR, MINUTE, addMs } from "@/shared/kernel";
 import {
   chooseRecipe,
@@ -31,7 +31,7 @@ function expectCode(fn: () => unknown, code: string) {
 
 function cookingStove(now: Date): Stove {
   let stove = chooseRecipe(emptyStove("s1"), recipe.key, 1, now);
-  for (let i = 0; i < recipe.prepSteps.length; i++) stove = completePrepStep(stove, now).stove;
+  for (let i = 0; i < recipe.prepSteps.length; i++) stove = completePrepStep(stove, 1, now).stove;
   return stove;
 }
 
@@ -43,11 +43,11 @@ describe("stove lifecycle", () => {
     stove = chooseRecipe(stove, recipe.key, 1, t0);
     expect(stoveStatus(stove, t0)).toBe("preparing");
 
-    const first = completePrepStep(stove, t0);
+    const first = completePrepStep(stove, 1, t0);
     expect(first.cookingStarted).toBe(false);
     expect(stoveStatus(first.stove, t0)).toBe("preparing");
 
-    const last = completePrepStep(first.stove, t0);
+    const last = completePrepStep(first.stove, 1, t0);
     expect(last.cookingStarted).toBe(true);
     stove = last.stove;
     expect(stove.readyAt).toEqual(addMs(t0, recipe.cookMs));
@@ -60,13 +60,13 @@ describe("stove lifecycle", () => {
     expect(stoveStatus(stove, addMs(spoilsAt, -1))).toBe("ready");
     expect(stoveStatus(stove, spoilsAt)).toBe("spoiled");
 
-    expectCode(() => collect(stove, spoilsAt), "kitchen.not_ready");
+    expectCode(() => collect(stove, 1, spoilsAt), "kitchen.not_ready");
     expect(stoveStatus(clean(stove, spoilsAt), spoilsAt)).toBe("empty");
   });
 
   it("collects a ready dish and empties the stove", () => {
     const stove = cookingStove(t0);
-    const { stove: after, dish } = collect(stove, stove.readyAt!);
+    const { stove: after, dish } = collect(stove, 1, stove.readyAt!);
     expect(dish).toEqual({
       recipeKey: recipe.key,
       servings: recipe.servings,
@@ -75,16 +75,27 @@ describe("stove lifecycle", () => {
     expect(after).toEqual(emptyStove("s1"));
   });
 
+  it("cooks faster and serves more on an improved stove", () => {
+    const improved = recipeAtStove(recipe, 3);
+    let stove = chooseRecipe(emptyStove("s1"), recipe.key, 1, t0);
+    for (let i = 0; i < recipe.prepSteps.length; i++) stove = completePrepStep(stove, 3, t0).stove;
+    expect(stove.readyAt).toEqual(addMs(t0, recipe.cookMs * 0.8));
+    // Ready sooner, but it spoils when it always did.
+    expect(stove.spoilsAt).toEqual(addMs(t0, recipe.cookMs + recipe.freshMs));
+    expect(collect(stove, 3, stove.readyAt!).dish.servings).toBe(improved.servings);
+    expect(improved.servings).toBeGreaterThan(recipe.servings);
+  });
+
   it("rejects invalid transitions", () => {
     const empty = emptyStove("s1");
-    expectCode(() => completePrepStep(empty, t0), "kitchen.not_preparing");
+    expectCode(() => completePrepStep(empty, 1, t0), "kitchen.not_preparing");
     expectCode(() => clean(empty, t0), "kitchen.not_spoiled");
     expectCode(() => chooseRecipe(empty, "nope", 99, t0), "kitchen.unknown_recipe");
     expectCode(() => chooseRecipe(empty, "feijoada", 1, t0), "kitchen.recipe_locked");
 
     const cooking = cookingStove(t0);
     expectCode(() => chooseRecipe(cooking, recipe.key, 1, t0), "kitchen.stove_busy");
-    expectCode(() => completePrepStep(cooking, t0), "kitchen.not_preparing");
+    expectCode(() => completePrepStep(cooking, 1, t0), "kitchen.not_preparing");
   });
 });
 
@@ -108,7 +119,7 @@ describe("rush", () => {
   it("costs one premium per started hour left, at least 1", () => {
     const feijoada = chooseRecipe(emptyStove("s2"), "feijoada", 10, t0);
     let stove = feijoada;
-    for (let i = 0; i < 4; i++) stove = completePrepStep(stove, t0).stove;
+    for (let i = 0; i < 4; i++) stove = completePrepStep(stove, 1, t0).stove;
 
     const beforeReady = (ms: number) => addMs(stove.readyAt!, -ms);
     expect(rushCost(stove, beforeReady(5 * HOUR))).toBe(5);
@@ -119,7 +130,7 @@ describe("rush", () => {
 
   it("makes the dish ready now and restarts the fresh window", () => {
     const now = addMs(t0, MINUTE);
-    const { stove, premiumCost } = rush(cookingStove(t0), now);
+    const { stove, premiumCost } = rush(cookingStove(t0), 1, now);
     expect(premiumCost).toBe(1);
     expect(stoveStatus(stove, now)).toBe("ready");
     expect(stove.spoilsAt).toEqual(addMs(now, recipe.freshMs));
@@ -127,6 +138,6 @@ describe("rush", () => {
 
   it("only works while cooking", () => {
     const stove = cookingStove(t0);
-    expectCode(() => rush(stove, stove.readyAt!), "kitchen.not_cooking");
+    expectCode(() => rush(stove, 1, stove.readyAt!), "kitchen.not_cooking");
   });
 });

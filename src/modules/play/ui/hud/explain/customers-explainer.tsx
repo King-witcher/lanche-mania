@@ -1,6 +1,7 @@
-import { formatStars, MAX_DECOR_BONUS, SEATS_PER_WAITER } from "@/modules/dining/client";
+import Image from "next/image";
+import { formatStars, SEATS_PER_WAITER } from "@/modules/dining/client";
 import type { SeatProblem } from "@/modules/cafe/client";
-import { maxWaitersForLevel } from "@/modules/catalog";
+import { findFurniture, maxWaitersForLevel } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { formatDuration } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../../application/snapshot";
@@ -24,17 +25,26 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
       <ExplainText>Os clientes chegam o tempo todo, mesmo com você fora do jogo.</ExplainText>
       <div className="mt-2">
         <ExplainRow
-          label={idleSeats > 0 ? `Lugares com garçom: ${facts.attendedSeats} de ${facts.seats}` : `Lugares: ${facts.seats}`}
+          icon={<PieceIcon furnitureKey="cadeira_madeira" />}
+          name={idleSeats > 0 ? "Lugares com garçom" : "Lugares"}
+          amount={idleSeats > 0 ? `${facts.attendedSeats} de ${facts.seats}` : `${facts.seats}`}
           value={perHour(facts.baseFlow)}
         />
-        <ExplainRow label={`Reputação: ${formatStars(dining.reputation)} ★`} value={`× ${formatFactor(facts.reputationFactor)}`} />
         <ExplainRow
-          label={`Decoração: ${cafe.decorScore} ${cafe.decorScore === 1 ? "ponto" : "pontos"}`}
+          icon={<Icon name="gm-icon-star" />}
+          name="Reputação"
+          amount={formatStars(dining.reputation)}
+          value={`× ${formatFactor(facts.reputationFactor)}`}
+        />
+        <ExplainRow
+          icon={<PieceIcon furnitureKey="vaso_planta" />}
+          name="Pontos de decoração"
+          amount={formatCoins(cafe.decorScore)}
           value={`× ${formatFactor(1 + facts.decorBonus)}`}
         />
-        {facts.warmUpLeftMs > 0 && <ExplainRow label="Movimento voltando" value={`× ${formatFactor(facts.movement)}`} />}
-        {!facts.isOpen && <ExplainRow label="Lanchonete fechada" value="× 0" />}
-        <ExplainRow label="Clientes por hora" value={`${formatCoins(Math.round(facts.flow))}/h`} strong />
+        {facts.warmUpLeftMs > 0 && <ExplainRow icon={<Icon name="gm-icon-clock" />} name="Movimento voltando" value={`× ${formatFactor(facts.movement)}`} />}
+        {!facts.isOpen && <ExplainRow icon={<Icon name="gm-icon-close" />} name="Lanchonete fechada" value="× 0" />}
+        <ExplainRow icon={<Icon name="gm-icon-customers" />} name="Clientes por hora" value={`${formatCoins(Math.round(facts.flow))}/h`} strong />
       </div>
 
       {!facts.isOpen && <ExplainTip tone="warning">Ninguém chega enquanto a lanchonete estiver fechada. Toque na porta para abrir.</ExplainTip>}
@@ -67,10 +77,21 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
       <ExplainTip>
         Para atrair mais gente:{" "}
         {facts.seats < facts.waiterSeats && `mais cadeiras nas mesas (os garçons cuidam de até ${facts.waiterSeats}), `}
-        {facts.decorBonus < MAX_DECOR_BONUS ? "mais decoração e uma reputação alta." : "uma reputação alta. A decoração já está no máximo."}
+        uma reputação alta e mais decoração.
+        {cafe.matchPoints > 0
+          ? ` Peças do mesmo estilo combinam: ${formatCoins(cafe.matchPoints)} dos seus pontos de decoração ${cafe.matchPoints === 1 ? "vem" : "vêm"} daí.`
+          : " Peças do mesmo estilo combinam e valem mais juntas."}
       </ExplainTip>
     </>
   );
+}
+
+const Icon = ({ name }: { name: string }) => <span className={`gm-icon ${name} size-6`} />;
+
+/** The piece as it is in the room, so the player knows it at a glance. */
+function PieceIcon({ furnitureKey }: { furnitureKey: string }) {
+  const sprite = findFurniture(furnitureKey)?.visual.sprite?.front;
+  return sprite && <Image src={sprite} alt="" width={24} height={24} unoptimized className="size-6 object-contain" />;
 }
 
 const CHAIR_PROBLEM_TIP: Record<SeatProblem, (n: number) => string> = {

@@ -9,12 +9,28 @@ export function ExplainText({ children }: { children: ReactNode }) {
   return <p className={cx(ui.muted, "mt-1 leading-snug")}>{children}</p>;
 }
 
-/** One factor of a number: what it is and how much it weighs. */
-export function ExplainRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+type ExplainRowProps = {
+  icon: ReactNode;
+  /** What the icon stands for: read aloud and shown on hover. */
+  name: string;
+  amount?: string;
+  value: string;
+  strong?: boolean;
+};
+
+/** One factor of a number: an icon, how much of it there is and how much it weighs. */
+export function ExplainRow({ icon, name, amount, value, strong }: ExplainRowProps) {
   return (
-    <div className={cx("flex items-baseline justify-between gap-3 py-1", strong && "border-t border-dashed border-[#c99a62] font-bold")}>
-      <span>{label}</span>
-      <span className="shrink-0 tabular-nums">{value}</span>
+    <div
+      title={name}
+      className={cx("flex items-center justify-between gap-3 py-1 tabular-nums", strong && "border-t border-dashed border-[#c99a62] font-bold")}
+    >
+      <span className="flex items-center gap-2">
+        <span aria-hidden className="flex">{icon}</span>
+        <span className="sr-only">{name}</span>
+        {amount}
+      </span>
+      <span className="shrink-0">{value}</span>
     </div>
   );
 }

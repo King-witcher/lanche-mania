@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOUR } from "@/shared/kernel/time";
+import { HOUR, MINUTE } from "@/shared/kernel/time";
 import type { Recipe } from "../types";
 import { xpPerServing } from "./progression";
 import { RECIPES } from "./recipes";
@@ -21,6 +21,15 @@ describe("recipes", () => {
       const better = RECIPES.filter((r) => r !== worse && dominates(r, worse)).map((r) => r.key);
       expect(better, worse.key).toEqual([]);
     }
+  });
+
+  it("makes every new quick dish earn more per minute of stove than the one before, after coffee and juice", () => {
+    // Half a minute between batches: nobody serves and starts again at once.
+    const perMinute = (r: Recipe) => (r.servings * r.pricePerServing - r.cost) / (r.cookMs / MINUTE + 0.5);
+    const quick = RECIPES.filter((r) => r.style === "quick" && r.unlockLevel > 2).sort((a, b) => a.unlockLevel - b.unlockLevel);
+    quick.slice(1).forEach((dish, i) => {
+      expect(perMinute(dish), `${dish.key} after ${quick[i].key}`).toBeGreaterThan(perMinute(quick[i]));
+    });
   });
 
   it("offers more than one style from the first level", () => {

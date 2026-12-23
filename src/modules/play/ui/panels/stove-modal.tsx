@@ -1,10 +1,11 @@
 "use client";
 
-import type { RecipeKey } from "@/modules/catalog";
+import { findFurniture, stoveUpgradeOf, type RecipeKey } from "@/modules/catalog";
 import { hasCounterFor, RecipePicker, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
 import { Modal } from "./panel-shell";
+import { stoveBonus } from "./stove-bonus";
 
 type StoveModalProps = {
   snapshot: GameSnapshot;
@@ -18,6 +19,8 @@ type StoveModalProps = {
   onShowRecipes: () => void;
   onDiscard: () => void;
   onEdit: () => void;
+  /** Offers the next level of this stove. */
+  onUpgrade: () => void;
   onClose: () => void;
 };
 
@@ -33,22 +36,30 @@ export function StoveModal({
   onShowRecipes,
   onDiscard,
   onEdit,
+  onUpgrade,
   onClose,
 }: StoveModalProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
   if (!stove) return null;
+  const furniture = findFurniture(snapshot.cafe.items.find(({ id }) => id === stoveId)?.furnitureKey ?? "");
+  const stoveLevel = furniture?.stove?.level ?? 1;
+  const bonus = stoveBonus(stoveLevel);
+  const offerUpgrade = furniture && stoveUpgradeOf(furniture) ? onUpgrade : undefined;
   const closeOnSuccess = (ok: boolean) => ok && onClose();
 
   return (
     <Modal title={view === "recipes" ? "Escolha uma receita" : "Fogão"} onClose={onClose}>
       {view === "recipes" ? (
         <RecipePicker
+          stoveLevel={stoveLevel}
+          hint={bonus ? `Fogão nível ${stoveLevel}: ${bonus}.` : undefined}
           playerLevel={snapshot.progress.level}
           coins={snapshot.wallet.coins}
           wantedRecipeKey={wantedRecipeKey}
           servedRecipeKeys={snapshot.progress.servedRecipeKeys}
           onChoose={(recipeKey) => void kitchen.choose(stoveId, recipeKey).then(closeOnSuccess)}
           onEditStove={onEdit}
+          onUpgradeStove={offerUpgrade}
           onClose={onClose}
         />
       ) : (
@@ -65,6 +76,7 @@ export function StoveModal({
           onClean={() => void kitchen.clean(stoveId).then(closeOnSuccess)}
           onDiscard={onDiscard}
           onEdit={onEdit}
+          onUpgrade={offerUpgrade}
           onClose={onClose}
         />
       )}

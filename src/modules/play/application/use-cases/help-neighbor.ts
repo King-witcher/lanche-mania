@@ -5,6 +5,7 @@ import { ensure } from "@/shared/kernel";
 import { grantXpWithRewards } from "../grant-xp-with-rewards";
 import type { NeighborContext } from "../neighbors/neighbor-context";
 import { playerLevel } from "../player-level";
+import { stoveLevelOf } from "../stove-level";
 
 export type HelpNeighborArgs = { stoveId: string };
 
@@ -28,8 +29,12 @@ export async function helpNeighbor(
     kind,
     now,
   });
-  if (kind === "help_prep") await host.kitchen.completePrepStep({ playerId: host.playerId, stoveId, now });
-  else await host.kitchen.cleanStove({ playerId: host.playerId, stoveId, now });
+  if (kind === "help_prep") {
+    const stoveLevel = await stoveLevelOf(host, stoveId);
+    await host.kitchen.completePrepStep({ playerId: host.playerId, stoveId, stoveLevel, now });
+  } else {
+    await host.kitchen.cleanStove({ playerId: host.playerId, stoveId, now });
+  }
 
   await visitor.economy.credit({
     playerId: visitor.playerId,

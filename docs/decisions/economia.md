@@ -2,6 +2,76 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-22 — Pratos rápidos: cada um rende mais que o anterior
+
+**Problema** (levantado pelo usuário): subindo de nível, faltavam pratos rápidos que
+valessem mais a pena que os do começo. Por minuto de fogão, a esfiha (nível 12) e o
+quindim (15) rendiam menos que o milk-shake (10), e o petit gâteau (27) menos que o churros (21).
+
+**Decisão:** só o tempo no fogo muda; preço, custo, porções e prazo ficam iguais.
+
+| Prato | Nível | Tempo antes → depois | Lucro por minuto de fogão* antes → depois |
+|---|---|---|---|
+| Pastel de queijo | 6 | 12 → 8 min | 6,7 → 9,9 |
+| Empadinha | 8 | 15 → 10 min | 7,0 → 10,4 |
+| Milk-shake | 10 | 10 → 9 min | 13,0 → 14,4 |
+| Esfiha | 12 | 20 → 11 min | 8,1 → 14,5 |
+| Quindim | 15 | 30 → 14 min | 7,3 → 15,4 |
+| Bolinho de bacalhau | 18 | 25 → 15 min | 10,9 → 17,9 |
+| Banana split | 24 | 20 → 18 min | 17,8 → 19,7 |
+| Petit gâteau | 27 | 30 → 20 min | 14,1 → 21,0 |
+
+\* Com 30 s entre uma fornada e outra. Tapioca (6,1) e churros (19,5) não mudam. O teste em
+`recipes.test.ts` garante que a ordem continue crescente.
+
+**Simulação** (jogador humano, 12 sementes, 6 e 12 cliques por minuto), em dias até o
+nível 30: a cada 5 min, −2 a −6%; a cada 15 min, −1 a −3%; a cada 1 h, igual; a cada 4 h, −0 a
+−1%; uma vez por dia (20 min), −5 a −8%; à noite (2 h), −7 a −11%. Nos níveis do meio, uma vez
+por dia chega a −13%. Até o nível 10 o ritmo não muda.
+
+**Custo aceito:** quem fica um tempo na lanchonete sobe um pouco mais rápido, porque estoca
+mais comida no balcão. Em visitas de até 5 min o suco segue sendo a melhor fornada, e o
+café rende mais por minuto de fogão até o nível 18.
+
+| Alternativa descartada | Motivo |
+|---|---|
+| Cortes maiores (milk-shake 5, banana split 6, petit gâteau 10 min...) | Nível 30 até 21% mais cedo; à noite, ~80% das porções viravam pratos rápidos, com ~40% mais cliques; a banana split superava o petit gâteau |
+| Banana split e petit gâteau em 15 min | O petit gâteau superaria os dois anteriores em tempo e lucro; com 18 e 20, o churros segue o mais rápido |
+| Milk-shake em 8 min, esfiha em 10 e quindim em 12 | Uma vez por dia, nível 30 10 a 11% mais cedo, e o milk-shake passava a esfiha |
+| Mudar só o milk-shake | Em 9 min ele passaria a esfiha de 12; por isso esfiha e quindim perderam 1 min cada |
+| Aumentar preço ou porções | Renderia mais em todos os ritmos, não só para quem está por perto |
+
+## 2026-12-22 — Fogões evoluem em 3 níveis
+
+**Problema** (levantado pelo usuário): um fogão mais caro não cozinhava melhor, e
+faltava motivo para trocar o simples. Substitui a linha "Efeito no jogo" de
+[Peças de luxo do nível 21 ao 30](#2026-12-22--peças-de-luxo-do-nível-21-ao-30), só para os fogões.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Onde está o bônus | No nível, igual em todos os modelos | Se o de gala fosse o mais rápido, montar uma sala retrô ou industrial seria desvantagem |
+| Efeito | Nível 2: −10% de tempo e +5% de porções. Nível 3: −20% e +10% | Só tempo não ajuda quem entra 1 ou 2 vezes por dia: o prato já está pronto quando a pessoa volta |
+| Prazo do prato | O tempo poupado vai para o prazo de pronto | Sem isso, evoluir faria o prato estragar mais cedo para quem entra uma vez por dia |
+| Quando libera | Níveis 13 e 22 do jogador | O plano era 12, mas ele já traz prato, janela, ampliação e garçom; o limite é de 4 novidades por nível |
+| Preço | 2.500 e 12.000 no simples. Nos outros, o preço antigo foi dividido entre a compra e a evolução ao nível 2 | O nível 1 ficou mais simples de aparência, e cobrar 25 mil por ele não faria sentido. Os jogadores só tinham o simples: ninguém perdeu nada |
+| Chaves | Cada nível é um móvel do catálogo (`fogao_gala`, `fogao_gala_2`, `fogao_gala_3`), e evoluir troca a chave do item | Baú, venda, decoração e visita funcionam sem migração nem coluna nova. Para desafios e missões, todos contam como a peça da loja |
+| Cobrança | O pedido leva o nível confirmado | Se a resposta se perde e o jogador toca de novo, o nível seguinte não é cobrado sem ele ver |
+| Balcão, mesa e cadeira | Sem níveis | Mesa e cadeira já atraem clientes pela decoração. Limite no balcão puniria quem entra pouco |
+| Fogões de evento | Quando vierem, exclusivos só na aparência | Um mais rápido deixaria em desvantagem quem perdeu a data |
+
+**Simulação** (robô, 12 sementes, 7 fogões, todos evoluídos de graça nos níveis 13 e 22, o
+caso mais forte), em dias até o nível 30: 1× por dia, 63 (−6%); 2× por dia, 25 (−6%); a cada 3 h,
+18 (−13%); a cada 1 h, 12 (−4%); jogando à noite, 16 (−12%). Evoluir 7 fogões simples custa 102 mil.
+Outro fogão simples, por 200, ainda costuma render mais enquanto houver espaço.
+
+**Como:** números em `catalog/content/stove-levels.ts`, modelos e preços em
+`catalog/content/furniture/stoves.ts`. O vizinho Claude ainda não evolui os dele.
+
+**Arte:** provisória em SVG (`art/draw/stoves.mjs` e `stoves-top.mjs`), a refazer no Codex. O nível 1 tem
+2 bocas e corpo liso; o 2, 4 bocas e o acabamento do modelo; o 3 é o corpo do 2, intacto, com
+forno aceso e um móvel útil atrás (prateleira, painel ou nicho), no mesmo material. A primeira versão do 3
+redesenhava o corpo e perdia o mármore e os cantos redondos, e foi descartada a pedido do usuário.
+
 ## 2026-12-22 — Cartão fidelidade: o bônus diário melhora a cada cartão e estabiliza
 
 **Problema** (levantado pelo usuário): premiar quem entra todo dia sem mexer no

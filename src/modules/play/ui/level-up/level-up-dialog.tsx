@@ -23,7 +23,7 @@ type LevelUpDialogProps = {
 export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelUpDialogProps) {
   const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
-  const { recipes, lines, items, expansions, waiterSlots } = unlocksBetween(from, to);
+  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, xpBoosts } = unlocksBetween(from, to);
   const reward = rewardBetween(from, to);
   const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? "expansion");
 
@@ -69,6 +69,18 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
           {waiterSlots === 1 ? "Você já pode ter mais um garçom." : `Você já pode ter mais ${waiterSlots} garçons.`}
         </p>
       )}
+
+      {stoveLevels.length > 0 && (
+        <p className="mt-3 text-center text-sm font-semibold">
+          Seus fogões já podem evoluir para o nível {Math.max(...stoveLevels)}: toque em um e escolha Evoluir.
+        </p>
+      )}
+
+      {xpBoosts.map(({ key, name }) => (
+        <p key={key} className="mt-3 text-center text-sm font-semibold">
+          {name} de XP em dobro: agora à venda na Loja, em Diamantes.
+        </p>
+      ))}
 
       <div className="sticky bottom-0 bg-[#fdf3e0] pt-4 pb-1">
         <button ref={continueButton} type="button" onClick={close} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>

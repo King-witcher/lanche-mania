@@ -3,8 +3,10 @@
 import type { RecipeKey } from "@/modules/catalog";
 import { RecipePicker, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
+import { stoveLevelIn } from "../../application/stove-level";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
 import { Modal } from "./panel-shell";
+import { stoveBonus } from "./stove-bonus";
 
 type MenuModalProps = {
   snapshot: GameSnapshot;
@@ -15,22 +17,28 @@ type MenuModalProps = {
   onClose: () => void;
 };
 
-/** The menu opened from the toolbar: a dish goes to the first free stove. With none free, it is only for reading. */
+/** The menu opened from the toolbar: a dish goes to the best free stove. With none free, it is only for reading. */
 export function MenuModal({ snapshot, nowMs, wantedRecipeKey, kitchen, onClose }: MenuModalProps) {
   const { stoves } = snapshot.kitchen;
-  const free = stoves.filter((stove) => stoveStatusAt(stove, nowMs) === "empty");
+  const free = stoves
+    .filter((stove) => stoveStatusAt(stove, nowMs) === "empty")
+    .map(({ id }) => ({ id, level: stoveLevelIn(snapshot.cafe, id) }))
+    .sort((a, b) => b.level - a.level);
+  const stoveLevel = free[0]?.level ?? 1;
+  const bonus = stoveBonus(stoveLevel);
   const choose = (recipeKey: RecipeKey) => void kitchen.choose(free[0].id, recipeKey).then((ok) => ok && onClose());
 
   return (
     <Modal title="Cardápio" onClose={onClose}>
       <RecipePicker
+        stoveLevel={stoveLevel}
         playerLevel={snapshot.progress.level}
         coins={snapshot.wallet.coins}
         wantedRecipeKey={wantedRecipeKey}
         servedRecipeKeys={snapshot.progress.servedRecipeKeys}
         hint={
           free.length > 0
-            ? `O prato vai para um fogão livre (${free.length} de ${stoves.length}).`
+            ? `O prato vai para um fogão livre (${free.length} de ${stoves.length})${bonus ? `, o de nível ${stoveLevel}: ${bonus}` : ""}.`
             : "Nenhum fogão livre agora. Clique num prato para ver os detalhes."
         }
         onChoose={free.length > 0 ? choose : undefined}

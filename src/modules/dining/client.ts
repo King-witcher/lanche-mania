@@ -3,9 +3,7 @@ export type { DiningView, WaiterView } from "./application/views";
 export type { DiningErrorCode } from "./domain/errors";
 export {
   customersPerHour,
-  DECOR_BONUS_PER_POINT,
   hallBreakdown,
-  MAX_DECOR_BONUS,
   SEATS_PER_WAITER,
   seatsForWaiters,
   type HallBreakdown,

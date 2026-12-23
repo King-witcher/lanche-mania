@@ -12,6 +12,7 @@ import type { PlayWork } from "../application/context";
 import { runPlayerAction } from "../application/run-player-action";
 import type { ActionResult } from "../application/snapshot";
 import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
+import { buyXpBoost as buyXpBoostUseCase } from "../application/use-cases/buy-xp-boost";
 import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/choose-recipe";
 import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-cases/claim-all-missions";
 import { claimChallenge as claimChallengeUseCase } from "../application/use-cases/claim-challenge";
@@ -31,6 +32,7 @@ import { storeFurniture as storeFurnitureUseCase } from "../application/use-case
 import { setCafeOpen as setCafeOpenUseCase } from "../application/use-cases/set-cafe-open";
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
+import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
 import { id, invalidInput } from "./action-input";
 
@@ -88,6 +90,13 @@ export async function discardDish(stoveId: string): Promise<ActionResult> {
   return perform(stoveArgs, { stoveId }, (args) => (ctx) => discardDishUseCase(ctx, args));
 }
 
+/** `toLevel` is the one the player saw and confirmed. */
+export async function upgradeStove(stoveId: string, toLevel: number): Promise<ActionResult> {
+  return perform(z.object({ stoveId: id, toLevel: z.literal([2, 3]) }), { stoveId, toLevel }, (args) => (ctx) =>
+    upgradeStoveUseCase(ctx, args),
+  );
+}
+
 export async function discardServings(counterId: string): Promise<ActionResult> {
   return perform(z.object({ counterId: id }), { counterId }, (args) => (ctx) => discardServingsUseCase(ctx, args));
 }
@@ -141,6 +150,11 @@ export async function placeStoredFurniture(
 
 export async function expandCafe(): Promise<ActionResult> {
   return perform(noArgs, {}, () => (ctx) => expandCafeUseCase(ctx));
+}
+
+/** Double XP for the next servings sold. */
+export async function buyXpBoost(packKey: string): Promise<ActionResult> {
+  return perform(z.object({ packKey: key }), { packKey }, (args) => (ctx) => buyXpBoostUseCase(ctx, args));
 }
 
 /** Buys the surface if not owned yet, then applies it. */

@@ -8,7 +8,8 @@ contrata garçons.
 
 - Constantes ajustáveis em `domain/rules.ts` e `domain/reputation.ts` (mudou um número: atualize o GDD
   e `docs/decisions.md`).
-- Fluxo = `min(lugares, garçons × 7) × 5 × reputationFactor × (1 + min(0,5; decor × 0,01)) × movimento`.
+- Fluxo = `min(lugares, garçons × 7) × 5 × reputationFactor × (1 + decorBonus) × movimento`.
+  `decorBonus` é uma curva sem teto que perde força (`DECOR_CURVE`). Combinar já vem somado em `decorScore` (do `cafe`).
   O garçom limita lugares, não clientes: nada pode cortar o fluxo depois dos
   multiplicadores, senão reputação e decoração deixam de valer.
 - `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o

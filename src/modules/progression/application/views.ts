@@ -32,6 +32,14 @@ export type LoyaltyView = {
   canStamp: boolean;
 };
 
+/** Double XP for the next servings sold (GDD §7). */
+export type XpBoostView = {
+  /** 0 when it is not on. */
+  servingsLeft: number;
+  /** The next one is only for tomorrow. */
+  boughtToday: boolean;
+};
+
 export type ProgressView = {
   xp: number;
   level: number;
