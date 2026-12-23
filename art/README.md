@@ -1,6 +1,6 @@
 # Arte em SVG
 
-Fonte dos PNGs que foram desenhados em SVG: 2 clientes (Letícia e Farid), as portas industrial e indiana,
+Fonte dos PNGs que foram desenhados em SVG: uma cliente (Letícia), as portas industrial e indiana,
 a tapeçaria do elefante, o espelho de gala, o relógio de sol e 12 níveis de fogão (o 2 e o 3 do
 simples, o 1 e o 3 dos outros). O resto da arte veio do Codex e só
 existe em PNG.
@@ -21,6 +21,6 @@ svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 
 - `art:draw` **reescreve os SVGs** do que foi pedido: um retoque feito à mão se perde.
 - Os dois comandos reescrevem os PNGs. Se um deles já foi trocado pela arte do Codex, não rode para ele:
-  Bianca, Renata, Malu, Zuleide, Breno, Otávio, Wesley e Ivo já foram, e os SVGs deles ficam só como histórico.
+  Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley e Ivo já foram, e os SVGs deles ficam só como histórico.
 - `npm run art:draw`, sem nome, lista o que existe.
 - Mudou o visual de alguém? Atualize [docs/characters.md](../docs/characters.md).

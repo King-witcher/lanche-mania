@@ -5,12 +5,15 @@ import { Chat, type ChatPerson } from "../chat/chat";
 import type { SpeechLayer } from "../chat/speech-layer";
 import type { Door } from "../door/door";
 import type { Point } from "../iso";
+import type { ScenePerson } from "../types";
 import { Customers } from "./customers";
 import type { HallEvents, HallMood } from "./hall-mood";
+import { Visitors } from "./visitors";
 import { WaiterCrew } from "./waiter-crew";
 
 /**
- * COSMETIC customers and waiters. The server simulates the real flow; this
+ * The people in the scene. The players visiting are real (`Visitors`); customers
+ * and waiters are COSMETIC. The server simulates the real flow; this
  * replays the customers the last sync reported (served and missed), so what
  * the player sees matches the counters and coins. It never changes game state:
  * settling a guest only lets the HUD count money the server already credited.
@@ -22,6 +25,7 @@ export class ActorLayer {
   private readonly chat: Chat;
   private readonly customers: Customers;
   private readonly crew: WaiterCrew;
+  private readonly visitors: Visitors;
 
   constructor(
     room: Container,
@@ -32,7 +36,8 @@ export class ActorLayer {
     missedShown: number,
   ) {
     this.chat = new Chat(speech.say);
-    this.customers = new Customers(room, street, door, this.chat, events, missedShown);
+    this.customers = new Customers(room, street, door, this.chat, events, missedShown, () => this.visitors.avatars);
+    this.visitors = new Visitors(room, street, door, speech);
     this.crew = new WaiterCrew(room, street, door, this.chat, this.customers);
   }
 
@@ -41,6 +46,7 @@ export class ActorLayer {
     this.mood = mood;
     this.customers.setMood(mood, resized);
     this.crew.setMood(mood, resized);
+    this.visitors.setMood(mood);
   }
 
   /** Editing the layout: people step out of the way and the hall pauses, so nobody keeps the player's money waiting. */
@@ -49,6 +55,7 @@ export class ActorLayer {
     this.hidden = hidden;
     this.customers.setHidden(hidden);
     this.crew.setHidden(hidden);
+    this.visitors.setHidden(hidden);
     if (!hidden) return;
     this.chat.stop();
     this.speech.showName(null);
@@ -68,9 +75,15 @@ export class ActorLayer {
     this.customers.queueMissed(total);
   }
 
+  /** The players visiting now. Call after `setMood` too. */
+  setPeople(people: readonly ScenePerson[]): void {
+    this.visitors.setPeople(people);
+  }
+
   /** The lights stay on until the last person is out of the closed café. */
   get needsLight(): boolean {
     if (!this.mood || this.mood.isOpen) return true;
+    if (this.visitors.isAnyoneInside) return true;
     return this.customers.all.some((customer) => !customer.isOutside) || this.crew.all.some(({ shift }) => shift.isInside);
   }
 
@@ -79,6 +92,7 @@ export class ActorLayer {
     this.door.step(deltaMs);
     this.customers.tick(this.mood, deltaMs);
     this.crew.tick(this.mood, deltaMs);
+    this.visitors.tick(this.mood, deltaMs);
     this.talk(deltaMs);
   }
 
@@ -86,6 +100,7 @@ export class ActorLayer {
     this.chat.stop();
     this.customers.destroy();
     this.crew.destroy();
+    this.visitors.destroy();
   }
 
   private talk(deltaMs: number): void {

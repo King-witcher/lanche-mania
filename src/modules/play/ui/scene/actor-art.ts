@@ -1,4 +1,4 @@
-import { CUSTOMERS, findWaiter, WAITERS, type Character } from "@/modules/catalog";
+import { CUSTOMERS, findCustomer, findWaiter, WAITERS, type Character } from "@/modules/catalog";
 
 export type ActorPoses = {
   idle: string;
@@ -38,12 +38,8 @@ export function waiterCharacter(name: string): Character {
   return findWaiter(name) ?? { ...WAITERS[0], name };
 }
 
-/** Always the same look for the same person (a neighbor's id, for example). */
-export function customerArtFor(id: string): ActorArt {
-  let sum = 0;
-  for (const char of id) sum += char.charCodeAt(0);
-  return artOf(CUSTOMERS[sum % CUSTOMERS.length]);
-}
+/** The character a player goes by. */
+export const avatarArt = (avatarKey: string): ActorArt => artOf(findCustomer(avatarKey) ?? CUSTOMERS[0]);
 
 export function actorArtUrls(): string[] {
   const poses = [...CUSTOMERS, ...WAITERS].map(artOf).flatMap((art) => [art.front, art.back]);

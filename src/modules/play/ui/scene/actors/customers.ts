@@ -1,4 +1,5 @@
 import type { Container } from "pixi.js";
+import type { CharacterKey } from "@/modules/catalog";
 import type { HallGuest } from "../../state/hall-guests";
 import { artOf } from "../actor-art";
 import type { Street } from "../backdrop/backdrop";
@@ -53,6 +54,8 @@ export class Customers {
     private readonly chat: Chat,
     private readonly events: HallEvents,
     missedShown: number,
+    /** Characters who are here as somebody's avatar. */
+    private readonly avatars: () => readonly CharacterKey[],
   ) {
     this.arrivals = new Arrivals(events.onSettled, missedShown);
     this.stand = new TaxiStand(() => street.hail("leave"));
@@ -114,7 +117,7 @@ export class Customers {
   private spawn({ seat, guest }: Arrival, mood: HallMood): void {
     const keys = this.lastDishKeys;
     const dishKey = guest?.recipeKey ?? keys[Math.floor(Math.random() * keys.length)] ?? null;
-    const present = new Set(this.everyone.map((c) => c.character.key));
+    const present = new Set([...this.everyone.map((c) => c.character.key), ...this.avatars()]);
     // Who only looks in never gets to order: no dish brought them.
     const character = this.cast.next(present, seat ? dishKey : null);
     const color = CUSTOMER_COLORS[Math.floor(Math.random() * CUSTOMER_COLORS.length)];

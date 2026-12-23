@@ -28,8 +28,8 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 
 ## Clientes
 
-A Letícia e o Farid ainda têm **arte provisória** em SVG. A dela espera uma nova descrição do usuário
-([decisions/arte.md](decisions/arte.md)). Para mudar um dos dois: [art/](../art/README.md).
+Só a Letícia ainda tem **arte provisória** em SVG: espera uma nova descrição do usuário
+([decisions/arte.md](decisions/arte.md)). Para mudá-la: [art/](../art/README.md).
 
 ### Téo (`teo`)
 - **Quem é**: estudante sonolento que escreve poemas em guardanapos.

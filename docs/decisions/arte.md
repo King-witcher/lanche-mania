@@ -9,7 +9,7 @@
 | Tema | Decisão | Motivo / alternativa descartada |
 |---|---|---|
 | Processo | Uma imagem de frente por pessoa; só depois do "sim" do usuário saem as outras poses, com ela como referência | Pedido do usuário. Errar o visual custa 1 imagem, não 8 |
-| Trocados | Bianca, Renata, Malu, Zuleide, Breno, Otávio, Wesley e Ivo | Aprovados pelo usuário |
+| Trocados | Bianca, Renata, Malu, Farid, Zuleide, Breno, Otávio, Wesley e Ivo | Aprovados pelo usuário |
 | Pose parada | A redesenhada na folha de poses, não a imagem aprovada | A cabeça da aprovada tinha tamanho até 9% diferente: pulsaria a cada passo |
 | Farid | Barba lisa, sem fios | Com fios virava ruído no tamanho do jogo, e destoava do Samir |
 | Letícia | Fica com a provisória | O usuário vai trazer outra descrição |
@@ -43,7 +43,7 @@ prontos no código estavam parados, só à espera do desenho.
 
 **A refazer no Codex**, quando a cota voltar (jobs e preparo em `asset-drafts/_ferramentas/`):
 
-- Clientes: Letícia e Farid. Os outros já foram trocados (ver Elenco definitivo, acima).
+- Clientes: Letícia. Os outros e os garçons já foram trocados (ver Elenco definitivo, acima).
 - Parede: tapeçaria do elefante, espelho de gala e relógio de sol.
   `jobs-linhas.mjs`, `gen.mjs` para `v15-linhas` e `process-linhas.mjs`.
 - Portas: industrial e indiana. Os mesmos jobs, e `process-portas.mjs`.

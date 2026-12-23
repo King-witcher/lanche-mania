@@ -11,6 +11,7 @@ import {
   type RegisterWithPasswordInput,
 } from "./application/register-with-password";
 import { resolveSession, type ResolveSessionInput } from "./application/resolve-session";
+import { updateProfile, type UpdateProfileInput } from "./application/update-profile";
 import { CryptoSessionTokens } from "./infrastructure/crypto-session-tokens";
 import { ScryptPasswordHasher } from "./infrastructure/scrypt-password-hasher";
 import { SqlPasswordCredentialRepository } from "./infrastructure/sql-password-credential-repository";
@@ -35,8 +36,10 @@ export function identity(db: Db) {
     loginWithPassword: (input: LoginWithPasswordInput) => loginWithPassword(deps, input),
     logout: (input: LogoutInput) => logout(deps, input),
     resolveSession: (input: ResolveSessionInput) => resolveSession(deps, input),
+    findUserById: (id: string) => deps.users.findById(id),
     findUserByUsername: (username: string) => findUserByUsername(deps, username),
     listUsers: () => listUsers(deps),
+    updateProfile: (input: UpdateProfileInput) => updateProfile(deps, input),
     ensureBotUser: (input: EnsureBotUserInput) => ensureBotUser(deps, input),
   };
 }

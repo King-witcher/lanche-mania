@@ -6,16 +6,21 @@ export type CafeRecord = {
   floorKey: string;
   wallKey: string;
   doorKey: string;
+  /** null: never named. */
+  name: string | null;
 };
 
 export interface CafeRepository {
   /** Returns false when the player already has a café (keeps createCafe idempotent). */
-  insertIfMissing(cafe: CafeRecord, now: Date): Promise<boolean>;
+  insertIfMissing(cafe: Omit<CafeRecord, "name">, now: Date): Promise<boolean>;
   find(playerId: string): Promise<CafeRecord | null>;
   /** `select ... for update`: serializes every action of one player. */
   lock(playerId: string): Promise<CafeRecord | null>;
   updateTier(playerId: string, tier: number, now: Date): Promise<void>;
   updateSurfaces(playerId: string, surfaces: AppliedSurfaces, now: Date): Promise<void>;
+  updateName(playerId: string, name: string | null, now: Date): Promise<void>;
+  /** Only the cafés that have one. */
+  listNames(playerIds: readonly string[]): Promise<{ playerId: string; name: string }[]>;
   touch(playerId: string, now: Date): Promise<void>;
 }
 

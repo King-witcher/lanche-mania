@@ -14,6 +14,7 @@ export async function getCafeView(deps: CafeDeps, playerId: string): Promise<Caf
   const room = { items, floorKey: cafe.floorKey, wallKey: cafe.wallKey, doorKey: cafe.doorKey };
 
   return {
+    name: cafe.name,
     tier: cafe.expansionTier,
     size,
     floorKey: cafe.floorKey,

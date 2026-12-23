@@ -8,11 +8,12 @@ import type { GameSnapshot, SyncSummary } from "./snapshot";
 /** Full, serializable state of the player's game after the action. */
 export async function buildSnapshot(
   ctx: PlayContext,
+  /** From the session, so from before the action. */
   user: CurrentUser,
   lastSync: SyncSummary,
 ): Promise<GameSnapshot> {
   const { playerId } = ctx;
-  const [wallet, progress, challenges, loyalty, xpBoost, cafeView, kitchenView, diningView, neighbors] =
+  const [wallet, progress, challenges, loyalty, xpBoost, cafeView, kitchenView, diningView, neighbors, player] =
     await Promise.all([
       ctx.economy.getWalletView(playerId),
       ctx.progression.getProgressView(playerId),
@@ -23,11 +24,12 @@ export async function buildSnapshot(
       ctx.kitchen.getKitchenView(playerId),
       ctx.dining.getDiningView(playerId),
       listNeighbors(ctx),
+      ctx.identity.findUserById(playerId),
     ]);
 
   return {
     serverNow: ctx.now.getTime(),
-    player: { id: user.id, username: user.username, displayName: user.displayName },
+    player: { ...(player ?? user), cafeName: cafeView.name },
     wallet,
     progress,
     challenges,

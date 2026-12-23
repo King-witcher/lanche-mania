@@ -1,9 +1,10 @@
 import { findRecipe } from "@/modules/catalog";
-import { DiningError } from "@/modules/dining";
 import { formatCoins } from "@/modules/economy/client";
 import type { KitchenErrorCode } from "@/modules/kitchen/client";
 import { ensure } from "@/shared/kernel";
 import { grantXpWithRewards } from "../grant-xp-with-rewards";
+import { ensureBeside } from "../neighbors/ensure-beside";
+import { ensureOpen } from "../neighbors/ensure-open";
 import type { NeighborContext } from "../neighbors/neighbor-context";
 import { playerLevel } from "../player-level";
 import { servingsText } from "../servings";
@@ -15,15 +16,17 @@ const counterEmpty: KitchenErrorCode = "kitchen.not_enough_servings";
 /**
  * The visitor eats servings from a neighbor's counter (GDD §12): pays the
  * menu price to the host, both get XP per serving; appetite and the
- * half-a-counter rule cap it. A closed café sells to nobody.
+ * half-a-counter rule cap it. A closed café sells to nobody, and the visitor
+ * has to be next to the counter.
  */
 export async function orderAtNeighbor(
-  { visitor, host, hostUser }: NeighborContext,
+  ctx: NeighborContext,
   { counterId, servings }: OrderAtNeighborArgs,
 ): Promise<void> {
+  const { visitor, host, hostUser } = ctx;
   const { now } = visitor;
-  const { opening } = await host.dining.getDiningView(host.playerId);
-  ensure(opening.isOpen, DiningError.closed);
+  await ensureOpen(ctx);
+  await ensureBeside(ctx, counterId);
   const counter = (await host.kitchen.getKitchenView(host.playerId)).counters.find((c) => c.id === counterId);
   // Missing counter or servings are re-checked by consumeServings; here we only need the dish.
   ensure(counter?.recipeKey, counterEmpty);

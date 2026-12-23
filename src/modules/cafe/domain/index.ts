@@ -1,4 +1,6 @@
 export * from "./types";
+export * from "./cafe-name";
+export * from "./walking";
 export * from "./furniture";
 export * from "./last-appliance";
 export * from "./grid";

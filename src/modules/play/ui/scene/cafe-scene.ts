@@ -213,7 +213,7 @@ export class CafeScene implements SceneHandle {
   private updateActors(snapshot: SceneSnapshot): void {
     if (!this.hall) return;
     this.actors.setHidden(this.view?.mode !== "play");
-    const { cafe, kitchen, dining, guests, missed } = snapshot;
+    const { cafe, kitchen, dining, guests, missed, people } = snapshot;
     const filled = kitchen.counters.filter((c) => c.servings > 0 && c.recipeKey);
     this.actors.setMood({
       layout: this.hall,
@@ -224,6 +224,7 @@ export class CafeScene implements SceneHandle {
     });
     this.actors.queueGuests(guests);
     this.actors.queueMissed(missed);
+    this.actors.setPeople(people);
   }
 
   private tick = (ticker: { deltaMS: number }): void => {

@@ -1,4 +1,11 @@
 import type { NeighborActionKind } from "../domain/neighbor-action";
+import type { Stroll } from "../domain/stroll";
+import type { VisitRecord } from "./ports";
+
+/** Somebody at a host's café, and their last walk there. */
+export type VisitView = Stroll & { visitorId: string };
+
+export const toVisitView = ({ visitorId, path, startedAt }: VisitRecord): VisitView => ({ visitorId, path, startedAt: startedAt.getTime() });
 
 /** What the visitor may still do, over the rolling 24 h window. Timestamps in ms epoch. */
 export type AllowanceView = {

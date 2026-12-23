@@ -18,6 +18,11 @@ export class Door {
     return true;
   }
 
+  /** Keeps it open for somebody who does not take turns (a visiting player): others still pass. */
+  hold(who: object): void {
+    this.users.add(who);
+  }
+
   /** They are through, or gave up. Safe to call for anyone. */
   done(who: object): void {
     this.users.delete(who);

@@ -4,6 +4,7 @@ import { applyLayoutOps, enqueueOp, undoStep, unsavedCost, type LayoutOp } from 
 
 const chair = (id: string, x: number, y: number): PlacedItemView => ({ id, furnitureKey: "cadeira_madeira", kind: "chair", x, y, rotation: 0 });
 const cafe = (...items: PlacedItemView[]): CafeView => ({
+  name: null,
   tier: 0,
   size: 10,
   floorKey: "",

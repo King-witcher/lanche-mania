@@ -8,7 +8,15 @@ import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView } from "@/modules/kitchen/client";
 import type { ChallengeView, LoyaltyView, ProgressView, XpBoostView } from "@/modules/progression/client";
 
-export type PlayerView = { id: string; username: string; displayName: string };
+export type PlayerView = {
+  id: string;
+  username: string;
+  displayName: string;
+  /** Character (catalog) who stands for the player. */
+  avatarKey: string;
+  /** null: never named. `cafeTitle` says what to call it. */
+  cafeName: string | null;
+};
 
 /** Another player, as listed in the neighbors panel (GDD §12). Only players whose café exists. */
 export type NeighborView = PlayerView & {

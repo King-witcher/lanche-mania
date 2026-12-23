@@ -23,7 +23,7 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
     Array.from({ length: count }, (_, i) => ({ id: `${kind}-${i}`, furnitureKey, kind, x: i, y: 0, rotation: 0 as const }));
   return {
     serverNow: NOW,
-    player: { id: "p", username: "p", displayName: "P" },
+    player: { id: "p", username: "p", displayName: "P", avatarKey: "teo", cafeName: null },
     wallet: { coins, premium: 0 },
     progress: {
       xp: xpToReachLevel(level),
@@ -38,6 +38,7 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
     loyalty: { stamps: 0, canStamp: true },
     xpBoost: { servingsLeft: 0, boughtToday: false },
     cafe: {
+      name: null,
       tier: 0,
       size: 10,
       floorKey: STARTING_STATE.floorKey,

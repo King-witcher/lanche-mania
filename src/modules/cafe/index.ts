@@ -11,6 +11,7 @@ import { placeItem, type PlaceItemInput } from "./application/place-item";
 import { placeStoredItem, type PlaceStoredItemInput } from "./application/place-stored-item";
 import type { CafeDeps } from "./application/ports";
 import { removeItem, type RemoveItemInput } from "./application/remove-item";
+import { renameCafe, type RenameCafeInput } from "./application/rename-cafe";
 import { storeItem, type StoreItemInput } from "./application/store-item";
 import { upgradeStove, type UpgradeStoveInput } from "./application/upgrade-stove";
 import { SqlCafeRepository } from "./infrastructure/sql-cafe-repository";
@@ -38,6 +39,9 @@ export function cafe(db: Db) {
     expand: (input: ExpandCafeInput) => expandCafe(deps, input),
     acquireSurface: (input: AcquireSurfaceInput) => acquireSurface(deps, input),
     applySurface: (input: ApplySurfaceInput) => applySurface(deps, input),
+    rename: (input: RenameCafeInput) => renameCafe(deps, input),
+    /** Names of the cafés that have one. */
+    listNames: (playerIds: readonly string[]) => deps.cafes.listNames(playerIds),
     getCafeView: (playerId: string) => getCafeView(deps, playerId),
   };
 }
@@ -53,4 +57,5 @@ export type { PlaceStoredItemInput } from "./application/place-stored-item";
 export type { UpgradeStoveInput, UpgradeStoveResult } from "./application/upgrade-stove";
 export type { ExpandCafeInput, ExpandCafeResult } from "./application/expand-cafe";
 export type { AcquireSurfaceInput, AcquireSurfaceResult } from "./application/acquire-surface";
+export type { RenameCafeInput } from "./application/rename-cafe";
 export type { ApplySurfaceInput } from "./application/apply-surface";

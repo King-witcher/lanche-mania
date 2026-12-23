@@ -26,6 +26,7 @@ export async function loadVisit(user: CurrentUser, hostUsername: string): Promis
   return loadVisitSnapshot(user, hostUsername, systemNow());
 }
 
+export { getPresence, postPresence } from "./ui/presence/presence-edge";
 export { startBotPlayer } from "./bot-player";
 export type { ActionResult, GameSnapshot, NeighborView, PlayerView, SyncSummary } from "./application/snapshot";
 export type { LoadVisitResult } from "./application/neighbors/load-visit";

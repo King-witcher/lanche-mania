@@ -32,11 +32,14 @@ import { scheduleClosing as scheduleClosingUseCase } from "../application/use-ca
 import { setCafeOpen as setCafeOpenUseCase } from "../application/use-cases/set-cafe-open";
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
+import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
 import { id, invalidInput } from "./action-input";
 
 const key = z.string().min(1).max(64);
+/** Only a sanity limit: the modules own the real ones. */
+const name = z.string().max(200);
 const tile = z.number().int().min(0).max(100);
 const rotation = z.literal([0, 90, 180, 270]);
 
@@ -172,6 +175,16 @@ export async function scheduleClosing(closesWhenEmpty: boolean): Promise<ActionR
 export async function setFavoriteNeighbor(neighborId: string, favorite: boolean): Promise<ActionResult> {
   return perform(z.object({ neighborId: id, favorite: z.boolean() }), { neighborId, favorite }, (args) => (ctx) =>
     setFavoriteNeighborUseCase(ctx, args),
+  );
+}
+
+// profile
+/** How the player and their café are called, and who stands for the player. */
+export async function updateProfile(displayName: string, cafeName: string, avatarKey: string): Promise<ActionResult> {
+  return perform(
+    z.object({ displayName: name, cafeName: name, avatarKey: key }),
+    { displayName, cafeName, avatarKey },
+    (args) => (ctx) => updateProfileUseCase(ctx, args),
   );
 }
 

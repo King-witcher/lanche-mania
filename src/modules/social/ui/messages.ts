@@ -11,5 +11,6 @@ export const messages = {
   "social.counter_share": "Deixe comida para os clientes do vizinho: peça no máximo metade do balcão.",
   "social.help_limit": "Você já ajudou bastante esse vizinho. Volte mais tarde.",
   "social.nothing_to_help": "Esse fogão não precisa de ajuda agora.",
+  "social.too_far": "Chegue mais perto para fazer isso.",
   "social.favorite_limit": `Só cabem ${CITY_LOTS} favoritos na vizinhança. Tire a estrela de alguém antes.`,
 } as const satisfies Record<SocialErrorCode, string>;

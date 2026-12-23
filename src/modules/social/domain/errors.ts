@@ -8,6 +8,7 @@ export const SocialError = {
   counterShare: "social.counter_share",
   helpLimit: "social.help_limit",
   nothingToHelp: "social.nothing_to_help",
+  tooFar: "social.too_far",
   favoriteLimit: "social.favorite_limit",
 } as const;
 

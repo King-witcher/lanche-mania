@@ -7,7 +7,7 @@ export class SqlCafeRepository implements CafeRepository {
 
   constructor(private readonly db: Db) {}
 
-  async insertIfMissing(cafe: CafeRecord, now: Date): Promise<boolean> {
+  async insertIfMissing(cafe: Omit<CafeRecord, "name">, now: Date): Promise<boolean> {
     const rows = await this.db`
       insert into cafe.cafes (player_id, expansion_tier, floor_key, wall_key, door_key, created_at, updated_at)
       values (${cafe.playerId}, ${cafe.expansionTier}, ${cafe.floorKey}, ${cafe.wallKey}, ${cafe.doorKey}, ${now}, ${now})
@@ -19,7 +19,7 @@ export class SqlCafeRepository implements CafeRepository {
   async find(playerId: string): Promise<CafeRecord | null> {
     return this.cafes.read(playerId, async () => {
       const [row] = await this.db<CafeRecord[]>`
-        select player_id, expansion_tier, floor_key, wall_key, door_key
+        select player_id, expansion_tier, floor_key, wall_key, door_key, name
         from cafe.cafes
         where player_id = ${playerId}`;
       return row ?? null;
@@ -28,7 +28,7 @@ export class SqlCafeRepository implements CafeRepository {
 
   async lock(playerId: string): Promise<CafeRecord | null> {
     const [row] = await this.db<CafeRecord[]>`
-      select player_id, expansion_tier, floor_key, wall_key, door_key
+      select player_id, expansion_tier, floor_key, wall_key, door_key, name
       from cafe.cafes
       where player_id = ${playerId}
       for update`;
@@ -49,6 +49,20 @@ export class SqlCafeRepository implements CafeRepository {
       set floor_key = ${surfaces.floorKey}, wall_key = ${surfaces.wallKey}, door_key = ${surfaces.doorKey}, updated_at = ${now}
       where player_id = ${playerId}`;
     this.cafes.forget(playerId);
+  }
+
+  async updateName(playerId: string, name: string | null, now: Date): Promise<void> {
+    await this.db`
+      update cafe.cafes set name = ${name}, updated_at = ${now}
+      where player_id = ${playerId}`;
+    this.cafes.forget(playerId);
+  }
+
+  async listNames(playerIds: readonly string[]): Promise<{ playerId: string; name: string }[]> {
+    if (playerIds.length === 0) return [];
+    return this.db<{ playerId: string; name: string }[]>`
+      select player_id, name from cafe.cafes
+      where player_id in ${this.db(playerIds)} and name is not null`;
   }
 
   async touch(playerId: string, now: Date): Promise<void> {

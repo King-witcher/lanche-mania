@@ -19,7 +19,7 @@ export async function buildVisitSnapshot(
   hostActivity: LastActive | undefined,
 ): Promise<VisitSnapshot> {
   const visitorLevel = await playerLevel(visitor);
-  const [cafeView, kitchenView, diningView, neighbors, wallet, allowance] = await Promise.all([
+  const [cafeView, kitchenView, diningView, neighbors, wallet, allowance, [ownName]] = await Promise.all([
     host.cafe.getCafeView(host.playerId),
     host.kitchen.getKitchenView(host.playerId),
     host.dining.getDiningView(host.playerId),
@@ -31,6 +31,7 @@ export async function buildVisitSnapshot(
       visitorLevel,
       now: visitor.now,
     }),
+    visitor.cafe.listNames([visitor.playerId]),
   ]);
   const hostView = neighbors.find((n) => n.id === host.playerId);
   ensure(hostView, SocialError.neighborNotFound);
@@ -38,7 +39,7 @@ export async function buildVisitSnapshot(
   return {
     serverNow: visitor.now.getTime(),
     visitor: {
-      player: { id: user.id, username: user.username, displayName: user.displayName },
+      player: { ...user, cafeName: ownName?.name ?? null },
       level: visitorLevel,
       wallet,
     },

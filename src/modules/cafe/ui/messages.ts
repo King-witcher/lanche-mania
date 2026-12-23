@@ -1,6 +1,10 @@
+import { CAFE_NAME_MAX_LENGTH } from "../domain";
+
 /** Player-facing text for each `cafe.*` DomainError code. */
 export const messages: Record<string, string> = {
   "cafe.not_found": "Sua lanchonete ainda não foi criada.",
+  "cafe.name_too_long": `O nome da lanchonete pode ter no máximo ${CAFE_NAME_MAX_LENGTH} caracteres.`,
+  "cafe.unreachable": "Não dá para chegar até lá: tem móvel no caminho.",
   "cafe.item_not_found": "Esse móvel não está mais na lanchonete.",
   "cafe.unknown_furniture": "Móvel desconhecido.",
   "cafe.unknown_surface": "Piso, parede ou porta desconhecida.",

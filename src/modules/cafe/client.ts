@@ -9,19 +9,31 @@ export {
   WALL_ROTATIONS,
   AVERAGED_KINDS,
   EQUAL_DECOR_LIMIT,
+  CAFE_NAME_MAX_LENGTH,
+  blockedCells,
   canPlace,
+  cellKey,
+  cellsBeside,
   completeSets,
   countSeats,
   decorScore,
   doorCell,
+  doorstepCell,
+  entranceCells,
   footprint,
   isInside,
   isRotation,
   isWallPiece,
+  isOnStreet,
   occupiedCells,
   onOtherWall,
+  orthogonalNeighbors,
   seating,
+  shortestPath,
+  streetCell,
+  walkPath,
 } from "./domain";
+export type { WalkableRoom } from "./domain";
 export type { ChairSeat, RoomPieces, Seating, SeatProblem } from "./domain";
 export type { Cell, Footprint, Layout, PlacedItem, PlacementCandidate, PlacementCheck, StoredFurniture } from "./domain";
 export type { CafeView, PlacedItemView } from "./application/views";

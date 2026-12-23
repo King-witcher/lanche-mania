@@ -18,6 +18,9 @@ export class SpeechLayer {
   readonly container = new Container({ eventMode: "none" });
   private balloon: Tag | null = null;
   private name: Tag | null = null;
+  /** Always shown: who is a player, not one of the cast. */
+  private readonly pinned = this.container.addChild(new Container());
+  private pins: Tag[] = [];
 
   say = (balloon: Balloon | null): void => {
     this.balloon?.view.destroy({ children: true });
@@ -32,9 +35,22 @@ export class SpeechLayer {
     this.name = sprite && person ? { view: this.container.addChild(nameView(person.character.name)), sprite } : null;
   }
 
+  pinName(sprite: ActorSprite, name: string): void {
+    this.pins.push({ view: this.pinned.addChild(nameView(name, SCENE_COLORS.terracotta)), sprite });
+  }
+
+  unpinName(sprite: ActorSprite): void {
+    for (const pin of this.pins) if (pin.sprite === sprite) pin.view.destroy({ children: true });
+    this.pins = this.pins.filter((pin) => pin.sprite !== sprite);
+  }
+
+  setNamesVisible(visible: boolean): void {
+    this.pinned.visible = visible;
+  }
+
   tick(zoom: number): void {
     const scale = Math.min(MAX_SCALE, Math.max(1, READABLE_ZOOM / zoom));
-    for (const tag of [this.balloon, this.name]) {
+    for (const tag of [this.balloon, this.name, ...this.pins]) {
       if (!tag) continue;
       tag.view.scale.set(scale);
       tag.view.position.copyFrom(tag.sprite.speechSpot);
@@ -60,12 +76,12 @@ function balloonView({ who, text, feud }: Balloon): Container {
   return new Container({ children: [paper(width, height, color), name, words] });
 }
 
-function nameView(name: string): Container {
-  const label = sceneText(name, 11);
+function nameView(name: string, color: number = SCENE_COLORS.text): Container {
+  const label = sceneText(name, 11, color);
   label.resolution = 4;
   const height = label.height + 6;
   label.position.set(0, -TAIL - height / 2);
-  return new Container({ children: [paper(label.width + PADDING * 2, height, SCENE_COLORS.text), label] });
+  return new Container({ children: [paper(label.width + PADDING * 2, height, color), label] });
 }
 
 function paper(width: number, height: number, color: number): Graphics {

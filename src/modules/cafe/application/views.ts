@@ -12,6 +12,8 @@ export type PlacedItemView = {
 };
 
 export type CafeView = {
+  /** null: never named, so it goes by its owner's name. */
+  name: string | null;
   tier: number;
   /** Square grid: size x size tiles. */
   size: number;

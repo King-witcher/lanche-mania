@@ -45,7 +45,7 @@ o tempo todo. No fluxo máximo (240 clientes/h), cada um dos 18 aparece cerca de
 | Aurora | Menos formal: rica, viajada, humilde e respeitada por todos. A mania de chuva fica, mais leve | Pedido do usuário. O visual não muda |
 | Artistas reais | Só o nome e o carinho de fã | Sem letra, logotipo ou assunto da vida dos artistas |
 
-**Arte:** definitiva desde 2026-12-23, menos a da Letícia e a do Farid (ver
+**Arte:** definitiva desde 2026-12-23, menos a da Letícia (ver
 [Elenco definitivo](arte.md#2026-12-23--elenco-definitivo-uma-imagem-aprovada-antes-das-poses)). Quem vier depois sem arte espera em `catalog/content/cast-awaiting-art.ts`, e um teste
 avisa quando os arquivos chegarem.
 

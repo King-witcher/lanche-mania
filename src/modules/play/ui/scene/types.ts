@@ -3,6 +3,7 @@
  * purpose: React code imports these types without loading pixi.js.
  */
 import type { Rotation } from "@/modules/catalog";
+import type { Tile } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { HallGuest } from "../state/hall-guests";
 
@@ -17,6 +18,20 @@ export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & 
   guests: readonly HallGuest[];
   /** Whose cafés stand in the city around this one. */
   city: readonly SceneNeighbor[];
+  /** Players visiting this café right now. */
+  people: readonly ScenePerson[];
+};
+
+export type ScenePerson = {
+  id: string;
+  name: string;
+  avatarKey: string;
+  /** Their last walk, one tile at a time. x < 0 is the street, outside the door. */
+  path: readonly Tile[];
+  /** When it ends, on the page's clock (`performance.now()`). */
+  arrivesAt: number;
+  /** It started moments ago: worth showing from its first tile. */
+  isFresh: boolean;
 };
 
 export type SceneNeighbor = {

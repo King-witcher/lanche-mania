@@ -1,6 +1,7 @@
 import type { CurrentUser } from "../domain/user";
 
 export type NewUser = { username: string; displayName: string };
+export type Profile = Pick<CurrentUser, "displayName" | "avatarKey">;
 
 export interface UserRepository {
   findById(id: string): Promise<CurrentUser | null>;
@@ -9,6 +10,7 @@ export interface UserRepository {
   listAll(): Promise<CurrentUser[]>;
   /** Throws DomainError("identity.username_taken") on a unique violation. */
   insert(user: NewUser): Promise<CurrentUser>;
+  updateProfile(id: string, profile: Profile): Promise<void>;
   /** A bot account only: never a person who happens to use that name. */
   findBotByUsername(username: string): Promise<CurrentUser | null>;
   /** Same error as `insert` when the name is taken. */

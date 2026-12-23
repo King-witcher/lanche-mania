@@ -13,6 +13,7 @@ const placed = (id: string, furnitureKey: string, kind: PlacedItemView["kind"], 
 });
 
 const cafe = (items: PlacedItemView[]): CafeView => ({
+  name: null,
   tier: 0,
   size: 10,
   floorKey: "",

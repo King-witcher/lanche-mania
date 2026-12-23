@@ -11,6 +11,8 @@ const neighbor = (id: string, cityLot: number | null): NeighborView => ({
   id,
   username: id,
   displayName: id,
+  avatarKey: "teo",
+  cafeName: null,
   level: 2,
   favorite: false,
   cityLot,
