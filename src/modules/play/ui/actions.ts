@@ -35,12 +35,11 @@ import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-
 import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
-import { id, invalidInput } from "./action-input";
+import { id, invalidInput, tile } from "./action-input";
 
 const key = z.string().min(1).max(64);
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
-const tile = z.number().int().min(0).max(100);
 const rotation = z.literal([0, 90, 180, 270]);
 
 const noArgs = z.object({});

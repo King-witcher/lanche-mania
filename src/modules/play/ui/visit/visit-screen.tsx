@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { ToastStack } from "../hud/toast-stack";
@@ -71,8 +71,17 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
 
   const orderCounter =
     overlay?.kind === "order" ? snapshot.kitchen.counters.find((c) => c.id === overlay.counterId) : undefined;
+  const [walkingToOrder, setWalkingToOrder] = useState(false);
+  const isOrdering = useRef(false);
+  useEffect(() => {
+    isOrdering.current = overlay?.kind === "order";
+  }, [overlay]);
   const order = async (counterId: string, servings: number) => {
-    if (await actions.order(counterId, servings)) closeOverlay();
+    // Usually there already; not after a while in another tab, or if the owner moved the counter.
+    setWalkingToOrder(true);
+    const arrived = await walkTo({ to: "item", itemId: counterId }).finally(() => setWalkingToOrder(false));
+    // Closing the dialog on the way is giving up.
+    if (arrived && isOrdering.current && (await actions.order(counterId, servings))) closeOverlay();
   };
 
   return (
@@ -109,7 +118,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           coins={snapshot.visitor.wallet.coins}
           isOpen={isOpen}
           nowMs={nowMs}
-          pending={pending}
+          pending={pending || walkingToOrder}
           onOrder={(servings) => void order(orderCounter.id, servings)}
           onClose={closeOverlay}
         />

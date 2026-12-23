@@ -4,5 +4,5 @@ import type { DiningErrorCode } from "../domain/errors";
 export const messages = {
   "dining.waiter_limit": "Você já tem o máximo de garçons para o seu nível. Suba de nível para contratar mais.",
   "dining.not_initialized": "O salão da sua lanchonete ainda não foi preparado.",
-  "dining.closed": "Esta lanchonete está fechada agora. Volte quando ela abrir.",
+  "dining.closed": "Esta lanchonete está fechada agora. Espere na porta até ela abrir.",
 } as const satisfies Record<DiningErrorCode, string>;

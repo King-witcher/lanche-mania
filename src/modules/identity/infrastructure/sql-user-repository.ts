@@ -37,6 +37,15 @@ export class SqlUserRepository implements UserRepository {
     return users.map(toUser);
   }
 
+  async listByIds(ids: readonly string[]): Promise<CurrentUser[]> {
+    if (ids.length === 0) return [];
+    const users = await this.db<UserRow[]>`
+      select id, username, display_name, avatar_key from identity.users
+      where id = any(${ids as string[]}::uuid[])
+    `;
+    return users.map(toUser);
+  }
+
   async findBotByUsername(username: string): Promise<CurrentUser | null> {
     const [user] = await this.db<UserRow[]>`
       select id, username, display_name, avatar_key from identity.users

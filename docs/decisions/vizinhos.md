@@ -2,6 +2,36 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Visita andando, e o dono vê
+
+**Pedido do usuário:** andar pelo restaurante do vizinho. Toda ação exige andar até lá, o dono vê o
+visitante andando de verdade, e com a lanchonete fechada ele fica na porta, sem fazer nada.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quem decide o caminho | O servidor calcula e guarda o caminho e a hora em que começou (`social.visits`); a posição em qualquer instante sai dessa conta | Uma gravação por caminhada, e todos veem o mesmo. Descartado: o navegador mandar cada passo (muito tráfego, e daria para mentir) |
+| Ação | Pedir e ajudar exigem ter chegado a uma casa ao lado do móvel (`ensureBeside`) | Vale também para quem chama o servidor sem a tela |
+| Tempo real | Perguntas curtas a `/play/presence`: 1 s na visita e com visitas em casa, 3 s sem ninguém | Funciona igual em casa e na Vercel com Supabase. Descartado: WebSocket ou SSE, que pedem um servidor sempre ligado ou uma conexão presa por jogador |
+| Rota HTTP | Não é server action | O Next roda as server actions uma por vez: a pergunta de cada segundo seguraria as ações do jogador |
+| Resposta ao clique | O avatar só anda quando o servidor responde | Sem previsão não há caminho a desfazer; na rede local a espera não se nota |
+| Fechada | Fica na porta e não faz nada | Pedido do usuário. **Substitui** a regra de 2026-12-22 (Fechar a lanchonete) que deixava ajudar nos fogões |
+| Personagem repetido | O avatar de quem está presente não aparece como cliente | Ninguém está em dois lugares ao mesmo tempo |
+
+**Custo aceito:** o dono vê o visitante com até 1 s de atraso (3 s na chegada); o avatar apressa o passo para alcançar.
+
+## 2026-12-23 — Lanchonete, jogador e usuário têm nomes separados
+
+**Pedido do usuário:** dar à lanchonete o nome que quiser, diferente do usuário; e o jogador também tem o
+seu nome e um avatar.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Usuário | Continua só para entrar e no endereço da visita | Mudar quebraria o login e os links |
+| Nome da lanchonete | Livre, até 30 caracteres, pode repetir | Jogo caseiro: o nome do dono aparece junto |
+| Sem nome | "Lanchonete de <jogador>", sem gravar | Acompanha o nome do jogador se ele mudar |
+| Avatar | Qualquer personagem que não seja garçom | Pedido do usuário. Garçons ficariam confusos: trabalham na sala visitada |
+| Nunca escolheu | Um personagem fixo, tirado do id | Contas antigas não precisam escolher antes de visitar |
+
 ## 2026-12-22 — Claude, o vizinho que joga sozinho
 
 **Pedido do usuário:** um vizinho com lanchonete própria que jogue sozinho, da forma mais

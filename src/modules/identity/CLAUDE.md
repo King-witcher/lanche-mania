@@ -16,6 +16,8 @@ auth), já com portas para Discord/Google/OIDC.
 - Usuário: 3–20 chars `a-z 0-9 _`, sempre normalizado para minúsculas.
   Senha: mínimo 6 (jogo caseiro). Sessão: 30 dias, renovada para +30 quando
   restam menos de 15.
+- **Perfil** (`updateProfile`): `displayName` e `avatarKey` mudam quando o jogador quiser; `username` nunca. O avatar é a
+  chave de um personagem que não é garçom (`CUSTOMERS`). `avatar_key` nulo = nunca escolheu: `avatarOf` tira um do id, sempre o mesmo.
 - **Convite**: com `INVITE_CODE` definido, criar conta exige o código (`ensureInvited`, na action).
   Sem ele, o cadastro é aberto. O campo do formulário é decidido no build.
 - O banco é a verdade da sessão. `src/proxy.ts` só olha se o cookie existe
@@ -27,7 +29,7 @@ auth), já com portas para Discord/Google/OIDC.
 ## API pública
 
 - `@/modules/identity` (server): `identity(db)` → `{ registerWithPassword,
-  loginWithPassword, logout, resolveSession, findUserByUsername, listUsers, ensureBotUser }`; `getCurrentUser()`,
+  loginWithPassword, logout, resolveSession, findUserByUsername, findUserById, listUsers, listUsersByIds, updateProfile, ensureBotUser }`; `getCurrentUser()`,
   `requireUser()`; tipos `CurrentUser`, `OAuthProvider`, `ExternalProfile`.
 - `@/modules/identity/client`: `LoginForm`, `RegisterForm`, `LogoutButton`,
   `identityMessage(code)`, tipos.

@@ -1,7 +1,7 @@
 # Módulo `cafe`: layout da lanchonete
 
 Dono da **grade** (tier de ampliação → tamanho), dos **móveis posicionados**
-(posição e rotação), do **piso, parede e porta** aplicados e das **superfícies
+(posição e rotação), do **nome** da lanchonete, do **piso, parede e porta** aplicados e das **superfícies
 compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 
 ## Invariantes
@@ -39,17 +39,20 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   jogador novo ficaria preso.
 - `upgradeStove` troca a `furniture_key` do fogão no lugar, com o mesmo id (o prato continua nele).
   Recebe o `toLevel` que o jogador confirmou e recusa outro. Fogão evoluído nunca é comprado pronto (`ensureForSale`).
+- **Nome** (`domain/cafe-name.ts`): até `CAFE_NAME_MAX_LENGTH`; vazio vira `null`, e quem mostra decide o texto (`cafeTitle`, no `play`).
+- **Andar** (`domain/walking.ts`): caminhos entre casas livres (`walkPath`), sempre com casas vizinhas. A rua é `x < 0`,
+  e só se entra pela casa da porta. Servidor e cena usam a mesma conta: mudar aqui muda onde o visitante pode chegar.
 - `createCafe` é idempotente (`on conflict do nothing`).
 
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
 `createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `expand`,
-`acquireSurface`, `applySurface`, `getCafeView`. Tipos: `CafeView`,
+`acquireSurface`, `applySurface`, `rename`, `listNames`, `getCafeView`. Tipos: `CafeView`,
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, tipos de
+`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsBeside`, `entranceCells`, `doorstepCell`, `streetCell`, `isOnStreet`, `CAFE_NAME_MAX_LENGTH`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
@@ -58,7 +61,7 @@ view e `messages` (pt-BR por código de erro).
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
 `cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
-`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.not_upgradable`, `cafe.stove_changed`. Ao criar um código novo,
+`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.not_upgradable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)

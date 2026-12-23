@@ -25,6 +25,9 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Visita andando, e o dono vê](decisions/vizinhos.md#2026-12-23--visita-andando-e-o-dono-vê) | Vizinhos |
+| 2026-12-23 | [Lanchonete, jogador e usuário têm nomes separados](decisions/vizinhos.md#2026-12-23--lanchonete-jogador-e-usuário-têm-nomes-separados) | Vizinhos |
+| 2026-12-23 | [Topo sem o logo: cartão da lanchonete e XP à parte](decisions/interface.md#2026-12-23--topo-sem-o-logo-cartão-da-lanchonete-e-xp-à-parte) | Interface |
 | 2026-12-23 | [Elenco definitivo: uma imagem aprovada antes das poses](decisions/arte.md#2026-12-23--elenco-definitivo-uma-imagem-aprovada-antes-das-poses) | Arte |
 | 2026-12-23 | [Farid também é libanês; Farid e Renata mudam de visual](decisions/personagens.md#2026-12-23--farid-também-é-libanês-farid-e-renata-mudam-de-visual) | Personagens |
 | 2026-12-23 | [Sem etapas de preparo: escolheu, já cozinha](decisions/salao.md#2026-12-23--sem-etapas-de-preparo-escolheu-já-cozinha) | Salão, cozinha e reputação |

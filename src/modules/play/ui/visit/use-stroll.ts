@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PresenceResult, StrollTarget } from "../../application/presence";
 import { sayGoodbye, sendNews } from "../presence/presence-client";
-import { isAtDoor, scenePeople } from "../presence/scene-people";
+import { scenePeople } from "../presence/scene-people";
 import type { ScenePerson } from "../scene/types";
 
 const NEWS_EVERY_MS = 1_000;
@@ -26,7 +26,10 @@ type StrollOptions = {
  */
 export function useStroll({ hostId, visitorId, isOpen, notify, onOpeningChange }: StrollOptions) {
   const [people, setPeople] = useState<readonly ScenePerson[]>([]);
-  const latest = useRef({ isOpen, onOpeningChange, people });
+  const latest = useRef({ isOpen, onOpeningChange });
+  /** As in the last answer. A café that closed by itself stays open there until its owner is back, so only a change counts. */
+  const savedOpen = useRef<boolean | null>(null);
+  const inFlight = useRef<Promise<unknown> | null>(null);
   const sent = useRef(0);
   const adopted = useRef(0);
   const asking = useRef(0);
@@ -34,17 +37,21 @@ export function useStroll({ hostId, visitorId, isOpen, notify, onOpeningChange }
   const turn = useRef(0);
 
   useEffect(() => {
-    latest.current = { isOpen, onOpeningChange, people };
+    latest.current = { isOpen, onOpeningChange };
   });
 
   const send = useCallback(
     async (target?: StrollTarget): Promise<PresenceResult | null> => {
       const seq = ++sent.current;
-      const result = await sendNews(hostId, target);
+      const request = sendNews(hostId, target);
+      inFlight.current = request;
+      const result = await request;
       if (result?.ok && seq > adopted.current) {
         adopted.current = seq;
         setPeople(scenePeople(result.presence, performance.now()));
-        if (result.presence.isOpen !== latest.current.isOpen) latest.current.onOpeningChange();
+        const before = savedOpen.current ?? latest.current.isOpen;
+        savedOpen.current = result.presence.isOpen;
+        if (result.presence.isOpen !== before) latest.current.onOpeningChange();
       }
       return result;
     },
@@ -58,21 +65,22 @@ export function useStroll({ hostId, visitorId, isOpen, notify, onOpeningChange }
     const renew = async () => {
       // An older answer must not undo the walk the player just asked for.
       if (document.visibilityState === "visible" && asking.current === 0) {
-        const me = latest.current.people.find(({ id }) => id === visitorId);
-        await send(followOpening(latest.current.isOpen, me));
+        await send(nextStep(latest.current.isOpen, savedOpen.current === null));
       }
       if (!stopped) timer = setTimeout(renew, NEWS_EVERY_MS);
     };
-    void renew();
+    // Not right away: React's double mount in development would arrive twice.
+    timer = setTimeout(renew, 0);
     window.addEventListener("pagehide", goodbye);
     return () => {
       stopped = true;
       turn.current++;
       clearTimeout(timer);
       window.removeEventListener("pagehide", goodbye);
-      goodbye();
+      // After the last walk asked for, or that one would bring them back.
+      void inFlight.current?.finally(goodbye);
     };
-  }, [hostId, visitorId, send]);
+  }, [hostId, send]);
 
   /** Walks there. True once arrived; false when there is no way, the café is closed or another walk came first. */
   const walkTo = useCallback(
@@ -96,10 +104,10 @@ export function useStroll({ hostId, visitorId, isOpen, notify, onOpeningChange }
   return { people, walkTo };
 }
 
-/** Out when the café closes, back in when it opens. */
-function followOpening(isOpen: boolean, me: ScenePerson | undefined): StrollTarget | undefined {
-  if (!isOpen) return me && isAtDoor(me) ? undefined : { to: "door" };
-  return me && isAtDoor(me) ? { to: "inside" } : undefined;
+/** The server keeps who is at the door there, and brings them in when the owner opens. It does not know yet of a café that closed by itself. */
+function nextStep(isOpen: boolean, isArrival: boolean): StrollTarget | undefined {
+  if (!isOpen) return { to: "door" };
+  return isArrival ? { to: "inside" } : undefined;
 }
 
 export type WalkTo = ReturnType<typeof useStroll>["walkTo"];

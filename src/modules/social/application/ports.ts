@@ -25,10 +25,14 @@ export interface VisitRepository {
   find(visitorId: string): Promise<VisitRecord | null>;
   /** Those seen after `since`. */
   listByHost(hostId: string, since: Date): Promise<VisitRecord[]>;
+  /*
+   * Requests of the same visitor may arrive out of order: in all three, one
+   * older than the last walk (or than the leaving) changes nothing.
+   */
   save(visit: VisitRecord): Promise<void>;
-  /** Marks the visitor as seen now, unless they were seen after `seenBefore`. */
-  renew(visitorId: string, hostId: string, now: Date, seenBefore: Date): Promise<void>;
-  remove(visitorId: string, hostId: string): Promise<void>;
+  /** Marks the visitor as seen now. */
+  renew(visitorId: string, hostId: string, now: Date): Promise<void>;
+  end(visitorId: string, hostId: string, now: Date): Promise<void>;
 }
 
 export type SocialDeps = { actions: NeighborActionRepository; favorites: FavoriteRepository; visits: VisitRepository };

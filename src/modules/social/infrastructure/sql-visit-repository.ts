@@ -27,17 +27,22 @@ export class SqlVisitRepository implements VisitRepository {
       on conflict (visitor_id) do update
         set host_id = excluded.host_id, path = excluded.path,
             started_at = excluded.started_at, seen_at = excluded.seen_at
+        where social.visits.started_at <= excluded.started_at
     `;
   }
 
-  async renew(visitorId: string, hostId: string, now: Date, seenBefore: Date): Promise<void> {
+  async renew(visitorId: string, hostId: string, now: Date): Promise<void> {
     await this.db`
       update social.visits set seen_at = ${now}
-       where visitor_id = ${visitorId} and host_id = ${hostId} and seen_at < ${seenBefore}
+       where visitor_id = ${visitorId} and host_id = ${hostId} and started_at <= ${now}
     `;
   }
 
-  async remove(visitorId: string, hostId: string): Promise<void> {
-    await this.db`delete from social.visits where visitor_id = ${visitorId} and host_id = ${hostId}`;
+  /** The row stays, last seen in 1970: deleted, a late walk could not tell that they left after it. */
+  async end(visitorId: string, hostId: string, now: Date): Promise<void> {
+    await this.db`
+      update social.visits set started_at = ${now}, seen_at = 'epoch'
+       where visitor_id = ${visitorId} and host_id = ${hostId} and started_at <= ${now}
+    `;
   }
 }

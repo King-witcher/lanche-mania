@@ -2,6 +2,17 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Topo sem o logo: cartão da lanchonete e XP à parte
+
+**Pedido do usuário:** não faz sentido um quadro com "Lanche Mania" e a barra de XP.
+
+**Decisão:** o logo sai do topo do jogo (continua na entrada). No lugar, dois quadros: o **cartão da
+lanchonete**, com avatar, nome dela e nome do jogador, que abre o perfil; e a **barra de XP**, sozinha.
+No celular, o cartão divide a primeira linha com música e sair, e o XP fica na segunda.
+
+**Alternativa descartada:** um botão "Perfil" na barra de baixo. Ela é do dia a dia, e o cartão já mostra o
+que o perfil muda.
+
 ## 2026-12-22 — Cardápio na barra, no lugar de Editar
 
 **Problema** (relatado pelo usuário): para ver as receitas era preciso ter um

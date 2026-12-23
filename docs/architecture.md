@@ -16,7 +16,7 @@ src/
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
     progression/       # XP, níveis, missões, desafios
-    social/            # vizinhos: registro de pedidos/ajudas, limites de 24 h e favoritos
+    social/            # vizinhos: registro de pedidos/ajudas, limites de 24 h, favoritos e quem está visitando quem
     play/              # orquestração entre módulos + tela de jogo (cena Pixi, HUD)
   shared/
     kernel/            # DomainError, ensure, constantes de tempo
@@ -103,6 +103,13 @@ clique no navegador
 `VisitSnapshot`. Só olhar (`syncVisit`, a página) roda o mesmo caminho em
 `withRollback`: nada é gravado.
 
+**Quem está andando na lanchonete** (`src/app/play/presence/route.ts` → `play/ui/presence/presence-edge.ts` →
+`application/run-presence.ts`):
+a única rota HTTP do jogo, fora das server actions porque o Next as roda uma por vez e ela é chamada a cada
+segundo. O visitante manda para onde quer ir (`walk-at-neighbor.ts`); o servidor calcula o caminho e o
+guarda em `social.visits` com a hora de início, e a posição sai dessa conta em qualquer lado. Sem transação
+nem lock: cada um só escreve a própria linha. O dono pergunta pela mesma rota quem está lá.
+
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
@@ -154,6 +161,8 @@ plugar Discord/Google/OIDC depois.
   montado em `ui/state/city-neighbors.ts`), a única parte clicável.
   As pessoas ficam em `scene/actors/`: `actor-layer.ts` coordena `customers.ts` (a visita de cada
   cliente, com quem entra e quando em `arrivals.ts`) e `waiter-crew.ts` (pedidos dos garçons).
+  `visitors.ts` desenha os jogadores em visita, os únicos que são reais. O caminho entre os móveis é regra do
+  `cafe` (`domain/walking.ts`), a mesma no servidor e na cena.
   `actors/shift.ts` leva os garçons para casa quando a lanchonete fecha, e `room-lights.ts` apaga a sala.
   `actors/trip.ts` leva os clientes entre o carro e a porta (`scene/door/`:
   `door.ts` decide quem passa, `door-view.ts` desenha). Quem está fora fica na

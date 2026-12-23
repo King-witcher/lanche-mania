@@ -5,6 +5,7 @@ import { formatStars, ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import { LogoutButton } from "@/modules/identity/client";
 import { XpBar } from "@/modules/progression/client";
+import { GAME_TITLE } from "@/shared/config/game";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { CurrencyIcon } from "./currency";
@@ -31,7 +32,7 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
   return (
     <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
-      <h1 className="sr-only">Lanche Mania</h1>
+      <h1 className="sr-only">{GAME_TITLE}</h1>
       <PlayerCard player={snapshot.player} onOpen={onProfile} />
       <div data-hud className={cx(ui.panel, "gm-frame-thin pointer-events-auto px-1 max-sm:order-1")}>
         <InfoPopover

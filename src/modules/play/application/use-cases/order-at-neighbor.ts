@@ -59,7 +59,7 @@ export async function orderAtNeighbor(
     ref: recipeKey,
     now,
   });
-  // The host is not watching: their screen celebrates a level gained here the next time it opens.
+  // The host's screen celebrates a level gained here on its next sync.
   await grantXpWithRewards(host, plan.hostXp);
   await grantXpWithRewards(visitor, plan.visitorXp, [{ type: "ate_at_neighbor", servings: plan.servings }]);
 

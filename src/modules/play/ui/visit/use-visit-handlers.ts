@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { isWallPiece } from "@/modules/cafe/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
@@ -16,7 +16,7 @@ type Deps = {
   nowMs: number;
   actions: VisitActions;
   walkTo: WalkTo;
-  setOverlay: (overlay: VisitOverlay) => void;
+  setOverlay: Dispatch<SetStateAction<VisitOverlay>>;
   notify: (text: string) => void;
   goTo: (neighborId: string) => void;
 };
@@ -54,7 +54,8 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
 
   const openCounter = async (counterId: string) => {
     setOverlay(null);
-    if (await latest.current.walkTo({ to: "item", itemId: counterId })) setOverlay({ kind: "order", counterId });
+    // Whatever the player opened on the way stays.
+    if (await latest.current.walkTo({ to: "item", itemId: counterId })) setOverlay((open) => open ?? { kind: "order", counterId });
   };
 
   const lookAt = (itemId: string, furnitureKey: string) => {

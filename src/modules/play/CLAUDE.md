@@ -28,12 +28,17 @@ application/
   visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
   neighbors/                # visita (GDD §12): run-neighbor-action (pipeline com 2 lanchonetes),
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
-                            # favorite-during-visit, neighbor-notices
+                            # favorite-during-visit, neighbor-notices; quem anda na sala: walk-at-neighbor, list-people,
+                            # ensure-beside e ensure-open (o que toda ação de visita confere)
+  run-presence.ts           # pipeline leve da presença: notícia do visitante → quem está lá (sem transação, lock nem simulação)
+  presence.ts               # CONTRATO de /play/presence: quem está na lanchonete e para onde anda
+  cafe-title.ts             # como chamar uma lanchonete (com ou sem nome)
   bot/                      # o vizinho Claude: next-action (o que fazer agora, puro), cook-next + menu (fogões),
                             # invest (compras), floor-plan + arrange (sala), bot-action (ação → caso de uso), play-turn
 bot-player.ts               # borda do bot: relógio e timer, ligado por src/instrumentation.ts
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, favoriteFromVisit
-ui/visit/                   # tela de visita (cena só leitura, pedido, ajuda)
+ui/visit/                   # tela de visita (cena só leitura, andar, pedido, ajuda)
+ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-visitors (visitas na própria sala)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
 ui/game-screen.tsx          # monta a tela: cena, HUD e, por cima, o que estiver aberto
 ui/overlays/                # o que cada overlay aberto mostra: open-overlay (diálogos e cards), open-panel (painéis da barra)
@@ -44,7 +49,7 @@ ui/level-up/                # parabéns ao subir de nível: o que ganhou e o que
 ui/state/use-rewards.ts     # resgatar missões e carimbar o cartão, um clique por vez
 ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # cartão fidelidade: abre sozinho quando há carimbo do dia, depois dos parabéns
 ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo, item-layer.ts desenha os móveis
-ui/scene/actors/            # actor-layer (coordena), customers + customer (visita), arrivals (quem entra), waiter-crew (pedidos)
+ui/scene/actors/            # actor-layer (coordena), customers + customer (visita), arrivals (quem entra), waiter-crew (pedidos), visitors (jogadores em visita)
 ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook
 index.ts                    # server: loadGame(user) para /play, loadVisit(user, username) para /play/visit/[username]
@@ -109,6 +114,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   que faltam (nunca travar/atualizar linha existente), senão vira deadlock. Avisos do dono gerados na
   ação se perdem; ele vê o registro do `social` no próximo snapshot
   (`announceNeighborActions`, que marca como visto).
+- **Andar na visita** (GDD §12): a tela pede um destino (`useStroll.walkTo`), espera a resposta e a chegada, e só
+  então abre o pedido ou ajuda. Quem garante a regra é o servidor: ação nova de visita começa por `ensureOpen` e
+  `ensureBeside`. A presença não usa `runPlayerAction` nem lock: nada nela pode ler ou gravar o jogo de alguém além da linha em `social.visits`.
 - **Bot** (`application/bot/`): só age por `runPlayerAction` com os casos de uso de todos; nada de
   atalho no banco. A decisão é pura (snapshot → uma ação). Ação recusada não se repete no turno: ele tenta a próxima. Ação
   ou móvel novo no jogo não muda o bot sozinho: ele só usa o que está em `BotAction`.

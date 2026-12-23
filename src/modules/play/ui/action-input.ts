@@ -6,6 +6,8 @@ import type { Failure } from "../application/failure";
 /** Lowercase like the database writes them: ids are also compared as text. */
 export const id = z.uuid().toLowerCase();
 
+export const tile = z.number().int().min(0).max(100);
+
 export const invalidInput = (): Failure => ({
   ok: false,
   code: PlayError.invalidInput,

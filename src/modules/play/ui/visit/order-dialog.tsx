@@ -105,7 +105,7 @@ export function OrderDialog({ counter, hostName, allowance, coins, isOpen, nowMs
 function blockText(block: NonNullable<OrderBlock>, hostName: string, allowance: NeighborAllowanceView, nowMs: number): string {
   switch (block) {
     case "closed":
-      return `A lanchonete de ${hostName} está fechada. Volte quando ela abrir.`;
+      return `A lanchonete de ${hostName} fechou. Espere na porta até ela abrir.`;
     case "appetite":
       return `Barriga cheia! Seu apetite volta ${refillText(allowance.appetiteRefillAt, nowMs)}.`;
     case "empty":

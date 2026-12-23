@@ -3,9 +3,13 @@ import type { Stroll } from "../domain/stroll";
 import type { VisitRecord } from "./ports";
 
 /** Somebody at a host's café, and their last walk there. */
-export type VisitView = Stroll & { visitorId: string };
+export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
 
-export const toVisitView = ({ visitorId, path, startedAt }: VisitRecord): VisitView => ({ visitorId, path, startedAt: startedAt.getTime() });
+export const toVisitView = ({ startedAt, seenAt, ...visit }: VisitRecord): VisitView => ({
+  ...visit,
+  startedAt: startedAt.getTime(),
+  seenAt: seenAt.getTime(),
+});
 
 /** What the visitor may still do, over the rolling 24 h window. Timestamps in ms epoch. */
 export type AllowanceView = {

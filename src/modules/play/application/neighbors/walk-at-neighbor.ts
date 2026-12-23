@@ -20,25 +20,27 @@ export type WalkAtNeighborArgs = { hostId: string; target?: StrollTarget };
 
 /**
  * One piece of news from a visitor (GDD §12): they are still there, or want to
- * walk somewhere. The first one brings them in from the street. While the café
- * is closed everybody waits at the door, wherever they wanted to go. No lock:
- * it writes only the visitor's own place. Returns whether the café is open.
+ * walk somewhere. While the café is closed everybody waits at the door,
+ * wherever they wanted to go; who waited comes in when it opens. No lock: it
+ * writes only the visitor's own place.
  */
-export async function walkAtNeighbor(ctx: PlayContext, { hostId, target }: WalkAtNeighborArgs): Promise<{ isOpen: boolean }> {
-  const visitInput = { visitorId: ctx.playerId, hostId, now: ctx.now };
-  const [{ opening }, visit] = await Promise.all([ctx.dining.getDiningView(hostId), ctx.social.getVisit(visitInput)]);
-  const { isOpen } = opening;
-  const goal: StrollTarget | undefined = isOpen ? (target ?? (visit ? undefined : { to: "inside" })) : { to: "door" };
+export async function walkAtNeighbor(ctx: PlayContext, { hostId, target }: WalkAtNeighborArgs): Promise<void> {
+  const [{ isOpen }, current] = await Promise.all([
+    ctx.dining.getOpening(hostId),
+    ctx.social.getVisit({ visitorId: ctx.playerId, now: ctx.now }),
+  ]);
+  // The same player on two screens: only the one where they walk moves them.
+  if (current && current.hostId !== hostId && !target) return;
+  const visit = current?.hostId === hostId ? current : null;
   const isWaiting = visit !== null && isOnStreet(destinationOf(visit));
+  const goal: StrollTarget | undefined = isOpen ? (target ?? (visit && !isWaiting ? undefined : { to: "inside" })) : { to: "door" };
 
-  if (!goal || (goal.to === "door" && isWaiting)) {
-    await ctx.social.renewVisit(visitInput);
-    return { isOpen };
-  }
+  if (visit && (!goal || (goal.to === "door" && isWaiting))) return ctx.social.renewVisit({ visit, now: ctx.now });
+  if (!goal) return;
   const cafe = await ctx.cafe.getCafeView(hostId);
   const others = (await ctx.social.listVisits({ hostId, now: ctx.now })).filter(({ visitorId }) => visitorId !== ctx.playerId);
-  await ctx.social.startStroll({ ...visitInput, path: findWay(cafe, visit, goal, others, ctx.now.getTime()) });
-  return { isOpen };
+  const path = findWay(cafe, visit, goal, others, ctx.now.getTime());
+  await ctx.social.startStroll({ visitorId: ctx.playerId, hostId, now: ctx.now, path });
 }
 
 function findWay(cafe: CafeView, visit: VisitView | null, target: StrollTarget, others: readonly VisitView[], nowMs: number): Cell[] {

@@ -1,4 +1,4 @@
-# social — vizinhos: limites, registro e favoritos
+# social — vizinhos: limites, registro, favoritos e visitas
 
 Guarda o que um visitante fez na lanchonete de um vizinho (pedidos e ajudas)
 e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
@@ -26,6 +26,10 @@ e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
   lanchonete do jogador (senão dois cliques passariam do limite).
 - `assignCityLots` (pura, exportada) decide quem aparece na cidade e em que
   lote; o `play` junta nível, favorito e última atividade e a chama.
+- **Visitas** (`domain/stroll.ts`): uma linha por visitante, com o último caminho e a hora em que começou. A posição
+  (`tileAt`) e a chegada (`arrivesAt`) saem dessa conta, nunca são gravadas. Sem notícia por 12 s, o visitante foi embora: a
+  linha fica lá (quem sai fica com `seen_at` em 1970), então leia sempre por `getVisit`/`listVisits`. Não precisa do lock da lanchonete: pedidos fora de ordem se
+  resolvem pelo `started_at`, e o mais antigo não muda nada. O caminho vem pronto do `play`.
 
 ## Tabelas
 
@@ -35,14 +39,17 @@ visitante+dono (ajudas) e parcial de não vistos por dono.
 
 `social.favorites` (jogador, vizinho, `created_at`), chave primária no par.
 
+`social.visits` (visitante, dono, `path` em jsonb, `started_at`, `seen_at`), chave primária no visitante.
+
 ## API
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
-  `recordHelp`, `takeUnseenForHost`, `listFavorites`, `setFavorite`; `assignCityLots`;
+  `recordHelp`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `getVisit`, `listVisits`, `startStroll`,
+  `renewVisit`, `endVisit`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
 - Client `@/modules/social/client`: views, `messages`.
 
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `nothing_to_help`, `favorite_limit`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `nothing_to_help`, `favorite_limit`, `too_far`.

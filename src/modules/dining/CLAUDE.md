@@ -53,9 +53,9 @@ contrata garçons.
 - `setOpen({ playerId, isOpen, now })`: fecha ou abre a lanchonete.
 - `scheduleClosing({ playerId, closesWhenEmpty, now })`: agenda (ou cancela) fechar quando a comida acabar; fechada, não faz nada.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
-- `getDiningView(playerId)` → `DiningView`.
+- `getDiningView(playerId)` → `DiningView`; `getOpening(playerId)` → só se está aberta (a presença pergunta a cada segundo).
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).
-- Erros: `dining.waiter_limit`, `dining.not_initialized`, `dining.closed` (lançado pelo `play` quando um vizinho pede comida).
+- Erros: `dining.waiter_limit`, `dining.not_initialized`, `dining.closed` (lançado pelo `play` quando um vizinho pede comida ou ajuda).
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
 ela), `movementAt`, `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.

@@ -1,14 +1,14 @@
 import "server-only";
 import type { Db } from "@/shared/db";
-import { endVisit, type EndVisitInput } from "./application/end-visit";
+import { endVisit } from "./application/end-visit";
 import { getAllowance, type GetAllowanceInput } from "./application/get-allowance";
-import { getVisit, type VisitInput } from "./application/get-visit";
+import { getVisit, type GetVisitInput } from "./application/get-visit";
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
 import { recordHelp, type RecordHelpInput } from "./application/record-help";
 import { recordOrder, type RecordOrderInput } from "./application/record-order";
-import { renewVisit } from "./application/renew-visit";
+import { renewVisit, type RenewVisitInput } from "./application/renew-visit";
 import { setFavorite, type SetFavoriteInput } from "./application/set-favorite";
-import { startStroll, type StartStrollInput } from "./application/start-stroll";
+import { startStroll, type StartStrollInput, type VisitInput } from "./application/start-stroll";
 import { takeUnseenForHost, type TakeUnseenInput } from "./application/take-unseen-for-host";
 import { SqlFavoriteRepository } from "./infrastructure/sql-favorite-repository";
 import { SqlNeighborActionRepository } from "./infrastructure/sql-neighbor-action-repository";
@@ -27,11 +27,11 @@ export function social(db: Db) {
     recordHelp: (input: RecordHelpInput) => recordHelp(deps, input),
     listFavorites: (playerId: string) => deps.favorites.listByPlayer(playerId),
     setFavorite: (input: SetFavoriteInput) => setFavorite(deps, input),
-    getVisit: (input: VisitInput) => getVisit(deps, input),
+    getVisit: (input: GetVisitInput) => getVisit(deps, input),
     listVisits: (input: ListVisitsInput) => listVisits(deps, input),
     startStroll: (input: StartStrollInput) => startStroll(deps, input),
-    renewVisit: (input: VisitInput) => renewVisit(deps, input),
-    endVisit: (input: EndVisitInput) => endVisit(deps, input),
+    renewVisit: (input: RenewVisitInput) => renewVisit(deps, input),
+    endVisit: (input: VisitInput) => endVisit(deps, input),
     takeUnseenForHost: (input: TakeUnseenInput) => takeUnseenForHost(deps, input),
   };
 }

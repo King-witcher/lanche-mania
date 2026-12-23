@@ -1,8 +1,8 @@
 import { assertNeighbors } from "../domain/neighbor-limits";
 import type { Tile } from "../domain/stroll";
-import type { VisitInput } from "./get-visit";
 import type { SocialDeps } from "./ports";
 
+export type VisitInput = { visitorId: string; hostId: string; now: Date };
 export type StartStrollInput = VisitInput & { path: readonly Tile[] };
 
 /**

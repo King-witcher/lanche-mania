@@ -39,6 +39,7 @@ export function identity(db: Db) {
     findUserById: (id: string) => deps.users.findById(id),
     findUserByUsername: (username: string) => findUserByUsername(deps, username),
     listUsers: () => listUsers(deps),
+    listUsersByIds: (ids: readonly string[]) => deps.users.listByIds(ids),
     updateProfile: (input: UpdateProfileInput) => updateProfile(deps, input),
     ensureBotUser: (input: EnsureBotUserInput) => ensureBotUser(deps, input),
   };

@@ -8,6 +8,7 @@ export interface UserRepository {
   findByUsername(username: string): Promise<CurrentUser | null>;
   /** Every account, ordered by display name. Home game: a handful of rows. */
   listAll(): Promise<CurrentUser[]>;
+  listByIds(ids: readonly string[]): Promise<CurrentUser[]>;
   /** Throws DomainError("identity.username_taken") on a unique violation. */
   insert(user: NewUser): Promise<CurrentUser>;
   updateProfile(id: string, profile: Profile): Promise<void>;

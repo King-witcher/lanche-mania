@@ -197,8 +197,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     vendendo e fecha sozinha logo depois da última porção, mesmo com o jogador fora: ninguém encontra o
     balcão vazio, e a reputação não cai. Servir mais comida adia o fechamento. Só conta o que está no
     balcão, não o que está no fogão. Enquanto está agendado, a porta mostra "Fecha ao acabar", e o mesmo
-    cartão cancela ou fecha na hora. Ao fechar, um aviso conta o que houve (menos se foi a ajuda de um vizinho que
-    atualizou o salão, §12: aí só a placa "Fechado" mostra). Vale uma vez: ao reabrir, é preciso agendar de novo.
+    cartão cancela ou fecha na hora. Ao fechar, um aviso conta o que houve. Vale uma vez: ao reabrir, é preciso agendar de novo.
   - **Reaberta**, o movimento volta aos poucos: começa em 25% e chega ao normal em **30 min**.
     Fechar de novo recomeça a conta. É o custo de fechar: compensa em ausências de mais de
     uns 30 min, não para cobrir cada balcão vazio com o jogador por perto.
@@ -478,6 +477,12 @@ jogo, não no cadastro.
 ## 10. Contas
 
 - v1: usuário + senha, cadastro aberto, sessão em cookie httpOnly.
+- **Perfil** (clicando no cartão da lanchonete, no topo da tela), livre para mudar quando quiser e sem custo:
+  - **Nome da lanchonete**, até 30 caracteres. É o que aparece no topo, na cidade e no painel de vizinhos.
+    Sem nome, é "Lanchonete de <nome do jogador>"; na placa da cidade, só o nome do jogador.
+  - **Nome do jogador**: como os vizinhos o veem quando ele visita, pede ou ajuda. Não é o usuário, que serve
+    para entrar e para o endereço da visita, e não muda.
+  - **Avatar**: qualquer personagem do elenco que não seja garçom. Quem nunca escolheu já começa com um.
 - Futuro: Discord, Google e provedores OAuth/OIDC customizados ligados à
   mesma conta.
 
@@ -494,9 +499,9 @@ jogo, não no cadastro.
 ## 12. Vizinhos
 
 - **Todo jogador é vizinho de todos** (jogo caseiro, sem convites). O painel
-  "Vizinhos" lista quem já abriu a lanchonete, com o nível.
+  "Vizinhos" lista quem já abriu a lanchonete, com avatar, nome da lanchonete, nome do jogador e nível.
 - **Na cidade**: os cafés de até **8 vizinhos** aparecem do outro lado da rua,
-  com placa de nome e nível; clicar em um leva à visita. O jogo não tem limite
+  com placa (nome da lanchonete ou, sem ele, do dono) e nível; clicar em um leva à visita. O jogo não tem limite
   de vizinhos: quem não coube continua no painel. Durante a visita, o seu
   café aparece no lote do vizinho, como caminho de volta.
 - **Favoritos** (estrela no painel, até 8): têm lote garantido, nos lugares
@@ -504,7 +509,14 @@ jogo, não no cadastro.
   Favoritar é particular (o vizinho não fica sabendo) e não dá bônus.
 - **Visitar** (`/play/visit/<usuário>`): mostra a lanchonete do vizinho como
   ela está *agora* (o salão dele é simulado até o momento), mas uma visita
-  sozinha **não grava nada**. Não dá para editar nem comprar no café dele.
+  sozinha **não muda nada no jogo do dono**. Não dá para editar nem comprar no café dele.
+- **Andar pela lanchonete**: o visitante entra pela porta com o seu avatar e anda clicando no chão (3 casas
+  por segundo, desviando dos móveis). **Toda ação exige ir até lá**: clicar num balcão ou num fogão leva o avatar até uma casa
+  livre ao lado, e só então abre o pedido ou limpa o fogão. O servidor confere que ele chegou.
+- **O dono vê a visita acontecer**: com o jogo aberto, recebe um aviso e vê o avatar, com o nome do jogador,
+  andando de verdade pela sala. Visitantes do mesmo café também se veem. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
+  Enquanto um personagem é o avatar de alguém presente, ele não chega como cliente (quem já
+  estava no salão termina de comer e vai embora).
 - **Pedir comida**: o visitante clica num balcão do vizinho e come N
   porções. Paga o preço do cardápio (`porções × pricePerServing`), que vai
   para o dono. Cada porção dá **1 XP ao visitante** e **1 XP ao dono**,
@@ -513,8 +525,8 @@ jogo, não no cadastro.
 - **Metade do balcão**: cada pedido leva no máximo metade das porções do
   balcão (arredondado para baixo), para sobrar comida aos clientes do dono
   (sem comida, cliente vai embora e a reputação cai, §6).
-- **Lanchonete fechada** (§6): o visitante vê a sala no escuro e não pode pedir comida, mas
-  pode ajudar nos fogões.
+- **Lanchonete fechada** (§6): o visitante fica na porta, vendo a sala no escuro, e **não faz nenhuma ação**:
+  não anda, não pede e não ajuda. Se ela fechar durante a visita, ele sai até a porta; quando abre, ele entra.
 - **Apetite** (limite do pedido): `5 + nível do visitante` porções por 24 h,
   somando todos os vizinhos. Janela móvel: cada pedido "volta" 24 h depois
   de feito. Sem apetite, não dá para pedir.
@@ -523,9 +535,9 @@ jogo, não no cadastro.
   Enquanto houver ajudas, esses fogões mostram "Limpar" em destaque.
 - **Avisos ao dono**: na próxima vez que o dono abre ou sincroniza o jogo,
   vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui").
-  Se o pedido fizer o dono subir de nível, a recompensa é paga, mas o aviso
-  de "nível novo" não aparece; e o resumo de clientes do intervalo
-  sincronizado pela ação do vizinho também não.
+  Se o pedido fizer o dono subir de nível, a recompensa é paga e os parabéns
+  aparecem nessa hora; já o resumo de clientes do intervalo sincronizado pela
+  ação do vizinho não aparece.
 - **Claude, o vizinho que joga sozinho**: uma lanchonete administrada por um algoritmo
   determinístico (sem IA generativa), com as mesmas regras, preços e estado inicial de todos. Ele
   joga enquanto o servidor está no ar, e aparece na cidade e no painel como qualquer vizinho: dá

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Db } from "@/shared/db";
 import { getDiningView } from "./application/get-dining-view";
+import { getOpening } from "./application/get-opening";
 import { hireWaiter, type HireWaiterInput } from "./application/hire-waiter";
 import { initDining, type InitDiningInput } from "./application/init-dining";
 import { listLastActive } from "./application/list-last-active";
@@ -23,6 +24,7 @@ export function dining(db: Db) {
     scheduleClosing: (input: ScheduleClosingInput) => scheduleClosing(deps, input),
     hireWaiter: (input: HireWaiterInput) => hireWaiter(deps, input),
     listLastActive: (playerIds: readonly string[]) => listLastActive(deps, playerIds),
+    getOpening: (playerId: string) => getOpening(deps, playerId),
     getDiningView: (playerId: string) => getDiningView(deps, playerId),
   };
 }
