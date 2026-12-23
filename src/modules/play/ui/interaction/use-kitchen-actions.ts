@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, type RefObject } from "react";
-import { findRecipe, recipeAtStove } from "@/modules/catalog";
+import { findFurniture, findRecipe, recipeAtStove } from "@/modules/catalog";
 import type { StoveView } from "@/modules/kitchen/client";
 import { stoveLevelIn } from "../../application/stove-level";
 import {
@@ -11,6 +11,7 @@ import {
   discardServings,
   rushCooking,
   serveDish,
+  swapStove,
   upgradeStove,
 } from "../actions";
 import type { SceneHandle } from "../scene/types";
@@ -28,7 +29,10 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     async (stoveId: string, recipeKey: string) => {
       const result = await run(() => chooseRecipe(stoveId, recipeKey));
       const recipe = findRecipe(recipeKey);
-      if (result?.ok && recipe) float(stoveId, `−${recipe.cost} moedas`, "info");
+      if (result?.ok && recipe) {
+        const { cost } = recipeAtStove(recipe, stoveLevelIn(result.snapshot.cafe, stoveId));
+        float(stoveId, `−${cost} moedas`, "info");
+      }
       return result?.ok ?? false;
     },
     [run, float],
@@ -74,6 +78,15 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
+  const swap = useCallback(
+    async (stoveId: string, furnitureKey: string) => {
+      const result = await run(() => swapStove(stoveId, furnitureKey));
+      if (result?.ok) float(stoveId, `${findFurniture(furnitureKey)?.name}!`);
+      return result?.ok ?? false;
+    },
+    [run, float],
+  );
+
   const discard = useCallback(
     async (itemId: string, from: "stove" | "counter") => {
       const result = await run(() => (from === "stove" ? discardDish(itemId) : discardServings(itemId)));
@@ -83,7 +96,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { choose, serve, clean, rush, upgrade, discard };
+  return { choose, serve, clean, rush, upgrade, swap, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

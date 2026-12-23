@@ -6,7 +6,7 @@ import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
 import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
-import { ALL_FURNITURE } from "./content/furniture";
+import { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
 import { PAINTS } from "./content/paints";
 import { EXPANSIONS } from "./content/progression";
@@ -18,6 +18,7 @@ import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
 import type { Character, DecorSet, Expansion, Furniture, Mission, Price, Recipe, StyleLine, StyleLineKey, Surface, XpBoostPack } from "./types";
 
 export type * from "./challenge-types";
+export type * from "./release-types";
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
 export { CUSTOMERS, WAITERS } from "./content/characters";
@@ -48,6 +49,7 @@ export {
   xpToReachLevel,
 } from "./content/progression";
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
+export { PATCH_NOTE_KINDS, RELEASES } from "./content/releases";
 export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
 export { STARTING_STATE } from "./content/starting-state";
@@ -86,10 +88,19 @@ export const findFurniture = (key: string): Furniture | undefined => furnitureBy
 export const shopKeyOf = (key: string): string => findFurniture(key)?.stove?.modelKey ?? key;
 /** The sets a piece is part of. */
 export const setsWith = (furnitureKey: string): DecorSet[] => DECOR_SETS.filter(({ pieces }) => pieces.includes(furnitureKey));
-/** The next level of a stove and what it takes to get there; undefined at the last one, and for any other piece. */
+/** The next level of a stove and what it takes to get there; undefined at the last one, for the plain stove and for any other piece. */
 export function stoveUpgradeOf({ stove, price }: Furniture): { to: Furniture; price: Price } | undefined {
   const to = stove && ALL_FURNITURE.find((f) => f.stove?.modelKey === stove.modelKey && f.stove.level === stove.level + 1);
   return to && { to, price: { currency: price.currency, amount: to.price.amount - price.amount } };
+}
+/** The models the plain stove may be swapped for, on the spot. It costs the same as selling it and buying the other one. */
+export function stoveSwapsOf({ stove, price }: Furniture): { to: Furniture; price: Price }[] {
+  if (stove?.level !== 0) return [];
+  const refund = furnitureRefund(price).amount;
+  return FURNITURE.filter((f) => f.stove?.level === 1).map((to) => ({
+    to,
+    price: { currency: to.price.currency, amount: to.price.amount - refund },
+  }));
 }
 export const findSurface = (key: string): Surface | undefined => surfacesByKey.get(key);
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);

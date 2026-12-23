@@ -25,6 +25,10 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Notas de versão em um modal ao abrir o jogo](decisions/interface.md#2026-12-23--notas-de-versão-em-um-modal-ao-abrir-o-jogo) | Interface |
+| 2026-12-23 | [Todo modelo de fogão rende mais que o simples, e evoluir rende mais](decisions/economia.md#2026-12-23--todo-modelo-de-fogão-rende-mais-que-o-simples-e-evoluir-rende-mais) | Economia e balanceamento |
+| 2026-12-23 | [Cards de moedas, diamantes, reputação e pratos mais curtos](decisions/interface.md#2026-12-23--cards-de-moedas-diamantes-reputação-e-pratos-mais-curtos) | Interface |
+| 2026-12-23 | [Card de clientes/h com dois tempos, sem dicas](decisions/interface.md#2026-12-23--card-de-clientesh-com-dois-tempos-sem-dicas) | Interface |
 | 2026-12-23 | ["XP em dobro" vira "Boost de XP"](decisions/interface.md#2026-12-23--xp-em-dobro-vira-boost-de-xp) | Interface |
 | 2026-12-23 | [A loja mostra quanto a peça vale, sem comparar](decisions/interface.md#2026-12-23--a-loja-mostra-quanto-a-peça-vale-sem-comparar) | Interface |
 | 2026-12-23 | [Balcão vazio tira até 2 estrelas, e aí a lanchonete fecha](decisions/salao.md#2026-12-23--balcão-vazio-tira-até-2-estrelas-e-aí-a-lanchonete-fecha) | Salão, cozinha e reputação |

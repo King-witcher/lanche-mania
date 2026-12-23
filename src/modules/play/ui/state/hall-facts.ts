@@ -1,4 +1,3 @@
-import { seating, type SeatProblem } from "@/modules/cafe/client";
 import { customersPerHour, hallBreakdown, WARM_UP_MS, type HallBreakdown } from "@/modules/dining/client";
 import { HOUR } from "@/shared/kernel";
 import { hallCapacityOf } from "../../application/hall-capacity";
@@ -6,9 +5,6 @@ import { servingsOnCounters } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
 
 export type HallFacts = HallBreakdown & {
-  chairs: number;
-  /** Chairs that are not seats, by reason. */
-  chairProblems: Record<SeatProblem, number>;
   servingsOnCounters: number;
   /** Customers per hour on an ordinary day, even while closed or just reopened. */
   usualFlow: number;
@@ -27,14 +23,9 @@ export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): H
   const breakdown = hallBreakdown(capacity);
   const { isOpen, reopenedAtMs, closesWhenEmpty } = dining.opening;
   const usualFlow = customersPerHour({ ...capacity, movement: 1 });
-  const chairStatuses = [...seating(cafe).chairs.values()];
-  const chairProblems: Record<SeatProblem, number> = { no_table: 0, not_facing: 0, no_access: 0 };
-  for (const status of chairStatuses) if (!status.seat) chairProblems[status.problem] += 1;
   const servings = servingsOnCounters(kitchen);
   return {
     ...breakdown,
-    chairs: chairStatuses.length,
-    chairProblems,
     servingsOnCounters: servings,
     usualFlow,
     foodLastsMs: isOpen && usualFlow > 0 ? (servings / usualFlow) * HOUR : null,

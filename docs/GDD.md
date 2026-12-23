@@ -54,31 +54,39 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 ```
 
 - **Sem preparo**: escolher a receita já põe o prato no fogo, sem outros cliques. O modo de fazer
-  ("Moer os grãos", "Bater a massa"...) é só texto na tooltip do cardápio.
+  ("Moer os grãos", "Bater a massa"...) fica só no catálogo: nenhuma tela mostra.
 - **Vizinho ajudando** (§12): um vizinho pode limpar um fogão estragado na sua cozinha.
-- **Níveis do fogão**: todo fogão evolui no lugar, do nível 1 ao 3, pago em
-  moedas. O bônus é o mesmo em todos os modelos: o estilo é escolha de gosto.
+- **Modelos e níveis do fogão**: o fogão simples é o do começo. Todos os outros
+  modelos cozinham melhor que ele, iguais entre si, e evoluem no lugar até o
+  nível 3. O bônus é do nível, nunca do modelo: o estilo é escolha de gosto.
 
-  | Nível | Libera no nível do jogador | Tempo no fogo | Porções |
+  | Fogão | Libera no nível do jogador | Tempo no fogo | Porções e ingredientes |
   |---|---|---|---|
-  | 1 | o do modelo | normal | normal |
-  | 2 | 11 (ou o do modelo) | −10% | +5% |
-  | 3 | 22 (ou o do modelo) | −20% | +10% |
+  | Simples | início (extra, no 5) | normal | normal |
+  | Outro modelo, nível 1 | o do modelo (o primeiro, no 9) | −10% | +15% |
+  | Nível 2 | 11 (ou o do modelo) | −20% | +30% |
+  | Nível 3 | 22 (ou o do modelo) | −30% | +50% |
 
-  A loja só vende o nível 1. Dá para evoluir com um prato no fogo: o tempo dele
-  não muda, e as porções seguem o nível na hora de servir. O tempo poupado
-  aumenta o prazo do prato pronto, que nunca estraga antes do que estragaria no
-  nível 1. O fogão evoluído pode ir para o baú, e a venda devolve metade
-  de tudo o que foi pago nele. Também dá um pouco mais de decoração.
+  - **O simples não evolui**: é trocado por outro modelo no mesmo lugar, pelo preço
+    do modelo menos o que a venda do simples devolveria. Conta como compra
+    daquela peça, mas não como um fogão a mais.
+  - A loja só vende o nível 1. O custo do prato cresce com as porções, e o cardápio
+    já mostra os números do fogão aberto.
+  - Dá para evoluir ou trocar com um prato no fogo: o tempo dele não muda, e as
+    porções seguem o nível na hora de servir. O tempo poupado aumenta o prazo do
+    prato pronto, que nunca estraga antes do que estragaria no simples.
+  - Evoluir também dá decoração (pela média dos fogões, §6): +6 pontos no nível 2 e
+    mais 8 no 3, porque cada ponto vale um pouco menos que o anterior.
+  - O fogão evoluído pode ir para o baú, e a venda devolve metade de tudo o que foi pago nele.
 
-  | Modelo | Comprar | Evoluir ao 2 | Evoluir ao 3 |
-  |---|---|---|---|
-  | Simples | 200 | 2.500 | 12.000 |
-  | Industrial | 450 | 2.950 | 12.000 |
-  | Retrô | 900 | 3.400 | 12.000 |
-  | Tandoor | 1.500 | 4.000 | 12.000 |
-  | Esmaltado | 10.000 | 12.500 | 12.000 |
-  | De gala | 12.500 | 15.000 | 12.000 |
+  | Modelo | Comprar | Trocar um simples | Evoluir ao 2 | Evoluir ao 3 |
+  |---|---|---|---|---|
+  | Simples | 200 | – | – | – |
+  | Industrial | 450 | 350 | 1.500 | 6.000 |
+  | Retrô | 900 | 800 | 1.500 | 6.000 |
+  | Tandoor | 1.500 | 1.400 | 1.500 | 6.000 |
+  | Esmaltado | 10.000 | 9.900 | 1.500 | 6.000 |
+  | De gala | 12.500 | 12.400 | 1.500 | 6.000 |
 - **Apressar**: com Diamantes, um prato cozinhando fica pronto na hora.
   Custo = `max(1, ceil(horas restantes))`.
 - **Jogar fora**: um prato cozinhando ou pronto pode ser descartado para
@@ -108,7 +116,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
   menos 30 h entre ir para o fogo e estragar, para quem entra uma vez por dia.
 - **Cardápio**: cards com a arte do prato, tempo, XP, por quanto vende e
-  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (lucro, porções, prazo no fogão e quanto tempo a fornada dura no salão do jogador, no movimento normal e como único prato) ficam numa tooltip. Só
+  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (porções, preço por porção, lucro, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, sem frases. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
   Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra; por ele, o
@@ -160,7 +168,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
 - A loja mostra, ao lado de uma flor, **quanto vale cada peça**, em pontos inteiros. É sempre a nota dela, nunca a
   diferença para o que está em uso. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
-  as outras peças e quanto soma, com um ✓ quando está completo. O card de clientes/h lista os conjuntos completos.
+  as outras peças e quanto soma, com um ✓ quando está completo.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
 - **Fluxo** (clientes/hora) = `lugares com garçom × 5 × multiplicador da
@@ -254,9 +262,10 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   no saldo na hora, e quantos foram embora sem comer. Se a nota caiu, uma dica lembra de fechar
   a lanchonete antes de sair.
 - A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
-  reputação e clientes/h abre um card curto, sem fórmulas: o que é, como subir e
-  uma dica. O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o boost de XP ligado, quantas porções faltam (§7). O de clientes/h mostra quanto pesam lugares, reputação e decoração, com ícones no lugar dos nomes, e os conjuntos completos (e
-  quantos lugares estão sem garçom); o de Moedas e Diamantes, de onde vêm; clicar num móvel diz o que ele faz (cadeira que não conta como
+  reputação e clientes/h abre um card curto, sem fórmulas. O de reputação só diz quem avalia bem (quem come) e quem avalia mal (quem não
+  encontra comida). O de XP não explica a regra (o jogador entende jogando): só mostra o próximo nível e, com o boost de XP ligado, quantas porções faltam (§7). O de clientes/h não traz dicas: mostra quanto pesam lugares (e
+  quantos têm garçom), reputação e decoração, com ícones no lugar dos nomes, e dois tempos: quanto a comida do balcão dura no movimento
+  normal e quanto falta para o próximo prato ficar pronto para servir; o de Moedas e o de Diamantes, uma frase com a principal forma de ganhar; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho); ao posicionar cadeira ou mesa, a barra diz se
   vira lugar; o card de reputação e o aviso de ausência ligam a queda ao
   balcão vazio.

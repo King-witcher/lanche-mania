@@ -56,8 +56,10 @@ Banco de dev: `mania_de_cafe` local (veja `.env.local` / `.env.example`).
 - Guia completo (quando usar cada skill/subagente, loop de uma feature):
   [docs/claude-workflow.md](docs/claude-workflow.md).
 - Skills em `.claude/skills/`: novo módulo, migração SQL, conteúdo de
-  catálogo, caso de uso entre módulos, balanceamento, registrar decisão, gerar arte.
+  catálogo, caso de uso entre módulos, balanceamento, registrar decisão, gerar arte, fechar versão.
 - Subagentes em `.claude/agents/`: `architecture-reviewer`,
   `game-design-keeper`, `sql-reviewer`, `domain-test-writer`.
 - Mudou regra de jogo: atualize o GDD e registre a decisão (skill `record-decision`).
+- Mudou algo que o jogador vai perceber: escreva a nota em `patch-notes/`
+  ([quando e como](patch-notes/README.md)).
 - Antes de concluir uma tarefa: `npm run typecheck && npm run lint && npm test`.

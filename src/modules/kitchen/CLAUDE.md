@@ -45,7 +45,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos e porções desse fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
+  `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos desse fogão; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
 
@@ -53,7 +53,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   recompensas e o `play` debita/credita na mesma transação.
 - Não lê nível do jogador: recebe `playerLevel` no input.
 - Não sabe qual móvel é o fogão: recebe `stoveLevel` em `chooseRecipe`, `rushCooking` e
-  `serveToCounter` (tempo e prazo pelo nível ao começar a cozinhar; porções, pelo nível ao servir).
+  `serveToCounter` (tempo, prazo e custo pelo nível ao começar a cozinhar; porções, pelo nível ao servir).
 - Não simula clientes: o `dining` decide quanto foi consumido e o `play`
   aplica com `consumeServings`.
 - Não sabe onde o móvel está na grade (isso é do `cafe`).

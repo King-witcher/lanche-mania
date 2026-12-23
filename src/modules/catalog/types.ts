@@ -33,7 +33,7 @@ export type Recipe = {
   unlockLevel: number;
   /** Paid in coins when the player chooses the recipe at a stove. */
   cost: number;
-  /** How the dish is made (1..4 short steps), told in the menu's tooltip. Only text: nothing to click. */
+  /** How the dish is made (1..4 short steps), Only text, and no screen shows it for now. */
   prepSteps: string[];
   /** Real time the dish stays on the stove, from the moment it is chosen. */
   cookMs: number;
@@ -75,8 +75,8 @@ export type FurnitureKind = "stove" | "counter" | "table" | "chair" | "decor" | 
 
 export type FurnitureKey = string;
 
-/** How improved a stove is (GDD §4). */
-export type StoveLevel = 1 | 2 | 3;
+/** How well a stove cooks (GDD §4). 0 is the plain one everybody starts with; every other model starts at 1. */
+export type StoveLevel = 0 | 1 | 2 | 3;
 
 export type Furniture = {
   key: FurnitureKey;
@@ -88,7 +88,7 @@ export type Furniture = {
   price: Price;
   /** Footprint in tiles at rotation 0. Rotations 90/270 swap width/depth. Wall pieces are 1 deep. */
   size: { width: number; depth: number };
-  /** Only on stoves. `modelKey` is the piece the shop sells, the same at every level. */
+  /** Only on stoves. `modelKey` is the piece the shop sells, the same however improved it is. */
   stove?: { level: StoveLevel; modelKey: FurnitureKey };
   /**
    * Points of looks (GDD §6). Decor and wall pieces add up. Of stoves, counters,

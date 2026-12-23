@@ -25,6 +25,7 @@ src/
     tip/               # tooltip de detalhes dos cards (cardápio e loja): useTip + Tip
     theme/             # game-ui.css + game-ui/<peça>.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
+patch-notes/           # notas da próxima versão, até a skill commit-releases levá-las para o catálogo
 art/                   # fonte em SVG de parte dos PNGs de public/sprites (ver art/README.md)
 ```
 

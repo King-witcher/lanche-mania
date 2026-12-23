@@ -40,7 +40,7 @@ export function UpgradeDialog({ snapshot, stoveId, pending, onConfirm, onClose }
         </div>
         <p className="gm-title mt-2 text-center text-lg">{to.name}</p>
         <ul className="mt-1 list-disc pl-5 text-sm">
-          <li>Cada prato: {stoveBonus(level)} que no nível 1.</li>
+          <li>Cada prato: {stoveBonus(level)} que no fogão simples. Os ingredientes acompanham as porções.</li>
           {to.decorScore !== from.decorScore && <li>Decoração: de {from.decorScore} para {to.decorScore}.</li>}
           {busy && <li>O prato que está nele continua. Se já está cozinhando, o tempo dele não muda.</li>}
         </ul>

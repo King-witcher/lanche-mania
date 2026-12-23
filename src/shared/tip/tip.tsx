@@ -51,7 +51,7 @@ export function Tip({ id, anchor, pinned, className, onClose, children }: TipPro
       onClick={onClose}
       className={`gm-tip gm-frame-wood gm-frame-thin gm-pop ${className} ${pinned ? "" : "pointer-events-none"}`}
     >
-      <div className="px-1.5 py-1 text-sm">{children}</div>
+      <div className="p-3 text-sm">{children}</div>
     </div>
   );
 }

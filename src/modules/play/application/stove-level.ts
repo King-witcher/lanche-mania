@@ -5,7 +5,7 @@ import type { PlayContext } from "./context";
 /** The kitchen does not know which piece a stove is: its level comes from the room. Pure and client-safe. */
 export function stoveLevelIn({ items }: Pick<CafeView, "items">, stoveId: string): StoveLevel {
   const item = items.find(({ id }) => id === stoveId);
-  return (item && findFurniture(item.furnitureKey)?.stove?.level) ?? 1;
+  return (item && findFurniture(item.furnitureKey)?.stove?.level) ?? 0;
 }
 
 export async function stoveLevelOf({ cafe, playerId }: PlayContext, stoveId: string): Promise<StoveLevel> {

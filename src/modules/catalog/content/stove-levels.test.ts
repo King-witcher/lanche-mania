@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { ALL_FURNITURE, findFurniture, FURNITURE, RECIPES, recipeAtStove, shopKeyOf, stoveUpgradeOf } from "..";
+import { ALL_FURNITURE, findFurniture, FURNITURE, RECIPES, recipeAtStove, shopKeyOf, stoveSwapsOf, stoveUpgradeOf } from "..";
 
 const shopStoves = FURNITURE.filter((piece) => piece.kind === "stove");
 
+const plain = findFurniture("fogao_simples")!;
+const models = shopStoves.filter((piece) => piece !== plain);
+
 describe("stove levels", () => {
-  it("take every stove of the shop to level 3, each step paid, prettier and never unlocked earlier", () => {
-    for (const first of shopStoves) {
+  it("take every model but the plain one to level 3, each step paid, prettier and never unlocked earlier", () => {
+    for (const first of models) {
+      expect(first.stove, first.key).toEqual({ level: 1, modelKey: first.key });
       let stove = first;
       for (const level of [2, 3]) {
         const upgrade = stoveUpgradeOf(stove)!;
@@ -19,21 +23,33 @@ describe("stove levels", () => {
     }
   });
 
+  it("swap the plain stove for any other model instead of improving it, for what selling and buying would cost", () => {
+    expect(stoveUpgradeOf(plain)).toBeUndefined();
+    expect(ALL_FURNITURE.filter(({ key }) => shopKeyOf(key) === plain.key)).toEqual([plain]);
+    const swaps = stoveSwapsOf(plain);
+    expect(swaps.map(({ to }) => to)).toEqual(models);
+    for (const { to, price } of swaps) expect(price.amount, to.key).toBe(to.price.amount - plain.price.amount / 2);
+    for (const model of models) expect(stoveSwapsOf(model), model.key).toEqual([]);
+  });
+
   it("are the same piece for the shop, and only the first one is on sale", () => {
     const improved = ALL_FURNITURE.filter((piece) => !FURNITURE.includes(piece));
-    expect(improved).toHaveLength(shopStoves.length * 2);
+    expect(improved).toHaveLength(models.length * 2);
     for (const { key } of improved) expect(shopStoves).toContain(findFurniture(shopKeyOf(key)));
   });
 
-  it("make every dish sooner and bigger, and never spoil it earlier", () => {
+  it("make every dish sooner, bigger and more profitable, and never spoil it earlier", () => {
+    const profit = (r: (typeof RECIPES)[number]) => r.servings * r.pricePerServing - r.cost;
     for (const recipe of RECIPES) {
-      const [two, three] = [recipeAtStove(recipe, 2), recipeAtStove(recipe, 3)];
-      expect(recipeAtStove(recipe, 1)).toEqual(recipe);
-      expect(three.cookMs, recipe.key).toBeLessThan(two.cookMs);
-      expect(two.cookMs, recipe.key).toBeLessThan(recipe.cookMs);
-      expect(two.servings, recipe.key).toBeGreaterThan(recipe.servings);
-      expect(three.servings, recipe.key).toBeGreaterThanOrEqual(two.servings);
-      expect(three.cookMs + three.freshMs, recipe.key).toBe(recipe.cookMs + recipe.freshMs);
+      expect(recipeAtStove(recipe, 0)).toEqual(recipe);
+      for (const level of [1, 2, 3] as const) {
+        const [before, after] = [recipeAtStove(recipe, level === 1 ? 0 : level === 2 ? 1 : 2), recipeAtStove(recipe, level)];
+        expect(after.cookMs, recipe.key).toBeLessThan(before.cookMs);
+        expect(after.servings, recipe.key).toBeGreaterThan(before.servings);
+        expect(after.cost, recipe.key).toBeGreaterThanOrEqual(before.cost);
+        expect(profit(after), recipe.key).toBeGreaterThan(profit(before));
+        expect(after.cookMs + after.freshMs, recipe.key).toBe(recipe.cookMs + recipe.freshMs);
+      }
     }
   });
 });

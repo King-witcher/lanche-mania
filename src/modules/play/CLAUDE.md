@@ -48,6 +48,7 @@ ui/guide/                   # guia da missão atual: nextStep (puro), cartão, b
 ui/panels/shop/sections.ts  # menu da loja: grupos e suas abas; `ShopSection` é sempre a aba, nunca o grupo
 ui/panels/shop/board-card.tsx  # card da loja e do baú: nome, pontos e botão; o resto vai em `details` (tooltip)
 ui/level-up/                # parabéns ao subir de nível: o que ganhou e o que liberou
+ui/whats-new/               # modal "O que mudou": as versões (`RELEASES` do catálogo) que este navegador ainda não mostrou
 ui/state/use-rewards.ts     # resgatar missões e carimbar o cartão, um clique por vez
 ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # cartão fidelidade: abre sozinho quando há carimbo do dia, depois dos parabéns
 ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo, item-layer.ts desenha os móveis
@@ -107,6 +108,8 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   o que os vizinhos fizeram. Subida de nível não gera aviso: `useLevelUp`
   compara o nível do snapshot com o último visto naquele navegador
   (`localStorage`), então a que veio com o jogo fechado também é comemorada.
+- **O que abre sozinho** na tela de jogo, um por vez e só com nada aberto: parabéns de nível → "O que mudou" → cartão
+  fidelidade. A última versão vista fica no `localStorage`, como o nível; quem chega no nível 1 começa da atual.
 - `snapshot.ts` e `visit-snapshot.ts` são contrato com a UI: mudanças só retrocompatíveis.
 - **Visita** (`neighbors/run-neighbor-action.ts`): uma ação trava visitante e
   dono em ordem de `player_id`; só olhar trava só o dono e roda em

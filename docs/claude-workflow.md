@@ -25,6 +25,7 @@ estão em [GDD.md](GDD.md), [architecture.md](architecture.md) e
 | `balance-economy` | Jogo rápido/lento demais; antes de mexer em números em lote |
 | `record-decision` | Escolha entre alternativas, regra nova, algo deixado de fora |
 | `generate-art` | Qualquer imagem nova (sprite, textura, cenário, ícone), feita com o Codex; também dentro de outra skill |
+| `commit-releases` | Fechar uma versão: as notas de `patch-notes/` viram o modal "O que mudou". O commit é do usuário |
 
 ## Subagentes
 
@@ -48,7 +49,8 @@ Revisores rodam em paralelo sem problema: peça os dois na mesma mensagem.
 5. **Testes**: `domain-test-writer` nas regras críticas.
 6. **Revisão**: `architecture-reviewer` (+ `sql-reviewer` se teve SQL);
    aplique os achados ALTA/MÉDIA.
-7. **Fechar**: `npm run typecheck && npm run lint && npm test`.
+7. **Nota**: o jogador vai perceber? Escreva em [patch-notes/](../patch-notes/README.md).
+8. **Fechar**: `npm run typecheck && npm run lint && npm test`.
 
 ## Exemplos de prompt
 
@@ -62,6 +64,7 @@ Revisores rodam em paralelo sem problema: peça os dois na mesma mensagem.
 - "Crie a migração para guardar o histórico de clientes atendidos por dia."
 - "Rode o architecture-reviewer e o sql-reviewer em paralelo sobre o que mudou."
 - "Escreva testes de domínio para a simulação do salão."
+- "Feche uma versão com o que está em patch-notes."
 
 ## Dicas
 

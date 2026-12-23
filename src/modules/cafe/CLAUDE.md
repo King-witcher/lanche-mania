@@ -39,6 +39,8 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   jogador novo ficaria preso.
 - `upgradeStove` troca a `furniture_key` do fogão no lugar, com o mesmo id (o prato continua nele).
   Recebe o `toLevel` que o jogador confirmou e recusa outro. Fogão evoluído nunca é comprado pronto (`ensureForSale`).
+- `swapStove` troca o fogão simples por outro modelo à venda, também no lugar e com o mesmo id. O simples não evolui
+  (`stove.level` 0), e um pedido repetido é recusado, porque o fogão já não é o simples.
 - **Nome** (`domain/cafe-name.ts`): até `CAFE_NAME_MAX_LENGTH`; vazio vira `null`, e quem mostra decide o texto (`cafeTitle`, no `play`).
 - **Andar** (`domain/walking.ts`): caminhos entre casas livres (`walkPath`), sempre com casas vizinhas. A rua é `x < 0`,
   e só se entra pela casa da porta. Servidor e cena usam a mesma conta: mudar aqui muda onde o visitante pode chegar.
@@ -47,7 +49,7 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `expand`,
+`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `swapStove`, `expand`,
 `acquireSurface`, `applySurface`, `rename`, `listNames`, `getCafeView`. Tipos: `CafeView`,
 `PlacedItemView` e os inputs/resultados.
 
@@ -61,12 +63,12 @@ view e `messages` (pt-BR por código de erro).
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
 `cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
-`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.not_upgradable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
+`cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
-- Não cobra nem reembolsa: `expand`, `upgradeStove` e `acquireSurface` devolvem o `price`;
+- Não cobra nem reembolsa: `expand`, `upgradeStove`, `swapStove` e `acquireSurface` devolvem o `price`;
   `placeItem` não sabe o preço; o reembolso de 50% na venda é do `play`.
 - Não conhece fogões/balcões em uso: antes de `removeItem`/`storeItem`, o `play`
   tira o móvel do `kitchen` (que recusa um com comida), e registra fogões/balcões

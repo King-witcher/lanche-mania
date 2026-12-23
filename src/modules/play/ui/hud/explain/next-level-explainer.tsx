@@ -46,7 +46,7 @@ export function NextLevelExplainer({ progress: { level, xp, xpForNextLevel }, xp
       )}
       {stoveLevels.map((stoveLevel) => (
         <p key={stoveLevel} className="mt-3 font-semibold">
-          Fogões podem evoluir para o nível {stoveLevel}
+          Fogões podem evoluir para o nível {stoveLevel}, menos o simples
         </p>
       ))}
       {xpBoosts.map(({ key, name }) => (

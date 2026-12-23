@@ -1,18 +1,20 @@
 "use client";
 
-import { findFurniture, shopKeyOf, stoveUpgradeOf } from "@/modules/catalog";
+import { findFurniture, shopKeyOf } from "@/modules/catalog";
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { PriceTag } from "../hud/currency";
+import { stoveOfferFor, type StoveOffer } from "../interaction/stove-offer";
 import { cx, ui } from "../theme";
 
 type ItemActionsProps = {
   item: PlacedItemView;
+  playerLevel: number;
   canBuyAnother: boolean;
   onRotate: () => void;
   onMove: () => void;
   onStore: () => void;
   onBuyAnother: () => void;
-  onUpgrade: () => void;
+  onImprove: (offer: StoveOffer) => void;
   onSell: () => void;
 };
 
@@ -20,11 +22,12 @@ type ItemActionsProps = {
  * What can be done with the selected item, right next to it. Only one row of
  * buttons, without a frame: a card here would cover the furniture around.
  */
-export function ItemActions({ item, canBuyAnother, onRotate, onMove, onStore, onBuyAnother, onUpgrade, onSell }: ItemActionsProps) {
+export function ItemActions({ item, playerLevel, canBuyAnother, onRotate, onMove, onStore, onBuyAnother, onImprove, onSell }: ItemActionsProps) {
   const furniture = findFurniture(item.furnitureKey);
-  // Another improved stove comes from the shop at level 1.
+  // Another improved stove comes from the shop as it is sold.
   const forSale = furniture && findFurniture(shopKeyOf(furniture.key));
   if (!furniture || !forSale) return null;
+  const offer = stoveOfferFor(furniture, playerLevel);
 
   return (
     <div className="gm-pop flex flex-wrap justify-center gap-1" role="toolbar" aria-label={furniture.name}>
@@ -42,16 +45,16 @@ export function ItemActions({ item, canBuyAnother, onRotate, onMove, onStore, on
       >
         Guardar
       </button>
-      {stoveUpgradeOf(furniture) && (
-        <button type="button" onClick={onUpgrade} className={cx(ui.button, ui.gold, "pointer-events-auto")}>
-          Evoluir
+      {offer && (
+        <button type="button" onClick={() => onImprove(offer)} className={cx(ui.button, ui.gold, "pointer-events-auto")}>
+          {offer === "swap" ? "Trocar" : "Evoluir"}
         </button>
       )}
       <button
         type="button"
         onClick={onBuyAnother}
         disabled={!canBuyAnother}
-        title={canBuyAnother ? (forSale === furniture ? "Comprar outro igual" : "Comprar outro, no nível 1") : "Saldo insuficiente"}
+        title={canBuyAnother ? (forSale === furniture ? "Comprar outro igual" : "Comprar outro, sem evoluir") : "Saldo insuficiente"}
         className={cx(ui.button, ui.gold, "pointer-events-auto")}
       >
         Mais um <PriceTag {...forSale.price} />

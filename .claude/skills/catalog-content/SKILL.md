@@ -24,6 +24,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/characters.ts` | `CUSTOMERS`, `WAITERS` (nome, personalidade, falas próprias; a chave dá nome à pasta e aos sprites) |
 | `content/cast-awaiting-art.ts` | clientes prontos, com as conversas deles, à espera da arte |
 | `content/dialogues.ts` | `DIALOGUES` (papo geral, amizades, rixas e conversas raras) |
+| `content/releases.ts` | `RELEASES`: o que mudou em cada versão. Só a skill `commit-releases` escreve aqui |
 | `content/starting-state.ts` | `STARTING_STATE` (jogador novo) |
 
 ## Regras de chave (inegociáveis)
@@ -42,7 +43,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       não pode ser desbloqueado depois da missão que o pede.
 - [ ] Receita: `style` coerente (rápido: minutos; especial: preço alto e poucas
       porções; para render: muitas porções, aguenta a noite). Preço alto **e**
-      muitas porções domina o nível. 1–4 `prepSteps` (só texto da tooltip; verbos curtos no infinitivo), `cookMs` e
+      muitas porções domina o nível. 1–4 `prepSteps` (só texto, hoje sem uso na tela; verbos curtos no infinitivo), `cookMs` e
       `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
       `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
       Dê ao prato de 1 a 3 fãs nos `favorites` de `characters.ts` (e em
@@ -51,7 +52,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
       altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: +1 por nível).
 - [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço, decoração e arte dos 3 níveis
-      (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo.
+      (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo; só o simples (`PLAIN_STOVE`) rende menos e não evolui.
 - [ ] `decorScore` de fogão, balcão, mesa e cadeira é o que o **conjunto inteiro** vale (a sala usa a média); de
       decoração, enfeite de parede, piso, parede e porta, o que a peça soma. Peça avulsa (visual próprio): `line: null`.
 - [ ] Conjunto: 2 ou 3 peças só de `decor` e `wall_decor`, de 3 a 6 pontos. Todos juntos somam até 40 (`decor-sets.test.ts`).
@@ -126,5 +127,6 @@ Para análise de progressão completa use a skill `balance-economy`.
 
 - [ ] Mudou uma **regra** (não só números)? Atualize `docs/GDD.md` e use
       `record-decision`. Só números: não precisa mexer no GDD.
+- [ ] Prato, móvel ou missão nova, ou número que o jogador vai notar? Nota em [patch-notes/](../../../patch-notes/README.md).
 - [ ] `npm run typecheck && npm test`.
 - [ ] Opcional: subagente `game-design-keeper` (originalidade e aderência ao GDD).

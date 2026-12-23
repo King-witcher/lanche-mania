@@ -72,7 +72,7 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
 
       {stoveLevels.length > 0 && (
         <p className="mt-3 text-center text-sm font-semibold">
-          Seus fogões já podem evoluir para o nível {Math.max(...stoveLevels)}: toque em um e escolha Evoluir.
+          Fogões já podem evoluir para o nível {Math.max(...stoveLevels)}, menos o simples: toque em um e escolha Evoluir.
         </p>
       )}
 

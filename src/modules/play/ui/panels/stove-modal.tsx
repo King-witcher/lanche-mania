@@ -1,8 +1,9 @@
 "use client";
 
-import { findFurniture, stoveUpgradeOf, type RecipeKey } from "@/modules/catalog";
+import { findFurniture, type RecipeKey } from "@/modules/catalog";
 import { hasCounterFor, RecipePicker, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
+import { OFFER_LABEL, stoveOfferFor, type StoveOffer } from "../interaction/stove-offer";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
 import { hallFacts } from "../state/hall-facts";
 import { Modal } from "./panel-shell";
@@ -20,8 +21,8 @@ type StoveModalProps = {
   onShowRecipes: () => void;
   onDiscard: () => void;
   onEdit: () => void;
-  /** Offers the next level of this stove. */
-  onUpgrade: () => void;
+  /** Opens what there is to make this stove better. */
+  onImprove: (offer: StoveOffer) => void;
   onClose: () => void;
 };
 
@@ -37,15 +38,16 @@ export function StoveModal({
   onShowRecipes,
   onDiscard,
   onEdit,
-  onUpgrade,
+  onImprove,
   onClose,
 }: StoveModalProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
   if (!stove) return null;
   const furniture = findFurniture(snapshot.cafe.items.find(({ id }) => id === stoveId)?.furnitureKey ?? "");
-  const stoveLevel = furniture?.stove?.level ?? 1;
+  const stoveLevel = furniture?.stove?.level ?? 0;
   const bonus = stoveBonus(stoveLevel);
-  const offerUpgrade = furniture && stoveUpgradeOf(furniture) ? onUpgrade : undefined;
+  const offer = furniture && stoveOfferFor(furniture, snapshot.progress.level);
+  const improve = offer ? { label: OFFER_LABEL[offer], onClick: () => onImprove(offer) } : undefined;
   const closeOnSuccess = (ok: boolean) => ok && onClose();
 
   return (
@@ -61,7 +63,7 @@ export function StoveModal({
           servedRecipeKeys={snapshot.progress.servedRecipeKeys}
           onChoose={(recipeKey) => void kitchen.choose(stoveId, recipeKey).then(closeOnSuccess)}
           onEditStove={onEdit}
-          onUpgradeStove={offerUpgrade}
+          improveStove={improve}
           onClose={onClose}
         />
       ) : (
@@ -77,7 +79,7 @@ export function StoveModal({
           onClean={() => void kitchen.clean(stoveId).then(closeOnSuccess)}
           onDiscard={onDiscard}
           onEdit={onEdit}
-          onUpgrade={offerUpgrade}
+          improve={improve}
           onClose={onClose}
         />
       )}

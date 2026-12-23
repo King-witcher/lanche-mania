@@ -9,6 +9,8 @@ type InfoPopoverProps = {
   trigger: ReactNode;
   triggerClassName?: string;
   align?: "left" | "right";
+  /** The card is only as wide as its text, for a single sentence. */
+  fit?: boolean;
   children: ReactNode;
 };
 
@@ -16,7 +18,7 @@ type InfoPopoverProps = {
  * A HUD element that explains itself: hovering with a mouse peeks at the
  * card, clicking (or tapping, on touch screens) pins it until a click outside or Esc.
  */
-export function InfoPopover({ label, trigger, triggerClassName, align = "left", children }: InfoPopoverProps) {
+export function InfoPopover({ label, trigger, triggerClassName, align = "left", fit = false, children }: InfoPopoverProps) {
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
       {open && (
         // Padding instead of margin: the pointer crosses the gap without closing the card.
         <div ref={keepOnScreen} className={cx("absolute top-full z-40 pt-2", align === "left" ? "left-0" : "right-0")}>
-          <div id={cardId} role="region" aria-label={label} className={cx(ui.tip, "w-88 max-w-[90vw] p-1.5 text-sm")}>
+          <div id={cardId} role="region" aria-label={label} className={cx(ui.tip, "max-w-[90vw] p-3 text-sm", fit ? "w-max" : "w-88")}>
             {children}
           </div>
         </div>

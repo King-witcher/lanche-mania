@@ -1,4 +1,4 @@
-import type { RecipeKey, StoveLevel } from "@/modules/catalog";
+import { recipeAtStove, type RecipeKey, type StoveLevel } from "@/modules/catalog";
 import { requireRecipe } from "../../domain/recipe";
 import { chooseRecipe as chooseRecipeOn } from "../../domain/stove";
 import { loadStove } from "../load";
@@ -20,5 +20,5 @@ export async function chooseRecipe(
 ): Promise<{ cost: number }> {
   const stove = await loadStove(stoves, playerId, stoveId);
   await stoves.save(playerId, chooseRecipeOn(stove, recipeKey, { playerLevel, stoveLevel }, now), now);
-  return { cost: requireRecipe(recipeKey).cost };
+  return { cost: recipeAtStove(requireRecipe(recipeKey), stoveLevel).cost };
 }

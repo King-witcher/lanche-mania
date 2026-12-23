@@ -20,6 +20,7 @@ export const messages: Record<string, string> = {
   "cafe.not_for_sale": "Esse fogão não está à venda: evolua um que você já tem.",
   "cafe.stove_changed": "Esse fogão já mudou de nível. Confira de novo antes de evoluir.",
   "cafe.not_upgradable": "Isso não dá para evoluir mais.",
+  "cafe.not_swappable": "Esse fogão já foi trocado. Confira de novo.",
   "cafe.max_size": "Sua lanchonete já está no tamanho máximo.",
   "cafe.surface_owned": "Você já comprou esse item.",
   "cafe.surface_not_owned": "Compre antes de aplicar.",

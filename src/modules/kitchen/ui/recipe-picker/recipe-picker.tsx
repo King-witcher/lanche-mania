@@ -10,7 +10,7 @@ import { STYLE_FILTERS } from "./recipe-styles";
 import { RecipeTip } from "./recipe-tip";
 
 export type RecipePickerProps = {
-  /** Level of the stove the dish goes to: the board shows its times and servings. */
+  /** Level of the stove the dish goes to: the board shows its times, servings and costs. */
   stoveLevel: StoveLevel;
   playerLevel: number;
   coins: number;
@@ -24,8 +24,8 @@ export type RecipePickerProps = {
   onChoose?: (recipeKey: RecipeKey) => void;
   /** Leaves the board to move, rotate or sell the stove it was opened from. */
   onEditStove?: () => void;
-  /** Leaves the board to see the next level of the stove it was opened from. */
-  onUpgradeStove?: () => void;
+  /** Leaves the board to see how the stove it was opened from can get better. */
+  improveStove?: { label: string; onClick: () => void };
   /** Takes the place of the text under "Todos", e.g. to say which stove the dish goes to. */
   hint?: string;
   onClose: () => void;
@@ -41,7 +41,7 @@ export function RecipePicker({
   servedRecipeKeys,
   onChoose,
   onEditStove,
-  onUpgradeStove,
+  improveStove,
   hint,
   onClose,
 }: RecipePickerProps) {
@@ -112,11 +112,11 @@ export function RecipePicker({
           <p className="py-10 text-center text-[#fff6e3]/80">Nenhum prato deste estilo ainda. Suba de nível para liberar.</p>
         )}
       </div>
-      {(onUpgradeStove || onEditStove) && (
+      {(improveStove || onEditStove) && (
         <div className="flex shrink-0 flex-wrap justify-center">
-          {onUpgradeStove && (
-            <button type="button" onClick={onUpgradeStove} className="gm-board-tab px-3 py-1 text-sm">
-              Evoluir este fogão
+          {improveStove && (
+            <button type="button" onClick={improveStove.onClick} className="gm-board-tab px-3 py-1 text-sm">
+              {improveStove.label}
             </button>
           )}
           {onEditStove && (

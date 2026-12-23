@@ -25,7 +25,7 @@ export function MenuModal({ snapshot, nowMs, wantedRecipeKey, kitchen, onClose }
     .filter((stove) => stoveStatusAt(stove, nowMs) === "empty")
     .map(({ id }) => ({ id, level: stoveLevelIn(snapshot.cafe, id) }))
     .sort((a, b) => b.level - a.level);
-  const stoveLevel = free[0]?.level ?? 1;
+  const stoveLevel = free[0]?.level ?? 0;
   const bonus = stoveBonus(stoveLevel);
   const choose = (recipeKey: RecipeKey) => void kitchen.choose(free[0].id, recipeKey).then((ok) => ok && onClose());
 

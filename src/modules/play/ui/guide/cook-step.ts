@@ -1,6 +1,7 @@
-import { findRecipe, RECIPES, type Recipe } from "@/modules/catalog";
+import { findRecipe, recipeAtStove, RECIPES, type Recipe } from "@/modules/catalog";
 import { formatDuration, hasCounterFor, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
+import { stoveLevelIn } from "../../application/stove-level";
 import { coinsShort } from "./guide-text";
 import type { NextStep } from "./guide-types";
 
@@ -37,7 +38,8 @@ export function cookStep(snapshot: GameSnapshot, nowMs: number, { wanted, batche
 
   const empty = stoves.find(({ status }) => status === "empty");
   if (needsMore && empty) {
-    const cost = wanted?.cost ?? Math.min(...RECIPES.map((recipe) => recipe.cost));
+    const level = stoveLevelIn(snapshot.cafe, empty.stove.id);
+    const cost = Math.min(...(wanted ? [wanted] : RECIPES).map((recipe) => recipeAtStove(recipe, level).cost));
     const missing = cost - snapshot.wallet.coins;
     if (missing > 0) return { text: `${coinsShort(missing, wanted?.name ?? "cozinhar")}.`, target: null };
     return atStove(empty.stove, choose);

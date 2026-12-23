@@ -9,6 +9,7 @@ import type { Overlay } from "../interaction/overlay";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { ProfileDialog, type ProfileChanges } from "../panels/profile-dialog";
 import { StoveModal } from "../panels/stove-modal";
+import { SwapDialog } from "../panels/swap-dialog";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
 import { DOOR_ID } from "../scene/types";
@@ -51,7 +52,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={() => startEdit(stoveId)}
-          onUpgrade={() => setOverlay({ kind: "upgrade", stoveId })}
+          onImprove={(offer) => setOverlay({ kind: offer, stoveId })}
           onClose={close}
         />
       );
@@ -121,6 +122,19 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           stoveId={stoveId}
           pending={pending}
           onConfirm={(toLevel) => void kitchen.upgrade(stoveId, toLevel).then((ok) => ok && close())}
+          onClose={close}
+        />
+      );
+    }
+
+    case "swap": {
+      const { stoveId } = overlay;
+      return (
+        <SwapDialog
+          snapshot={snapshot}
+          stoveId={stoveId}
+          pending={pending}
+          onConfirm={(furnitureKey) => void kitchen.swap(stoveId, furnitureKey).then((ok) => ok && close())}
           onClose={close}
         />
       );

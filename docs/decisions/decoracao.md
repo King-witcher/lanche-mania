@@ -144,7 +144,7 @@ podia ser pendurado nas paredes.
 **Pendente:** a arte definitiva de 5 das 37 peças novas: portas industrial e indiana, tapeçaria
 do elefante, espelho de gala e relógio de sol. Já estão na loja com a provisória (ver
 [Arte provisória em SVG](arte.md#2026-12-22--arte-provisória-em-svg-enquanto-o-codex-está-sem-cota)). Peça futura sem arte espera em `catalog/content/awaiting-art.ts`, e um teste
-avisa quando os arquivos chegarem. As costas das quatro cadeiras novas são provisórias: arte aprovada, recolorida por código.
+avisa quando os arquivos chegarem. As costas das cadeiras industrial, retrô, indiana e gala são definitivas desde 2026-12-23, aprovadas pelo usuário.
 
 **Arte antiga trocada:** o fogão industrial passou de cinza-azulado a ferro preto, para
 não parecer o fogão simples, e o piso de mármore perdeu as manchas. Piso de madeira,

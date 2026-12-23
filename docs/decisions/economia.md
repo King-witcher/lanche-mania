@@ -2,6 +2,43 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Todo modelo de fogão rende mais que o simples, e evoluir rende mais
+
+**Problema** (levantado pelo usuário): evoluir um fogão quase nunca compensava, e o modelo caro só
+trazia beleza. Substitui efeito, preço e "onde está o bônus" de
+[Fogões evoluem em 3 níveis](#2026-12-22--fogões-evoluem-em-3-níveis).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Outros modelos | −10% de tempo e +15% de porções já no nível 1, iguais entre si | Pedido do usuário: um motivo para sair do simples além da beleza. Um modelo melhor que os outros faria do estilo uma desvantagem |
+| Fogão simples | Não evolui: é trocado por outro modelo no mesmo lugar | Evoluir um simples seria uma armadilha: 1.500 moedas e ainda pior que um industrial de 450 |
+| Preço da troca | O do modelo menos os 100 que a venda do simples devolve | Igual a vender e comprar. Mais caro que isso, a troca no lugar enganaria quem a usa |
+| Troca nas missões | Conta para "compre esta peça", não para "compre fogões" | A lição de "Cozinha abastecida" é ter mais fogões, e a troca não acrescenta nenhum |
+| Bônus | Nível 2: −10% e +5% → −20% e +30%. Nível 3: −20% e +10% → −30% e +50% | Dividido entre pressa e porções: o tempo ajuda quem está por perto, as porções ajudam também quem entra 1× por dia. ×2 e ×3 porções descartado: nível 30 até 30% mais cedo, e o nível 3 ficava sem uso |
+| Ingredientes | O custo acompanha as porções | Com o custo fixo, sobraria cerca do dobro de moedas, e os pratos especiais dominariam |
+| Evoluir | 2.500 a 15.000 e 12.000 → 1.500 e 6.000 em todos os modelos | O bônus é igual, então o preço também |
+| Decoração | Nível 2: +3 → +6. Nível 3: +2 → +8 | Antes, evoluir todos os fogões trazia de 1 a 2% mais clientes; agora, uns 3% por nível. O 3 soma mais porque a curva desacelera |
+| Quantidade | Sem limite e sem preço crescente | O usuário preferiu não ter preço crescente. Limite de 6 a 8 fogões atrasaria o nível 30 em 20 a 40% para quem entra 1× por dia ou a cada 1 h |
+| Simples já evoluído | Sai do jogo, sem migração nem reembolso | Pedido do usuário. Ninguém tinha evoluído um fogão em produção (consultado em 2026-12-23), então as chaves nunca foram gravadas lá |
+
+**Simulação** (robô, 24 sementes por ritmo), dias até o nível 30, antes → depois:
+
+| Ritmo | Com 10 fogões | Com ~25 fogões |
+|---|---|---|
+| 1× por dia | 28,0 → 24,9 | 21,9 → 21,0 |
+| 2× por dia | 17,6 → 16,3 | 14,7 → 14,6 |
+| A cada 3 h | 13,5 → 11,4 | 10,8 → 10,6 |
+| A cada 1 h | 10,6 → 9,4 | 8,5 → 8,4 |
+| A cada 15 min | 7,4 → 7,1 | 7,4 → 7,2 |
+| 2 h por noite | 15,0 → 13,3 | 11,5 → 11,9 |
+
+**Custo aceito:** outro fogão continua rendendo mais por moeda enquanto faltar comida: paga-se em horas, contra dias da
+evolução. Evoluir compensa por espaço e cliques. O nível 3 leva de 3 a 19 dias para se pagar; se ninguém comprar, o
+primeiro ajuste é baixar o preço. A venda de um fogão já evoluído devolve menos que antes, porque segue o preço novo.
+A arte dos níveis 2 e 3 do simples saiu de `public/`.
+
+**Como:** as chaves `fogao_simples_2` e `fogao_simples_3` saíram do catálogo.
+
 ## 2026-12-22 — Pratos rápidos: cada um rende mais que o anterior
 
 **Problema** (levantado pelo usuário): subindo de nível, faltavam pratos rápidos que

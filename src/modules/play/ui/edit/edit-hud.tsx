@@ -7,6 +7,7 @@ import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
 import { seatPreview } from "../interaction/screen-mode";
 import type { LayoutActions } from "../interaction/use-layout-actions";
+import type { StoveOffer } from "../interaction/stove-offer";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
 import type { SceneHandle } from "../scene/types";
 import { EditBar } from "./edit-bar";
@@ -17,17 +18,18 @@ import { PlacementBar } from "./placement-bar";
 type EditHudProps = {
   cafe: CafeView;
   waiters: number;
+  playerLevel: number;
   modeApi: ScreenModeApi;
   layout: LayoutActions;
   scene: RefObject<SceneHandle | null>;
   onShop: () => void;
   onChest: () => void;
   onSell: (itemId: string) => void;
-  onUpgrade: (stoveId: string) => void;
+  onImprove: (stoveId: string, offer: StoveOffer) => void;
 };
 
 /** Controls of the layout editor: the bottom bar and the actions next to the selected item. */
-export function EditHud({ cafe, waiters, modeApi, layout, scene, onShop, onChest, onSell, onUpgrade }: EditHudProps) {
+export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, scene, onShop, onChest, onSell, onImprove }: EditHudProps) {
   const { mode } = modeApi;
   if (mode.kind === "play") return null;
   const waiterSeats = seatsForWaiters(waiters);
@@ -57,12 +59,13 @@ export function EditHud({ cafe, waiters, modeApi, layout, scene, onShop, onChest
         <FollowItem key={selected.id} scene={scene} itemId={selected.id}>
           <ItemActions
             item={selected}
+            playerLevel={playerLevel}
             canBuyAnother={layout.affordable(shopKeyOf(selected.furnitureKey))}
             onRotate={() => layout.rotateItem(selected.id)}
             onMove={() => modeApi.startMove(selected.id, { held: false })}
             onStore={() => layout.storeItem(selected.id)}
             onBuyAnother={() => modeApi.startPlacing(shopKeyOf(selected.furnitureKey), { near: selected, rotation: selected.rotation })}
-            onUpgrade={() => onUpgrade(selected.id)}
+            onImprove={(offer) => onImprove(selected.id, offer)}
             onSell={() => onSell(selected.id)}
           />
         </FollowItem>

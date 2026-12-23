@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { xpPerServing, type Recipe } from "@/modules/catalog";
+import type { Recipe } from "@/modules/catalog";
 import { Tip } from "@/shared/tip/tip";
 import { formatDuration } from "../format-duration";
 import { Coins } from "./coins";
@@ -18,9 +18,9 @@ type RecipeTipProps = {
   onClose: () => void;
 };
 
-/** What does not fit on the card of a dish. */
+/** What does not fit on the card of a dish, and only that: the card already has the time, the XP and what the batch sells for. */
 export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipProps) {
-  const { gross, profit } = batchEarnings(recipe);
+  const { profit } = batchEarnings(recipe);
   const lastsMs = batchLastsMs(recipe, customersPerHour);
 
   return (
@@ -31,31 +31,19 @@ export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipPro
         <Fact label="Preço por porção">
           <Coins amount={recipe.pricePerServing} className="size-4" />
         </Fact>
-        <Fact label="XP por porção">{xpPerServing(recipe)}</Fact>
-        <Fact label="Vendido inteiro">
-          <Coins amount={gross} className="size-4" />
-        </Fact>
         <Fact label="Lucro">
           <Coins amount={profit} className="size-4" />
         </Fact>
+        {lastsMs !== null && <Fact label="Vende tudo em">~{formatDuration(lastsMs)}</Fact>}
+        <Fact label="Estraga no fogão após">{formatDuration(recipe.freshMs)}</Fact>
       </dl>
-      <p className="mt-2">
-        <strong>Preparo:</strong> {recipe.prepSteps.join(", ").toLocaleLowerCase("pt-BR")}.
-      </p>
-      <p className="mt-1">
-        <strong>Depois de pronto:</strong> espera {formatDuration(recipe.freshMs)} no fogão antes de estragar.
-      </p>
-      <p className="mt-1">
-        <strong>No balcão:</strong> não estraga.
-        {lastsMs !== null && ` Dura cerca de ${formatDuration(lastsMs)} no seu salão, se for o único prato à venda.`}
-      </p>
     </Tip>
   );
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between border-b border-dashed border-[#4a2e1b]/25 py-0.5">
+    <div className="flex items-center justify-between border-b border-dashed border-[#4a2e1b]/25 py-0.5 last:border-b-0">
       <dt>{label}</dt>
       <dd className="flex font-bold tabular-nums">{children}</dd>
     </div>

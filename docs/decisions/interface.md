@@ -2,6 +2,39 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Notas de versão em um modal ao abrir o jogo
+
+**Pedido do usuário:** contar ao jogador as mudanças que interessam a ele, desde a última versão que viu.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Notas | Um arquivo Markdown por mudança em `patch-notes/`, escrito junto com a mudança | Vários agentes trabalham na mesma pasta: um arquivo único daria conflito. E quem fez a mudança é quem melhor a explica |
+| Versão | A skill `commit-releases` transforma as notas em uma entrada de `RELEASES`, no catálogo, e apaga os arquivos | Conteúdo tipado e testado, com a arte dos pratos e móveis. Ler Markdown no jogo descartado: pediria um interpretador e arquivos a mais no deploy |
+| Número | 1, 2, 3... | Só precisa dizer o que vem depois do quê |
+| Última vista | Por navegador, como os parabéns de nível | Sem tabela nem ação novas. Custo aceito: quem joga em dois aparelhos vê a mesma nota em cada um |
+| Quem vê o quê | Tudo desde a última vista; em um navegador novo, só a versão atual; quem está começando, nada | Para quem chega hoje, tudo é novo |
+
+## 2026-12-23 — Cards de moedas, diamantes, reputação e pratos mais curtos
+
+Pedidos do usuário.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Moedas e Diamantes | Uma frase cada, com a principal forma de ganhar | As outras se descobrem jogando |
+| Reputação | Só quem avalia bem e quem avalia mal | Fechar antes de sair e quanto a comida dura já estão no card da porta |
+| Tooltip do prato | Só linhas de número: porções, preço por porção, lucro, em quanto tempo vende e prazo no fogão | "Vendido inteiro" e XP já estão no card |
+| Modo de fazer | Sai da tela. Substitui essa linha de [Sem etapas de preparo](salao.md#2026-12-23--sem-etapas-de-preparo-escolheu-já-cozinha) | Texto demais. `prepSteps` fica no catálogo, caso o preparo volte |
+
+## 2026-12-23 — Card de clientes/h com dois tempos, sem dicas
+
+Pedido do usuário. Substitui as dicas desse card, de [A tela explica as mecânicas](#2026-12-21--a-tela-explica-as-mecânicas).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Dicas | Saem todas, inclusive os avisos de cadeira e de garçom | Texto demais. Os avisos continuam na cadeira clicada, no editor e em Equipe |
+| Comida no balcão | Quanto dura, em minutos inteiros e com "~" | É estimativa pelo movimento normal e só muda quando uma porção sai: com segundos, a contagem voltaria a cada sincronização |
+| Próximo prato | Quanto falta para haver um prato a levar do fogão ao balcão; "Pronto!" quando já há | É a próxima vez que o jogo precisa do jogador. Prato pronto sem balcão livre não conta |
+
 ## 2026-12-23 — "XP em dobro" vira "Boost de XP"
 
 **Decisão** (pedida pelo usuário): o nome na tela e no GDD passa a ser **Boost de XP**, com dois chevrons verdes para cima no ícone,

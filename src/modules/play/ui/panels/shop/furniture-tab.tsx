@@ -7,6 +7,7 @@ import { canAfford } from "./afford";
 import { decorPoints, decorText } from "./decor-points";
 import { FurnitureArt } from "./item-art";
 import { setLines } from "./set-lines";
+import { stoveBonus } from "../stove-bonus";
 import { SetList } from "./set-list";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
@@ -52,13 +53,15 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
 
 /** What the card leaves out. The size only matters when it is not the usual single tile. */
 export function FurnitureDetails({ furniture, room }: { furniture: Furniture; room: RoomPieces }) {
-  const { key, kind, size, line } = furniture;
+  const { key, kind, size, line, stove } = furniture;
+  const bonus = stove && stoveBonus(stove.level);
   const isBig = size.width * size.depth > 1;
   return (
     <>
       {line && <p>{styleLine(line).name}</p>}
       <p>{decorText(decorPoints(furniture, room))}</p>
       {isBig && <p>{kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`}</p>}
+      {bonus && <p>{bonus} que no simples</p>}
       {stoveUpgradeOf(furniture) && <p>Evolui até o nível 3</p>}
       <SetList sets={setLines(key, room)} />
     </>

@@ -34,6 +34,8 @@ import { useRewards } from "./state/use-rewards";
 import { useSeenGoals } from "./state/use-seen-goals";
 import { cx } from "./theme";
 import { visitHref } from "./visit-href";
+import { useWhatsNew } from "./whats-new/use-whats-new";
+import { WhatsNewDialog } from "./whats-new/whats-new-dialog";
 
 const TOOLTIP_MS = 6_000;
 
@@ -49,6 +51,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const seenGoals = useSeenGoals(snapshot);
   const dailyCard = useDailyCard(snapshot);
   const { levelUp, known: levelUpKnown, dismiss: dismissLevelUp } = useLevelUp(snapshot.player.id, snapshot.progress.level);
+  const whatsNew = useWhatsNew(snapshot.player.id, snapshot.progress.level);
   const router = useRouter();
 
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -83,10 +86,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   // What opens by itself waits for the player to finish what is open.
   const idle = mode.kind === "play" && nothingOpen;
   const celebrating = idle ? levelUp : null;
-  const stamping = idle && levelUpKnown && !levelUp && dailyCard.open;
+  const telling = idle && !levelUp && whatsNew.releases.length > 0;
+  const stamping = idle && levelUpKnown && !levelUp && !telling && dailyCard.open;
   const guide = currentGuide(snapshot, nowMs);
   // While a panel is open or the layout is being edited, nothing points at the scene.
-  const pointedAt = guide?.pointing && idle && !celebrating && !stamping ? guide.step.target : null;
+  const pointedAt = guide?.pointing && idle && !celebrating && !telling && !stamping ? guide.step.target : null;
   const balloonAt = guideItemId(pointedAt);
 
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
@@ -108,7 +112,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       />
       {guide && balloonAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-        <TopBar snapshot={snapshot} pending={pending} music={music} onProfile={() => setOverlay({ kind: "profile" })} />
+        <TopBar snapshot={snapshot} nowMs={nowMs} pending={pending} music={music} onProfile={() => setOverlay({ kind: "profile" })} />
         {guide && mode.kind === "play" && (
           <div className="flex px-2 sm:px-3">
             <MissionCard
@@ -142,7 +146,8 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           onShop={() => togglePanel("shop")}
           onChest={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" })}
           onSell={askToSell}
-          onUpgrade={(stoveId) => setOverlay({ kind: "upgrade", stoveId })}
+          playerLevel={snapshot.progress.level}
+          onImprove={(stoveId, offer) => setOverlay({ kind: offer, stoveId })}
         />
       )}
 
@@ -165,6 +170,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         onStampedHere={dailyCard.close}
       />
       {celebrating && <LevelUpDialog levelUp={celebrating} onClose={dismissLevelUp} onShow={setOverlay} />}
+      {telling && <WhatsNewDialog releases={whatsNew.releases} playerLevel={snapshot.progress.level} onClose={whatsNew.dismiss} />}
       {stamping && <LoyaltyDialog {...rewards.loyaltyCard} onClose={dailyCard.close} />}
     </div>
   );

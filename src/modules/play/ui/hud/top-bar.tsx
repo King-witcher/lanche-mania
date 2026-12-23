@@ -22,13 +22,14 @@ const chipButton = "gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:pr-3 sm:text-lg t
 
 type TopBarProps = {
   snapshot: GameSnapshot;
+  nowMs: number;
   pending: boolean;
   music: { enabled: boolean; toggle: () => void };
   onProfile: () => void;
 };
 
 /** How the café is doing on the left, straight over the scene; the round controls on the right. */
-export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
+export function TopBar({ snapshot, nowMs, pending, music, onProfile }: TopBarProps) {
   const { wallet, progress, dining, xpBoost } = snapshot;
   const boosted = xpBoost.servingsLeft > 0 && progress.xpForNextLevel !== null;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
@@ -58,8 +59,9 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
 
       <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-lg:order-1 sm:gap-2 lg:pt-6">
         <InfoPopover
-          label={`Moedas: ${formatCoins(wallet.coins)}. Como funcionam`}
+          label={`Moedas: ${formatCoins(wallet.coins)}. Como ganhar`}
           triggerClassName={chipButton}
+          fit
           trigger={
             <>
               <CurrencyIcon currency="coins" className="size-7 sm:size-8" />
@@ -70,8 +72,9 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
           <CurrencyExplainer currency="coins" premiumPerLevel={premiumPerLevel} />
         </InfoPopover>
         <InfoPopover
-          label={`Diamantes: ${formatCoins(wallet.premium)}. Como funcionam`}
+          label={`Diamantes: ${formatCoins(wallet.premium)}. Como ganhar`}
           triggerClassName={chipButton}
+          fit
           trigger={
             <>
               <CurrencyIcon currency="premium" className="size-7 sm:size-8" />
@@ -85,12 +88,13 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
           label={`Reputação: ${formatStars(dining.reputation)} estrelas. Como funciona`}
           triggerClassName="rounded-full hover:brightness-95"
           align="right"
+          fit
           trigger={<ReputationBadge reputation={dining.reputation} />}
         >
-          <ReputationExplainer snapshot={snapshot} />
+          <ReputationExplainer reputation={dining.reputation} />
         </InfoPopover>
         <InfoPopover
-          label={`${formatCoins(Math.round(dining.customersPerHour))} clientes por hora. Como é calculado`}
+          label={`${formatCoins(Math.round(dining.customersPerHour))} clientes por hora. Como é calculado e quanto a comida dura`}
           triggerClassName={chipButton}
           align="right"
           trigger={
@@ -100,7 +104,7 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
             </>
           }
         >
-          <CustomersExplainer snapshot={snapshot} />
+          <CustomersExplainer snapshot={snapshot} nowMs={nowMs} />
         </InfoPopover>
         {pending && <span className={cx(ui.chip, "animate-pulse max-sm:absolute max-sm:top-full max-sm:right-2")}>Salvando...</span>}
       </div>

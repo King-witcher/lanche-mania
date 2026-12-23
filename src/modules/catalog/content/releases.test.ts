@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { findFurniture, findRecipe, findSurface, RELEASES } from "..";
+
+describe("releases", () => {
+  it("count down to 1, newest first", () => {
+    expect(RELEASES.map(({ version }) => version)).toEqual(RELEASES.map((_, i) => RELEASES.length - i));
+    const dates = RELEASES.map(({ date }) => date);
+    expect(dates).toEqual(dates.toSorted().toReversed());
+  });
+
+  it("have a real date and something to tell", () => {
+    for (const { version, date, title, notes } of RELEASES) {
+      expect(new Date(`${date}T00:00Z`).toISOString().slice(0, 10), `version ${version}`).toBe(date);
+      expect(title, `version ${version}`).not.toBe("");
+      expect(notes.length, `version ${version}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("only show items of the catalog", () => {
+    const items = RELEASES.flatMap(({ notes }) => notes.flatMap((note) => note.items ?? []));
+    expect(items.filter((key) => !findRecipe(key) && !findFurniture(key) && !findSurface(key))).toEqual([]);
+  });
+
+  it("are short enough to be read", () => {
+    for (const { title, text } of RELEASES.flatMap(({ notes }) => notes)) {
+      expect(title.length, title).toBeLessThanOrEqual(50);
+      expect(text.length, title).toBeLessThanOrEqual(240);
+    }
+  });
+});
