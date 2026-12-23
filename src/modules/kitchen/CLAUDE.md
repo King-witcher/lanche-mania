@@ -1,6 +1,6 @@
 # kitchen
 
-Fogões (escolher receita, etapas de preparo, cozinhar, apressar, estragar,
+Fogões (escolher receita, cozinhar, apressar, estragar,
 limpar) e balcões (porções de um prato à espera dos clientes). Regras de
 jogo: GDD seções 4 e 5.
 
@@ -11,7 +11,7 @@ O status **não é armazenado**: é derivado de `recipeKey`, `readyAt` e
 cliente.
 
 ```
-empty ──chooseRecipe──▶ preparing ──completePrepStep (última)──▶ cooking
+empty ──chooseRecipe──▶ cooking
 cooking ──now >= readyAt──▶ ready ──now >= spoilsAt──▶ spoiled
 cooking ──rush (Diamantes)──▶ ready     (readyAt = now, spoilsAt = now + freshMs do nível)
 ready ──collect / serveToCounter──▶ empty    (porções no balcão)
@@ -26,6 +26,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 
 - Fogão vazio ⇔ `recipeKey = null`; os três timestamps de cozimento são
   todos nulos ou todos preenchidos (check no banco).
+- `stoves.prep_steps_done` sobrou das etapas de preparo, que saíram do jogo: nada lê nem grava.
 - Balcão: `servings = 0` ⇔ `recipeKey = null` (check no banco). Um balcão
   guarda um só prato; servir o mesmo prato soma porções e mantém `filledAt`.
 - Escolha automática de balcão: primeiro um com o mesmo prato, senão o
@@ -39,20 +40,19 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 ## API pública
 
 - Server (`@/modules/kitchen`): `kitchen(db)` com `registerAppliance`,
-  `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`),
-  `completePrepStep` (→ `{ cookingStarted }`), `rushCooking`
+  `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`), `rushCooking`
   (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, counterId }`),
   `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings`, `getKitchenView`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `currentPrepStep`, `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos e porções desse fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
+  `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos e porções desse fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
 
 - Não mexe em moedas, Diamantes, XP ou missões: devolve custos e
   recompensas e o `play` debita/credita na mesma transação.
 - Não lê nível do jogador: recebe `playerLevel` no input.
-- Não sabe qual móvel é o fogão: recebe `stoveLevel` em `completePrepStep`, `rushCooking` e
+- Não sabe qual móvel é o fogão: recebe `stoveLevel` em `chooseRecipe`, `rushCooking` e
   `serveToCounter` (tempo e prazo pelo nível ao começar a cozinhar; porções, pelo nível ao servir).
 - Não simula clientes: o `dining` decide quanto foi consumido e o `play`
   aplica com `consumeServings`.
@@ -62,7 +62,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
 ## Erros (`kitchen.*`)
 
 `stove_not_found`, `counter_not_found`, `stove_busy`, `stove_empty`,
-`not_preparing`, `not_cooking`, `not_ready`, `not_spoiled`,
+`not_cooking`, `not_ready`, `not_spoiled`,
 `unknown_recipe`, `recipe_locked`, `counter_occupied`,
 `no_counter_available`, `invalid_servings`, `not_enough_servings`,
 `stove_not_empty`, `counter_not_empty`, `nothing_to_discard`,

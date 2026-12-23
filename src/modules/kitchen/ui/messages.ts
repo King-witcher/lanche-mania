@@ -4,7 +4,6 @@ export const messages = {
   "kitchen.counter_not_found": "Balcão não encontrado.",
   "kitchen.stove_busy": "Este fogão já está em uso.",
   "kitchen.stove_empty": "Este fogão está vazio.",
-  "kitchen.not_preparing": "Não há etapa de preparo para fazer neste fogão.",
   "kitchen.not_cooking": "Só dá para apressar um prato que está cozinhando.",
   "kitchen.not_ready": "O prato ainda não está pronto.",
   "kitchen.not_spoiled": "Só dá para limpar um fogão com prato estragado.",

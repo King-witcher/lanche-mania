@@ -12,7 +12,7 @@ import { chooseDish, type Pantry } from "./menu";
 const RUSH_BELOW_MS = 1 * MINUTE;
 const RUSH_WAIT_MS = 3 * MINUTE;
 
-/** What there is to do at the stoves, in order: clean, serve, prepare, start a dish, rush. */
+/** What there is to do at the stoves, in order: clean, serve, start a dish, rush. */
 export function* cookNext(snapshot: GameSnapshot): Generator<BotAction> {
   const { stoves, counters } = snapshot.kitchen;
   const withStatus = (status: StoveStatus) => stoves.filter((stove) => stoveStatusAt(stove, snapshot.serverNow) === status);
@@ -22,7 +22,6 @@ export function* cookNext(snapshot: GameSnapshot): Generator<BotAction> {
   for (const { id, recipeKey } of withStatus("ready").sort((a, b) => (a.spoilsAt ?? 0) - (b.spoilsAt ?? 0))) {
     if (recipeKey && hasCounterFor(counters, recipeKey)) yield { type: "serve", stoveId: id };
   }
-  for (const { id } of withStatus("preparing")) yield { type: "prepare", stoveId: id };
   for (const empty of withStatus("empty")) {
     const dish = dishFor(empty, snapshot);
     if (dish) yield { type: "cook", stoveId: empty.id, recipeKey: dish.key };

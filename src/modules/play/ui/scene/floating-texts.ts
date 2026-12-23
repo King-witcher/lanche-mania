@@ -10,7 +10,7 @@ const RISE_PX = 36;
 
 type Floater = { view: Container; startY: number; ageMs: number; lifetimeMs: number };
 
-/** Short-lived feedback ("+1 etapa", the coins and XP of a customer) that rises and fades. */
+/** Short-lived feedback ("Fogão limpo", the coins and XP of a customer) that rises and fades. */
 export class FloatingTexts {
   readonly container = new Container();
   private floaters: Floater[] = [];

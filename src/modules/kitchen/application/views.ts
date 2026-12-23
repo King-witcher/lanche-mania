@@ -6,7 +6,6 @@ import type { Stove } from "../domain/stove";
 export type StoveView = {
   id: string;
   recipeKey: RecipeKey | null;
-  prepStepsDone: number;
   cookingStartedAt: number | null;
   readyAt: number | null;
   spoilsAt: number | null;
@@ -28,7 +27,6 @@ export function toStoveView(stove: Stove): StoveView {
   return {
     id: stove.id,
     recipeKey: stove.recipeKey,
-    prepStepsDone: stove.prepStepsDone,
     cookingStartedAt: toMs(stove.cookingStartedAt),
     readyAt: toMs(stove.readyAt),
     spoilsAt: toMs(stove.spoilsAt),

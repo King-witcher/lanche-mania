@@ -1,6 +1,6 @@
 import type { PlayContext } from "../context";
 import { stoveLevelOf } from "../stove-level";
-import type { StoveArgs } from "./complete-prep-step";
+import type { StoveArgs } from "./stove-args";
 
 /** Finishes a cooking dish now, paid in Diamantes. */
 export async function rushCooking(ctx: PlayContext, { stoveId }: StoveArgs): Promise<void> {

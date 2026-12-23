@@ -9,7 +9,6 @@ export { isDiscardable, type StoveStatus } from "./domain/stove-status";
 export { formatDuration } from "./ui/format-duration";
 export {
   cookProgress,
-  currentPrepStep,
   msUntilReady,
   msUntilSpoiled,
   rushCostAt,

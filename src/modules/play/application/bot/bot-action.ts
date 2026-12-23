@@ -5,7 +5,6 @@ import { buyFurniture } from "../use-cases/buy-furniture";
 import { chooseRecipe } from "../use-cases/choose-recipe";
 import { claimAllMissions } from "../use-cases/claim-all-missions";
 import { cleanStove } from "../use-cases/clean-stove";
-import { completePrepStep } from "../use-cases/complete-prep-step";
 import { expandCafe } from "../use-cases/expand-cafe";
 import { hireWaiter } from "../use-cases/hire-waiter";
 import { moveFurniture } from "../use-cases/move-furniture";
@@ -21,7 +20,6 @@ export type BotAction =
   | { type: "stamp_card" }
   | { type: "clean"; stoveId: string }
   | { type: "serve"; stoveId: string }
-  | { type: "prepare"; stoveId: string }
   | { type: "cook"; stoveId: string; recipeKey: string }
   | { type: "rush"; stoveId: string }
   | { type: "move"; itemId: string; x: number; y: number; rotation: Rotation }
@@ -43,8 +41,6 @@ export function workFor(action: BotAction): PlayWork {
       return (ctx) => cleanStove(ctx, action);
     case "serve":
       return (ctx) => serveDish(ctx, action);
-    case "prepare":
-      return (ctx) => completePrepStep(ctx, action);
     case "cook":
       return (ctx) => chooseRecipe(ctx, action);
     case "rush":

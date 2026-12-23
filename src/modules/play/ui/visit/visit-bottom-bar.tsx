@@ -25,6 +25,6 @@ export function VisitBottomBar({ helpsLeft, canHelp, neighborsOpen, onToggleNeig
 
 function helpHint(helpsLeft: number, canHelp: boolean): string {
   if (helpsLeft <= 0) return "Suas ajudas aqui acabaram por enquanto.";
-  if (canHelp) return "Para ajudar, clique num fogão com “Ajudar” ou “Limpar”.";
+  if (canHelp) return "Para ajudar, clique num fogão com “Limpar”.";
   return "Nenhum fogão precisa de ajuda agora.";
 }

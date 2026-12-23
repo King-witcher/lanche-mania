@@ -1,6 +1,6 @@
 import { HOUR } from "@/shared/kernel";
 
-export type StoveStatus = "empty" | "preparing" | "cooking" | "ready" | "spoiled";
+export type StoveStatus = "empty" | "cooking" | "ready" | "spoiled";
 
 /** The minimal timeline needed to tell a stove's status, in ms epoch. */
 export type StoveTimeline = {
@@ -15,8 +15,7 @@ export type StoveTimeline = {
  * client alike.
  */
 export function statusFromTimeline(timeline: StoveTimeline, nowMs: number): StoveStatus {
-  if (timeline.recipeKey === null) return "empty";
-  if (timeline.readyAtMs === null || timeline.spoilsAtMs === null) return "preparing";
+  if (timeline.recipeKey === null || timeline.readyAtMs === null || timeline.spoilsAtMs === null) return "empty";
   if (nowMs < timeline.readyAtMs) return "cooking";
   if (nowMs < timeline.spoilsAtMs) return "ready";
   return "spoiled";

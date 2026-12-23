@@ -5,7 +5,7 @@ import { findFurniture, findRecipe } from "@/modules/catalog";
 import { formatDuration, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { cx, ui } from "../theme";
-import { stoveHelpAt } from "./stove-help";
+import { takesHelpAt } from "./stove-help";
 
 type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string; nowMs: number };
 
@@ -24,8 +24,8 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
     >
       <p className="gm-title text-base">{furniture.name}</p>
       {stove && <p className={ui.muted}>{stoveLine(stove, nowMs)}</p>}
-      {stove && snapshot.allowance.helpsLeft > 0 && !stoveHelpAt(stove, nowMs) && (
-        <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato em preparo ou estragado aqui.</p>
+      {stove && snapshot.allowance.helpsLeft > 0 && !takesHelpAt(stove, nowMs) && (
+        <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>
       )}
       {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
       {AVERAGED_KINDS.includes(furniture.kind) || furniture.decorScore === 0 ? null : <p className={ui.muted}>Decoração: +{furniture.decorScore} pontos</p>}
@@ -42,8 +42,6 @@ function stoveLine(stove: StoveView, nowMs: number): string {
       return `${dish ?? "Prato"} cozinhando: pronto em ${formatDuration(msUntilReady(stove, nowMs) ?? 0)}.`;
     case "ready":
       return `${dish ?? "Prato"} pronto, esperando o dono servir.`;
-    case "preparing":
-      return `${dish ?? "Prato"} em preparo. Clique para ajudar.`;
     case "spoiled":
       return "Prato estragado. Clique para limpar o fogão.";
   }

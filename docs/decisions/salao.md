@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Sem etapas de preparo: escolheu, já cozinha
+
+Substitui a linha "Preparo" da rodada inicial (2026-12-21) e a etapa de preparo da ajuda entre
+vizinhos (2026-12-21).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Preparo | Escolher a receita já começa a cozinhar; saem os 1 a 4 cliques de etapa | Pedido do usuário: cansativo e sem utilidade. Os cliques não tinham decisão, habilidade nem espera. Botão "Preparar tudo" descartado: seria mais um clique sem função |
+| Modo de fazer | Os textos das etapas ficam na tooltip do cardápio | Dão sabor ao prato sem pedir nada, e servem se um dia o preparo voltar com alguma escolha |
+| Ajuda de vizinho | Só limpar fogão estragado, com o mesmo limite e a mesma recompensa | Era a outra ajuda que já existia. Uma ajuda nova fica para depois, se fizer falta |
+| Prato no meio do preparo | A migração o deixa pronto, com 30 h para servir | O jogador já pagou por ele, e o banco não conhece os tempos do catálogo |
+| Banco | A coluna `prep_steps_done` fica, sem uso | A versão no ar ainda a lê até o próximo deploy; removê-la antes derrubaria o jogo |
+
+**Custo aceito:** ajudar vizinhos fica bem mais raro. O desafio de vizinhança continua possível pedindo um prato.
+
 ## 2026-12-23 — Fechar quando a comida acabar
 
 Substitui a linha "Quando fecha" da decisão de 2026-12-22 sobre fechar a lanchonete, que

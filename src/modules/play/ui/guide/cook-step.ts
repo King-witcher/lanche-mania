@@ -1,5 +1,5 @@
 import { findRecipe, RECIPES, type Recipe } from "@/modules/catalog";
-import { currentPrepStep, formatDuration, hasCounterFor, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
+import { formatDuration, hasCounterFor, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { coinsShort } from "./guide-text";
 import type { NextStep } from "./guide-types";
@@ -13,7 +13,7 @@ type CookGoal = {
   choose: string;
 };
 
-/** What to do in the kitchen now, from the most urgent: serve, prepare, start a dish, clean, wait. */
+/** What to do in the kitchen now, from the most urgent: serve, start a dish, clean, wait. */
 export function cookStep(snapshot: GameSnapshot, nowMs: number, { wanted, batches = Infinity, choose }: CookGoal): NextStep {
   const { counters } = snapshot.kitchen;
   const stoves = snapshot.kitchen.stoves.map((stove) => ({ stove, status: stoveStatusAt(stove, nowMs) }));
@@ -23,10 +23,7 @@ export function cookStep(snapshot: GameSnapshot, nowMs: number, { wanted, batche
 
   const tend = (dishes: typeof busy): NextStep | null => {
     const ready = dishes.find(({ stove, status }) => status === "ready" && hasCounterFor(counters, stove.recipeKey!));
-    if (ready) return atStove(ready.stove, `${dishName(ready.stove)}: toque no fogão para servir no balcão.`);
-    const preparing = dishes.find(({ status }) => status === "preparing");
-    if (preparing) return atStove(preparing.stove, `Toque no fogão: ${currentPrepStep(preparing.stove)?.label ?? "preparar"}.`);
-    return null;
+    return ready ? atStove(ready.stove, `${dishName(ready.stove)}: toque no fogão para servir no balcão.`) : null;
   };
   const wait = (dishes: typeof busy, say: (stove: StoveView, time: string) => string): NextStep | null => {
     const cooking = dishes.filter(({ status }) => status === "cooking").map(({ stove }) => stove);

@@ -12,7 +12,7 @@ src/
     catalog/           # conteúdo estático do jogo (receitas, móveis, níveis, missões)
     identity/          # contas, senha, sessões, provedores de login
     cafe/              # layout da lanchonete: grade, móveis posicionados, piso/parede/porta, ampliação
-    kitchen/           # fogões (preparo, cozimento, estragar) e balcões (porções)
+    kitchen/           # fogões (cozimento, estragar) e balcões (porções)
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
     progression/       # XP, níveis, missões, desafios

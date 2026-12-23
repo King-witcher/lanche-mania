@@ -1,12 +1,10 @@
 /**
  * One thing a visitor did at a host's café. Persisted kinds: never rename.
  * - order       ate servings from a counter
- * - help_prep   did one prep step at a stove
+ * - help_prep   did one prep step at a stove (only in old records: the steps are gone)
  * - help_clean  cleaned a spoiled stove
  */
 export type NeighborActionKind = "order" | "help_prep" | "help_clean";
-
-export type HelpKind = Exclude<NeighborActionKind, "order">;
 
 export type NeighborAction = {
   id: string;

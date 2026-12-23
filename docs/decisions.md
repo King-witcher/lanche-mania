@@ -25,6 +25,9 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Elenco definitivo: uma imagem aprovada antes das poses](decisions/arte.md#2026-12-23--elenco-definitivo-uma-imagem-aprovada-antes-das-poses) | Arte |
+| 2026-12-23 | [Farid também é libanês; Farid e Renata mudam de visual](decisions/personagens.md#2026-12-23--farid-também-é-libanês-farid-e-renata-mudam-de-visual) | Personagens |
+| 2026-12-23 | [Sem etapas de preparo: escolheu, já cozinha](decisions/salao.md#2026-12-23--sem-etapas-de-preparo-escolheu-já-cozinha) | Salão, cozinha e reputação |
 | 2026-12-23 | [Cada peça vale a sua nota: sai o combinar, entram os conjuntos](decisions/decoracao.md#2026-12-23--cada-peça-vale-a-sua-nota-sai-o-combinar-entram-os-conjuntos) | Móveis, decoração e editor |
 | 2026-12-23 | [Samir é libanês](decisions/personagens.md#2026-12-23--samir-é-libanês) | Personagens |
 | 2026-12-23 | [Fechar quando a comida acabar](decisions/salao.md#2026-12-23--fechar-quando-a-comida-acabar) | Salão, cozinha e reputação |

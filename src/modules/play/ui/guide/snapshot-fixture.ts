@@ -53,7 +53,6 @@ export function snapshotWith({ stoves = [{}], counters = [{}], coins = 500, leve
       stoves: stoves.map((stove, i) => ({
         id: `stove-${i}`,
         recipeKey: null,
-        prepStepsDone: 0,
         cookingStartedAt: null,
         readyAt: null,
         spoilsAt: null,

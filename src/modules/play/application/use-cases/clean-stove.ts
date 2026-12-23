@@ -1,5 +1,5 @@
 import type { PlayContext } from "../context";
-import type { StoveArgs } from "./complete-prep-step";
+import type { StoveArgs } from "./stove-args";
 
 /** Throws away a spoiled dish (no refund). */
 export async function cleanStove(ctx: PlayContext, { stoveId }: StoveArgs): Promise<void> {

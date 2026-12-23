@@ -33,9 +33,9 @@ export type Recipe = {
   unlockLevel: number;
   /** Paid in coins when the player chooses the recipe at a stove. */
   cost: number;
-  /** Quick click steps the player performs before cooking starts (1..4). */
+  /** How the dish is made (1..4 short steps), told in the menu's tooltip. Only text: nothing to click. */
   prepSteps: string[];
-  /** Real time the dish stays on the stove after the last prep step. */
+  /** Real time the dish stays on the stove, from the moment it is chosen. */
   cookMs: number;
   /** How long the dish waits on the stove once ready before it spoils. */
   freshMs: number;

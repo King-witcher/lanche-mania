@@ -4,7 +4,6 @@ import { useCallback, type RefObject } from "react";
 import { XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
 import type { SceneHandle } from "../scene/types";
 import { favoriteFromVisit, helpNeighbor, orderAtNeighbor } from "../visit-actions";
-import type { StoveHelp } from "./stove-help";
 import type { RunVisitAction } from "./use-visit";
 
 /** Visit actions with the floating feedback shown over the furniture on success. */
@@ -19,9 +18,9 @@ export function useVisitActions(run: RunVisitAction, hostUsername: string, scene
   );
 
   const help = useCallback(
-    async (stoveId: string, kind: StoveHelp) => {
+    async (stoveId: string) => {
       const result = await run(() => helpNeighbor(hostUsername, stoveId));
-      if (result?.ok) scene.current?.floatAtItem(stoveId, kind === "clean" ? "Fogão limpo" : "Ajudou!", "info");
+      if (result?.ok) scene.current?.floatAtItem(stoveId, "Fogão limpo", "info");
       return result?.ok ?? false;
     },
     [run, hostUsername, scene],

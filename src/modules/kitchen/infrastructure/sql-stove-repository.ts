@@ -5,7 +5,6 @@ import type { Stove } from "../domain/stove";
 type StoveRow = {
   placedItemId: string;
   recipeKey: string | null;
-  prepStepsDone: number;
   cookingStartedAt: Date | null;
   readyAt: Date | null;
   spoilsAt: Date | null;
@@ -34,7 +33,7 @@ export class SqlStoveRepository implements StoveRepository {
   async listByPlayer(playerId: string): Promise<Stove[]> {
     return this.stoves.read(playerId, async () => {
       const rows = await this.db<StoveRow[]>`
-        select placed_item_id, recipe_key, prep_steps_done, cooking_started_at, ready_at, spoils_at
+        select placed_item_id, recipe_key, cooking_started_at, ready_at, spoils_at
         from kitchen.stoves
         where player_id = ${playerId}
         order by placed_item_id
@@ -47,7 +46,6 @@ export class SqlStoveRepository implements StoveRepository {
     await this.db`
       update kitchen.stoves set
         recipe_key = ${stove.recipeKey},
-        prep_steps_done = ${stove.prepStepsDone},
         cooking_started_at = ${stove.cookingStartedAt},
         ready_at = ${stove.readyAt},
         spoils_at = ${stove.spoilsAt},

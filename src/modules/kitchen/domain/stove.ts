@@ -7,7 +7,6 @@ import { isDiscardable, rushCostFor, statusFromTimeline, type StoveStatus } from
 export type Stove = {
   id: string;
   recipeKey: RecipeKey | null;
-  prepStepsDone: number;
   cookingStartedAt: Date | null;
   readyAt: Date | null;
   spoilsAt: Date | null;
@@ -17,7 +16,6 @@ export function emptyStove(id: string): Stove {
   return {
     id,
     recipeKey: null,
-    prepStepsDone: 0,
     cookingStartedAt: null,
     readyAt: null,
     spoilsAt: null,
@@ -45,10 +43,11 @@ function recipeOn(stove: Stove): Recipe {
   return requireRecipe(stove.recipeKey);
 }
 
+/** Puts a dish on the fire: it cooks from this moment on. */
 export function chooseRecipe(
   stove: Stove,
   recipeKey: RecipeKey,
-  playerLevel: number,
+  { playerLevel, stoveLevel }: { playerLevel: number; stoveLevel: StoveLevel },
   now: Date,
 ): Stove {
   ensureStatus(stove, now, "empty", "kitchen.stove_busy");
@@ -57,31 +56,9 @@ export function chooseRecipe(
     recipeKey,
     unlockLevel: recipe.unlockLevel,
   });
-  return { ...emptyStove(stove.id), recipeKey };
-}
-
-export function completePrepStep(
-  stove: Stove,
-  level: StoveLevel,
-  now: Date,
-): { stove: Stove; cookingStarted: boolean } {
-  ensureStatus(stove, now, "preparing", "kitchen.not_preparing");
-  const recipe = recipeAtStove(recipeOn(stove), level);
-  const prepStepsDone = stove.prepStepsDone + 1;
-  if (prepStepsDone < recipe.prepSteps.length) {
-    return { stove: { ...stove, prepStepsDone }, cookingStarted: false };
-  }
-  const readyAt = addMs(now, recipe.cookMs);
-  return {
-    stove: {
-      ...stove,
-      prepStepsDone,
-      cookingStartedAt: now,
-      readyAt,
-      spoilsAt: addMs(readyAt, recipe.freshMs),
-    },
-    cookingStarted: true,
-  };
+  const { cookMs, freshMs } = recipeAtStove(recipe, stoveLevel);
+  const readyAt = addMs(now, cookMs);
+  return { id: stove.id, recipeKey, cookingStartedAt: now, readyAt, spoilsAt: addMs(readyAt, freshMs) };
 }
 
 export function rushCost(stove: Stove, now: Date): number {

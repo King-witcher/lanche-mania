@@ -3,7 +3,7 @@
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import type { SceneCallbacks } from "../scene/types";
 import { refillText } from "./refill-text";
-import { stoveHelpAt } from "./stove-help";
+import { takesHelpAt } from "./stove-help";
 import type { VisitActions } from "./use-visit-actions";
 import type { VisitOverlay } from "./visit-overlay";
 
@@ -19,7 +19,7 @@ type Deps = {
 
 /**
  * What a click means in a neighbor's café: a filled counter opens the order
- * dialog; a stove that needs a hand (preparing or spoiled) is helped right
+ * dialog; a stove with a spoiled dish is cleaned right
  * away, like in the own kitchen; anything else shows what it is.
  */
 export function useVisitHandlers({ snapshot, nowMs, pending, actions, setOverlay, notify, goTo }: Deps): SceneCallbacks {
@@ -28,8 +28,7 @@ export function useVisitHandlers({ snapshot, nowMs, pending, actions, setOverlay
   const clickStove = (itemId: string) => {
     const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
     if (!stove) return;
-    const help = stoveHelpAt(stove, nowMs);
-    if (!help) return tip(itemId);
+    if (!takesHelpAt(stove, nowMs)) return tip(itemId);
     if (pending) return;
     const { allowance, host } = snapshot;
     if (allowance.helpsLeft <= 0) {
@@ -38,7 +37,7 @@ export function useVisitHandlers({ snapshot, nowMs, pending, actions, setOverlay
       );
     }
     setOverlay(null);
-    void actions.help(stove.id, help);
+    void actions.help(stove.id);
   };
 
   const clickCounter = (itemId: string) => {

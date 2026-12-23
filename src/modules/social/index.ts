@@ -24,7 +24,7 @@ export function social(db: Db) {
 export type SocialApi = ReturnType<typeof social>;
 export type { GetAllowanceInput, RecordHelpInput, RecordOrderInput, SetFavoriteInput, TakeUnseenInput };
 export type { AllowanceView, NeighborActionView } from "./application/views";
-export type { HelpKind, NeighborActionKind } from "./domain/neighbor-action";
+export type { NeighborActionKind } from "./domain/neighbor-action";
 export { assignCityLots, type LotCandidate } from "./domain/city-lots";
 export type { OrderPlan } from "./domain/neighbor-limits";
 export { SocialError, type SocialErrorCode } from "./domain/errors";

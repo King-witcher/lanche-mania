@@ -18,7 +18,6 @@ import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-
 import { claimChallenge as claimChallengeUseCase } from "../application/use-cases/claim-challenge";
 import { claimMission as claimMissionUseCase } from "../application/use-cases/claim-mission";
 import { cleanStove as cleanStoveUseCase } from "../application/use-cases/clean-stove";
-import { completePrepStep as completePrepStepUseCase } from "../application/use-cases/complete-prep-step";
 import { discardDish as discardDishUseCase } from "../application/use-cases/discard-dish";
 import { discardServings as discardServingsUseCase } from "../application/use-cases/discard-servings";
 import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
@@ -67,10 +66,6 @@ export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<
   return perform(z.object({ stoveId: id, recipeKey: key }), { stoveId, recipeKey }, (args) => (ctx) =>
     chooseRecipeUseCase(ctx, args),
   );
-}
-
-export async function completePrepStep(stoveId: string): Promise<ActionResult> {
-  return perform(stoveArgs, { stoveId }, (args) => (ctx) => completePrepStepUseCase(ctx, args));
 }
 
 export async function rushCooking(stoveId: string): Promise<ActionResult> {

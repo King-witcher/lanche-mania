@@ -1,7 +1,6 @@
 import { Container, Graphics, type Text } from "pixi.js";
 import {
   cookProgress,
-  currentPrepStep,
   formatDuration,
   msUntilReady,
   stoveStatusAt,
@@ -67,13 +66,6 @@ export class StoveIndicator {
         this.bubble(SCENE_COLORS.mint, 9);
         this.setLabel("+", 14, SCENE_COLORS.text);
         return;
-      case "preparing": {
-        const step = currentPrepStep(stove);
-        this.pill(76, SCENE_COLORS.cream);
-        this.placeDish(16, -27, 0);
-        this.setLabel(step ? `etapa ${step.number}/${step.total}` : "preparar", 10, SCENE_COLORS.text, 9);
-        return;
-      }
       case "cooking": {
         const progress = cookProgress(stove, nowMs) ?? 0;
         this.placeDish(26, 0, -25);

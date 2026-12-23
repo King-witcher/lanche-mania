@@ -11,7 +11,7 @@ Jogo casual de gerenciamento de lanchonete em **tempo real**, no navegador,
 inspirado no gênero de "cafés sociais" dos anos 2010. O jogador monta o
 salão numa grade isométrica, cozinha pratos que levam minutos a dias reais,
 coloca as porções no balcão e garçons servem os clientes, mesmo com o
-jogador offline. O loop é: **escolher receita → preparar (cliques) → esperar
+jogador offline. O loop é: **escolher receita → esperar
 → servir no balcão antes de estragar → clientes consomem → moedas e XP →
 comprar móveis, receitas e ampliações**.
 
@@ -45,8 +45,7 @@ Cada fogão tem um ciclo de estados, **derivado do tempo** (não há loop no
 servidor):
 
 ```
-vazio ──escolher receita (paga o custo)──▶ preparando
-preparando ──clicar cada etapa──▶ (última etapa) ──▶ cozinhando
+vazio ──escolher receita (paga o custo)──▶ cozinhando
 cozinhando ──(cookMs passou)──▶ pronto
 pronto ──servir no balcão──▶ vazio       (porções no balcão)
 pronto ──(freshMs passou)──▶ estragado
@@ -54,11 +53,9 @@ estragado ──limpar──▶ vazio              (sem reembolso)
 cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 ```
 
-- **Etapas de preparo**: cada receita tem de 1 a 4 etapas ("Moer os grãos",
-  "Bater a massa"...). Cada clique conclui uma etapa; o progresso fica salvo.
-  O cozimento só começa depois da última etapa.
-- **Vizinho ajudando** (§12): um vizinho pode fazer uma etapa de preparo ou
-  limpar um fogão estragado na sua cozinha.
+- **Sem preparo**: escolher a receita já põe o prato no fogo, sem outros cliques. O modo de fazer
+  ("Moer os grãos", "Bater a massa"...) é só texto na tooltip do cardápio.
+- **Vizinho ajudando** (§12): um vizinho pode limpar um fogão estragado na sua cozinha.
 - **Níveis do fogão**: todo fogão evolui no lugar, do nível 1 ao 3, pago em
   moedas. O bônus é o mesmo em todos os modelos: o estilo é escolha de gosto.
 
@@ -88,7 +85,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   liberar o fogão, sempre com confirmação. Não devolve moedas nem
   Diamantes e não conta para missões de cozinhar (que contam ao servir).
 - O balão em cima do fogão mostra **qual prato** está nele em todos os
-  estados: preparando, cozinhando, pronto (✓) e estragado (cinza, ✕).
+  estados: cozinhando, pronto (✓) e estragado (cinza, ✕).
 - Clicar num fogão com prato pronto serve direto; se todos os balcões estão
   com outro prato, abre o painel do fogão, que explica e oferece jogar fora.
 - Receitas são liberadas por nível (catálogo): 41 pratos. São 3 no nível 1,
@@ -109,7 +106,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   (`porções × preço`; o café coado, ~17%, e o suco de laranja, ~23%, ficam
   abaixo de propósito, para acelerar o começo), então todo prato vendido inteiro dá lucro; tudo
   sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
-  menos 30 h entre o fim do preparo e estragar, para quem entra uma vez por dia.
+  menos 30 h entre ir para o fogo e estragar, para quem entra uma vez por dia.
 - **Cardápio**: cards com a arte do prato, tempo, XP, por quanto vende e
   custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (lucro, porções, prazo no fogão e quanto tempo a fornada dura no salão do jogador, no movimento normal e como único prato) ficam numa tooltip. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
@@ -522,10 +519,9 @@ jogo, não no cadastro.
 - **Apetite** (limite do pedido): `5 + nível do visitante` porções por 24 h,
   somando todos os vizinhos. Janela móvel: cada pedido "volta" 24 h depois
   de feito. Sem apetite, não dá para pedir.
-- **Ajudar**: num fogão do vizinho *preparando*, o visitante faz uma etapa;
-  num *estragado*, limpa. Até **3 ajudas por vizinho a cada 24 h**. Cada
+- **Ajudar**: num fogão do vizinho com prato *estragado*, o visitante limpa. Até **3 ajudas por vizinho a cada 24 h**. Cada
   ajuda dá ao visitante `10 + 2 × nível do visitante` moedas e 2 XP.
-  Enquanto houver ajudas, esses fogões mostram "Ajudar" ou "Limpar" em destaque.
+  Enquanto houver ajudas, esses fogões mostram "Limpar" em destaque.
 - **Avisos ao dono**: na próxima vez que o dono abre ou sincroniza o jogo,
   vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui").
   Se o pedido fizer o dono subir de nível, a recompensa é paga, mas o aviso

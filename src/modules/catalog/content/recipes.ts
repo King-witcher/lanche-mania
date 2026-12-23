@@ -14,7 +14,7 @@ import type { Recipe } from "../types";
  * - specials make few servings on purpose: with a high price and plenty of
  *   servings, one dish would beat all the others;
  * - freshMs is generous for casual home play: everything survives a ~4 h
- *   check-in, and every batch holds at least 30 h from the last prep step until it
+ *   check-in, and every batch holds at least 30 h from being chosen until it
  *   spoils, so whoever plays once a day never loses one (recipes.test.ts).
  */
 export const RECIPES: readonly Recipe[] = [

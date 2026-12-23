@@ -53,7 +53,7 @@ export type SceneView = {
   seatMarks: readonly SceneSeatMark[];
   /** The door can be clicked: only in the player's own café, while playing. */
   doorIsButton?: boolean;
-  /** Button-like text over stoves that ask for a click, by stove id (a visit: "Ajudar"). */
+  /** Button-like text over stoves that ask for a click, by stove id (a visit: "Limpar"). */
   stoveCalls?: Readonly<Record<string, string>>;
 };
 

@@ -22,7 +22,6 @@ describe("nextStep: cooking the first coffee", () => {
     const at = (stove: Partial<StoveView>) => step("primeiro_cafe", { stoves: [stove] });
 
     expect(at({})).toEqual({ text: "Toque no fogão e escolha Café coado.", target: onStove("stove-0") });
-    expect(at({ recipeKey: "cafe_coado" })).toEqual({ text: "Toque no fogão: Moer os grãos.", target: onStove("stove-0") });
     expect(at(cooking("cafe_coado", 40 * SECOND))).toEqual({ text: "Café coado fica pronto em 40 s.", target: null });
     expect(at(ready("cafe_coado"))).toEqual({
       text: "Café coado: toque no fogão para servir no balcão.",

@@ -39,8 +39,6 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
     switch (stoveStatusAt(stove, nowMs)) {
       case "empty":
         return setOverlay({ kind: "recipes", stoveId: stove.id });
-      case "preparing":
-        return void kitchen.prepStep(stove);
       case "cooking":
         return setOverlay({ kind: "stove", stoveId: stove.id });
       case "ready":

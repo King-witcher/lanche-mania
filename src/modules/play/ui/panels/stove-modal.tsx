@@ -72,7 +72,6 @@ export function StoveModal({
           pending={pending}
           hasCounter={stove.recipeKey !== null && hasCounterFor(snapshot.kitchen.counters, stove.recipeKey)}
           onOpenRecipes={onShowRecipes}
-          onPrepStep={() => void kitchen.prepStep(stove)}
           onRush={() => void kitchen.rush(stoveId)}
           onServe={() => void kitchen.serve(stove).then(closeOnSuccess)}
           onClean={() => void kitchen.clean(stoveId).then(closeOnSuccess)}

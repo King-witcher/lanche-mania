@@ -1,6 +1,6 @@
 import type { PlayContext } from "../context";
 import { playerLevel } from "../player-level";
-import type { StoveArgs } from "./complete-prep-step";
+import type { StoveArgs } from "./stove-args";
 
 export type UpgradeStoveArgs = StoveArgs & { toLevel: number };
 

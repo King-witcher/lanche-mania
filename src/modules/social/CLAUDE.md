@@ -15,7 +15,8 @@ e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
   visitante**, senão dois pedidos simultâneos passariam do apetite.
 - O módulo não mexe em moedas, XP nem balcões: devolve o plano e o `play`
   cobra, credita, consome porções e dá XP.
-- `kind` é persistido (`order`, `help_prep`, `help_clean`): não renomeie.
+- `kind` é persistido (`order`, `help_prep`, `help_clean`): não renomeie. `help_prep` só existe em
+  registros antigos, de quando havia etapas de preparo; ainda conta no limite e vira aviso.
 - `takeUnseenForHost` marca como vistos todos os registros do dono e devolve
   os 10 mais recentes (avisos); roda dentro da transação da ação do dono
   (`play/application/run-player-action.ts`, depois do caso de uso).

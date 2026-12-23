@@ -28,8 +28,8 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 
 ## Clientes
 
-Da Bianca ao Otávio, os 8 últimos clientes têm **arte provisória** em SVG, a refazer no Codex a partir do
-**Visual** de cada um ([decisions/personagens.md](decisions/personagens.md)). Para mudar um deles: [art/](../art/README.md).
+A Letícia e o Farid ainda têm **arte provisória** em SVG. A dela espera uma nova descrição do usuário
+([decisions/arte.md](decisions/arte.md)). Para mudar um dos dois: [art/](../art/README.md).
 
 ### Téo (`teo`)
 - **Quem é**: estudante sonolento que escreve poemas em guardanapos.
@@ -198,9 +198,9 @@ Da Bianca ao Otávio, os 8 últimos clientes têm **arte provisória** em SVG, a
 - **Relações**: melhor amiga da Letícia, com quem disputa a playlist. Pede croquis
   à Min-ji. Faz o figurino da banda do Alex.
 - **Favoritos**: brigadeiro, bolo de chocolate, petit gâteau (tudo escuro, como o guarda-roupa).
-- **Visual**: parda, cabelo azul cacheado curto, na altura do ombro, pinta na bochecha, batom
-  preto, blazer preto sobre blusa de renda, saia preta com correntes prateadas, gargantilha com lua,
-  polainas e botas pretas de plataforma. **Nada de roxo**: só preto, cinza e prata.
+- **Visual**: parda, cabelo azul-vivo cacheado curto, na altura do ombro, pinta na bochecha, batom
+  preto, argola prateada, blazer preto sobre blusa de renda, saia preta com correntes prateadas, gargantilha
+  com lua, polainas e botas pretas de plataforma. **Nada de roxo**: só preto, cinza e prata.
   Pedida pelo usuário: cabelo, pinta, batom, blazer, correntes e polainas não mudam.
 - **Evitar**: tristeza ou coisa mórbida. O gótico dela é gosto de moda.
 
@@ -226,8 +226,9 @@ fala sobre a vida de quem canta ou logotipo na roupa.
 - **Relações**: amiga antiga da Malu, a madrinha do bebê. O Rubens fez o berço. A Bia a usa como testemunha. Defende a
   Patrícia. Tenta arrancar segredos do Otávio.
 - **Favoritos**: açaí na tigela, bolinho de bacalhau, cuscuz paulista.
-- **Visual**: negra, tranças longas presas de lado, sorriso de quem sabe de algo, barriga de sete
-  meses, lápis atrás da orelha, vestido terracota, camisa de linho creme aberta, sandálias.
+- **Visual**: negra, cabelo crespo volumoso e bem produzido, repartido de lado com presilha dourada, sorriso
+  aberto de quem adora uma conversa, barriga de sete meses, lápis atrás da orelha, vestido terracota,
+  camisa de linho creme aberta, sandálias. Pedido do usuário: sem dreads nem tranças, e sem cara de cobra.
 - **Evitar**: fofoca que machuque (doença, traição, dinheiro, aparência). O assunto é bobo:
   dominó, bolo, papagaio. E nada de piada com o corpo dela.
 
@@ -239,13 +240,13 @@ fala sobre a vida de quem canta ou logotipo na roupa.
   Seu Waldir no dominó sem fazer alarde. A Nina conserta o projetor da sala dela. Responde ao Dudu.
   Tenta entender os truques do Ivo.
 - **Favoritos**: pudim de leite, esfiha, bolo de festa.
-- **Visual**: morena clara, cabelo castanho ondulado solto na altura do ombro, camisa verde-sálvia
-  aberta sobre camiseta branca, jeans, tênis branco, crachá da universidade no cordão, bolsa de lona.
+- **Visual**: morena clara, cabelo castanho ondulado solto na altura do ombro, argolinhas douradas, camisa
+  verde-sálvia aberta sobre camiseta branca, jeans, tênis branco, crachá da universidade no cordão, bolsa de lona.
 - **Evitar**: jaleco, óculos de proteção, "eureca" e outros clichês de cientista. Pássaro é um
   assunto dela, não o único. Pedida pelo usuário: adulta, séria e normal.
 
 ### Farid (`farid`)
-- **Quem é**: árabe, astrônomo do planetário. Trabalha à noite e troca os horários.
+- **Quem é**: libanês, como o Samir, astrônomo do planetário. Trabalha à noite e troca os horários.
 - **Voz**: serena, de humor seco. Mede tudo em planetas e estrelas. Adora contar o que
   querem dizer os nomes árabes das estrelas, como as de Órion: Rigel (pé), Mintaka (cinturão),
   Alnitak (cinto), Alnilam (fio de pérolas), Saiph (espada) e Betelgeuse, que nasceu de um
@@ -254,8 +255,9 @@ fala sobre a vida de quem canta ou logotipo na roupa.
   Aurora (céu limpo contra chuva). Ajuda o Téo com as rimas.
   Mostra Órion ao Dudu e à Bianca, que quer copiar o cinto.
 - **Favoritos**: pão na chapa (o café da manhã dele, à noite), panqueca de carne, picanha na chapa.
-- **Visual**: pele azeitonada, cabelo cacheado curto grisalho nas têmporas, sem barba, óculos finos,
-  camisa azul-noite com estrelinhas, calça verde-oliva. Bem diferente do Samir.
+- **Visual**: bonito e elegante, jeito de professor, no mesmo estilo do Samir: pele azeitonada, cabelo ondulado
+  grisalho penteado para trás, barba cheia grisalha (mancha lisa, sem fios), óculos finos, blazer verde-oliva com
+  cotoveleiras, camisa azul-clara, calça cinza-escura. Pedido do usuário: nada de astronomia estampado na roupa.
 - **Evitar**: supor a religião dele ou fazer da origem o assunto da amizade com o Samir.
 
 ### Zuleide (`zuleide`)
@@ -279,13 +281,11 @@ fala sobre a vida de quem canta ou logotipo na roupa.
 - **Relações**: resolve os casos de gato da Bia. Conhece os poodles que o Kenji fotografou.
   Guarda (mal) os segredos dos bichos quando a Renata pergunta.
 - **Favoritos**: empadinha, moqueca, bacalhoada (os gatos aprovam).
-- **Visual**: moreno claro, grande e gordinho, cabelo castanho cacheado curto, cavanhaque, uniforme
-  verde-menta com uma patinha, estetoscópio, pelos de gato na calça.
+- **Visual**: moreno claro, grande e gordinho, cabelo castanho cacheado bem curto, cavanhaque, uniforme
+  verde-menta com uma patinha, estetoscópio, pelos de gato na calça, tamancos brancos.
 - **Evitar**: piada com o peso.
 
 ## Garçons
-
-O Wesley e o Ivo têm **arte provisória** em SVG, como os 8 últimos clientes.
 
 Na ordem em que são contratados. O **nome fica gravado no banco** e é o que liga o
 garçom à sua arte: não renomeie nem reordene sem uma migração. Todos usam camisa

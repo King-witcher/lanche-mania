@@ -6,7 +6,6 @@ import type { StoveView } from "../application/views";
 import { formatDuration } from "./format-duration";
 import {
   cookProgress,
-  currentPrepStep,
   msUntilReady,
   msUntilSpoiled,
   rushCostAt,
@@ -24,7 +23,6 @@ export type StovePanelProps = {
   /** False when every counter holds another dish, so a ready one is stuck here. */
   hasCounter: boolean;
   onOpenRecipes: () => void;
-  onPrepStep: () => void;
   onRush: () => void;
   onServe: () => void;
   onClean: () => void;
@@ -39,7 +37,6 @@ export type StovePanelProps = {
 
 const STATUS_LABEL = {
   empty: "Fogão livre",
-  preparing: "Preparando",
   cooking: "Cozinhando",
   ready: "Pronto!",
   spoiled: "Estragou",
@@ -83,20 +80,6 @@ function StoveBody({ status, stove, nowMs, premium, pending, hasCounter, ...on }
   switch (status) {
     case "empty":
       return <ActionButton label="Escolher receita" onClick={on.onOpenRecipes} pending={pending} />;
-
-    case "preparing": {
-      const step = currentPrepStep(stove);
-      return (
-        <>
-          {step && (
-            <p className="mb-2 text-sm font-semibold text-[#4a2e1b]/80">
-              Etapa {step.number} de {step.total}
-            </p>
-          )}
-          <ActionButton label={step?.label ?? "Preparar"} onClick={on.onPrepStep} pending={pending} />
-        </>
-      );
-    }
 
     case "cooking": {
       const cost = rushCostAt(stove, nowMs) ?? 1;

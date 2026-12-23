@@ -2,6 +2,14 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Farid também é libanês; Farid e Renata mudam de visual
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Origem do Farid | Libanês, como o Samir | Pedido do usuário |
+| Visual do Farid | Bonito e grisalho, de barba cheia e blazer, com jeito de professor | Pedido do usuário. A camisa de estrelinhas saiu: o gosto por astronomia não precisa vir estampado |
+| Visual da Renata | Cabelo crespo volumoso e rosto aberto | Pedido do usuário. Tranças e olhar de lado davam "cara de cobra"; a fofoca dela é bem-humorada |
+
 ## 2026-12-23 — Samir é libanês
 
 | Tema | Decisão | Motivo / alternativa descartada |
@@ -37,8 +45,8 @@ o tempo todo. No fluxo máximo (240 clientes/h), cada um dos 18 aparece cerca de
 | Aurora | Menos formal: rica, viajada, humilde e respeitada por todos. A mania de chuva fica, mais leve | Pedido do usuário. O visual não muda |
 | Artistas reais | Só o nome e o carinho de fã | Sem letra, logotipo ou assunto da vida dos artistas |
 
-**Pendente:** a arte definitiva dos 8. Já estão no salão com a provisória (ver
-[Arte provisória em SVG](arte.md#2026-12-22--arte-provisória-em-svg-enquanto-o-codex-está-sem-cota)). Quem vier depois sem arte espera em `catalog/content/cast-awaiting-art.ts`, e um teste
+**Arte:** definitiva desde 2026-12-23, menos a da Letícia e a do Farid (ver
+[Elenco definitivo](arte.md#2026-12-23--elenco-definitivo-uma-imagem-aprovada-antes-das-poses)). Quem vier depois sem arte espera em `catalog/content/cast-awaiting-art.ts`, e um teste
 avisa quando os arquivos chegarem.
 
 ## 2026-12-22 — Personagens com nome, conversas e a bicicleta

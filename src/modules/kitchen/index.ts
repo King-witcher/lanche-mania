@@ -3,10 +3,6 @@ import type { Db } from "@/shared/db";
 import { chooseRecipe, type ChooseRecipeInput } from "./application/use-cases/choose-recipe";
 import { cleanStove, type CleanStoveInput } from "./application/use-cases/clean-stove";
 import {
-  completePrepStep,
-  type CompletePrepStepInput,
-} from "./application/use-cases/complete-prep-step";
-import {
   consumeServings,
   type ConsumeServingsInput,
 } from "./application/use-cases/consume-servings";
@@ -39,7 +35,6 @@ export function kitchen(db: Db) {
     ensureRemovable: (input: ApplianceRef) => ensureRemovable(deps, input),
     removeAppliance: (input: ApplianceRef) => removeAppliance(deps, input),
     chooseRecipe: (input: ChooseRecipeInput) => chooseRecipe(deps, input),
-    completePrepStep: (input: CompletePrepStepInput) => completePrepStep(deps, input),
     rushCooking: (input: RushCookingInput) => rushCooking(deps, input),
     serveToCounter: (input: ServeToCounterInput) => serveToCounter(deps, input),
     cleanStove: (input: CleanStoveInput) => cleanStove(deps, input),
@@ -58,7 +53,6 @@ export type {
   ApplianceRef,
   ChooseRecipeInput,
   CleanStoveInput,
-  CompletePrepStepInput,
   ConsumeServingsInput,
   DiscardDishInput,
   DiscardServingsInput,

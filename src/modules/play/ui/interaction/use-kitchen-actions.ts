@@ -2,12 +2,11 @@
 
 import { useCallback, type RefObject } from "react";
 import { findRecipe, recipeAtStove } from "@/modules/catalog";
-import { currentPrepStep, type StoveView } from "@/modules/kitchen/client";
+import type { StoveView } from "@/modules/kitchen/client";
 import { stoveLevelIn } from "../../application/stove-level";
 import {
   chooseRecipe,
   cleanStove,
-  completePrepStep,
   discardDish,
   discardServings,
   rushCooking,
@@ -31,17 +30,6 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
       const recipe = findRecipe(recipeKey);
       if (result?.ok && recipe) float(stoveId, `−${recipe.cost} moedas`, "info");
       return result?.ok ?? false;
-    },
-    [run, float],
-  );
-
-  const prepStep = useCallback(
-    async (stove: StoveView) => {
-      const step = currentPrepStep(stove);
-      const result = await run(() => completePrepStep(stove.id));
-      if (!result?.ok) return;
-      const last = step !== null && step.number === step.total;
-      float(stove.id, last ? "Cozinhando!" : `+etapa ${step?.number ?? ""}`.trim(), "info");
     },
     [run, float],
   );
@@ -95,7 +83,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { choose, prepStep, serve, clean, rush, upgrade, discard };
+  return { choose, serve, clean, rush, upgrade, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

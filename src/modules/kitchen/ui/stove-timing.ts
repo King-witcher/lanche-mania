@@ -1,4 +1,3 @@
-import { findRecipe } from "@/modules/catalog";
 import { rushCostFor, statusFromTimeline, type StoveStatus } from "../domain/stove-status";
 import type { StoveView } from "../application/views";
 
@@ -21,7 +20,7 @@ export function msUntilSpoiled(stove: StoveView, nowMs: number): number | null {
   return stove.spoilsAt === null ? null : Math.max(0, stove.spoilsAt - nowMs);
 }
 
-/** Cooking progress from 0 to 1; null when the stove is not cooking yet. */
+/** Cooking progress from 0 to 1; null when the stove is empty. */
 export function cookProgress(stove: StoveView, nowMs: number): number | null {
   if (stove.cookingStartedAt === null || stove.readyAt === null) return null;
   const total = stove.readyAt - stove.cookingStartedAt;
@@ -33,15 +32,4 @@ export function cookProgress(stove: StoveView, nowMs: number): number | null {
 export function rushCostAt(stove: StoveView, nowMs: number): number | null {
   if (stoveStatusAt(stove, nowMs) !== "cooking" || stove.readyAt === null) return null;
   return rushCostFor(stove.readyAt, nowMs);
-}
-
-/** Label of the next prep step to click, e.g. "Moer os grãos". */
-export function currentPrepStep(
-  stove: StoveView,
-): { label: string; number: number; total: number } | null {
-  const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
-  if (!recipe || stove.readyAt !== null) return null;
-  const label = recipe.prepSteps[stove.prepStepsDone];
-  if (label === undefined) return null;
-  return { label, number: stove.prepStepsDone + 1, total: recipe.prepSteps.length };
 }

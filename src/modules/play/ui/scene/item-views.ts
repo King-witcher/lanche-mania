@@ -31,7 +31,7 @@ export function buildItemViews(
 }
 
 const BUBBLE_HIT_RADIUS = 18;
-/** Stove bubbles can be pills ("etapa 1/2", "Ajudar"), about twice as wide as tall. */
+/** Stove bubbles can be pills ("Limpar"), about twice as wide as tall. */
 const STOVE_BUBBLE_STRETCH = 2;
 const BUBBLE_OFFSET = 18;
 

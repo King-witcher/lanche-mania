@@ -1,4 +1,4 @@
-import type { RecipeKey } from "@/modules/catalog";
+import type { RecipeKey, StoveLevel } from "@/modules/catalog";
 import { requireRecipe } from "../../domain/recipe";
 import { chooseRecipe as chooseRecipeOn } from "../../domain/stove";
 import { loadStove } from "../load";
@@ -9,15 +9,16 @@ export type ChooseRecipeInput = {
   stoveId: string;
   recipeKey: RecipeKey;
   playerLevel: number;
+  stoveLevel: StoveLevel;
   now: Date;
 };
 
 /** Returns the coin cost; `play` debits it in the same transaction. */
 export async function chooseRecipe(
   { stoves }: KitchenDeps,
-  { playerId, stoveId, recipeKey, playerLevel, now }: ChooseRecipeInput,
+  { playerId, stoveId, recipeKey, playerLevel, stoveLevel, now }: ChooseRecipeInput,
 ): Promise<{ cost: number }> {
   const stove = await loadStove(stoves, playerId, stoveId);
-  await stoves.save(playerId, chooseRecipeOn(stove, recipeKey, playerLevel, now), now);
+  await stoves.save(playerId, chooseRecipeOn(stove, recipeKey, { playerLevel, stoveLevel }, now), now);
   return { cost: requireRecipe(recipeKey).cost };
 }

@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Elenco definitivo: uma imagem aprovada antes das poses
+
+**Problema** (levantado pelo usuário): a cota do Codex voltou, e era hora de trocar a arte provisória em SVG.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Processo | Uma imagem de frente por pessoa; só depois do "sim" do usuário saem as outras poses, com ela como referência | Pedido do usuário. Errar o visual custa 1 imagem, não 8 |
+| Trocados | Bianca, Renata, Malu, Zuleide, Breno, Otávio, Wesley e Ivo | Aprovados pelo usuário |
+| Pose parada | A redesenhada na folha de poses, não a imagem aprovada | A cabeça da aprovada tinha tamanho até 9% diferente: pulsaria a cada passo |
+| Farid | Barba lisa, sem fios | Com fios virava ruído no tamanho do jogo, e destoava do Samir |
+| Letícia | Fica com a provisória | O usuário vai trazer outra descrição |
+
+**Como:** em `asset-drafts/_ferramentas/`, `jobs-elenco-padrao.mjs` (imagem única), `jobs-elenco-poses.mjs` e
+`process-elenco-3.mjs`; imagens em `v19-elenco-definitivo`.
+
 ## 2026-12-22 — SVG versionado como fonte; o jogo continua com PNG
 
 **Problema** (levantado pelo usuário): os SVGs dos 8 clientes e das 5 peças estavam fora do
@@ -28,10 +43,7 @@ prontos no código estavam parados, só à espera do desenho.
 
 **A refazer no Codex**, quando a cota voltar (jobs e preparo em `asset-drafts/_ferramentas/`):
 
-- Clientes: Bianca, Letícia, Renata, Malu, Farid, Zuleide, Breno e Otávio.
-  `jobs-elenco-2.mjs` (frente, depois costas), `gen.mjs` para `v16-elenco` e `process-elenco-2.mjs`.
-  A Malu mudou (adulta): o texto dela nos jobs precisa ser reescrito antes, a partir de `characters.md`.
-- Garçons: Wesley e Ivo. Ainda sem jobs; visual em `characters.md`.
+- Clientes: Letícia e Farid. Os outros já foram trocados (ver Elenco definitivo, acima).
 - Parede: tapeçaria do elefante, espelho de gala e relógio de sol.
   `jobs-linhas.mjs`, `gen.mjs` para `v15-linhas` e `process-linhas.mjs`.
 - Portas: industrial e indiana. Os mesmos jobs, e `process-portas.mjs`.
