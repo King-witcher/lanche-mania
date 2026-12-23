@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Bolo de chocolate rende mais](decisions/economia.md#2026-12-23--bolo-de-chocolate-rende-mais) | Economia e balanceamento |
 | 2026-12-23 | [Bônus de nível que acompanha o jogo](decisions/progressao.md#2026-12-23--bônus-de-nível-que-acompanha-o-jogo) | Progressão |
 | 2026-12-23 | [Sete pratos do nível 36 ao 42](decisions/economia.md#2026-12-23--sete-pratos-do-nível-36-ao-42) | Economia e balanceamento |
 | 2026-12-23 | [Clássica vira a coleção mais rica; entram Moderna, Bistrô e Jardim](decisions/decoracao.md#2026-12-23--clássica-vira-a-coleção-mais-rica-entram-moderna-bistrô-e-jardim) | Móveis, decoração e editor |

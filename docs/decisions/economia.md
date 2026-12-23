@@ -2,6 +2,37 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Bolo de chocolate rende mais
+
+**Problema:** o usuário pediu uma revisão do ritmo com os pratos de 2 XP ou mais. Ele está bom, menos do nível 11 ao 15 para quem
+entra 1× por dia: a feijoada (10) seguia quase imbatível, e os 2 XP só faziam diferença no estrogonofe (16). Nas outras faixas,
+o prato que faz essa diferença chega no 22, no 32 e no 42.
+
+**Decisão:** bolo de chocolate (13) de 160 para 180 porções, e custo de 336 para 378 (30% do bruto). Preço, tempo e prazo ficam
+iguais. A fornada passa de 320 para 360 XP e de 784 para 882 de lucro. A feijoada dá 260 XP e 1.294.
+
+**Conta** (melhor mistura de pratos, com 1 XP valendo 8 moedas e até 10 fogões; sem missões, boost nem falta de moedas, então
+serve para comparar, não para prever), antes → depois:
+
+| Ritmo | Dias do nível 13 ao 16 | Dias até o nível 30 |
+|---|---|---|
+| 1× por dia | 2,08 → 1,60 | 19,8 → 19,3 |
+| 2× por dia | 1,03 → 0,80 | 9,9 → 9,7 |
+| A cada 3 h | 0,69 → 0,60 | 8,0 → 7,9 |
+| 2 h por noite | 0,70 → 0,64 | 8,5 → 8,4 |
+| A cada 1 h ou menos | igual | igual |
+
+**Custo aceito:** quem entra 1× por dia e troca a feijoada pelo bolo junta menos moedas nesses três níveis (39 → 22 mil), logo
+antes da ampliação de 30 mil do 15. É uma escolha: a feijoada segue a melhor em moedas.
+
+| Alternativa descartada | Motivo |
+|---|---|
+| 200 porções | Os níveis 13 a 15 passariam 30% mais rápido para quem entra 1× por dia |
+| Mudar o XP por faixa | O ritmo está bom: cada faixa nova encurta os níveis por pouco tempo, e a queda diminui a cada faixa |
+
+**Para a próxima leva:** sem pratos de 6 XP, o nível 60 demora 20% mais do que com eles. Vale pôr um rápido no 51 e um para
+render no 52, como nas outras faixas.
+
 ## 2026-12-23 — Sete pratos do nível 36 ao 42
 
 **Problema:** do 36 em diante só chegava decoração, e o 37 e o 41 não traziam nada, justo quando cada nível leva de 15 a 22 h de salão cheio.
