@@ -46,6 +46,7 @@ ui/interaction/             # modos da tela (jogar/editar/posicionar), fila otim
 ui/edit/                    # barras do editor e ações junto do móvel selecionado
 ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
 ui/panels/shop/sections.ts  # menu da loja: grupos e suas abas; `ShopSection` é sempre a aba, nunca o grupo
+ui/panels/shop/board-card.tsx  # card da loja e do baú: nome, pontos e botão; o resto vai em `details` (tooltip)
 ui/level-up/                # parabéns ao subir de nível: o que ganhou e o que liberou
 ui/state/use-rewards.ts     # resgatar missões e carimbar o cartão, um clique por vez
 ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # cartão fidelidade: abre sozinho quando há carimbo do dia, depois dos parabéns

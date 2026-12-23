@@ -24,10 +24,6 @@ export function XpBoostTab({ snapshot, pending, onBuy }: XpBoostTabProps) {
           Ligado: {servingsLeft === 1 ? "falta 1 porção" : `faltam ${formatCoins(servingsLeft)} porções`}.
         </p>
       )}
-      <ul className="list-disc pl-5 text-sm">
-        <li>Cada cliente que comer no seu salão dá o dobro de XP, até com o jogo fechado.</li>
-        <li>Sem vendas, nada se perde: as porções esperam.</li>
-      </ul>
       {boughtToday && <p className="text-sm text-[#ffb3a3]">Você já comprou o de hoje. O próximo libera às 4 h da manhã.</p>}
       <ul className="grid grid-cols-2 gap-2.5">
         {XP_BOOST_PACKS.map((pack) => (

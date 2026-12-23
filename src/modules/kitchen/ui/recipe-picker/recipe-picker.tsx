@@ -1,13 +1,13 @@
 "use client";
 
 import { useId, useState } from "react";
-import { recipeAtStove, RECIPES, type RecipeKey, type StoveLevel } from "@/modules/catalog";
+import { recipeAtStove, RECIPES, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
+import { useTip } from "@/shared/tip/use-tip";
 import { Coins } from "./coins";
 import { RecipeCard } from "./recipe-card";
 import { recipeMenu, type StyleFilter } from "./recipe-menu";
 import { STYLE_FILTERS } from "./recipe-styles";
 import { RecipeTip } from "./recipe-tip";
-import { useRecipeTip } from "./use-recipe-tip";
 
 export type RecipePickerProps = {
   /** Level of the stove the dish goes to: the board shows its times and servings. */
@@ -46,7 +46,7 @@ export function RecipePicker({
   onClose,
 }: RecipePickerProps) {
   const [filter, setFilter] = useState<StyleFilter>("all");
-  const { tip, peek, unpeek, togglePin, close } = useRecipeTip();
+  const { tip, peek, unpeek, togglePin, close } = useTip<Recipe>();
   const tipId = useId();
   const recipes = recipeMenu(RECIPES.map((recipe) => recipeAtStove(recipe, stoveLevel)), { playerLevel, filter, wantedRecipeKey });
   const style = STYLE_FILTERS.find((f) => f.key === filter)!;
@@ -98,8 +98,8 @@ export function RecipePicker({
               affordable={coins >= recipe.cost}
               wanted={recipe.key === wantedRecipeKey}
               served={servedRecipeKeys.includes(recipe.key)}
-              tipId={tip?.recipe.key === recipe.key ? tipId : undefined}
-              tipPinned={tip?.recipe.key === recipe.key && tip.pinned}
+              tipId={tip?.item.key === recipe.key ? tipId : undefined}
+              tipPinned={tip?.item.key === recipe.key && tip.pinned}
               readOnly={readOnly}
               onChoose={() => onChoose?.(recipe.key)}
               onPeek={(card, reason) => peek(recipe, card, reason)}
@@ -126,7 +126,17 @@ export function RecipePicker({
           )}
         </div>
       )}
-      {tip && <RecipeTip key={tip.recipe.key} id={tipId} {...tip} customersPerHour={customersPerHour} onClose={close} />}
+      {tip && (
+        <RecipeTip
+          key={tip.item.key}
+          id={tipId}
+          recipe={tip.item}
+          anchor={tip.anchor}
+          pinned={tip.pinned}
+          customersPerHour={customersPerHour}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }

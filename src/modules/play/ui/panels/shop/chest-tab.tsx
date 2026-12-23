@@ -3,10 +3,11 @@
 import { findFurniture } from "@/modules/catalog";
 import type { RoomPieces, StoredFurniture } from "@/modules/cafe/client";
 import { cx, ui } from "../../theme";
-import { furnitureDetail } from "./furniture-tab";
+import { BoardCard } from "./board-card";
+import { decorPoints } from "./decor-points";
+import { DecorValue } from "./decor-value";
+import { FurnitureDetails } from "./furniture-tab";
 import { FurnitureArt } from "./item-art";
-import { setLines } from "./set-lines";
-import { SetList } from "./set-list";
 import { ShopGrid } from "./shop-card";
 
 type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; onPlace: (furnitureKey: string) => void };
@@ -25,17 +26,15 @@ export function ChestTab({ stored, room, onPlace }: ChestTabProps) {
       {stored.map(({ furnitureKey, quantity }) => {
         const furniture = findFurniture(furnitureKey);
         if (!furniture) return null;
+        const points = decorPoints(furniture, room);
         return (
-          <li key={furnitureKey} className="gm-board-card relative flex flex-col items-center p-3 text-center">
-            <span className="gm-title absolute top-2 right-3 text-lg text-[#f8c945]">×{quantity}</span>
+          <BoardCard key={furnitureKey} name={furniture.name} details={<FurnitureDetails furniture={furniture} room={room} />}>
+            <span className="gm-title absolute top-2 left-3 text-lg text-[#f8c945]">×{quantity}</span>
             <div className="grid h-24 place-items-center">
               <FurnitureArt furniture={furniture} />
             </div>
             <p className="gm-title mt-2 leading-tight">{furniture.name}</p>
-            <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">
-              {furnitureDetail(furniture, room)}
-              <SetList sets={setLines(furnitureKey, room)} />
-            </p>
+            <p className="mt-0.5 mb-2 min-h-6">{points && <DecorValue points={points} />}</p>
             <button
               type="button"
               onClick={() => onPlace(furnitureKey)}
@@ -44,7 +43,7 @@ export function ChestTab({ stored, room, onPlace }: ChestTabProps) {
             >
               Colocar
             </button>
-          </li>
+          </BoardCard>
         );
       })}
     </ShopGrid>

@@ -87,7 +87,7 @@ export function RecipeCard({ recipe, locked, affordable, wanted, served, tipId, 
         aria-expanded={tipPinned}
         aria-controls={tipId}
         onClick={(event) => on.onTogglePin(cardOf(event.currentTarget))}
-        className="gm-recipe-info absolute top-0 right-0"
+        className="gm-info absolute top-0 right-0"
       >
         <span aria-hidden>i</span>
       </button>

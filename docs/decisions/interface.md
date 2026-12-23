@@ -2,6 +2,22 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Topo sem molduras, tela cheia e menos texto na loja
+
+Pedidos do usuário. Substitui o cartão da lanchonete e o quadro da barra de XP de
+[Topo sem o logo](#2026-12-23--topo-sem-o-logo-cartão-da-lanchonete-e-xp-à-parte).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| XP | Barra solta sobre a cena, com o selo do nível na ponta e os números dentro | Uma moldura só para ela pesava |
+| Nome da lanchonete | Texto contornado em cima da barra de XP, sem clique | Aparece sem parecer um botão |
+| Perfil | Abre pelo avatar, no canto direito. "Sair" foi para dentro dele | Mudar nome e sair são raros e não merecem espaço fixo |
+| Tela cheia | Botão entre Música e o avatar, também na visita. Some onde o navegador não permite (iPhone) | Botão que não faz nada confunde |
+| Celular | Topo em 2 linhas, reputação com uma estrela, e o cartão da missão começa recolhido | Eram 4 linhas, e o cartão cobria os fogões |
+| Card da loja | Só nome, pontos e preço. Coleção, tamanho e conjuntos vão para a tooltip, a mesma do cardápio (mouse em cima ou "i") | Texto demais em cada item |
+| Descrições | Uma ou duas frases por aba; fogões, balcões e ampliação ficam sem | O resto se descobre jogando |
+| Pontos de decoração | Ícone próprio, uma flor, na loja, no móvel clicado e no card de clientes/h | Antes não havia ícone: o card de clientes/h usava o desenho do vaso, que é um item à venda |
+
 ## 2026-12-23 — Loja com 7 seções, e os tipos em abas
 
 **Problema** (levantado pelo usuário): a loja tinha 13 seções no mesmo nível, quase todas com 3 cards no nível 10.

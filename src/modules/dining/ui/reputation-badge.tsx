@@ -12,8 +12,10 @@ export function ReputationBadge({ reputation }: ReputationBadgeProps) {
   const stars = formatStars(reputation);
 
   return (
-    <span className="gm-chip h-9 px-2 text-sm sm:h-10 sm:px-3 sm:text-base" role="img" aria-label={`Reputação: ${stars} de ${MAX_STARS} estrelas`}>
-      <span aria-hidden className="relative flex">
+    <span className="gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:px-3 sm:text-base" role="img" aria-label={`Reputação: ${stars} de ${MAX_STARS} estrelas`}>
+      {/* Phones have room for a single star. */}
+      <span aria-hidden className="gm-icon gm-icon-star size-6 sm:hidden" />
+      <span aria-hidden className="relative hidden sm:flex">
         <Stars className="opacity-60 grayscale" />
         {/* Same row on top, cut at the rating. */}
         <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${(reputationStars(reputation) / MAX_STARS) * 100}%` }}>
@@ -30,7 +32,7 @@ function Stars({ className = "" }: { className?: string }) {
     <span className={`flex w-max ${className}`}>
       {Array.from({ length: MAX_STARS }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the stars are all alike and never move
-        <span key={i} className="gm-icon gm-icon-star size-4 sm:size-5" />
+        <span key={i} className="gm-icon gm-icon-star size-5" />
       ))}
     </span>
   );

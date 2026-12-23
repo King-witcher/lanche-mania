@@ -29,7 +29,7 @@ export const lineTile = ({ line, items }: LineUnlock): UnlockTile => ({
 export const expansionTile = ({ tier, size }: Expansion): UnlockTile => ({
   key: `expansion-${tier}`,
   name: `Ampliação ${size}×${size}`,
-  art: <span aria-hidden className="gm-icon gm-icon-shop size-16" />,
+  art: <span aria-hidden className="gm-icon gm-icon-expansion size-16" />,
 });
 
 const isSurface = (item: Furniture | Surface): item is Surface =>

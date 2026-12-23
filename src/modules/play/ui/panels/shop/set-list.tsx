@@ -1,9 +1,9 @@
 import type { SetLine } from "./set-lines";
 
-/** The sets of a piece, on its card: a check marks the ones the room already has. */
-export function SetList({ sets, className }: { sets: readonly SetLine[]; className?: string }) {
+/** The sets of a piece, in its details: a check marks the ones the room already has. */
+export function SetList({ sets }: { sets: readonly SetLine[] }) {
   return sets.map(({ key, text, complete }) => (
-    <span key={key} className={className ?? "block font-bold text-[#a9dfc6]"}>
+    <span key={key} className="block font-bold text-[#1f7a55]">
       {complete && (
         <>
           <span aria-hidden="true">✓ </span>

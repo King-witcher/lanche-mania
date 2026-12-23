@@ -6,6 +6,7 @@ import { formatCoins } from "@/modules/economy/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { cafeTitle } from "../../application/cafe-title";
 import { CurrencyIcon } from "../hud/currency";
+import { FullscreenToggle } from "../hud/fullscreen-toggle";
 import { MusicToggle } from "../hud/music-toggle";
 import { Portrait } from "../hud/portrait";
 import { avatarArt } from "../scene/actor-art";
@@ -63,6 +64,7 @@ export function VisitTopBar({ snapshot, nowMs, pending, music }: VisitTopBarProp
 
       <div className="pointer-events-auto ml-auto flex items-center gap-2">
         <MusicToggle enabled={music.enabled} onToggle={music.toggle} />
+        <FullscreenToggle />
         <Link href="/play" className={cx(ui.button, ui.primary)}>
           Voltar para a minha lanchonete
         </Link>

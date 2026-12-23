@@ -1,13 +1,13 @@
 "use client";
 
 import type { RoomPieces } from "@/modules/cafe/client";
-import { FURNITURE, stoveUpgradeOf, type Furniture, type FurnitureKind } from "@/modules/catalog";
+import { FURNITURE, stoveUpgradeOf, styleLine, type Furniture, type FurnitureKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
-import { decorPoints } from "./decor-points";
+import { decorPoints, decorText } from "./decor-points";
 import { FurnitureArt } from "./item-art";
-import { lineName } from "./line-name";
 import { setLines } from "./set-lines";
+import { SetList } from "./set-list";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 
@@ -36,9 +36,8 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
   return (
     <ShopCard
       name={furniture.name}
-      line={lineName(furniture.line)}
-      detail={furnitureDetail(furniture, snapshot.cafe)}
-      sets={setLines(furniture.key, snapshot.cafe)}
+      points={decorPoints(furniture, snapshot.cafe)}
+      details={<FurnitureDetails furniture={furniture} room={snapshot.cafe} />}
       art={<FurnitureArt furniture={furniture} />}
       price={furniture.price}
       unlockLevel={furniture.unlockLevel}
@@ -51,13 +50,18 @@ export function FurnitureCard({ snapshot, furniture, wanted, onBuy }: FurnitureC
   );
 }
 
-/** The size only matters when it is not the usual single tile. */
-export function furnitureDetail(furniture: Furniture, room: RoomPieces): string {
-  const { kind, size } = furniture;
-  const parts: string[] = [];
-  if (size.width * size.depth > 1) parts.push(kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`);
+/** What the card leaves out. The size only matters when it is not the usual single tile. */
+export function FurnitureDetails({ furniture, room }: { furniture: Furniture; room: RoomPieces }) {
+  const { key, kind, size, line } = furniture;
+  const isBig = size.width * size.depth > 1;
   const points = decorPoints(furniture, room);
-  if (points) parts.push(points);
-  if (stoveUpgradeOf(furniture)) parts.push("Evolui até o nível 3");
-  return parts.join(" · ");
+  return (
+    <>
+      {line && <p>{styleLine(line).name}</p>}
+      {points && <p>{decorText(points)}</p>}
+      {isBig && <p>{kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`}</p>}
+      {stoveUpgradeOf(furniture) && <p>Evolui até o nível 3</p>}
+      <SetList sets={setLines(key, room)} />
+    </>
+  );
 }

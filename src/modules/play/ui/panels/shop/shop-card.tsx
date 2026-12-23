@@ -2,16 +2,15 @@ import type { ReactNode } from "react";
 import type { Price } from "@/modules/catalog";
 import { PriceTag } from "../../hud/currency";
 import { cx, ui } from "../../theme";
-import type { SetLine } from "./set-lines";
-import { SetList } from "./set-list";
+import { BoardCard } from "./board-card";
+import type { DecorPoints } from "./decor-points";
+import { DecorValue } from "./decor-value";
 
 type ShopCardProps = {
   name: string;
-  /** Collection it belongs to. */
-  line: string;
-  detail?: string;
-  /** Sets it is part of. */
-  sets?: readonly SetLine[];
+  points: DecorPoints | null;
+  /** What only shows on the tooltip. */
+  details: ReactNode;
   art: ReactNode;
   price: Price;
   unlockLevel: number;
@@ -28,21 +27,17 @@ type ShopCardProps = {
 };
 
 /** One item of the shop board: big art, name and a single button that carries the price. */
-export function ShopCard({ name, line, detail, sets = [], art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
+export function ShopCard({ name, points, details, art, price, unlockLevel, playerLevel, affordable, actionLabel, owned, inUse, disabled, wanted, onAction }: ShopCardProps) {
   // What was bought before its level went up can still be used.
   const locked = !owned && unlockLevel > playerLevel;
   const missionTag = wanted && !locked;
   return (
-    <li className={cx("gm-board-card relative flex flex-col items-center p-3 text-center", wanted && !locked && "border-[#f8c945]!")}>
+    <BoardCard name={name} details={details} className={cx(missionTag && "border-[#f8c945]!")}>
       {missionTag && <MissionTag className="absolute top-2 left-2" />}
       {!missionTag && !owned && isNewAt(playerLevel, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
       <div className={cx("grid h-24 place-items-center", locked && "opacity-80 grayscale")}>{art}</div>
       <p className="gm-title mt-2 leading-tight">{name}</p>
-      <p className="text-xs text-[#f8c945]/90">{line}</p>
-      <p className="mb-2 min-h-4 text-xs text-[#fff6e3]/75">
-        {detail}
-        <SetList sets={sets} />
-      </p>
+      <p className="mt-0.5 mb-2 min-h-6">{points && <DecorValue points={points} />}</p>
       <div className="mt-auto flex h-10 w-full items-center justify-center">
         {locked ? (
           <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {unlockLevel}</span>
@@ -61,7 +56,7 @@ export function ShopCard({ name, line, detail, sets = [], art, price, unlockLeve
           </button>
         )}
       </div>
-    </li>
+    </BoardCard>
   );
 }
 

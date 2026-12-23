@@ -1,12 +1,10 @@
 "use client";
 
-import { SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
-import type { RoomPieces } from "@/modules/cafe/client";
+import { styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { canAfford } from "./afford";
-import { decorPoints } from "./decor-points";
+import { decorPoints, decorText } from "./decor-points";
 import { SurfaceArt } from "./item-art";
-import { lineName } from "./line-name";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 
@@ -34,11 +32,17 @@ type SurfaceCardProps = Omit<SurfacesTabProps, "kind"> & { surface: Surface };
 export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pending, onUse }: SurfaceCardProps) {
   const isOwned = cafe.ownedSurfaceKeys.includes(surface.key);
   const inUse = [cafe.floorKey, cafe.wallKey, cafe.doorKey].includes(surface.key);
+  const points = decorPoints(surface, cafe);
   return (
     <ShopCard
       name={surface.name}
-      line={lineName(surface.line)}
-      detail={detailOf(surface, isOwned && !inUse, cafe)}
+      points={points}
+      details={
+        <>
+          {surface.line && <p>{styleLine(surface.line).name}</p>}
+          {points && <p>{decorText(points)}</p>}
+        </>
+      }
       art={<SurfaceArt surface={surface} />}
       price={surface.price}
       unlockLevel={surface.unlockLevel}
@@ -51,12 +55,4 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress }, surface, pen
       onAction={() => onUse(surface.key)}
     />
   );
-}
-
-function detailOf(surface: Surface, isSpare: boolean, room: RoomPieces): string {
-  const parts: string[] = [];
-  const points = decorPoints(surface, room);
-  if (points) parts.push(points);
-  if (isSpare) parts.push("Já comprado");
-  return parts.join(" · ");
 }

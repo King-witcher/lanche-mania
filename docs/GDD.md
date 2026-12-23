@@ -158,9 +158,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Trocar fogão, balcão, mesa, cadeira, piso, parede ou porta por outro de nota maior nunca tira pontos**, e
   misturar coleções (§8) é livre. Enfeite novo também nunca tira. O que baixa os pontos é tirar um enfeite (o que pode
   desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
-- A loja mostra em **pontos inteiros** o que cada peça vale. Enfeite soma direto ("+3 pontos"); piso, parede e
-  porta mostram a diferença para o que está em uso; cadeira, mesa, balcão e fogão mostram a nota da peça
-  ("Decoração 8"), e a aba avisa que vale a média de todos. O card do enfeite diz de que conjunto ele faz parte, quais são
+- A loja mostra em **pontos inteiros**, ao lado de uma flor, o que cada peça vale. Enfeite soma direto ("+3"); piso, parede e
+  porta mostram a diferença para o que está em uso; cadeira, mesa, balcão e fogão mostram a nota da peça ("8"), que entra na
+  média. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
   as outras peças e quanto soma, com um ✓ quando está completo. O card de clientes/h lista os conjuntos completos.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
@@ -480,7 +480,7 @@ jogo, não no cadastro.
 ## 10. Contas
 
 - v1: usuário + senha, cadastro aberto, sessão em cookie httpOnly.
-- **Perfil** (clicando no cartão da lanchonete, no topo da tela), livre para mudar quando quiser e sem custo:
+- **Perfil** (clicando no avatar, no canto da tela), que também tem o botão de sair. Livre para mudar quando quiser e sem custo:
   - **Nome da lanchonete**, até 30 caracteres. É o que aparece no topo, na cidade e no painel de vizinhos.
     Sem nome, é "Lanchonete de <nome do jogador>"; na placa da cidade, só o nome do jogador.
   - **Nome do jogador**: como os vizinhos o veem quando ele visita, pede ou ajuda. Não é o usuário, que serve
@@ -495,7 +495,7 @@ jogo, não no cadastro.
   forma AABA), sintetizado no navegador, sem arquivos de áudio. Harmonia de
   turnaround comum do estilo; **melodia original do jogo**.
 - Liga sozinha no primeiro clique/tecla (regra de autoplay dos navegadores),
-  pausa com a aba escondida e tem botão "Música" no topo; a escolha fica
+  pausa com a aba escondida e tem botão "Música" no topo, ao lado do de tela cheia (que não aparece no iPhone, onde o navegador não deixa); a escolha fica
   salva no navegador.
 - Partitura e o que é comum ao gênero ou próprio da música: [music.md](music.md).
 

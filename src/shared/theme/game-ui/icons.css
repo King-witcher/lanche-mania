@@ -25,5 +25,9 @@
   .gm-icon-decor { background-image: url("/ui/icon_decor.png"); }
   .gm-icon-remodel { background-image: url("/ui/icon_remodel.png"); }
   .gm-icon-lines { background-image: url("/ui/icon_lines.png"); }
+  .gm-icon-beauty { background-image: url("/ui/icon_beauty.png"); }
+  .gm-icon-expansion { background-image: url("/ui/icon_expansion.png"); }
+  .gm-icon-fullscreen { background-image: url("/ui/icon_fullscreen.png"); }
+  .gm-icon-fullscreen-exit { background-image: url("/ui/icon_fullscreen_exit.png"); }
   .gm-icon-chest { background-image: url("/ui/icon_chest.png"); }
 }

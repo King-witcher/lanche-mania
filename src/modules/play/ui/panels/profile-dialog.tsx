@@ -3,7 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { CAFE_NAME_MAX_LENGTH } from "@/modules/cafe/client";
 import { CUSTOMERS } from "@/modules/catalog";
-import { DISPLAY_NAME_MAX_LENGTH } from "@/modules/identity/client";
+import { DISPLAY_NAME_MAX_LENGTH, LogoutButton } from "@/modules/identity/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { PlayerView } from "../../application/snapshot";
 import { Portrait } from "../hud/portrait";
@@ -12,6 +12,8 @@ import { cx, ui } from "../theme";
 import { PanelShell } from "./panel-shell";
 
 export type ProfileChanges = { displayName: string; cafeName: string; avatarKey: string };
+
+const FORM_ID = "profile-form";
 
 type ProfileDialogProps = {
   player: PlayerView;
@@ -34,7 +36,7 @@ export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialo
 
   return (
     <PanelShell title="Seu perfil" onClose={onClose}>
-      <form onSubmit={save} className="flex flex-col gap-3">
+      <form id={FORM_ID} onSubmit={save} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm font-bold">
           Nome da lanchonete
           <input
@@ -61,7 +63,7 @@ export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialo
         <fieldset>
           <legend className="text-sm font-bold">Seu avatar</legend>
           <p className={cx("text-xs", ui.muted)}>É quem anda pela lanchonete dos vizinhos quando você faz uma visita.</p>
-          <div className="mt-2 grid max-h-[34dvh] grid-cols-4 gap-1.5 overflow-y-auto p-1 sm:grid-cols-6">
+          <div className="mt-2 grid max-h-[28dvh] grid-cols-4 gap-1.5 overflow-y-auto p-1 sm:grid-cols-6">
             {CUSTOMERS.map((character) => (
               <label
                 key={character.key}
@@ -85,11 +87,14 @@ export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialo
           </div>
           <p className={cx("mt-1 min-h-10 text-sm", ui.muted)}>{chosen?.personality}</p>
         </fieldset>
-
-        <button type="submit" disabled={pending} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>
+      </form>
+      {/* Outside the form: leaving is a form of its own. */}
+      <div className="mt-2 flex gap-2">
+        <LogoutButton />
+        <button type="submit" form={FORM_ID} disabled={pending} className={cx(ui.button, ui.primary, "flex-1")}>
           Salvar
         </button>
-      </form>
+      </div>
     </PanelShell>
   );
 }

@@ -7,7 +7,8 @@ import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { PriceTag } from "./currency";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { copiesOf, isAveraged, pointsText } from "../panels/shop/decor-points";
+import { copiesOf, isAveraged } from "../panels/shop/decor-points";
+import { DecorValue } from "../panels/shop/decor-value";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
 import { hallFacts } from "../state/hall-facts";
@@ -88,13 +89,15 @@ function DecorLine({ snapshot: { cafe }, furniture }: { snapshot: GameSnapshot; 
   const averaged = isAveraged(kind);
   const tooMany = !averaged && copiesOf(furniture, cafe) > EQUAL_DECOR_LIMIT;
   return (
-    <p className={ui.muted}>
-      {tooMany
-        ? `Você tem mais de ${EQUAL_DECOR_LIMIT} iguais: as que passam disso não somam decoração.`
-        : `Decoração: ${pointsText(decorScore)}.`}
+    <div className={ui.muted}>
+      {tooMany ? (
+        `Você tem mais de ${EQUAL_DECOR_LIMIT} iguais: as que passam disso não somam decoração.`
+      ) : (
+        <DecorValue points={{ text: averaged ? `${decorScore}` : `+${decorScore}` }} />
+      )}
       {averaged && ` ${AVERAGE_TEXT[kind as keyof typeof AVERAGE_TEXT]}`}
-      <SetList sets={setLines(furniture.key, cafe)} className="block" />
-    </p>
+      <SetList sets={setLines(furniture.key, cafe)} />
+    </div>
   );
 }
 

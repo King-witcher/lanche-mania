@@ -38,7 +38,7 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
           value={`× ${formatFactor(facts.reputationFactor)}`}
         />
         <ExplainRow
-          icon={<PieceIcon furnitureKey="vaso_planta" />}
+          icon={<Icon name="gm-icon-beauty" />}
           name="Pontos de decoração"
           amount={formatCoins(cafe.decorScore)}
           value={`× ${formatFactor(1 + facts.decorBonus)}`}

@@ -79,7 +79,7 @@ export function ShopPanel({
         <div key={group.key} role="tabpanel" aria-label={section.label} className="min-h-0 flex-1 overflow-y-auto pr-1 pb-2">
           <h3 className="gm-title text-2xl leading-tight text-[#f8c945]">{group.label}</h3>
           <SectionTabs group={group} current={section} news={news} onOpen={setSection} />
-          <p className="mb-3 text-sm text-[#fff6e3]/80">{section.hint}</p>
+          <p className="mb-3 text-sm text-[#fff6e3]/80 empty:mb-2">{section.hint}</p>
           {section.type === "furniture" && (
             <FurnitureTab snapshot={snapshot} kind={section.key} wanted={wanted} onBuy={onBuyFurniture} />
           )}

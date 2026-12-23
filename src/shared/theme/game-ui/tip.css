@@ -1,0 +1,36 @@
+@layer components {
+  /* --- Details of a card: the "i" button and its tooltip (`shared/tip`) --- */
+  /* The drawn circle is small; the button around it is big enough for a finger. */
+  .gm-info {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    cursor: help;
+  }
+  .gm-info > span {
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    border: 2px solid rgb(255 246 227 / 0.6);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gm-info:hover > span,
+  .gm-info[aria-expanded="true"] > span {
+    background: var(--gm-chalk);
+    color: var(--gm-ink);
+  }
+  /* A native popover: undo the browser's centered white box. */
+  .gm-tip {
+    inset: auto;
+    margin: 0;
+    overflow: visible;
+    background: none;
+    padding: 0;
+  }
+}

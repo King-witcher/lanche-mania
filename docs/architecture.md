@@ -22,6 +22,7 @@ src/
     kernel/            # DomainError, ensure, constantes de tempo
     db/                # pool postgres.js, Db, withTransaction
     config/            # nome do jogo etc.
+    tip/               # tooltip de detalhes dos cards (cardápio e loja): useTip + Tip
     theme/             # game-ui.css + game-ui/<peça>.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
 art/                   # fonte em SVG de parte dos PNGs de public/sprites (ver art/README.md)

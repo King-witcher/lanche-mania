@@ -13,6 +13,13 @@
     font-weight: 700;
   }
 
+  /* Text straight over the scene, with the outline of the art. */
+  .gm-outlined {
+    color: var(--gm-chalk);
+    -webkit-text-stroke: 4px var(--gm-ink);
+    paint-order: stroke fill;
+  }
+
   .gm-pop {
     animation: gm-pop 180ms ease-out;
   }
@@ -26,6 +33,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Text straight over the scene, with the outline of the art. */
+  .gm-outlined {
+    color: var(--gm-chalk);
+    -webkit-text-stroke: 4px var(--gm-ink);
+    paint-order: stroke fill;
+  }
+
   .gm-pop {
     animation: none;
   }

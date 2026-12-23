@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Topo sem molduras, tela cheia e menos texto na loja](decisions/interface.md#2026-12-23--topo-sem-molduras-tela-cheia-e-menos-texto-na-loja) | Interface |
 | 2026-12-23 | [Loja com 7 seções, e os tipos em abas](decisions/interface.md#2026-12-23--loja-com-7-seções-e-os-tipos-em-abas) | Interface |
 | 2026-12-23 | [Visita andando, e o dono vê](decisions/vizinhos.md#2026-12-23--visita-andando-e-o-dono-vê) | Vizinhos |
 | 2026-12-23 | [Lanchonete, jogador e usuário têm nomes separados](decisions/vizinhos.md#2026-12-23--lanchonete-jogador-e-usuário-têm-nomes-separados) | Vizinhos |

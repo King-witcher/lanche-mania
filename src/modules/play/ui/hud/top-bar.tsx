@@ -3,9 +3,9 @@
 import { levelRewardFor } from "@/modules/catalog";
 import { formatStars, ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
-import { LogoutButton } from "@/modules/identity/client";
 import { XpBar } from "@/modules/progression/client";
 import { GAME_TITLE } from "@/shared/config/game";
+import { cafeTitle } from "../../application/cafe-title";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { CurrencyIcon } from "./currency";
@@ -13,9 +13,10 @@ import { CurrencyExplainer } from "./explain/currency-explainer";
 import { CustomersExplainer } from "./explain/customers-explainer";
 import { NextLevelExplainer } from "./explain/next-level-explainer";
 import { ReputationExplainer } from "./explain/reputation-explainer";
+import { FullscreenToggle } from "./fullscreen-toggle";
 import { InfoPopover } from "./info-popover";
 import { MusicToggle } from "./music-toggle";
-import { PlayerCard } from "./player-card";
+import { ProfileButton } from "./profile-button";
 
 const chipButton = "gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:pr-3 sm:text-lg tabular-nums hover:brightness-105";
 
@@ -26,6 +27,7 @@ type TopBarProps = {
   onProfile: () => void;
 };
 
+/** How the café is doing on the left, straight over the scene; the round controls on the right. */
 export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
   const { wallet, progress, dining, xpBoost } = snapshot;
   const boosted = xpBoost.servingsLeft > 0 && progress.xpForNextLevel !== null;
@@ -33,11 +35,13 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
   return (
     <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
       <h1 className="sr-only">{GAME_TITLE}</h1>
-      <PlayerCard player={snapshot.player} onOpen={onProfile} />
-      <div data-hud className={cx(ui.panel, "gm-frame-thin pointer-events-auto px-1 max-sm:order-1")}>
+      <div data-hud className="pointer-events-auto relative pt-2">
+        <p className="gm-title gm-outlined pointer-events-none absolute top-0 left-15 z-10 max-w-40 truncate px-0.5 leading-tight sm:max-w-56 sm:text-lg">
+          {cafeTitle(snapshot.player)}
+        </p>
         <InfoPopover
           label={xpLabel(progress, boosted)}
-          triggerClassName="rounded-xl text-left hover:brightness-95"
+          triggerClassName="rounded-full text-left hover:brightness-105"
           trigger={
             <XpBar
               level={progress.level}
@@ -52,7 +56,7 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
         </InfoPopover>
       </div>
 
-      <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-sm:order-2 sm:gap-2">
+      <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-lg:order-1 sm:gap-2 lg:pt-2">
         <InfoPopover
           label={`Moedas: ${formatCoins(wallet.coins)}. Como funcionam`}
           triggerClassName={chipButton}
@@ -98,12 +102,13 @@ export function TopBar({ snapshot, pending, music, onProfile }: TopBarProps) {
         >
           <CustomersExplainer snapshot={snapshot} />
         </InfoPopover>
-        {pending && <span className={cx(ui.chip, "animate-pulse")}>Salvando...</span>}
+        {pending && <span className={cx(ui.chip, "animate-pulse max-sm:absolute max-sm:top-full max-sm:right-2")}>Salvando...</span>}
       </div>
 
-      <div data-hud className="pointer-events-auto ml-auto flex items-center gap-2">
+      <div data-hud className="pointer-events-auto ml-auto flex items-center gap-1 sm:gap-2">
         <MusicToggle enabled={music.enabled} onToggle={music.toggle} />
-        <LogoutButton className="gm-chip gm-icon-btn h-11 px-3 text-base" />
+        <FullscreenToggle />
+        <ProfileButton player={snapshot.player} onOpen={onProfile} />
       </div>
     </header>
   );

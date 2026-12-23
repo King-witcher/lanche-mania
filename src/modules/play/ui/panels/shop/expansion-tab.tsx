@@ -18,36 +18,36 @@ type ExpansionTabProps = {
 export function ExpansionTab({ snapshot, pending, wanted, onExpand }: ExpansionTabProps) {
   const { cafe, progress, wallet } = snapshot;
   const next = findExpansion(cafe.tier + 1);
+  const affordable = next !== undefined && canAfford(wallet, next.price);
 
   return (
-    <div className="flex flex-col gap-4">
-      <p>
-        Tamanho atual: <strong>{cafe.size}×{cafe.size}</strong>
-      </p>
+    <div className="gm-board-card flex flex-col items-center p-4 text-center">
+      <span aria-hidden className="gm-icon gm-icon-expansion size-28" />
       {next ? (
-        <div className="gm-board-card p-4">
-          <p className="gm-title text-xl">
-            Ampliar para {next.size}×{next.size} {wanted && <MissionTag className="align-middle" />}
+        <>
+          <p className="gm-title mt-3 text-xl tabular-nums">
+            {cafe.size}×{cafe.size} <span aria-hidden>→</span>
+            <span className="sr-only">para</span> {next.size}×{next.size} {wanted && <MissionTag className="align-middle" />}
           </p>
-          <p className="mt-1 text-sm">
-            <PriceTag {...next.price} /> · nível {next.unlockLevel}
-          </p>
-          {progress.level < next.unlockLevel && (
-            <p className="mt-2 text-sm text-[#ffb3a3]">Chegue ao nível {next.unlockLevel} para ampliar.</p>
-          )}
-          <button
-            type="button"
-            onClick={onExpand}
-            disabled={pending || progress.level < next.unlockLevel || !canAfford(wallet, next.price)}
-            className={cx(ui.button, ui.gold, "mt-3 w-full py-2")}
-          >
-            Ampliar a lanchonete
-          </button>
-          <p className="mt-2 text-xs text-[#fff6e3]/75">Os móveis continuam onde estão.</p>
-        </div>
+          <div className="mt-3 flex h-10 w-full items-center justify-center">
+            {progress.level < next.unlockLevel ? (
+              <span className="gm-title text-sm text-[#fff6e3]/80">Libera no nível {next.unlockLevel}</span>
+            ) : (
+              <button
+                type="button"
+                onClick={onExpand}
+                disabled={pending || !affordable}
+                title={affordable ? undefined : "Saldo insuficiente"}
+                className={cx(ui.button, ui.gold, "w-full max-w-56")}
+              >
+                Ampliar <PriceTag {...next.price} />
+              </button>
+            )}
+          </div>
+        </>
       ) : (
-        <p className="rounded-xl bg-[#c4ecd8] p-4 font-semibold text-[#1f4d3d]">
-          Sua lanchonete já está no tamanho máximo.
+        <p className="gm-title mt-3 text-[#a9dfc6]">
+          {cafe.size}×{cafe.size}: tamanho máximo
         </p>
       )}
     </div>
