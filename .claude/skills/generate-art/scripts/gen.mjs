@@ -11,12 +11,12 @@ const run = (job) => new Promise((resolve) => {
   let err = ""; p.stderr.on("data", (d) => { err += d; });
   p.on("close", (code) => {
     const res = path.join(dir, "result.png");
-    if (!fs.existsSync(res)) recoverImage(err, res);
+    recoverImage(err, res);
     if (fs.existsSync(res)) { fs.copyFileSync(res, path.join(outDir, job.name + ".png")); console.log("ok  ", job.name); } else console.log("FAIL", job.name, "exit", code);
     resolve();
   });
 });
-/** Codex sometimes makes the image but cannot tell its path: it is the only one in its session's folder. */
+/** The session's folder wins over result.png: with jobs in parallel, Codex sometimes copies another job's image, or none. */
 function recoverImage(log, res) {
   const id = log.match(/session id:\s*([0-9a-f-]+)/i)?.[1]; if (!id) return;
   const folder = path.join(process.env.CODEX_HOME ?? path.join(os.homedir(), ".codex"), "generated_images", id);
