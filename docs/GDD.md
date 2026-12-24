@@ -101,8 +101,8 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   prato e o tempo que falta aparecem ao passar o mouse; no toque, ao abrir o fogão.
 - Clicar num fogão com prato pronto serve direto; se todos os balcões estão
   com outro prato, abre o painel do fogão, que explica e oferece jogar fora.
-- Receitas são liberadas por nível (catálogo): 54 pratos. São 2 no nível 1, 3 no nível 2,
-  2 por nível do 3 ao 10 e 1 por nível do 11 ao 42 (o 13 tem 2); os níveis seguintes ganham pratos nas próximas versões. O card mostra o nível de
+- Receitas são liberadas por nível (catálogo): 69 pratos. São 2 no nível 1, 3 no nível 2,
+  2 por nível do 3 ao 10 e 1 por nível do 11 ao 52 (o 13, o 19, o 24, o 31, o 37 e o 41 têm 2); os níveis seguintes ganham pratos nas próximas versões. O card mostra o nível de
   cada prato, e os mais novos vêm primeiro.
 - **Três estilos de prato**, para nenhum ser o melhor em tudo:
   - **Rápido**: fica pronto em minutos e mantém o balcão cheio com o jogador
@@ -111,6 +111,8 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
     dá mais moedas para quem volta sempre.
   - **Para render**: muitas porções (e, como cada porção vendida dá XP, mais
     XP). Demora mais e segura o balcão enquanto o jogador está fora.
+- **Cada vez mais gourmet**: do nível 51 em diante, os especiais são pratos finos, os rápidos trazem clássicos da lanchonete em versão
+  caprichada (coxinha de pato), e os para render seguem comida de casa. É uma direção, não uma regra.
 - **Moedas ou XP**: dentro de cada estilo, uns pratos pagam mais e outros dão mais XP, para o jogador escolher o que quer agora.
 - Uma receita nova nunca é pior em tudo do que outra que o jogador já tem.
 - Cada prato rápido novo rende mais por minuto de fogão que o rápido anterior, da tapioca em
@@ -145,13 +147,14 @@ que o nível já liberou continua à venda. Cada item chega em um nível só seu
   | Cheiro-verde | 10 | salgados | +12 | 50 | 360 | 600 | caldo verde, torta de frango, feijoada |
   | Canela | 12 | doces, café coado, milk-shake, chocolate quente e frapê de café | +14 | 80 | 560 | 1.120 | bolo de fubá, churros, banana split |
   | Pimenta | 17 | salgados | +20 | 50 | 600 | 1.000 | coxinha, moqueca, picanha na chapa |
-  | Cravo | 21 | doces, suco de laranja e chocolate quente | +24 | 80 | 960 | 1.920 | pudim de leite, torta de limão, quindim |
+  | Cravo | 21 | doces, suco de laranja, mate gelado e chocolate quente | +24 | 80 | 960 | 1.920 | pudim de leite, torta de limão, quindim |
   | Açafrão | 23 | salgados | +32 | 50 | 960 | 1.600 | bobó de camarão, bacalhoada, camarão na moranga |
   | Baunilha | 27 | doces, milk-shake, chocolate quente e frapê de café | +36 | 80 | 1.440 | 2.880 | petit gâteau, bolo de festa, torta holandesa |
+  | Shoyu | 32 | salgados | +38 | 50 | 1.140 | 1.900 | yakisoba, temaki, lámen, combinado do chef |
 
   - Os salgados se pagam rápido; os doces demoram mais e devolvem o dobro do que custam.
   - **Bebidas**: cada tempero doce vai só nas que fazem sentido com ele, sem o extra da combinação. A limonada suíça não leva nenhum.
-  - **Combinação**: em 3 pratos, o bônus do tempero é **metade maior** (+12 vira +18). É o que faz valer a pena escolher onde pôr.
+  - **Combinação**: em 3 pratos (o shoyu, em 4), o bônus do tempero é **metade maior** (+12 vira +18). É o que faz valer a pena escolher onde pôr.
   - **Quantidade**: com o tempero na mão, o jogador escolhe quantas porções cada clique tempera: **10, 50 ou Tudo** (o balcão
     inteiro). Clicar de novo soma, e só se gasta o que temperou. O jogo lembra a última escolha, e o cartão do balcão usa a mesma.
   - Dividir o pote entre vários balcões traz as moedas **mais cedo**, porque cada balcão recebe uma parte dos clientes (§6, **Qual
@@ -317,7 +320,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   faixa amarela, virado para a rua: até 2 dividem um carro, com mais gente vem uma lotação que leva todos, e com a
   faixa cheia (6 pessoas) quem sai vai a pé. Sem garçom ou
   sem cliente simulado, ninguém aparece. A animação nunca altera estado.
-- **Cada pessoa tem nome e personalidade**: são 26 clientes e 8 garçons
+- **Cada pessoa tem nome e personalidade**: são 32 clientes e 8 garçons
   (quem é cada um: [characters.md](characters.md)). O garçom contratado tem sempre a mesma
   cara, na cena e no painel "Equipe". Ninguém está em dois lugares ao mesmo
   tempo, e os 4 últimos que vieram dão a vez a outros. Passar o mouse mostra o nome.
@@ -329,7 +332,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - **Conversam**: dois amigos à mesa puxam assunto antes do papo geral, uma vez por visita.
 - **De frente para nós**: havendo escolha, a pessoa senta numa cadeira virada para a câmera. Ficar na mesa do amigo vem antes.
 - **O prato atrai seus fãs**: cada cliente tem 3 favoritos (um até o nível 8, um do 9
-  ao 19, um do 20 em diante), e cada prato tem de 1 a 3 fãs. Quando um prato é
+  ao 19, um do 20 em diante; alguns têm um 4º, do 30 em diante), e cada prato tem de 1 a 3 fãs. Quando um prato é
   vendido, quem gosta dele tem **3 vezes** mais chance de ser quem aparece para comer.
   É só uma preferência: todos comem de tudo.
 - **Conversas**: ao chegar, comer ou não achar comida, a pessoa às vezes solta
@@ -741,6 +744,14 @@ jogo, não no cadastro.
   Uma mesa com louça é limpa no primeiro clique; no seguinte, o visitante senta.
 - **Avaliar**: clicar nas estrelas do vizinho dá 5 estrelas à lanchonete dele, **1 vez a cada 24 h por vizinho**, com ela
   aberta. Vale na reputação (§6) como **50 clientes satisfeitos** e dá **`15 × nível` XP** a quem avalia. Só existe avaliação positiva.
+- **Cartinhas**: todo café tem uma **caixa de correio** na calçada, perto da porta. Na visita, clicar nela abre uma folha de papel para
+  escrever ao dono; pelo painel "Vizinhos" dá para escrever a qualquer um, de qualquer lugar. A carta vai pelo correio: não exige
+  andar até lá nem lanchonete aberta.
+  - **Só o dono lê.** Com carta nova, a caixa dele fica aberta, com os envelopes para fora e a bandeirinha levantada, e o jogo avisa quem
+    escreveu. Clicar nela mostra as cartas: as novas primeiro, até 30. Dali dá para responder.
+  - Até **280 letras**, com linhas e emojis. Cada pessoa pode ter **5 cartas sem ler** na mesma caixa; depois, espera o dono ler alguma.
+    Contra abuso, cada jogador manda no máximo **50 cartas a cada 24 h**, somando todos os vizinhos.
+  - Não dá moedas nem XP. Quem visita não vê se o vizinho tem carta. O iniciante (§7) só abre a caixa a partir do nível 2.
 - **Avisos ao dono**: na próxima vez que o dono abre ou sincroniza o jogo,
   vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui", "Ana limpou 6 sujeiras na sua lanchonete").
   Se o pedido fizer o dono subir de nível, a recompensa é paga e os parabéns
@@ -749,14 +760,14 @@ jogo, não no cadastro.
 - **Claude, o vizinho que joga sozinho**: uma lanchonete administrada por um algoritmo
   determinístico (sem IA generativa), com as mesmas regras, preços e estado inicial de todos. Ele
   joga enquanto o servidor está no ar, e aparece na cidade e no painel como qualquer vizinho: dá
-  para visitar, pedir comida e ajudar. Ele não visita ninguém, não usa temperos nem poções, e não dá para entrar na conta dele.
+  para visitar, pedir comida e ajudar. Ele não visita ninguém, lê as cartinhas mas não responde, não usa temperos nem poções, e não dá para entrar na conta dele.
 - Números em `catalog/content/neighbors.ts`; motivo do balanceamento em
   [decisions.md](decisions.md).
 
 ## 13. Fora da v1 (preparado para depois)
 
 - Social, próximos passos: presentes (o baú, §8, pode recebê-los),
-  garçons com nome/avatar de vizinhos, recados.
+  garçons com nome/avatar de vizinhos.
 - Presente por cartão fidelidade completo (um enfeite, entregue no baú).
 - **Segundo restaurante** (ideia, ainda sem data): a última ampliação libera no nível 20 e a última vaga de garçom, no 21. Dali em
   diante a casa não cresce mais, e sobram moedas. Perto do **nível 30**, o jogador poderia abrir outra casa e gerenciar as duas.

@@ -161,7 +161,8 @@ export function stoveUpgradeOf({ stove, price }: Furniture): { to: Furniture; pr
  */
 export function swapsOf({ key, kind, stove, price }: Furniture): { to: Furniture; price: Price }[] {
   const refund = furnitureRefund(price);
-  const isOption = (to: Furniture) => (kind === "counter" ? to.kind === "counter" && to.key !== key : stove?.level === 0 && to.stove?.level === 1);
+  const isOption = (to: Furniture) =>
+    kind === "counter" ? to.kind === "counter" && to.key !== key : stove?.level === 0 && to.stove?.level === 1;
   return FURNITURE.filter((to) => isOption(to) && to.price.currency === refund.currency).map((to) => ({
     to,
     price: { currency: refund.currency, amount: to.price.amount - refund.amount },

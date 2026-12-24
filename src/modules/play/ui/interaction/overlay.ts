@@ -1,5 +1,6 @@
 import type { CafeView } from "@/modules/cafe/client";
 import { findFurniture, type FurnitureKind, type StyleLineKey, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
+import type { LetterView } from "@/modules/social/client";
 import { canOffer, type PieceOffer } from "./piece-offer";
 
 export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
@@ -20,6 +21,11 @@ export type Overlay =
   | { kind: "item-menu"; itemId: string }
   /** Closing or opening the café. */
   | { kind: "door" }
+  /** The letters neighbors sent. */
+  | { kind: "mailbox" }
+  /** One of them, unfolded. The letter itself: read, it may leave a full mailbox. */
+  | { kind: "letter"; letter: LetterView }
+  | { kind: "write-letter"; toId: string }
   /** Confirms the expansion marked beside the room. */
   | { kind: "expansion"; toTier: number }
   /** The player's names and avatar. */

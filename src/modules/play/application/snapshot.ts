@@ -8,6 +8,7 @@ import type { ClosingReason, DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView, Pantry } from "@/modules/kitchen/client";
 import type { ChallengeView, LoyaltyView, ProgressView, XpBoostView } from "@/modules/progression/client";
+import type { LetterView } from "@/modules/social/client";
 
 export type PlayerView = {
   id: string;
@@ -77,6 +78,8 @@ export type GameSnapshot = {
   notices: string[];
   /** Every other player with a café, for the neighbors panel. */
   neighbors: NeighborView[];
+  /** The player's mailbox: unread letters first, then the newest. */
+  letters: LetterView[];
 };
 
 export type ActionResult =

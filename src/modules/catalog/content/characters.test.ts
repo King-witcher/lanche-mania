@@ -24,10 +24,11 @@ describe("characters and dialogues", () => {
     const levelOf = new Map(RECIPES.map((r) => [r.key, r.unlockLevel]));
     for (const { key, favorites } of customers) {
       const levels = favorites.map((dish) => levelOf.get(dish) ?? NaN);
-      expect(levels, key).toHaveLength(3);
+      expect([3, 4], key).toContain(levels.length);
       expect(levels[0], key).toBeLessThanOrEqual(8);
       expect(levels[1] > 8 && levels[1] < 20, key).toBe(true);
       expect(levels[2], key).toBeGreaterThanOrEqual(20);
+      if (levels.length === 4) expect(levels[3], key).toBeGreaterThanOrEqual(30);
     }
     const fansOf = (people: readonly { favorites: readonly string[] }[], dish: string) =>
       people.filter(({ favorites }) => favorites.includes(dish)).length;

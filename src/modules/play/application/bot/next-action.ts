@@ -18,13 +18,16 @@ const claimMissions: Habit = ({ progress, challenges }) =>
 
 const stampCard: Habit = ({ loyalty }) => (loyalty.canStamp ? [{ type: "stamp_card" }] : []);
 
+/** It does not answer, but whoever writes to it can go on writing. */
+const readMail: Habit = ({ letters }) => letters.filter(({ isRead }) => !isRead).map(({ id }) => ({ type: "read_letter", letterId: id }));
+
 const arrangeRoom: Habit = (snapshot) => {
   const move = nextMove(snapshot.cafe, floorPlan(snapshot.cafe.size, plannedSeats(snapshot)));
   return move ? [{ type: "move", ...move }] : [];
 };
 
 /** In order of importance: money to collect, food, and only then the room (already tidy when something is bought). */
-const HABITS: readonly Habit[] = [openUp, claimMissions, stampCard, cookNext, arrangeRoom, investNext];
+const HABITS: readonly Habit[] = [openUp, claimMissions, stampCard, cookNext, readMail, arrangeRoom, investNext];
 
 /** Tells one action from another, details included. */
 export const actionId = (action: BotAction): string => JSON.stringify(action);

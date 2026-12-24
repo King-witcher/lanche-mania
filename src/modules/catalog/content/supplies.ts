@@ -61,7 +61,7 @@ export const SEASONINGS: readonly Seasoning[] = [
     key: "cravo",
     name: "Cravo",
     course: "sweet",
-    drinks: ["suco_de_laranja", "chocolate_quente"],
+    drinks: ["suco_de_laranja", "mate_gelado", "chocolate_quente"],
     unlockLevel: 21,
     bonusPerServing: 24,
     servings: 80,
@@ -94,6 +94,19 @@ export const SEASONINGS: readonly Seasoning[] = [
     pairsWith: ["petit_gateau", "bolo_de_festa", "torta_holandesa"],
     price: { currency: "coins", amount: 1_440 },
     visual: { sprite: sprite("baunilha") },
+  },
+  {
+    kind: "seasoning",
+    key: "shoyu",
+    name: "Shoyu",
+    course: "savory",
+    drinks: [],
+    unlockLevel: 32,
+    bonusPerServing: 38,
+    servings: 50,
+    pairsWith: ["yakisoba", "temaki", "lamen", "combinado_do_chef"],
+    price: { currency: "coins", amount: 1_140 },
+    visual: { sprite: sprite("shoyu") },
   },
 ];
 

@@ -29,7 +29,7 @@ application/
   visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
   neighbors/                # visita (GDD §12): run-neighbor-action (pipeline com 2 lanchonetes),
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
-                            # favorite-during-visit, neighbor-notices; quem anda na sala: walk-at-neighbor, list-people,
+                            # act-during-visit (o que não toca no café do dono: favoritar, escrever carta), neighbor-notices; quem anda na sala: walk-at-neighbor, list-people,
                             # ensure-open (toda ação de visita), ensure-beside e ensure-at (ajudar) e ensure-seated (pedir);
                             # list-messes (onde pode haver sujeira), reward-help (paga qualquer ajuda)
   run-presence.ts           # pipeline leve da presença: notícia do visitante → quem está lá (sem transação, lock nem simulação)
@@ -38,8 +38,9 @@ application/
   bot/                      # o vizinho Claude: next-action (o que fazer agora, puro), cook-next + menu (fogões),
                             # invest (compras), floor-plan + arrange (sala), bot-action (ação → caso de uso), play-turn
 bot-player.ts               # borda do bot: relógio e timer, ligado por src/instrumentation.ts
-ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit
+ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
+ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
 ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-visitors (visitas na própria sala)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
 ui/color-swatches.tsx       # bolinhas de cor de uma peça: cards da loja e barra do editor
@@ -173,6 +174,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   hora o dinheiro de quem não chegou a entrar, `actors/shift.ts` leva os garçons para casa e de
   volta (pode mudar de ideia no meio), e `room-lights.ts` escurece a sala quando `needsLight` é
   falso. O fluxo do snapshot já vem com o movimento da reabertura; "a comida dura X" usa o fluxo normal.
+- **Caixa de correio** (`ui/scene/mailbox.ts`): não é móvel, atende por `MAILBOX_ID` e só recebe cliques com `SceneView.mailboxIsButton`.
+  `letters` vai no `GameSnapshot`, nunca no `VisitSnapshot`: são do dono. O aviso de carta nova é do navegador (`useLetterNews`), não de `ctx.notices`.
+  Carta não passa por `ensureOpen` nem pelo lugar do visitante: vai pelo correio.
 - **Ampliação à vista** (`ui/state/expansion-offer.ts`, pura; `ui/scene/expansion-lot.ts`): a cena só marca o terreno e avisa o
   clique (`onExpansionClick`), que abre a confirmação com o preço. Tudo fica em `Backdrop.marks`, atrás das árvores e das pessoas. `SceneSnapshot.expansion` não existe na visita.
 - **Desafios** (`application/open-challenges.ts`): conferidos a cada ação do jogador, depois da sync e de

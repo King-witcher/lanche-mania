@@ -7,14 +7,17 @@
 import { z } from "zod";
 import { requireUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
-import { favoriteDuringVisit } from "../application/neighbors/favorite-during-visit";
+import type { PlayWork } from "../application/context";
+import { actDuringVisit } from "../application/neighbors/act-during-visit";
 import { readVisit, runNeighborAction, type NeighborWork } from "../application/neighbors/run-neighbor-action";
 import { cleanNeighborMess as cleanNeighborMessUseCase } from "../application/use-cases/clean-neighbor-mess";
 import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
 import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
 import { rateNeighbor as rateNeighborUseCase } from "../application/use-cases/rate-neighbor";
+import { sendLetter } from "../application/use-cases/send-letter";
+import { setFavoriteNeighbor } from "../application/use-cases/set-favorite-neighbor";
 import type { VisitActionResult } from "../application/visit-snapshot";
-import { id, invalidInput } from "./action-input";
+import { id, invalidInput, letter, type LetterInput } from "./action-input";
 
 const username = z.string().min(1).max(32);
 
@@ -30,6 +33,18 @@ async function perform<T extends { hostUsername: string }>(
   const { hostUsername } = parsed.data;
   if (!toWork) return readVisit(user, hostUsername, now);
   return runNeighborAction(user, hostUsername, now, toWork(parsed.data));
+}
+
+/** The same edge for what the player does during a visit without touching the host's café. */
+async function performApart<T extends { hostUsername: string }>(
+  schema: z.ZodType<T>,
+  input: unknown,
+  toWork: (args: T) => PlayWork,
+): Promise<VisitActionResult> {
+  const user = await requireUser();
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return invalidInput();
+  return actDuringVisit(user, parsed.data.hostUsername, systemNow(), toWork(parsed.data));
 }
 
 /** Fresh view of the neighbor's café. Saves nothing (the host's sync is rolled back). */
@@ -75,11 +90,14 @@ export async function favoriteFromVisit(
   neighborId: string,
   favorite: boolean,
 ): Promise<VisitActionResult> {
-  const user = await requireUser();
-  const parsed = z
-    .object({ hostUsername: username, neighborId: id, favorite: z.boolean() })
-    .safeParse({ hostUsername, neighborId, favorite });
-  if (!parsed.success) return invalidInput();
-  const { hostUsername: host, ...args } = parsed.data;
-  return favoriteDuringVisit(user, host, systemNow(), args);
+  return performApart(z.object({ hostUsername: username, neighborId: id, favorite: z.boolean() }), { hostUsername, neighborId, favorite }, (args) => (ctx) =>
+    setFavoriteNeighbor(ctx, args),
+  );
+}
+
+/** Mails a letter to a neighbor (any of them, not only the host) without leaving the visit. */
+export async function sendLetterFromVisit(hostUsername: string, input: LetterInput): Promise<VisitActionResult> {
+  return performApart(letter.extend({ hostUsername: username }), { ...input, hostUsername }, (args) => (ctx) =>
+    sendLetter(ctx, args),
+  );
 }

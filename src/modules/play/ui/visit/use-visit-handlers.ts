@@ -114,6 +114,8 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
       setOverlay(null);
       if (!isClosed() && !latest.current.meal.holds()) void latest.current.walkTo({ to: "cell", x, y });
     },
+    // It is outside: open or closed, eating or not, the visitor writes from where they are.
+    onMailboxClick: () => setOverlay({ kind: "write-letter", toId: latest.current.snapshot.host.id }),
     onNeighborClick: goTo,
   };
 }

@@ -2,6 +2,87 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Shoyu, o tempero dos pratos japoneses
+
+**Ideia do usuário:** um tempero (shoyu, teriyaki ou wasabi) que combine com a comida japonesa.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Qual | Shoyu | É o único dos três que vai bem nos quatro pratos. Teriyaki e wasabi ficam para quando houver mais pratos: três potes para quatro pratos seriam escolha demais para pouco efeito |
+| Nível | 32 | Logo depois do yakisoba (31), em um nível que não trazia outro tempero. Não chegava pote novo desde a baunilha, no 27 |
+| Números | +38 em 50 porções, por 1.140 (60% do que devolve) | Segue a escada dos salgados: 12, 20, 32, 38. Com +42, o yakisoba temperado daria 23% mais moedas a quem entra a cada 6 h |
+| Combina com | Yakisoba, temaki, lámen e combinado do chef | Quatro, e não três como os outros: deixar um deles de fora pareceria erro |
+
+**Efeito** em moedas por hora, com o melhor tempero em cada prato (mesma conta da decisão abaixo, que não limita o salão por pratos
+no balcão): de 1% a 5% na maioria dos ritmos e até 9% a quem entra em até 1 h. Quem entra a cada 6 h com 10 fogões ganha de 14% a 19% do
+nível 32 ao 45, por causa do yakisoba, e nada a mais no 52.
+
+## 2026-12-24 — Comida japonesa, a fase gourmet e o 4º favorito
+
+**Ideias do usuário:** incluir comida japonesa, se não espremesse as novidades de cada nível, e deixar os pratos cada vez mais caros e
+gourmet, sem regra absoluta.
+
+| Prato | Nível | Estilo | Fogo | Porções × preço | Custo | Lucro | XP por porção |
+|---|---|---|---|---|---|---|---|
+| Yakisoba | 31 | para render | 7 h | 220 × 124 | 8.180 | 19.100 | 31 |
+| Temaki | 37 | rápido | 23 min | 66 × 138 | 2.730 | 6.378 | 38 |
+| Lámen | 41 | especial | 5 h | 96 × 262 | 7.550 | 17.602 | 52 |
+| Coxinha de pato | 51 | rápido | 27 min | 76 × 186 | 4.240 | 9.896 | 47 |
+| Combinado do chef | 52 | especial | 5 h | 84 × 330 | 8.320 | 19.400 | 66 |
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Níveis | Espalhados do 31 ao 52 | Até o 24 as novidades já estão no limite de umas 4 por nível; do 31 em diante eram só 2, e o 37 e o 41 só tinham um prato. Um bloco temático descartado: some de uma vez |
+| Gourmet | A partir do 51, sobretudo nos especiais | Os para render seguem comida de casa, que é farta e barata por porção. O que já existe do 43 ao 50 fica |
+| Clássicos caprichados | A coxinha de pato abre a fase | O jogador reconhece o prato do começo e vê o quanto a casa cresceu |
+| 4º favorito | Alguns clientes ganham um, do nível 30 em diante: Caíque, Patrícia, Téo, Bia e Aurora | Todo prato precisa de fã, e as 32 vagas do 20 em diante acabaram. Mais clientes descartado: cada um custa 3 imagens |
+| Kenji | Não é fã de nenhum deles | Favorito vem da pessoa, não da origem |
+| Yakisoba | 220 porções, 31 XP | Com 230 e 33, daria 30% mais XP a quem entra a cada 6 h |
+
+**Efeito** (a mesma conta da decisão abaixo, no nível em que cada um libera): o yakisoba dá até 7% mais moedas e 22% mais XP a quem entra a
+cada 6 h, justo o ritmo que menos ganhava do 30 ao 35; o temaki, 3,5% mais moedas a quem entra a cada 1 h; o lámen, até 12% a quem tem
+muitos fogões e entra a cada 6 h; a coxinha de pato e o combinado, até 11,5% a quem entra em até 1 h.
+
+## 2026-12-24 — Dez pratos: dois no meio e oito do nível 43 ao 50
+
+**Problema:** o cardápio parava no 42, não havia bebida entre o milk-shake (10) e a limonada (31), e a Coleção Indiana não tinha prato que combinasse.
+
+| Prato | Nível | Estilo | Fogo | Porções × preço | Custo | Lucro | XP por porção |
+|---|---|---|---|---|---|---|---|
+| Mate gelado | 19 | rápido, bebida | 12 min | 46 × 76 | 1.050 | 2.446 | 24 |
+| Samosa | 24 | para render | 4 h | 140 × 102 | 4.280 | 10.000 | 26 |
+| Nhoque da sorte | 43 | especial | 3 h | 74 × 264 | 5.860 | 13.676 | 54 |
+| Rabanada | 44 | rápido, doce | 25 min | 70 × 166 | 3.490 | 8.130 | 45 |
+| Galinhada | 45 | para render | 12 h | 340 × 142 | 14.480 | 33.800 | 51 |
+| Cartola | 46 | especial, doce | 6 h | 96 × 292 | 8.410 | 19.622 | 57 |
+| Dadinho de tapioca | 47 | rápido | 26 min | 74 × 174 | 3.860 | 9.016 | 42 |
+| Pavê | 48 | para render, doce | 8 h | 240 × 154 | 11.090 | 25.870 | 51 |
+| Pato no tucupi | 49 | especial | 4 h | 80 × 296 | 7.100 | 16.580 | 62 |
+| Leitão à pururuca | 50 | para render | 16 h | 410 × 170 | 20.910 | 48.790 | 49 |
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Moedas ou XP | Mate, samosa, galinhada, rabanada e nhoque puxam para o XP; cartola, dadinho e leitão, para as moedas | A galinhada, na primeira versão (320 × 160, 47 XP), perdia para a paella em quase todo ritmo |
+| Pato no tucupi | 80 porções | Com 84, quem entra a cada 3 h ganharia 34% mais moedas |
+| Samosa | 140 porções, 26 XP | Com 150 e 28, daria 21% mais XP a quem entra a cada 3 h |
+| Temperos | O cravo vai no mate | Combina com chá. A canela ficou de fora, para o mate não aceitar tudo |
+| Favoritos | Lourdes, Kenji e Zuleide trocam o 3º favorito; os seis clientes novos já ficam com pratos novos | Todo prato precisa de fã |
+
+**Conta** (salão cheio, 600 clientes/h, fogões no nível 3, melhor mistura de dois pratos; sem noite, missões nem limite de balcões: serve
+para comparar, não para prever). Do nível 42 ao 50, por hora:
+
+| Volta a cada | Moedas, 10 fogões | Moedas, 20 fogões | XP, 10 fogões | XP, 20 fogões |
+|---|---|---|---|---|
+| 15 min | +6% | +9% | +18% | +11% |
+| 1 h | +18% | +11% | +16% | +14% |
+| 3 h | +27% | +11% | +30% | +15% |
+| 6 h | +28% | +24% | +30% | +12% |
+| 12 h | +21% | +7% | +20% | +8% |
+| 24 h | +21% | +21% | +20% | +20% |
+
+Cada prato alto é o melhor em algum ritmo no nível em que libera. O mate nunca ganha em moedas, mas dá de 3% a 15% mais XP a quem volta
+em até 1 h.
+
 ## 2026-12-23 — Gib assado, o prato meme do nível 13
 
 **Pedido do usuário:** um prato meme, o "gib" dos jogos de tiro de arena, muito rápido de preparar, de preço razoável e, se não

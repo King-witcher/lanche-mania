@@ -146,5 +146,6 @@ export function snapshotWith({
     },
     notices: [],
     neighbors: [],
+    letters: [],
   };
 }

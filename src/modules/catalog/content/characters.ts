@@ -12,7 +12,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Téo",
     role: "customer",
     personality: "Estudante sonolento que escreve poemas em guardanapos.",
-    favorites: ["cafe_coado", "bolo_de_chocolate", "chocolate_quente"],
+    favorites: ["cafe_coado", "bolo_de_chocolate", "chocolate_quente", "lamen"],
     lines: {
       arrive: ["Cinco minutinhos de cochilo e eu peço.", "Alguém tem uma caneta? Veio uma rima."],
       enjoy: ["Isso aqui merece um poema.", "Acordei. Agora sim, acordei."],
@@ -49,7 +49,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Bia",
     role: "customer",
     personality: "Devora livros de mistério e desconfia de todo mundo.",
-    favorites: ["coxinha", "milk_shake", "escondidinho"],
+    favorites: ["coxinha", "milk_shake", "escondidinho", "coxinha_de_pato"],
     lines: {
       arrive: ["Mesa com vista para a porta. Perfeito.", "Faltam só dois capítulos. Ninguém me conte o final!"],
       enjoy: ["O culpado é o cozinheiro: está bom demais.", "Pista número um: ninguém deixa migalhas."],
@@ -61,7 +61,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Caíque",
     role: "customer",
     personality: "Contador que treina para a maratona e puxa conversa com todo mundo.",
-    favorites: ["acai_na_tigela", "panqueca", "limonada_suica"],
+    favorites: ["acai_na_tigela", "panqueca", "limonada_suica", "yakisoba"],
     lines: {
       arrive: ["Dez quilômetros antes do lanche. Tá pago!", "E aí, pessoal! Que dia bonito, hein?"],
       enjoy: ["Carboidrato é treino também!", "Mais um desses e eu bato meu recorde."],
@@ -73,7 +73,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Dona Lourdes",
     role: "customer",
     personality: "Avó do Dudu e guardiã de um caderno de receitas secreto.",
-    favorites: ["bolo_de_cenoura", "quindim", "bacalhoada"],
+    favorites: ["bolo_de_cenoura", "quindim", "nhoque_da_sorte"],
     lines: {
       arrive: ["Que cheirinho bom! Quem está no fogão?", "Trouxe meu xale, vai que esfria."],
       enjoy: ["Hum... uma pitada a mais de canela, talvez.", "Está uma delícia, meu bem!"],
@@ -97,7 +97,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Aurora",
     role: "customer",
     personality: "Já rodou o mundo inteiro e conversa com todos como velha amiga.",
-    favorites: ["caldo_verde", "torta_de_limao", "paella"],
+    favorites: ["caldo_verde", "torta_de_limao", "paella", "combinado_do_chef"],
     lines: {
       arrive: ["Cheguei de viagem ontem. Que saudade daqui!", "Oi, gente! Vim de galocha. Vai que hoje eu acerto."],
       enjoy: ["Comi em vinte países e continuo voltando para cá.", "Gente, que delícia! Quem fez merece um abraço."],
@@ -122,7 +122,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Patrícia",
     role: "customer",
     personality: "Tem reunião em cinco minutos. Sempre.",
-    favorites: ["empadinha", "esfiha", "salmao_ao_maracuja"],
+    favorites: ["empadinha", "esfiha", "salmao_ao_maracuja", "temaki"],
     lines: {
       arrive: ["Tenho exatamente cinco minutos!", "Sim, estou te ouvindo. Não, não é barulho de lanchonete."],
       enjoy: ["A reunião pode esperar. Isto aqui, não.", "Vou marcar este lanche na agenda. Todo dia."],
@@ -158,7 +158,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Kenji",
     role: "customer",
     personality: "Fotógrafo de casamentos. Chora em todos, até nos ensaios.",
-    favorites: ["pudim", "estrogonofe", "bolo_de_festa"],
+    favorites: ["pudim", "estrogonofe", "cartola"],
     lines: {
       arrive: ["A luz desta janela está perfeita agora.", "Casamento ontem. Chorei mais que a noiva."],
       enjoy: ["Tão bom que esqueci de fotografar.", "Este merece virar capa."],
@@ -302,7 +302,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Zuleide",
     role: "customer",
     personality: "Caminhoneira aposentada. Conhece um atalho para todo lugar.",
-    favorites: ["x_salada", "gib_assado", "bobo_de_camarao"],
+    favorites: ["x_salada", "gib_assado", "leitao_a_pururuca"],
     lines: {
       arrive: ["Vim pelo atalho. Só demorou o dobro.", "Estacionei de primeira. Alguém viu?"],
       enjoy: ["Parada boa é a que faz perder a hora.", "Por este prato eu desviava cem quilômetros."],
@@ -331,6 +331,88 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
       arrive: ["Isso na calça é pelo de gato. Sempre é.", "Um papagaio me chamou de lindo hoje. Ganhei o dia."],
       enjoy: ["Se eu tivesse rabo, estava abanando.", "Os gatos vão me seguir até em casa."],
       noFood: ["Agora entendo o olhar do cachorro para o pote."],
+    },
+  },
+  {
+    key: "amarela",
+    name: "Dona Amarela",
+    role: "customer",
+    personality: "Reclama de tudo, morre de ciúme do marido e solta frases que parecem profundas.",
+    favorites: ["bolo_de_fuba", "feijoada", "galinhada"],
+    lines: {
+      arrive: [
+        "Ai que não sei o que...",
+        "Tô o dia inteiro cansada...",
+        "Quem acha que tem muito no fim não tem é nada.",
+        "Mesa bamba, sol na cara e cadeira dura. Vou sentar.",
+      ],
+      enjoy: ["Está bom. Já comi melhor. Não lembro onde.", "Quem come, comeu. Quem não come, não comeu."],
+      noFood: ["Eu sabia. Comigo é sempre assim."],
+    },
+  },
+  {
+    key: "celia",
+    name: "Célia",
+    role: "customer",
+    personality: "Crítica gastronômica que vem disfarçada. Todo mundo reconhece.",
+    favorites: ["lasanha", "quindim", "pato_no_tucupi"],
+    lines: {
+      arrive: ["Sou só uma cliente comum. Comum e de bigode.", "Uma mesa discreta, por favor. Ninguém olhe para mim."],
+      enjoy: ["Textura impecável! Digo... gostosinho, né?", "Cinco estrelas! Quer dizer... nham."],
+      noFood: ["Vou anotar isto. Digo, que caderno?"],
+    },
+  },
+  {
+    key: "gustavo",
+    name: "Gustavo",
+    role: "customer",
+    personality: "Dublador. Todos conhecem a voz, ninguém lembra de onde.",
+    favorites: ["misto_quente", "mate_gelado", "samosa"],
+    lines: {
+      arrive: ["Você conhece esta voz. Só não lembra de onde.", "Em um mundo sem lanche... um homem... teve fome."],
+      enjoy: ["E então ele deu a segunda mordida...", "Gravei três monstros hoje. Isto cura a garganta."],
+      noFood: ["Versão brasileira: barriga vazia."],
+    },
+  },
+  {
+    key: "ulisses",
+    name: "Ulisses",
+    role: "customer",
+    personality: "Vigia noturno do museu. Passa a madrugada fazendo tricô.",
+    favorites: ["cafe_coado", "bolo_de_chocolate", "rabanada"],
+    lines: {
+      arrive: ["Acabei o turno. As estátuas se comportaram.", "Faltam só duas carreiras deste cachecol."],
+      enjoy: ["Quentinho. Igual a lã boa.", "Quase cochilei de felicidade."],
+      noFood: ["Tudo bem. Esperar é a minha profissão."],
+    },
+  },
+  {
+    key: "helena",
+    name: "Helena",
+    role: "customer",
+    personality: "Síndica. Transforma qualquer assunto em comunicado.",
+    favorites: ["pastel_de_queijo", "torta_de_limao", "pave"],
+    lines: {
+      arrive: ["Comunicado: a síndica chegou.", "Vim comer e conferir o extintor. Nessa ordem."],
+      enjoy: ["Aprovado por unanimidade. Só eu votei.", "Vai constar em ata: delicioso."],
+      noFood: ["Isto vai para o mural."],
+    },
+  },
+  {
+    key: "davi",
+    name: "Davi",
+    role: "customer",
+    personality: 'Tem 17 anos, joga em campeonatos e acredita em tudo que diz "gamer" na caixa.',
+    favorites: ["coxinha", "gib_assado", "dadinho_de_tapioca"],
+    lines: {
+      arrive: [
+        "Slc, q fome. Joguei até as quatro.",
+        "Tô juntando pra cadeira gamer. Só falta tudo.",
+        "Tem tomada aí? Meu cel tá com 2%.",
+        "Minha mãe mandou eu comer algo q não seja salgadinho.",
+      ],
+      enjoy: ["Mt bom, papo reto.", "Mais cem de vida. Fácil."],
+      noFood: ["Nerfaram o balcão, mano."],
     },
   },
 ];

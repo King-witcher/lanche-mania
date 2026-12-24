@@ -23,6 +23,8 @@ export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & 
   people: readonly ScenePerson[];
   /** What a visitor may clean. Absent in the player's own café: only neighbors see it. */
   messes?: readonly Mess[];
+  /** The mailbox outside has letters to read. Absent on a visit: that is the owner's business. */
+  hasMail?: boolean;
   /** Marked on the ground beside the room while it can be bought. Absent on a visit. */
   expansion?: SceneExpansion | null;
 };
@@ -57,6 +59,9 @@ export type SceneNeighbor = {
 /** Stands for the door where the screen names an item of the scene: it is not furniture, so it has no id of its own. */
 export const DOOR_ID = "door";
 
+/** The same for the mailbox outside. */
+export const MAILBOX_ID = "mailbox";
+
 /** A mess on the floor also goes by an id of its own; one on a table is part of that table. */
 export const messIdOf = ({ slot }: Pick<Mess, "slot">): string => `mess-${slot}`;
 
@@ -88,6 +93,8 @@ export type SceneView = {
   seatMarks: readonly SceneSeatMark[];
   /** The door can be clicked: only in the player's own café, while playing. */
   doorIsButton?: boolean;
+  /** The mailbox can be clicked: to read letters in the own café, to write one in a neighbor's. */
+  mailboxIsButton?: boolean;
   /** Button-like text over stoves that ask for a click, by stove id (a visit: "Limpar"). */
   stoveCalls?: Readonly<Record<string, string>>;
   /** Where what the player holds can be used and what it gives there ("+2", "−1 h"), by stove or counter id. */
@@ -108,7 +115,7 @@ export type SceneEditEvent =
 
 export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
-  /** `itemId` may also be a mess on the floor (`messIdOf`), here and in `onItemHover`. */
+  /** `itemId` may also be a mess on the floor (`messIdOf`), here and in `onItemHover`, which knows the mailbox too (`MAILBOX_ID`). */
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
   /** Right click on an item while playing. */
   onItemMenu?: (itemId: string) => void;
@@ -116,6 +123,7 @@ export type SceneCallbacks = {
   onItemHover?: (itemId: string | null) => void;
   onNeighborClick?: (neighborId: string) => void;
   onDoorClick?: () => void;
+  onMailboxClick?: () => void;
   /** The ground of the next expansion. */
   onExpansionClick?: () => void;
   /** The guest paid (or never will on screen): their money now counts. */
@@ -135,7 +143,7 @@ export type FloatTone = "good" | "info" | "bad";
 export type SceneHandle = {
   floatAtItem: (itemId: string, text: string, tone?: FloatTone) => void;
   fitToScreen: () => void;
-  /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`, or to a mess on the floor). */
+  /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`, `MAILBOX_ID` or a mess on the floor). */
   itemScreenBox: (itemId: string) => ItemScreenBox | null;
   /** This chair or, when somebody has it, the closest free one to the item; null when nobody would find a seat now. */
   freeSeatNear: (itemId: string) => string | null;

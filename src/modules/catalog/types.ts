@@ -279,7 +279,7 @@ export type Character = {
 
 export type CustomerCharacter = Character & {
   role: "customer";
-  /** Dishes that make them more likely to show up, from the earliest unlocked to the latest. */
+  /** Dishes that make them more likely to show up, from the earliest unlocked to the latest: three, and for some a fourth from late in the game. */
   favorites: readonly RecipeKey[];
 };
 

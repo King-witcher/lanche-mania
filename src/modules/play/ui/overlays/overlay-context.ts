@@ -28,6 +28,7 @@ export type OverlayContext = {
   layout: LayoutActions;
   rewards: Rewards;
   seenGoals: SeenGoals;
+  notify: (text: string) => void;
   setOverlay: (overlay: Overlay) => void;
   close: () => void;
 };

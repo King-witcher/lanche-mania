@@ -1,28 +1,24 @@
 import type { CurrentUser } from "@/modules/identity";
 import { withTransaction } from "@/shared/db";
-import { createPlayContext } from "../context";
+import { createPlayContext, type PlayWork } from "../context";
 import { ensurePlayerInitialized } from "../ensure-player-initialized";
-import { setFavoriteNeighbor, type SetFavoriteNeighborArgs } from "../use-cases/set-favorite-neighbor";
-import type { VisitActionResult } from "../visit-snapshot";
 import { failure } from "../failure";
+import type { VisitActionResult } from "../visit-snapshot";
 import { AT_NEIGHBOR, readVisit } from "./run-neighbor-action";
 
 /**
- * Stars a neighbor while visiting. It concerns only the visitor, so unlike an
- * order or a help it leaves the host's café alone: no lock and no saved sync there.
+ * Something the player does while visiting that does not touch the host's café:
+ * starring a neighbor, mailing a letter. Unlike an order or a help, it neither
+ * locks that café nor saves a sync there. The visitor's own café is locked but
+ * NOT synced: `work` must not depend on their kitchen, hall or wallet.
  */
-export async function favoriteDuringVisit(
-  user: CurrentUser,
-  hostUsername: string,
-  now: Date,
-  args: SetFavoriteNeighborArgs,
-): Promise<VisitActionResult> {
+export async function actDuringVisit(user: CurrentUser, hostUsername: string, now: Date, work: PlayWork): Promise<VisitActionResult> {
   try {
     await withTransaction(async (tx) => {
       const visitor = createPlayContext(tx, user.id, now);
       await ensurePlayerInitialized(visitor);
       await visitor.cafe.lockCafe(user.id);
-      await setFavoriteNeighbor(visitor, args);
+      await work(visitor);
     });
   } catch (error) {
     const fresh = await readVisit(user, hostUsername, now);

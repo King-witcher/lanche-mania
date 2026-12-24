@@ -2,6 +2,23 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Cartinhas na caixa de correio
+
+**Pedido do usuário:** mandar mensagens a outro jogador, só para o dono ler: uma cartinha em algum lugar da sala ou uma caixa de correio,
+com um papel de carta no fundo do modal. O desenho ficou em aberto.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Onde aparece | Caixa de correio na calçada, no fim da parede da porta | Tem lugar fixo e não disputa espaço com os móveis. Descartado: carta solta no chão da sala, que atrapalha a edição, se confunde com a sujeira e some atrás de um móvel |
+| De onde se escreve | Da caixa, na visita, ou do painel "Vizinhos" | Responder não pode exigir uma visita. Por isso também não exige andar até lá nem lanchonete aberta, ao contrário das outras ações |
+| Quem vê | Só o dono; o visitante vê a caixa sempre fechada | Pedido do usuário. Saber que o vizinho tem carta sem ler geraria cobrança |
+| Prêmio | Nenhum | Com moedas ou XP, virariam cartas vazias para cumprir tabela |
+| Limite | 280 letras; 5 cartas sem ler por remetente em cada caixa | Cabe no papel. O limite evita encher a caixa de alguém e se resolve sozinho quando a pessoa lê |
+| Abuso | 50 cartas por remetente em 24 h móveis, somando todos os vizinhos | Pedido do usuário. Folgado de propósito, para não cortar uma conversa boa |
+| Claude | Lê, mas não responde | Sem ler, a caixa dele encheria com 5 cartas para sempre. Resposta pronta pareceria falsa |
+
+**Fora por enquanto:** jogar carta fora, anexar presente e ver as cartas enviadas.
+
 ## 2026-12-24 — Sujeira para limpar, e a visita que vale a pena
 
 **Problema** (levantado pelo usuário): quase ninguém consegue ajudar, porque só dava para limpar fogão com prato estragado. No banco local,

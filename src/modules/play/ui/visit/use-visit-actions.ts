@@ -4,8 +4,9 @@ import { useCallback, useMemo, type RefObject } from "react";
 import { messHelpReward, visitorServingXp } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { Mess } from "@/modules/social/client";
+import type { LetterInput } from "../action-input";
 import { messIdOf, type SceneHandle } from "../scene/types";
-import { cleanNeighborMess, favoriteFromVisit, helpNeighbor, orderAtNeighbor, rateNeighbor } from "../visit-actions";
+import { cleanNeighborMess, favoriteFromVisit, helpNeighbor, orderAtNeighbor, rateNeighbor, sendLetterFromVisit } from "../visit-actions";
 import type { RunVisitAction } from "./use-visit";
 
 /** Visit actions with the floating feedback shown over the furniture on success. `level`: the visitor's, which says what each one gives. */
@@ -44,7 +45,12 @@ export function useVisitActions(run: RunVisitAction, hostUsername: string, level
 
   const rate = useCallback(() => run(() => rateNeighbor(hostUsername)), [run, hostUsername]);
 
-  return useMemo(() => ({ order, help, cleanMess, setFavorite, rate }), [order, help, cleanMess, setFavorite, rate]);
+  const sendLetter = useCallback(
+    async (letter: LetterInput) => (await run(() => sendLetterFromVisit(hostUsername, letter)))?.ok ?? false,
+    [run, hostUsername],
+  );
+
+  return useMemo(() => ({ order, help, cleanMess, setFavorite, rate, sendLetter }), [order, help, cleanMess, setFavorite, rate, sendLetter]);
 }
 
 export type VisitActions = ReturnType<typeof useVisitActions>;

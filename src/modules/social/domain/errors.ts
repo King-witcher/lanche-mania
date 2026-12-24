@@ -14,6 +14,10 @@ export const SocialError = {
   notSeated: "social.not_seated",
   tooFar: "social.too_far",
   favoriteLimit: "social.favorite_limit",
+  letterEmpty: "social.letter_empty",
+  letterTooLong: "social.letter_too_long",
+  letterLimit: "social.letter_limit",
+  mailboxFull: "social.mailbox_full",
 } as const;
 
 export type SocialErrorCode = (typeof SocialError)[keyof typeof SocialError];

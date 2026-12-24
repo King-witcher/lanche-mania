@@ -15,6 +15,30 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 9,
+    date: "2026-12-24",
+    title: "Cartas, temaki e gente nova",
+    notes: [
+      {
+        kind: "new",
+        title: "Cartinhas para os vizinhos",
+        text: "Clique na caixa de correio de um vizinho e escreva para ele. Quando a sua levantar a bandeirinha, chegou carta!",
+      },
+      {
+        kind: "new",
+        title: "Quinze pratos novos no cardápio",
+        text: "Mate gelado, samosa, coxinha de pato, leitão... e comida japonesa, com shoyu na Despensa para acompanhar.",
+        items: ["temaki", "combinado_do_chef", "shoyu"],
+      },
+      {
+        kind: "new",
+        title: "Seis clientes novos",
+        text: "Dona Amarela reclama de tudo, e Célia jura que não é crítica de comida. Descubra quem são os outros quatro!",
+        character: "amarela",
+      },
+    ],
+  },
+  {
     version: 8,
     date: "2026-12-24",
     title: "Casa cheia, vizinhança limpa",

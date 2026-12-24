@@ -9,10 +9,12 @@ import { ToastStack } from "../hud/toast-stack";
 import { useOverlayDismiss } from "../interaction/use-overlay-dismiss";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
 import { useLevelUp } from "../level-up/use-level-up";
+import { LetterWriter } from "../letters/letter-writer";
+import { MailboxHoverTip } from "../letters/mailbox-hover-tip";
 import { NeighborsPanel } from "../panels/neighbors-panel";
 import { FollowItem } from "../scene/follow-item";
 import { SceneCanvas } from "../scene/scene-canvas";
-import type { SceneHandle, SceneView } from "../scene/types";
+import { MAILBOX_ID, type SceneHandle, type SceneView } from "../scene/types";
 import { cx } from "../theme";
 import { visitHref } from "../visit-href";
 import { MenuDialog } from "./menu-dialog";
@@ -32,7 +34,7 @@ import { VisitTopBar } from "./visit-top-bar";
 const TOOLTIP_MS = 4_000;
 
 /** Read-only: no editing, no ghost, nothing selected. Module-level so its identity never changes. */
-const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [] };
+const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [], mailboxIsButton: true };
 
 /** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table, cleans up and helps at stoves. */
 export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapshot }) {
@@ -77,6 +79,8 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   useOverlayDismiss(overlay, closeOverlay, TOOLTIP_MS);
   const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.visitor.player.id, snapshot.visitor.level);
 
+  const writingTo = overlay?.kind === "write-letter" ? snapshot.neighbors.find(({ id }) => id === overlay.toId) : undefined;
+
   // Without helps left, or at the door of a closed café, the stoves show their plain status: a call would only lead to a refusal.
   const canHelp = snapshot.allowance.helpsLeft > 0 && isOpen;
   const view: SceneView = canHelp ? { ...VISIT_VIEW, stoveCalls: stoveCallsAt(snapshot.kitchen.stoves, nowMs) } : VISIT_VIEW;
@@ -102,9 +106,12 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           currentUsername={snapshot.host.username}
           pending={pending}
           onFavorite={(id, favorite) => void actions.setFavorite(id, favorite)}
+          onWrite={(toId) => setOverlay({ kind: "write-letter", toId })}
           onClose={closeOverlay}
         />
       )}
+      {writingTo && <LetterWriter to={writingTo} pending={pending} onSend={actions.sendLetter} notify={notify} onClose={closeOverlay} />}
+      {hoveredId === MAILBOX_ID && !overlay && <MailboxHoverTip scene={sceneRef} text={`Escrever para ${snapshot.host.displayName}`} />}
       {overlay?.kind === "menu" && (
         <MenuDialog
           snapshot={snapshot}

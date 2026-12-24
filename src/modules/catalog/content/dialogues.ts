@@ -124,6 +124,12 @@ const FEUDS: readonly Dialogue[] = [
     tone: "feud",
     turns: ["Ivo, cadê o pano de prato?", "Virou uma pomba.", "Então a pomba que enxugue a louça."],
   },
+  { key: "couve_pirraca", between: ["amarela", "dalva"], tone: "feud", turns: ["A sua couve cresce mais que a minha só de pirraça.", "É adubo, Amarela. Levo um saco para você?", "Não quero favor.", "Deixo no seu portão."] },
+  { key: "cara_dalva", between: ["amarela", "dalva"], tone: "feud", turns: ["Dalva, eu não vou com a sua cara.", "Eu vou com a sua. Já bebeu água hoje?", "...Não.", "Então bebe."] },
+  { key: "bigode_falso", between: ["tiao", "celia"], tone: "feud", turns: ["Esse bigode é falso.", "Como ousa? Cultivo há anos!", "Está de cabeça para baixo.", "É a moda em Paris."] },
+  { key: "lobisomem", between: ["helena", "gustavo"], tone: "feud", turns: ["Gustavo, que uivos foram aqueles às dez?", "Era um lobisomem, Helena. É o meu trabalho.", "Lobisomem, só até as nove. Está no regimento."] },
+  { key: "banda_lustre", between: ["helena", "alex"], tone: "feud", turns: ["A sua banda ensaiou depois das dez.", "Era uma balada, Helena.", "O lustre do 402 discorda."] },
+  { key: "comunicado_48", between: ["helena", "alex"], tone: "feud", turns: ["Saiu o comunicado número 48.", "Sobre a banda?", "Sobre quem riu do 47."] },
 ];
 
 const FRIENDS: readonly Dialogue[] = [
@@ -189,6 +195,33 @@ const FRIENDS: readonly Dialogue[] = [
   { key: "bolero_marlene", between: ["marlene", "breno"], turns: ["Breno, eu canto e você dança?", "Com a bandeja ou sem?", "Com! Aqui se trabalha, meu bem."] },
   { key: "gato_sumido", between: ["bia", "otavio"], turns: ["Doutor, tenho um caso: um gato sumiu.", "Olhou dentro da caixa de papelão?", "...Caso encerrado."] },
   { key: "retrato_pet", between: ["kenji", "otavio"], turns: ["Fotografei o casamento de dois poodles.", "Eu sei. A noiva é minha paciente.", "Chorei muito.", "Ela comentou."] },
+  { key: "marido_cheiroso", between: ["amarela", "renata"], turns: ["Meu marido chegou cheiroso. Deve estar me traindo.", "Cheiroso de quê?", "De sabonete.", "Amarela, ele só tomou banho."] },
+  { key: "marido_domino", between: ["renata", "amarela"], turns: ["Segui a pista do seu marido.", "É outra? Eu sabia!", "É dominó. Com o Waldir.", "Hm... Muito estranho."] },
+  { key: "marido_assobio", between: ["amarela", "renata"], turns: ["Ele deu para assobiar, Renata.", "Assobiar o quê?", "Sei lá! Música de traidor.", "Anotado. Vou apurar."] },
+  { key: "marido_waldir", between: ["amarela", "waldir"], turns: ["Waldir, meu marido estava com você ontem?", "Estava. Perdeu quatro partidas.", "E quem mais estava lá?", "O Osvaldo. Perdeu também."] },
+  { key: "amarela_nao_sei", between: ["waiter", "amarela"], turns: ["Tudo bem, Dona Amarela?", "Ai que não sei o que...", "O que foi?", "Tô cansada o dia inteiro, tudo eu nessa casa!"] },
+  { key: "amarela_frase", between: ["amarela", "customer"], turns: ["Quem corre muito chega. Ou não chega.", "Que... profundo?", "Pois é. Pensa nisso."] },
+  { key: "amarela_escada", between: ["amarela", "customer"], turns: ["A vida é igual a uma escada, {outro}.", "Por quê?", "Tem degrau, e se pular um, rola e perde todos."] },
+  { key: "vizinho_anda", between: ["amarela", "helena"], turns: ["Helena, o vizinho de cima anda muito.", "Anda como?", "De um lado para o outro.", "É uma sala, Amarela."] },
+  { key: "disfarce_bia", between: ["bia", "celia"], turns: ["Bom disfarce, Célia.", "Que Célia? Não conheço nenhuma.", "O seu bigode caiu no suco.", "É para dar sabor."] },
+  { key: "canela_bolo", between: ["celia", "lourdes"], turns: ["Este bolo leva canela?", "Quem quer saber?", "Uma cliente comum.", "Cliente comum não cheira o garfo, meu bem."] },
+  { key: "voz_conhecida", between: ["customer", "gustavo"], turns: ["Eu conheço a sua voz!", "Geladeira falante, no desenho das oito?", "Não... é a do elevador do shopping!", "Terceiro andar: praça de alimentação."] },
+  { key: "voz_dragao", between: ["dudu", "gustavo"], turns: ["Faz a voz do dragão?", "QUEM OUSA PEDIR SOBREMESA?", "Eu! Brigadeiro!", "O dragão também quer."] },
+  { key: "voz_noivo", between: ["kenji", "gustavo"], turns: ["O áudio do noivo sumiu. Você dubla o sim?", "Com choro ou sem choro?", "Com. O meu ficou por cima do dele."] },
+  { key: "ata_reuniao", between: ["helena", "patricia"], turns: ["Reunião de condomínio, quinta, às sete.", "Quanto tempo?", "A última acabou na sexta.", "Levo café."] },
+  { key: "assembleia_sigilo", between: ["helena", "renata"], turns: ["O que se disse na assembleia é sigiloso, Renata.", "Claro. Quer que eu conte como terminou?"] },
+  { key: "turno_da_noite", between: ["ulisses", "farid"], turns: ["Viu alguma coisa esta noite, Farid?", "Um cometa. E você?", "Uma mariposa. Dei o nome de Cláudia.", "Troco o cometa por ela."] },
+  { key: "sapatinho", between: ["ulisses", "renata"], turns: ["Fiz um sapatinho para o bebê.", "Que lindo! E o outro pé?", "Fica pronto na quinta. Ele tem pressa?"] },
+  { key: "ladrao_museu", between: ["bia", "ulisses"], turns: ["Ulisses, já tentaram roubar o museu?", "Uma vez. O ladrão dormiu no banco.", "E o que você fez?", "Cobri com uma manta."] },
+  { key: "estatuas", between: ["dudu", "ulisses"], turns: ["As estátuas se mexem de noite?", "Só quando eu pisco.", "E você pisca muito?", "Às três da manhã, bastante."] },
+  { key: "cadeira_gamer", between: ["davi", "rubens"], turns: ["Vou comprar uma cadeira gamer, mano.", "Hum. Isso é uma porcaria. Destrói a coluna.", "Mas tem LED!", "Hum. LED não segura coluna."] },
+  { key: "dor_nas_costas", between: ["dalva", "davi"], turns: ["E essa dor nas costas, Davi?", "A cadeira gamer resolve. Tá na caixa.", "Sentar direito também. E é de graça."] },
+  { key: "mouse_dpi", between: ["davi", "leticia"], turns: ["Meu sonho é um mouse de 1.000.000 de DPI.", "Não muda nada. Você espirra e some da tela.", "Vc não me entende, Letícia."] },
+  { key: "led_fps", between: ["davi", "nina"], turns: ["Nina, LED no PC dá mais FPS, né?", "Dá mais conta de luz.", "Mas o vermelho é mais rápido!", "Só no carro de bombeiro."] },
+  { key: "agua_gamer", between: ["davi", "dudu"], turns: ["Dudu, isso aqui é água gamer.", "O que ela tem de diferente?", "O rótulo é preto.", "Quero duas!"] },
+  { key: "monitor_quadros", between: ["davi", "kenji"], turns: ["Meu próximo monitor faz 500 quadros por segundo.", "Já chorei com 24, no cinema.", "Imagina com 500, então!", "Não tenho lenço para isso."] },
+  { key: "prova_davi", between: ["teresa", "davi"], turns: ["Estudou para a prova, Davi?", "Mt, Dona Teresa. Abri o livro e td.", "E leu?", "Aí já é outra fase."] },
+  { key: "gib_do_jogo", between: ["davi", "zuleide"], turns: ["O gib daqui é igualzinho ao do meu jogo!", "E no jogo também é de comer com a mão?", "Lá a gente só passa por cima correndo.", "Que desperdício, menino."] },
 ];
 
 /** Thanks on the way out. Faith is part of how some people are kind, and the staff answers in kind. */
@@ -212,13 +245,20 @@ const FAREWELLS: readonly Dialogue[] = (
     { key: "tchau_bianca", between: ["bianca", "waiter"], turns: ["Obrigada, {outro}! Seu avental merece uma renda.", "Só se for preta, Bianca!"] },
     { key: "tchau_leticia", between: ["leticia", "waiter"], turns: ["Obrigada! Deixei uma pulseirinha na mesa.", "Já está no meu pulso, Letícia!"] },
     { key: "tchau_renata", between: ["renata", "waiter"], turns: ["Obrigada, {outro}! Qualquer novidade, me liga.", "Renata, você vai saber antes de mim!"] },
+    { key: "paz_amarela", between: ["amarela", "waiter"], turns: ["Fica na paz do Senhor, {outro}.", "Amém, Dona Amarela! A senhora também."] },
+    { key: "bencao_amarela", between: ["amarela", "waiter"], turns: ["Deus abençoe. Estava gostoso, infelizmente.", "Amém! Vou contar na cozinha, vão adorar."] },
+    { key: "oracao_amarela", between: ["amarela", "waiter"], turns: ["Vou orar por você, {outro}. Essa bandeja pesa.", "Amém, Dona Amarela! Pesa mesmo."] },
+    { key: "tchau_celia", between: ["celia", "waiter"], turns: ["Esta cliente anônima agradece.", "Volte sempre, Célia!"] },
+    { key: "tchau_gustavo", between: ["gustavo", "waiter"], turns: ["Obrigado! E assim termina mais um episódio.", "Não perco o próximo, Gustavo!"] },
+    { key: "tchau_davi", between: ["davi", "waiter"], turns: ["Vlw, {outro}! Tmj.", "Tamo junto, Davi. E senta direito!"] },
   ] satisfies Dialogue[]
 ).map((dialogue) => ({ ...dialogue, farewell: true }));
 
-/** Greetings of two regulars, answered the way they were given. */
+/** Greetings of three regulars, answered the way they were given. */
 const BLESSINGS: readonly Dialogue[] = [
   { key: "bencao_chegada", between: ["teresa", "waiter"], turns: ["Deus abençoe o seu dia, {outro}!", "Amém, Dona Teresa! O seu também."] },
   { key: "sarava_chegada", between: ["dalva", "waiter"], turns: ["Saravá, {outro}! Tudo em paz?", "Saravá, Dalva! Melhor agora, com você aqui."] },
+  { key: "paz_chegada", between: ["amarela", "waiter"], turns: ["A paz do Senhor, {outro}. Que dia, viu?", "Amém, Dona Amarela! Senta que melhora."] },
 ];
 
 /** Two friends of different faiths, each curious and glad about the other's. */

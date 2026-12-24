@@ -2,6 +2,20 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Mais 6 clientes: Dona Amarela, Célia, Gustavo, Ulisses, Helena e Davi
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quantos | 6, de 26 para 32 clientes | Cada cliente tem um só favorito do nível 20 em diante, e todo prato precisa de fã: sem gente nova, os próximos pratos altos ficariam sem ninguém. Garçom novo descartado: o limite é 8 |
+| Dona Amarela | Brava, evangélica, bordões e ciúme do marido | Pedida pelo usuário, no lugar de um relojoeiro atrasado |
+| Amarela e Dalva | Ela não suporta a Dalva por bobagem (a couve, a cara dela), nunca pela fé, e a Dalva responde com cuidado | Mantém a regra de que religião não é motivo de rixa. As bênçãos dela são tantas quanto as da Dona Teresa e da Dalva, e respondidas com o mesmo carinho |
+| Marido da Amarela | Exceção na regra da Renata de não fofocar sobre traição | É a própria Amarela quem espalha. O marido não trai: ela é que é ciumenta e desconfiada (esclarecido pelo usuário) |
+| Davi | Abrevia palavras e cai no marketing gamer; os outros brincam com isso | Pedido do usuário. As falas não se resumem a isso |
+| Gustavo | Boca fechada no desenho | Pedido do usuário: a expressão é a mesma o jogo inteiro |
+| Ulisses | Cachecol curto e de uma cor | O comprido e listrado lembrava um personagem de série |
+
+**Arte:** `jobs-clientes-*.mjs` e `process-clientes.mjs` em `asset-drafts/_ferramentas/`; imagens em `v46-clientes`.
+
 ## 2026-12-23 — De frente para a câmera, e o silêncio da Renata
 
 Pedidos do usuário.

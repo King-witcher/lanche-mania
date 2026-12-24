@@ -8,6 +8,7 @@ import { cleanStove } from "../use-cases/clean-stove";
 import { expandCafe } from "../use-cases/expand-cafe";
 import { hireWaiter } from "../use-cases/hire-waiter";
 import { moveFurniture } from "../use-cases/move-furniture";
+import { readLetter } from "../use-cases/read-letter";
 import { rushCooking } from "../use-cases/rush-cooking";
 import { serveDish } from "../use-cases/serve-dish";
 import { setCafeOpen } from "../use-cases/set-cafe-open";
@@ -18,6 +19,7 @@ export type BotAction =
   | { type: "open" }
   | { type: "claim_missions" }
   | { type: "stamp_card" }
+  | { type: "read_letter"; letterId: string }
   | { type: "clean"; stoveId: string }
   | { type: "serve"; stoveId: string }
   | { type: "cook"; stoveId: string; recipeKey: string }
@@ -37,6 +39,8 @@ export function workFor(action: BotAction): PlayWork {
       return claimAllMissions;
     case "stamp_card":
       return stampLoyaltyCard;
+    case "read_letter":
+      return (ctx) => readLetter(ctx, action);
     case "clean":
       return (ctx) => cleanStove(ctx, action);
     case "serve":

@@ -1,0 +1,62 @@
+/* --- Letters between neighbors: the sheet of paper is the whole dialog. --- */
+@layer components {
+  /* The shape of the art (public/ui/letter.png): stretched, its stamp would look squeezed. */
+  .gm-letter {
+    --line: 1.75rem;
+    --sheet: min(100vw - 1.5rem, 27rem, 84dvh * 0.8);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: var(--sheet);
+    aspect-ratio: 4 / 5;
+    background: url("/ui/letter.png") 0 0 / 100% 100% no-repeat;
+    /* Inside the striped border. */
+    padding: calc(var(--sheet) * 0.08) calc(var(--sheet) * 0.1) calc(var(--sheet) * 0.09);
+    color: var(--gm-text);
+    filter: drop-shadow(0 5px 0 rgb(59 36 20 / 0.22));
+  }
+  .gm-letter-close {
+    position: absolute;
+    top: -14px;
+    right: -12px;
+    z-index: 10;
+  }
+  /* As tall as the stamp beside it. */
+  .gm-letter-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    height: 19%;
+    padding-right: 26%;
+  }
+  /* The lines go along with the text when it scrolls. */
+  .gm-letter-lines {
+    min-height: 0;
+    flex: 1;
+    background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1.5px), rgb(74 46 27 / 0.16) 0 var(--line)) local;
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    line-height: var(--line);
+  }
+  .gm-letter-lines::placeholder {
+    color: rgb(74 46 27 / 0.45);
+  }
+  .gm-letter-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .gm-letter-row:hover {
+    background: #fff;
+  }
+  .gm-letter-row:focus-visible {
+    outline: 3px solid #f2a541;
+    outline-offset: 2px;
+  }
+}

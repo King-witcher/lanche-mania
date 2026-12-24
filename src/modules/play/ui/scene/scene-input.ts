@@ -6,7 +6,7 @@ import { isOnItem, itemAt, itemDrawnAt, type ItemView } from "./item-views";
 import { WALL_HEIGHT } from "./draw-room";
 import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
 import { alongWall, isOnWalls, snapToWall } from "./snap-wall";
-import type { SceneCallbacks, SceneGhost, SceneView } from "./types";
+import { MAILBOX_ID, type SceneCallbacks, type SceneGhost, type SceneView } from "./types";
 
 /** What the input needs to know about the scene at the moment of an event. */
 export type InputTarget = {
@@ -19,6 +19,7 @@ export type InputTarget = {
   /** The mess on the floor under a world point, by its scene id. */
   messAt: (point: Point) => string | null;
   isOnDoor: (point: Point) => boolean;
+  isOnMailbox: (point: Point) => boolean;
   /** The ground of the expansion on offer; false when there is none. */
   isOnExpansion: (point: Point) => boolean;
   setHovered: (itemId: string | null) => void;
@@ -27,6 +28,7 @@ export type InputTarget = {
   setPointer: (point: Point | null) => void;
   setHoveredNeighbor: (neighborId: string | null) => void;
   setDoorHovered: (hovered: boolean) => void;
+  setMailboxHovered: (hovered: boolean) => void;
   setExpansionHovered: (hovered: boolean) => void;
   setCursor: (cursor: string) => void;
 };
@@ -35,7 +37,7 @@ type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
 
 /**
  * Turns pointer gestures into scene events, by mode:
- * - play: click an item, a mess, the door, the floor, the ground of the next expansion
+ * - play: click an item, a mess, the door, the mailbox, the floor, the ground of the next expansion
  *   or a neighbor's café in the city;
  *   right click opens the menu of an item;
  * - edit: click selects, right click turns, drag carries an item. With a finger
@@ -64,9 +66,11 @@ export class SceneInput implements CameraHandlers {
     const item = this.itemUnder(world);
     const cell = worldToTile(world);
     const door = !item && this.isDoorUnder(world);
-    const expansion = !item && !door && this.target.isOnExpansion(world);
-    const neighborId = item || door || expansion ? null : this.neighborUnder(world);
+    const mailbox = !item && !door && this.isMailboxUnder(world);
+    const expansion = !item && !door && !mailbox && this.target.isOnExpansion(world);
+    const neighborId = item || door || mailbox || expansion ? null : this.neighborUnder(world);
     if (door) this.callbacks.onDoorClick?.();
+    else if (mailbox) this.callbacks.onMailboxClick?.();
     else if (expansion) this.callbacks.onExpansionClick?.();
     else if (neighborId) this.callbacks.onNeighborClick?.(neighborId);
     else if (item) this.callbacks.onItemClick(item.item.id, screen);
@@ -129,15 +133,17 @@ export class SceneInput implements CameraHandlers {
     if (messId) return this.hoverMess(messId);
     const item = this.lastHover && this.mode !== "place" ? this.itemUnder(this.lastHover) : null;
     const door = this.lastHover !== null && !item && this.isDoorUnder(this.lastHover);
-    const expansion = this.lastHover !== null && !item && !door && this.target.isOnExpansion(this.lastHover);
-    const neighborId = this.lastHover && !item && !door && !expansion ? this.neighborUnder(this.lastHover) : null;
+    const mailbox = this.lastHover !== null && !item && !door && this.isMailboxUnder(this.lastHover);
+    const expansion = this.lastHover !== null && !item && !door && !mailbox && this.target.isOnExpansion(this.lastHover);
+    const neighborId = this.lastHover && !item && !door && !mailbox && !expansion ? this.neighborUnder(this.lastHover) : null;
     this.target.setHovered(item?.item.id ?? null);
-    this.tellHovered(item?.item.id ?? null);
+    this.tellHovered(item?.item.id ?? (mailbox ? MAILBOX_ID : null));
     this.target.setHoveredNeighbor(neighborId);
     this.target.setDoorHovered(door);
+    this.target.setMailboxHovered(mailbox);
     this.target.setExpansionHovered(expansion);
     if (this.mode === "place") this.target.setCursor("grabbing");
-    else if (!item) this.target.setCursor(neighborId || door || expansion ? "pointer" : "");
+    else if (!item) this.target.setCursor(neighborId || door || mailbox || expansion ? "pointer" : "");
     else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
   };
 
@@ -146,6 +152,7 @@ export class SceneInput implements CameraHandlers {
     this.tellHovered(messId);
     this.target.setHoveredNeighbor(null);
     this.target.setDoorHovered(false);
+    this.target.setMailboxHovered(false);
     this.target.setExpansionHovered(false);
     this.target.setCursor("pointer");
   }
@@ -209,6 +216,10 @@ export class SceneInput implements CameraHandlers {
   /** Furniture in front of the door comes first. */
   private isDoorUnder(world: Point): boolean {
     return this.target.view()?.doorIsButton === true && this.target.isOnDoor(world);
+  }
+
+  private isMailboxUnder(world: Point): boolean {
+    return this.target.view()?.mailboxIsButton === true && this.target.isOnMailbox(world);
   }
 
   /** Only while playing: a slip in the editor must not leave the café. */

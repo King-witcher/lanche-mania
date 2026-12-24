@@ -15,7 +15,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | [Progressão](decisions/progressao.md) | XP, níveis, desbloqueios, missões, desafios |
 | [Móveis, decoração e editor](decisions/decoracao.md) | loja, coleções, conjuntos, portas, montar o salão |
 | [Personagens](decisions/personagens.md) | elenco, garçons, conversas |
-| [Vizinhos](decisions/vizinhos.md) | visitas, pedidos, ajuda, cidade |
+| [Vizinhos](decisions/vizinhos.md) | visitas, pedidos, ajuda, cartas, cidade |
 | [Cena](decisions/cena.md) | animação dos clientes, porta, fundo |
 | [Interface](decisions/interface.md) | HUD, painéis, botões, explicações |
 | [Arte](decisions/arte.md) | estilo, Codex, SVG |
@@ -25,6 +25,11 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-24 | [Cartinhas na caixa de correio](decisions/vizinhos.md#2026-12-24--cartinhas-na-caixa-de-correio) | Vizinhos |
+| 2026-12-24 | [Shoyu, o tempero dos pratos japoneses](decisions/economia.md#2026-12-24--shoyu-o-tempero-dos-pratos-japoneses) | Economia e balanceamento |
+| 2026-12-24 | [Comida japonesa, a fase gourmet e o 4º favorito](decisions/economia.md#2026-12-24--comida-japonesa-a-fase-gourmet-e-o-4º-favorito) | Economia e balanceamento |
+| 2026-12-24 | [Dez pratos: dois no meio e oito do nível 43 ao 50](decisions/economia.md#2026-12-24--dez-pratos-dois-no-meio-e-oito-do-nível-43-ao-50) | Economia e balanceamento |
+| 2026-12-24 | [Mais 6 clientes: Dona Amarela, Célia, Gustavo, Ulisses, Helena e Davi](decisions/personagens.md#2026-12-24--mais-6-clientes-dona-amarela-célia-gustavo-ulisses-helena-e-davi) | Personagens |
 | 2026-12-24 | [Balcão com aparador: mais lugares por garçom, e troca no lugar](decisions/salao.md#2026-12-24--balcão-com-aparador-mais-lugares-por-garçom-e-troca-no-lugar) | Salão, cozinha e reputação |
 | 2026-12-24 | [Sujeira para limpar, e a visita que vale a pena](decisions/vizinhos.md#2026-12-24--sujeira-para-limpar-e-a-visita-que-vale-a-pena) | Vizinhos |
 | 2026-12-24 | [Todo prato tem uma descrição](decisions/interface.md#2026-12-24--todo-prato-tem-uma-descrição) | Interface |

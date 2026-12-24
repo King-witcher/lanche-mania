@@ -28,6 +28,9 @@ import { useOverlayDismiss } from "./interaction/use-overlay-dismiss";
 import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
 import { useSupplyInHand } from "./interaction/use-supply-in-hand";
+import { unreadLetters } from "./letters/letter-text";
+import { MailboxHoverTip } from "./letters/mailbox-hover-tip";
+import { useLetterNews } from "./letters/use-letter-news";
 import { LevelUpDialog } from "./level-up/level-up-dialog";
 import { useLevelUp } from "./level-up/use-level-up";
 import { OpenOverlay } from "./overlays/open-overlay";
@@ -35,7 +38,7 @@ import { LoyaltyDialog } from "./panels/loyalty-dialog";
 import { eventGroup } from "./panels/shop/sections";
 import { useVisitors } from "./presence/use-visitors";
 import { SceneCanvas } from "./scene/scene-canvas";
-import type { SceneHandle } from "./scene/types";
+import { MAILBOX_ID, type SceneHandle } from "./scene/types";
 import { cityNeighbors } from "./state/city-neighbors";
 import { expansionOffer } from "./state/expansion-offer";
 import { customersSeen } from "./state/hall-guests";
@@ -76,9 +79,13 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   }, []);
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
   const people = useVisitors(notify);
+  const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
+  const unread = unreadLetters(snapshot.letters).length;
+  const celebrate = useCallback((text: string) => pushToast(text, "celebrate"), [pushToast]);
+  useLetterNews(snapshot, tutorial === "free", celebrate);
   const sceneSnapshot = useMemo(
-    () => ({ ...snapshot, cafe, guests, missed, people, city: cityNeighbors(snapshot.neighbors), expansion: expansionOffer(snapshot) }),
-    [snapshot, cafe, guests, missed, people],
+    () => ({ ...snapshot, cafe, guests, missed, people, city: cityNeighbors(snapshot.neighbors), hasMail: unread > 0, expansion: expansionOffer(snapshot) }),
+    [snapshot, cafe, guests, missed, people, unread],
   );
 
   const visit = (neighborId: string) => {
@@ -92,7 +99,9 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, modeApi, notify: pushToast });
   const inHand = useSupplyInHand({ snapshot, nowMs, pending, modeApi, kitchen });
   const offers = inHand?.targets;
-  const sceneView = useMemo(() => ({ ...modeApi.sceneView, offers }), [modeApi.sceneView, offers]);
+  // A beginner has no neighbors yet: the mailbox is only scenery.
+  const mailboxIsButton = mode.kind === "play" && tutorial === "free";
+  const sceneView = useMemo(() => ({ ...modeApi.sceneView, offers, mailboxIsButton }), [modeApi.sceneView, offers, mailboxIsButton]);
   const handlers = useSceneHandlers({
     snapshot,
     nowMs,
@@ -114,7 +123,6 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const celebrating = idle ? levelUp : null;
   const telling = idle && !levelUp && whatsNew.releases.length > 0;
   const stamping = idle && levelUpKnown && !levelUp && !telling && dailyCard.open;
-  const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
   const guide = currentGuide(snapshot, nowMs, tutorial);
   const events = tutorial === "free" ? eventGroup(snapshot.progress.level, nowMs) : undefined;
   // While a panel is open or the layout is being edited, nothing points at the scene.
@@ -151,6 +159,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       {guide && balloonAt && !tipAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
       {tipAt && hoversStove && <StoveHoverTip snapshot={snapshot} itemId={tipAt} nowMs={nowMs} scene={sceneRef} />}
       {tipAt && hoversCounter && <CounterHoverTip snapshot={snapshot} itemId={tipAt} scene={sceneRef} />}
+      {idle && hoveredId === MAILBOX_ID && <MailboxHoverTip scene={sceneRef} text={unread > 0 ? "Ler as cartinhas novas" : "Abrir a caixa de correio"} />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <TopBar
           snapshot={snapshot}
@@ -187,6 +196,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
             openPanel={openPanel}
             missionsBadge={rewards.waiting.today + rewards.waiting.more}
             missionsNews={seenGoals.news.today || seenGoals.news.more}
+            unreadLetters={unread}
             tutorial={tutorial}
             hasPantry={SUPPLIES.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level)}
             highlight={guidePanel(pointedAt)}
@@ -220,6 +230,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         layout={layout}
         rewards={rewards}
         seenGoals={seenGoals}
+        notify={notify}
         setOverlay={setOverlay}
         close={closeOverlay}
         onStampedHere={dailyCard.close}

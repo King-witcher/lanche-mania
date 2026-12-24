@@ -1,5 +1,6 @@
 import { CITY_LOTS } from "@/modules/catalog";
 import type { SocialErrorCode } from "../domain/errors";
+import { LETTER_MAX_LENGTH, LETTERS_PER_DAY, MAX_UNREAD_PER_SENDER } from "../domain/letter";
 
 /** pt-BR texts for the social error codes, used by the delivery layer. */
 export const messages = {
@@ -17,4 +18,8 @@ export const messages = {
   "social.not_seated": "Sente-se a uma mesa para pedir.",
   "social.too_far": "Chegue mais perto para fazer isso.",
   "social.favorite_limit": `Só cabem ${CITY_LOTS} favoritos na vizinhança. Tire a estrela de alguém antes.`,
+  "social.letter_empty": "Escreva alguma coisa na cartinha antes de enviar.",
+  "social.letter_too_long": `A cartinha não coube no papel: use até ${LETTER_MAX_LENGTH} letras.`,
+  "social.letter_limit": `Você já mandou ${LETTERS_PER_DAY} cartinhas em 24 horas. Deixe o carteiro descansar e tente mais tarde.`,
+  "social.mailbox_full": `Já há ${MAX_UNREAD_PER_SENDER} cartinhas suas esperando nessa caixa de correio. Mande outra quando alguma for lida.`,
 } as const satisfies Record<SocialErrorCode, string>;

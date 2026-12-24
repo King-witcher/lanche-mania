@@ -10,6 +10,8 @@ type ToolbarProps = {
   missionsBadge: number;
   /** A goal the player has not looked at yet. */
   missionsNews: boolean;
+  /** Letters to read. */
+  unreadLetters: number;
   /** A beginner only sees the buttons of the current step. */
   tutorial: TutorialStage;
   /** From the level of the first seasoning on. */
@@ -20,7 +22,7 @@ type ToolbarProps = {
 };
 
 /** From the counter outwards: cook, furnish, staff, then goals and the neighborhood. */
-export function Toolbar({ openPanel, missionsBadge, missionsNews, tutorial, hasPantry, highlight, onToggle }: ToolbarProps) {
+export function Toolbar({ openPanel, missionsBadge, missionsNews, unreadLetters, tutorial, hasPantry, highlight, onToggle }: ToolbarProps) {
   const panelTool = (panel: PanelKind, label: string, badge = 0, news = false) =>
     showsPanel(tutorial, panel) && (
       <Tool
@@ -41,7 +43,7 @@ export function Toolbar({ openPanel, missionsBadge, missionsNews, tutorial, hasP
       {panelTool("shop", "Loja")}
       {panelTool("staff", "Equipe")}
       {panelTool("missions", "Missões", missionsBadge, missionsNews)}
-      {panelTool("neighbors", "Vizinhos")}
+      {panelTool("neighbors", "Vizinhos", unreadLetters)}
     </nav>
   );
 }

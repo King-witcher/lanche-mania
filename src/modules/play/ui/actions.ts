@@ -26,9 +26,11 @@ import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-w
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
 import { paintFurniture as paintFurnitureUseCase } from "../application/use-cases/paint-furniture";
 import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
+import { readLetter as readLetterUseCase } from "../application/use-cases/read-letter";
 import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
 import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
+import { sendLetter as sendLetterUseCase } from "../application/use-cases/send-letter";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
 import { scheduleClosing as scheduleClosingUseCase } from "../application/use-cases/schedule-closing";
@@ -40,7 +42,7 @@ import { swapAppliance as swapApplianceUseCase } from "../application/use-cases/
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
-import { id, invalidInput, tile } from "./action-input";
+import { id, invalidInput, letter, type LetterInput, tile } from "./action-input";
 
 const key = z.string().min(1).max(64);
 /** Only a sanity limit: the modules own the real ones. */
@@ -214,6 +216,15 @@ export async function setFavoriteNeighbor(neighborId: string, favorite: boolean)
   return perform(z.object({ neighborId: id, favorite: z.boolean() }), { neighborId, favorite }, (args) => (ctx) =>
     setFavoriteNeighborUseCase(ctx, args),
   );
+}
+
+export async function sendLetter(input: LetterInput): Promise<ActionResult> {
+  return perform(letter, input, (args) => (ctx) => sendLetterUseCase(ctx, args));
+}
+
+/** Opens a letter from the player's own mailbox. */
+export async function readLetter(letterId: string): Promise<ActionResult> {
+  return perform(z.object({ letterId: id }), { letterId }, (args) => (ctx) => readLetterUseCase(ctx, args));
 }
 
 // profile

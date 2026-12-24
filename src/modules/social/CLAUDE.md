@@ -1,4 +1,4 @@
-# social — vizinhos: limites, registro, favoritos e visitas
+# social — vizinhos: limites, registro, favoritos, visitas e cartas
 
 Guarda o que um visitante fez na lanchonete de um vizinho (pedidos e ajudas)
 e aplica os limites das janelas móveis. Regras: GDD §12; números em
@@ -35,6 +35,10 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
   resolvem pelo `started_at`, e o mais antigo não muda nada. O caminho vem pronto do `play`.
   `listVisits` traz também o prato pedido há pouco (`meal`), lido de `neighbor_actions`; quem andou depois de pedir não tem.
 
+- **Cartas** (`domain/letter.ts`): `sendLetter` arruma o texto e aplica os dois limites (não lidas por remetente na caixa e `LETTERS_PER_DAY` somando todos os vizinhos); o chamador precisa do lock da
+  lanchonete de quem **envia**. O id da carta nasce na tela, um por folha: reenviar depois de uma resposta perdida não duplica. `listLetters` devolve as 30 da caixa, não lidas primeiro; as outras ficam no banco. `readLetter` só mexe
+  em carta do próprio jogador, e repetir não muda nada.
+
 ## Tabelas
 
 `social.neighbor_actions` (visitante, dono, tipo, prato, porções, moedas e XP
@@ -45,15 +49,17 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
 
 `social.visits` (visitante, dono, `path` em jsonb, `started_at`, `seen_at`), chave primária no visitante.
 
+`social.letters` (remetente, destinatário, `body`, `sent_at`, `read_at`). Índices por destinatário+data e por remetente+destinatário.
+
 ## API
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
-  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `getVisit`, `listVisits`, `startStroll`,
+  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `readLetter`, `getVisit`, `listVisits`, `startStroll`,
   `renewVisit`, `endVisit`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
-- Client `@/modules/social/client`: views, `messages`.
+- Client `@/modules/social/client`: views, `messages`, `LETTER_MAX_LENGTH`.
 
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`.

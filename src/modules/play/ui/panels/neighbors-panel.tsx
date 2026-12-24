@@ -17,11 +17,18 @@ type NeighborsPanelProps = {
   /** Another action is running: stars wait for it. */
   pending: boolean;
   onFavorite: (neighborId: string, favorite: boolean) => void;
+  /** Writes a letter to them. */
+  onWrite: (neighborId: string) => void;
+  /** The player's own; absent on a visit, away from it. */
+  mailbox?: { unread: number; onOpen: () => void };
   onClose: () => void;
 };
 
-/** Everyone else in the house with a café: visit to eat there and help in the kitchen. */
-export function NeighborsPanel({ neighbors, currentUsername, pending, onFavorite, onClose }: NeighborsPanelProps) {
+const mailboxText = (unread: number) =>
+  unread === 0 ? "Caixa de correio" : `Caixa de correio: ${unread} ${unread === 1 ? "cartinha nova" : "cartinhas novas"}`;
+
+/** Everyone else in the house with a café: visit to eat there and help in the kitchen, or write to them. */
+export function NeighborsPanel({ neighbors, currentUsername, pending, onFavorite, onWrite, mailbox, onClose }: NeighborsPanelProps) {
   // The stable sort keeps the server's order among equals.
   const favoritesFirst = [...neighbors].sort((a, b) => Number(b.favorite) - Number(a.favorite));
   return (
@@ -32,6 +39,12 @@ export function NeighborsPanel({ neighbors, currentUsername, pending, onFavorite
       <p className={cx("mt-2 text-sm", ui.muted)}>
         Na rua em volta do seu café cabem {CITY_LOTS} vizinhos. Quem tem estrela mora mais perto e não perde o lugar.
       </p>
+      {mailbox && (
+        <button type="button" onClick={mailbox.onOpen} className={cx(ui.button, mailbox.unread > 0 && ui.gold, "mt-3 w-full")}>
+          <span aria-hidden className="gm-icon gm-icon-letter size-7" />
+          {mailboxText(mailbox.unread)}
+        </button>
+      )}
       {neighbors.length === 0 ? (
         <p className="gm-note mt-4 p-4 text-sm">
           Ainda não há vizinhos. Quando outra pessoa da casa criar uma conta e abrir a lanchonete, ela aparece aqui.
@@ -39,14 +52,23 @@ export function NeighborsPanel({ neighbors, currentUsername, pending, onFavorite
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {favoritesFirst.map((neighbor) => (
-            <li key={neighbor.id} className="gm-slot flex items-center gap-3 px-2 py-1">
+            <li key={neighbor.id} className="gm-slot flex items-center gap-1.5 px-2 py-1 sm:gap-3">
               <Portrait art={avatarArt(neighbor.avatarKey)} />
               <div className="min-w-0 flex-1 leading-tight">
-                <p className="gm-title truncate">{cafeTitle(neighbor)}</p>
+                <p className="gm-title line-clamp-2 wrap-anywhere max-sm:text-sm">{cafeTitle(neighbor)}</p>
                 <p className={cx("truncate text-xs", ui.muted)}>
                   {neighbor.displayName} · Nível {neighbor.level}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => onWrite(neighbor.id)}
+                aria-label={`Escrever uma cartinha para ${neighbor.displayName}`}
+                title="Escrever uma cartinha"
+                className="gm-icon-btn shrink-0"
+              >
+                <span aria-hidden className="gm-icon gm-icon-letter block size-8" />
+              </button>
               <button
                 type="button"
                 disabled={pending}

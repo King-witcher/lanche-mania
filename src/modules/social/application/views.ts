@@ -1,6 +1,6 @@
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
-import type { MealRecord, VisitRecord } from "./ports";
+import type { LetterRecord, MealRecord, VisitRecord } from "./ports";
 
 /** Somebody at a host's café, and their last walk there. */
 export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
@@ -48,3 +48,14 @@ export type NeighborActionView = {
   hostXp: number;
   createdAt: number;
 };
+
+/** A letter in the player's mailbox. Timestamps in ms epoch. */
+export type LetterView = { id: string; senderId: string; text: string; sentAt: number; isRead: boolean };
+
+export const toLetterView = ({ id, senderId, body, sentAt, readAt }: LetterRecord): LetterView => ({
+  id,
+  senderId,
+  text: body,
+  sentAt: sentAt.getTime(),
+  isRead: readAt !== null,
+});

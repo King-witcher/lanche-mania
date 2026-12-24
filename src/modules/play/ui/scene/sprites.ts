@@ -13,6 +13,9 @@ export const UI_ICONS = { coin: "/ui/icon_coin.png", diamond: "/ui/icon_diamond.
 /** On the ground of the next expansion: seen from straight above, pointing right. */
 export const EXPANSION_ARROW = "/sprites/backdrop/seta_ampliar.png";
 
+/** On the sidewalk outside every café. */
+export const MAILBOX_ART = { empty: "/sprites/mailbox/vazia.png", withMail: "/sprites/mailbox/cheia.png" } as const;
+
 const textures = new Map<string, Texture>();
 
 function allSpriteUrls(): string[] {
@@ -25,6 +28,7 @@ function allSpriteUrls(): string[] {
     ...ALL_SURFACES.flatMap((s) => (s.kind === "door" ? [s.visual.sprite.leaf, s.visual.sprite.frame] : (s.visual.texture ?? []))),
     ...Object.values(UI_ICONS),
     EXPANSION_ARROW,
+    ...Object.values(MAILBOX_ART),
   ];
   return [...new Set(urls)];
 }

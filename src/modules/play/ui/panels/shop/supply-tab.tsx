@@ -129,24 +129,26 @@ const recipesOf = (keys: readonly RecipeKey[]): Recipe[] => keys.flatMap((key) =
 /** Dishes the seasoning goes on, the ones still locked in gray. */
 function DishRow({ label, dishes, level }: { label: string; dishes: readonly Recipe[]; level: number }) {
   return (
-    <p className="mt-1 flex items-center justify-center gap-1 text-xs">
+    <p className="mt-1 flex flex-wrap items-center justify-center gap-1 text-xs">
       {label}
-      {dishes.map(({ key, name, visual: { sprite }, unlockLevel }) =>
-        sprite ? (
-          <Image
-            key={key}
-            src={sprite}
-            alt={name}
-            title={name}
-            width={28}
-            height={28}
-            unoptimized
-            className={cx("size-7 object-contain", unlockLevel > level && "opacity-70 grayscale")}
-          />
-        ) : (
-          <span key={key}>{name}</span>
-        ),
-      )}
+      <span className="flex gap-1">
+        {dishes.map(({ key, name, visual: { sprite }, unlockLevel }) =>
+          sprite ? (
+            <Image
+              key={key}
+              src={sprite}
+              alt={name}
+              title={name}
+              width={28}
+              height={28}
+              unoptimized
+              className={cx("size-7 object-contain", unlockLevel > level && "opacity-70 grayscale")}
+            />
+          ) : (
+            <span key={key}>{name}</span>
+          ),
+        )}
+      </span>
     </p>
   );
 }

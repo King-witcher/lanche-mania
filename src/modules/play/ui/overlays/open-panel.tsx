@@ -5,6 +5,7 @@ import { buySupply, buyXpBoost, hireWaiter, setFavoriteNeighbor } from "../actio
 import type { Overlay } from "../interaction/overlay";
 import { tablesAreFull } from "../guide/next-step";
 import { onlyDishAt, shopSectionsAt } from "../guide/tutorial";
+import { unreadLetters } from "../letters/letter-text";
 import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
 import { NeighborsPanel } from "../panels/neighbors-panel";
@@ -98,6 +99,8 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
           neighbors={snapshot.neighbors}
           pending={pending}
           onFavorite={(id, favorite) => void run(() => setFavoriteNeighbor(id, favorite))}
+          onWrite={(toId) => setOverlay({ kind: "write-letter", toId })}
+          mailbox={{ unread: unreadLetters(snapshot.letters).length, onOpen: () => setOverlay({ kind: "mailbox" }) }}
           onClose={close}
         />
       );

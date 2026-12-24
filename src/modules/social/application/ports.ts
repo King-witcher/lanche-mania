@@ -39,4 +39,24 @@ export interface VisitRepository {
   end(visitorId: string, hostId: string, now: Date): Promise<void>;
 }
 
-export type SocialDeps = { actions: NeighborActionRepository; favorites: FavoriteRepository; visits: VisitRepository };
+export type NewLetter = { id: string; senderId: string; recipientId: string; body: string; sentAt: Date };
+export type LetterRecord = { id: string; senderId: string; body: string; sentAt: Date; readAt: Date | null };
+
+export interface LetterRepository {
+  insert(letter: NewLetter): Promise<void>;
+  wasSent(id: string, senderId: string): Promise<boolean>;
+  /** Letters this player sent to anyone after `since`. */
+  countSentSince(senderId: string, since: Date): Promise<number>;
+  countUnread(senderId: string, recipientId: string): Promise<number>;
+  /** Unread first, then the newest. */
+  listByRecipient(recipientId: string, limit: number): Promise<LetterRecord[]>;
+  /** Changes nothing when it was already read, or is not in this player's mailbox. */
+  markRead(id: string, recipientId: string, now: Date): Promise<void>;
+}
+
+export type SocialDeps = {
+  actions: NeighborActionRepository;
+  favorites: FavoriteRepository;
+  letters: LetterRepository;
+  visits: VisitRepository;
+};

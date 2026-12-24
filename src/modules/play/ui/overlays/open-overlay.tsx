@@ -10,6 +10,7 @@ import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
 import { offerFor } from "../interaction/piece-offer";
+import { LetterOverlay } from "../letters/letter-overlay";
 import { LevelsDialog } from "../level-up/levels-dialog";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { ExpansionDialog } from "../panels/expansion-dialog";
@@ -132,6 +133,11 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
       const expand = () => void layout.expand().then((result) => result?.ok && close());
       return <ExpansionDialog snapshot={snapshot} pending={pending} onConfirm={expand} onClose={close} />;
     }
+
+    case "mailbox":
+    case "letter":
+    case "write-letter":
+      return <LetterOverlay {...context} overlay={overlay} />;
 
     case "profile": {
       const save = ({ displayName, cafeName, avatarKey }: ProfileChanges) =>

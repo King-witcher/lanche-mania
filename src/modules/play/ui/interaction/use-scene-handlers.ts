@@ -94,6 +94,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       if (modeApi.current().kind === "play") visit(neighborId);
     },
     onDoorClick: () => setOverlay({ kind: "door" }),
+    onMailboxClick: () => setOverlay({ kind: "mailbox" }),
     onExpansionClick: () => {
       const offer = expansionOffer(snapshot);
       if (offer && modeApi.current().kind === "play") setOverlay({ kind: "expansion", toTier: offer.tier });
