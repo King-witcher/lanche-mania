@@ -62,7 +62,7 @@ const CUSTOMERS_PER_SEAT = 5;
 
 /**
  * Customers per hour of the hall a player of this level can have (GDD §6): every
- * waiter hired, 4 stars and no decor. By level and not by the real hall, so
+ * waiter hired, 4 stars, no decor and no counter with a station. By level and not by the real hall, so
  * taking the chairs away does not make a challenge smaller.
  */
 export function expectedCustomersPerHour(level: number): number {
@@ -207,7 +207,7 @@ export const CHALLENGES: readonly ChallengeTemplate[] = [
     key: "boa_vizinhanca",
     theme: "neighborhood",
     title: "Boa vizinhança",
-    description: "Peça um prato ou ajude na cozinha de um vizinho.",
+    description: "Peça um prato ou dê uma ajuda na lanchonete de um vizinho.",
     ask: { type: "visit_neighbors" },
     sizes: ["easy"],
   },
@@ -223,7 +223,7 @@ export const CHALLENGES: readonly ChallengeTemplate[] = [
     key: "volta_no_bairro",
     theme: "neighborhood",
     title: "Volta no bairro",
-    description: "Em {count} dias diferentes, peça um prato ou ajude na cozinha de um vizinho.",
+    description: "Em {count} dias diferentes, peça um prato ou dê uma ajuda na lanchonete de um vizinho.",
     ask: { type: "visit_neighbors" },
     sizes: ["timed"],
     days: 5,

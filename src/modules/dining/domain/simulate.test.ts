@@ -17,6 +17,7 @@ const base: DiningSimulationInput = {
   seats: 2,
   decorScore: 0,
   waiters: 1,
+  stations: [],
   opening: ALWAYS_OPEN,
   counters: [],
 };
@@ -152,6 +153,12 @@ describe("simulateDining", () => {
     });
 
     expect(result.customersServed).toBe(42);
+  });
+
+  it("brings more of them when the waiter has a station", () => {
+    // 9 of the 20 seats: 9 × 5 × 1.2 = 54/h.
+    const counters = [{ counterId: "c", servings: 1_000 }];
+    expect(simulateDining({ ...base, seats: 20, stations: [2, 1], reputation: 100, counters }).customersServed).toBe(54);
   });
 
   it("brings nobody while closed: food, reputation and its limit stay as they were", () => {

@@ -9,16 +9,19 @@ import { AVERAGE_TEXT, copiesOf, worthNow } from "../panels/shop/decor-points";
 import { DecorValue } from "../panels/shop/decor-value";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
+import { stationText } from "../panels/shop/piece-benefit";
 import { hallFacts } from "../state/hall-facts";
 
 type ItemTooltipProps = {
   snapshot: GameSnapshot;
   itemId: string;
   onEdit?: () => void;
+  /** Only on a counter, once there is another model to put in its place. */
+  onSwap?: () => void;
 };
 
 /** Small card next to a clicked piece without food: what it is and what it does. */
-export function ItemTooltip({ snapshot, itemId, onEdit }: ItemTooltipProps) {
+export function ItemTooltip({ snapshot, itemId, onEdit, onSwap }: ItemTooltipProps) {
   const item = snapshot.cafe.items.find((i) => i.id === itemId);
   const furniture = item && findFurniture(item.furnitureKey);
   if (!item || !furniture) return null;
@@ -30,10 +33,16 @@ export function ItemTooltip({ snapshot, itemId, onEdit }: ItemTooltipProps) {
     >
       <p className="gm-title text-base">{furniture.name}</p>
       {item.kind === "counter" && <EmptyCounterLines snapshot={snapshot} />}
+      {furniture.stationSeats && <p className="text-[#1f7a55]">{stationText(furniture.stationSeats)} para um garçom.</p>}
       {item.kind === "chair" && <ChairLines snapshot={snapshot} chairId={item.id} />}
       {item.kind === "table" && <TableLines snapshot={snapshot} tableId={item.id} />}
       {furniture.decorScore > 0 && (
         <DecorLine snapshot={snapshot} furniture={furniture} />
+      )}
+      {onSwap && (
+        <button type="button" onClick={onSwap} className={cx(ui.button, ui.gold, "pointer-events-auto mt-1.5 w-full")}>
+          Trocar balcão
+        </button>
       )}
       {onEdit && (
         <button type="button" onClick={onEdit} className={cx(ui.button, ui.mint, "pointer-events-auto mt-1.5 w-full")}>

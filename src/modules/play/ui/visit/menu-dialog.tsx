@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { findRecipe, XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
+import { findRecipe, hostServingXp, visitorServingXp } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
 import { servingsText } from "../../application/servings";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
@@ -21,7 +21,7 @@ type MenuDialogProps = {
 
 /** The menu at the table: a card for every dish on the neighbor's counters. Clicking on one orders it, one serving at a time. */
 export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuDialogProps) {
-  const { host, allowance, kitchen } = snapshot;
+  const { host, visitor, allowance, kitchen } = snapshot;
   const dishes = dishesOnCounters(kitchen.counters).map((counter) => ({ counter, block: orderBlock(counter, snapshot) }));
   // The same for every dish: said once, over the cards.
   const noDish = dishes.map(({ block }) => block).find((block) => block === "closed" || block === "appetite");
@@ -37,7 +37,7 @@ export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuD
           ) : (
             <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-sm font-semibold">
               <span aria-hidden className="gm-icon gm-icon-appetite size-6" />
-              Apetite: {allowance.appetiteLeft} de {allowance.appetiteMax} · cada prato dá +{XP_PER_NEIGHBOR_SERVING} XP para vocês dois
+              Apetite: {allowance.appetiteLeft} de {allowance.appetiteMax} · cada prato dá +{visitorServingXp(visitor.level)} XP para você e +{hostServingXp(host.level)} para {host.displayName}
             </p>
           )}
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">

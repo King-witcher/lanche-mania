@@ -3,6 +3,7 @@
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { isWallPiece } from "@/modules/cafe/client";
 import { cafeTitle } from "../../application/cafe-title";
+import type { StrollTarget } from "../../application/presence";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import type { SceneCallbacks } from "../scene/types";
 import { blockText, orderBlock } from "./order-limit";
@@ -11,7 +12,7 @@ import type { Meal } from "./use-meal";
 import type { WalkTo } from "./use-stroll";
 import type { Table } from "./use-table";
 import type { VisitActions } from "./use-visit-actions";
-import { visitClick } from "./visit-click";
+import { messOf, visitClick } from "./visit-click";
 import type { VisitOverlay } from "./visit-overlay";
 
 type Deps = {
@@ -31,7 +32,7 @@ type Deps = {
  * What a click means in a neighbor's café (`visitClick`): the visitor walks
  * there first, and only then something happens. A chair or a table opens the
  * menu; a counter with food skips it and orders one serving to the table; a
- * stove with a spoiled dish is cleaned right away, like in the own kitchen.
+ * stove with a spoiled dish is cleaned right away, like in the own kitchen, and so is a mess.
  * While the café is closed they stay at the door; while they eat, at the table.
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
@@ -49,13 +50,24 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
     return true;
   };
 
-  const cleanStove = async (stoveId: string) => {
-    const { snapshot, nowMs, notify, walkTo } = latest.current;
+  const hasNoHelpsLeft = (): boolean => {
+    const { snapshot, nowMs, notify } = latest.current;
     const { allowance, host } = snapshot;
-    if (allowance.helpsLeft <= 0) {
-      return notify(`Você já ajudou ${host.displayName} bastante. Mais uma ajuda ${refillText(allowance.helpsRefillAt, nowMs)}.`);
-    }
-    if (await walkTo({ to: "item", itemId: stoveId })) await latest.current.actions.help(stoveId);
+    if (allowance.helpsLeft > 0) return false;
+    notify(`Você já ajudou ${host.displayName} bastante. Mais uma ajuda ${refillText(allowance.helpsRefillAt, nowMs)}.`);
+    return true;
+  };
+
+  const cleanStove = async (stoveId: string) => {
+    if (hasNoHelpsLeft()) return;
+    if (await latest.current.walkTo({ to: "item", itemId: stoveId })) await latest.current.actions.help(stoveId);
+  };
+
+  const tidy = async (itemId: string) => {
+    const mess = messOf(itemId, latest.current.snapshot);
+    if (!mess || hasNoHelpsLeft()) return;
+    const spot: StrollTarget = mess.on === "table" ? { to: "item", itemId: mess.tableId } : { to: "cell", ...mess.cell };
+    if (await latest.current.walkTo(spot)) await latest.current.actions.cleanMess(mess);
   };
 
   const orderOne = (counterId: string) => {
@@ -87,6 +99,8 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
       switch (visitClick(itemId, snapshot, nowMs)) {
         case "clean":
           return void cleanStove(itemId);
+        case "tidy":
+          return void tidy(itemId);
         case "order":
           return orderOne(itemId);
         case "sit":

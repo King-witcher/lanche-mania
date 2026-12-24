@@ -36,6 +36,7 @@ export async function orderAtNeighbor(
     visitorId: visitor.playerId,
     hostId: host.playerId,
     visitorLevel: await playerLevel(visitor),
+    hostLevel: await playerLevel(host),
     recipeKey,
     servings,
     pricePerServing: counter.pricePerServing,

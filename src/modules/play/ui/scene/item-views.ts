@@ -37,18 +37,21 @@ const BUBBLE_HIT_RADIUS = 18;
 const STOVE_BUBBLE_STRETCH = 2;
 const BUBBLE_OFFSET = 18;
 
+type HitOptions = { bubbles: boolean; offers?: SceneView["offers"] };
+
 /**
  * The item under a world point: the front-most whose drawing is right there,
  * so a table shows through the gaps of a chair; otherwise the front-most whose
- * box is near. With `bubbles`, a status bubble counts as its item, and so does an offer over it.
+ * box is near.
  */
-export function itemAt(views: readonly ItemView[], point: Point, { bubbles, offers }: { bubbles: boolean; offers?: SceneView["offers"] }): ItemView | null {
+export function itemAt(views: readonly ItemView[], point: Point, options: HitOptions): ItemView | null {
+  return itemDrawnAt(views, point, options) ?? frontMost(views.filter((view) => isOnItem(view, point)));
+}
+
+/** Only what is drawn right there. With `bubbles`, a status bubble counts as its item, and so does an offer over it. */
+export function itemDrawnAt(views: readonly ItemView[], point: Point, { bubbles, offers }: HitOptions): ItemView | null {
   const bubble = bubbles && bubbleAt(views, point, offers);
-  if (bubble) return bubble;
-  return (
-    frontMost(views.filter(({ display }) => display instanceof Sprite && isOnSprite(display, point))) ??
-    frontMost(views.filter((view) => isOnItem(view, point)))
-  );
+  return bubble || frontMost(views.filter(({ display }) => display instanceof Sprite && isOnSprite(display, point)));
 }
 
 /** The nearest bubble under the point: those of side-by-side stoves overlap. */

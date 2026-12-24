@@ -15,24 +15,30 @@ export async function announceNeighborActions(ctx: PlayContext): Promise<void> {
   const actions = await ctx.social.takeUnseenForHost({ hostId: ctx.playerId, now: ctx.now });
   if (actions.length === 0) return;
   const names = new Map((await ctx.identity.listUsers()).map((u) => [u.id, u.displayName]));
-  for (const action of mergeOrders(actions).slice(-MAX_NOTICES)) ctx.notices.push(noticeFor(action, names.get(action.visitorId) ?? "Um vizinho"));
+  for (const action of mergeActions(actions).slice(-MAX_NOTICES)) ctx.notices.push(noticeFor(action, names.get(action.visitorId) ?? "Um vizinho"));
 }
 
-/** People order one serving at a time: the same dish by the same person is one piece of news. */
-export function mergeOrders(actions: readonly NeighborActionView[]): NeighborActionView[] {
-  const merged = new Map<string, NeighborActionView>();
+type News = NeighborActionView & { times: number };
+
+/** People order one serving and clean one mess at a time: the same dish, or all the cleaning, by the same person is one piece of news. */
+export function mergeActions(actions: readonly NeighborActionView[]): News[] {
+  const merged = new Map<string, News>();
   for (const [i, action] of actions.entries()) {
-    const key = action.kind === "order" ? `${action.visitorId}|${action.recipeKey}` : String(i);
-    const known = merged.get(key);
-    merged.set(
-      key,
-      known ? { ...action, servings: known.servings + action.servings, coins: known.coins + action.coins, hostXp: known.hostXp + action.hostXp } : action,
-    );
+    const isRepeated = action.kind === "order" || action.kind === "help_mess";
+    const key = isRepeated ? `${action.visitorId}|${action.kind}|${action.recipeKey}` : String(i);
+    const known = merged.get(key) ?? { servings: 0, coins: 0, hostXp: 0, times: 0 };
+    merged.set(key, {
+      ...action,
+      servings: known.servings + action.servings,
+      coins: known.coins + action.coins,
+      hostXp: known.hostXp + action.hostXp,
+      times: known.times + 1,
+    });
   }
   return [...merged.values()];
 }
 
-function noticeFor(action: NeighborActionView, name: string): string {
+function noticeFor(action: News, name: string): string {
   switch (action.kind) {
     case "order": {
       const dish = findRecipe(action.recipeKey ?? "")?.name ?? "um prato";
@@ -42,6 +48,8 @@ function noticeFor(action: NeighborActionView, name: string): string {
       return `${name} adiantou um preparo na sua cozinha`;
     case "help_clean":
       return `${name} limpou um fogão estragado para você`;
+    case "help_mess":
+      return `${name} limpou ${action.times === 1 ? "uma sujeira" : `${action.times} sujeiras`} na sua lanchonete`;
     case "rating":
       return `${name} deu 5 estrelas para a sua lanchonete!`;
   }

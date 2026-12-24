@@ -9,7 +9,7 @@ export type ReceiveRatingInput = {
   now: Date;
 };
 
-/** A neighbor gave this café five stars. The hall must be simulated up to `now` first. */
+/** A neighbor gave this café five stars, or tidied it up. The hall must be simulated up to `now` first. */
 export async function receiveRating({ states }: Pick<DiningDeps, "states">, { playerId, worth, now }: ReceiveRatingInput): Promise<void> {
   const state = await loadDiningState(states, playerId);
   const { reputation } = afterNeighborRating({ reputation: state.reputation, floor: state.reputationFloor }, worth);

@@ -2,11 +2,10 @@ import { formatCoins } from "@/modules/economy/client";
 import { stoveStatusAt, type KitchenErrorCode } from "@/modules/kitchen/client";
 import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
-import { grantXpWithRewards } from "../grant-xp-with-rewards";
 import { ensureBeside } from "../neighbors/ensure-beside";
 import { ensureOpen } from "../neighbors/ensure-open";
 import type { NeighborContext } from "../neighbors/neighbor-context";
-import { playerLevel } from "../player-level";
+import { rewardHelp } from "../neighbors/reward-help";
 
 export type HelpNeighborArgs = { stoveId: string };
 
@@ -25,23 +24,8 @@ export async function helpNeighbor(
   ensure(stoveStatusAt(stove, now.getTime()) === "spoiled", SocialError.nothingToHelp);
   await ensureBeside(ctx, stoveId);
 
-  const reward = await visitor.social.recordHelp({
-    visitorId: visitor.playerId,
-    hostId: host.playerId,
-    visitorLevel: await playerLevel(visitor),
-    now,
-  });
+  const reward = await rewardHelp(ctx, { kind: "help_clean" });
   await host.kitchen.cleanStove({ playerId: host.playerId, stoveId, now });
-
-  await visitor.economy.credit({
-    playerId: visitor.playerId,
-    currency: "coins",
-    amount: reward.coins,
-    reason: "neighbor_help",
-    ref: "help_clean",
-    now,
-  });
-  await grantXpWithRewards(visitor, reward.xp, [{ type: "neighbor_helped" }]);
   visitor.notices.push(
     `Você limpou um fogão para ${hostUser.displayName}: +${formatCoins(reward.coins)} moedas, +${reward.xp} XP`,
   );

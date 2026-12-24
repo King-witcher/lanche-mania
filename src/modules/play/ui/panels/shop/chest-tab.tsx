@@ -8,8 +8,8 @@ import { decorPoints } from "./decor-points";
 import { DecorValue } from "./decor-value";
 import { FurnitureDetails } from "./furniture-tab";
 import { FurnitureArt } from "./item-art";
+import { PieceBenefit } from "./piece-benefit";
 import { ShopGrid } from "./shop-card";
-import { StoveBenefit } from "./stove-benefit";
 
 type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; nowMs: number; onPlace: (furnitureKey: string) => void };
 
@@ -35,7 +35,7 @@ export function ChestTab({ stored, room, nowMs, onPlace }: ChestTabProps) {
             </div>
             <p className="gm-title mt-2 leading-tight">{furniture.name}</p>
             <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={decorPoints(furniture, room, nowMs)} /></p>
-            <StoveBenefit furniture={furniture} />
+            <PieceBenefit furniture={furniture} className="mb-2 justify-center" />
             <button
               type="button"
               onClick={() => onPlace(furnitureKey)}

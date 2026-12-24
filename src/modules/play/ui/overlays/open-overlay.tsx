@@ -1,6 +1,6 @@
 "use client";
 
-import { RELEASES } from "@/modules/catalog";
+import { findFurniture, RELEASES } from "@/modules/catalog";
 import { scheduleClosing, setCafeOpen, updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
 import { COUNTER_BADGE_CLEARANCE, DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
@@ -9,6 +9,7 @@ import { CounterCard } from "../hud/counter-card";
 import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
+import { offerFor } from "../interaction/piece-offer";
 import { LevelsDialog } from "../level-up/levels-dialog";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { ExpansionDialog } from "../panels/expansion-dialog";
@@ -40,6 +41,10 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
     const kind = cafe.items.find(({ id }) => id === itemId)?.kind;
     return canEditPiece(tutorial, kind) ? () => startEdit(itemId) : undefined;
   };
+  const swapOf = (itemId: string) => {
+    const piece = findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "");
+    return piece && offerFor(piece, snapshot.progress.level) === "swap" ? () => setOverlay({ kind: "swap", itemId }) : undefined;
+  };
 
   switch (overlay?.kind) {
     case undefined:
@@ -64,7 +69,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={editOf(stoveId)}
-          onImprove={(offer) => setOverlay({ kind: offer, stoveId })}
+          onImprove={(offer) => setOverlay({ kind: offer, itemId: stoveId })}
           onBuyPotions={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "potion" })}
           onClose={close}
         />
@@ -88,10 +93,11 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
                 void kitchen.season(itemId, seasoningKey, amount);
               }}
               onEdit={editOf(itemId)}
+              onSwap={swapOf(itemId)}
               onDiscard={() => askToDiscard(itemId)}
             />
           ) : (
-            <ItemTooltip snapshot={snapshot} itemId={itemId} onEdit={editOf(itemId)} />
+            <ItemTooltip snapshot={snapshot} itemId={itemId} onEdit={editOf(itemId)} onSwap={swapOf(itemId)} />
           )}
         </FollowItem>
       );
@@ -162,26 +168,26 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
     }
 
     case "upgrade": {
-      const { stoveId } = overlay;
+      const { itemId } = overlay;
       return (
         <UpgradeDialog
           snapshot={snapshot}
-          stoveId={stoveId}
+          stoveId={itemId}
           pending={pending}
-          onConfirm={(toLevel) => void kitchen.upgrade(stoveId, toLevel).then((ok) => ok && close())}
+          onConfirm={(toLevel) => void kitchen.upgrade(itemId, toLevel).then((ok) => ok && close())}
           onClose={close}
         />
       );
     }
 
     case "swap": {
-      const { stoveId } = overlay;
+      const { itemId } = overlay;
       return (
         <SwapDialog
           snapshot={snapshot}
-          stoveId={stoveId}
+          itemId={itemId}
           pending={pending}
-          onConfirm={(furnitureKey) => void kitchen.swap(stoveId, furnitureKey).then((ok) => ok && close())}
+          onConfirm={(fromKey, toKey) => void kitchen.swap(itemId, fromKey, toKey).then((ok) => ok && close())}
           onClose={close}
         />
       );

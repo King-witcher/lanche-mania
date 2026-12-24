@@ -2,6 +2,29 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Balcão com aparador: mais lugares por garçom, e troca no lugar
+
+**Problema** (levantado pelo usuário): no nível 13, com 5 garçons, a sala 16×16 parece vazia, e o único jeito de atender mais cadeiras
+é contratar. O 8º e último garçom chega no nível 21.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Onde está o bônus | No balcão: +1 lugar do mármore (nível 8) ao entalhado, +2 no de gala e no de palácio | Pedido do usuário. O balcão caro só valia pela decoração. Subir todos para 8 não daria nada novo para comprar; móvel separado, treino do garçom e fogão nível 3 descartados |
+| Como melhora | Balcões novos, melhores com o passar dos níveis | O usuário não quis balcão que sobe de nível |
+| Limite | Um aparador por garçom, e contam os melhores | Sem ele, bastaria encher a parede de balcões. É do bônus, não da compra: há quem tenha 13 balcões |
+| Balcão reto (nível 6) | Sem aparador | Por 1.500 moedas, o bônus chegaria cedo e barato demais |
+| Posição | Livre | Um raio de alcance obrigaria a montar a sala em volta do balcão |
+| Estilo | Toda coleção deve ganhar um balcão +2, aos poucos e também depois do último nível de hoje. A Jardim vem primeiro, por não ter balcão | Hoje só Gala e Clássica têm +2: com 8 garçons, 72 lugares contra 64 |
+| Troca no lugar | Entre quaisquer modelos, com comida e tempero em cima, pelo preço de vender e comprar | Pedido do usuário: era preciso esvaziar o balcão. Mover a comida de um para outro não é mais necessário |
+| Cobrança | O pedido leva o modelo que o jogador viu | Um toque repetido, ou uma tela atrasada, não cobra outra vez |
+| Desafios | Continuam contando 7 lugares por garçom | Medem um salão básico, também sem decoração. Quem investe chega antes |
+
+**Simulado** (modelo de ritmo: melhor mistura de pratos, sem missões, temperos nem compras; todos os balcões trocados de graça ao liberar,
+o caso mais forte): o nível 42 vem de 7% a 17% antes, conforme o ritmo e os fogões. Mármore no lugar do de madeira custa 5.500 e se paga em 7 a 20 h de
+salão no nível 13; gala no lugar do mármore custa 117 mil e, só pelo lugar, leva de 4 a 11 dias.
+
+**Espaço:** 72 lugares cabem na sala 20×20, que comporta 96 no arranjo do vizinho Claude. Ele ainda não troca de balcão.
+
 ## 2026-12-23 — Manter 5 estrelas traz a Aurora, com 1 Diamante
 
 Pedido do usuário: beneficiar quem mantém 5 estrelas (gorjeta ou Diamantes de vez em quando). Veio de uma revisão

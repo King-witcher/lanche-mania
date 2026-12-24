@@ -46,6 +46,14 @@ describe("itemMenu", () => {
     expect(enabled).not.toContain("discard");
   });
 
+  it("swaps a counter for another model even with food on it, once there is one for the level", () => {
+    const counter = placed("counter-0", "balcao_madeira", "counter");
+    const counters = [{ recipeKey: "pao_de_queijo", servings: 3 }];
+    expect(menuOf(counter, { level: 8, counters }).enabled).toEqual(["swap", "discard", "move", "rotate"]);
+    expect(menuOf(counter, { level: 8 }).enabled).toContain("swap");
+    expect(menuOf(counter, { level: 4 }).enabled).not.toContain("swap");
+  });
+
   it("does not offer the kitchen actions for other furniture", () => {
     expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["move", "rotate", "store", "sell"]);
   });

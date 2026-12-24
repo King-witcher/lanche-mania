@@ -30,14 +30,15 @@ application/
   neighbors/                # visita (GDD §12): run-neighbor-action (pipeline com 2 lanchonetes),
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
                             # favorite-during-visit, neighbor-notices; quem anda na sala: walk-at-neighbor, list-people,
-                            # ensure-open (toda ação de visita), ensure-beside (ajudar) e ensure-seated (pedir)
+                            # ensure-open (toda ação de visita), ensure-beside e ensure-at (ajudar) e ensure-seated (pedir);
+                            # list-messes (onde pode haver sujeira), reward-help (paga qualquer ajuda)
   run-presence.ts           # pipeline leve da presença: notícia do visitante → quem está lá (sem transação, lock nem simulação)
   presence.ts               # CONTRATO de /play/presence: quem está na lanchonete e para onde anda
   cafe-title.ts             # como chamar uma lanchonete (com ou sem nome)
   bot/                      # o vizinho Claude: next-action (o que fazer agora, puro), cook-next + menu (fogões),
                             # invest (compras), floor-plan + arrange (sala), bot-action (ação → caso de uso), play-turn
 bot-player.ts               # borda do bot: relógio e timer, ligado por src/instrumentation.ts
-ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, rateNeighbor, favoriteFromVisit
+ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-visitors (visitas na própria sala)
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
@@ -128,7 +129,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   (`announceNeighborActions`, que marca como visto).
 - **Andar na visita** (GDD §12): a tela pede um destino (`useStroll.walkTo`), espera a resposta e a chegada, e só
   então abre o pedido ou ajuda. Quem garante a regra é o servidor: ação nova de visita começa por `ensureOpen` e,
-  se depende do lugar, `ensureBeside` ou `ensureSeated`. O garçom que leva o prato é só da cena (`Diner`: cliente ou visitante), e por isso quem segura o visitante à mesa até terminar de comer é a tela (`useMeal`). A presença não usa `runPlayerAction` nem lock: nada nela pode ler ou gravar o jogo de alguém além da linha em `social.visits`.
+  se depende do lugar, `ensureBeside`, `ensureAt` ou `ensureSeated`. A sujeira do chão não é móvel: na cena ela atende por `messIdOf` (`mess-layer.ts`), como a porta por `DOOR_ID`; a da mesa é a própria mesa. O garçom que leva o prato é só da cena (`Diner`: cliente ou visitante), e por isso quem segura o visitante à mesa até terminar de comer é a tela (`useMeal`). A presença não usa `runPlayerAction` nem lock: nada nela pode ler ou gravar o jogo de alguém além da linha em `social.visits`.
 - **Bot** (`application/bot/`): só age por `runPlayerAction` com os casos de uso de todos; nada de
   atalho no banco. A decisão é pura (snapshot → uma ação). Ação recusada não se repete no turno: ele tenta a próxima. Ação
   ou móvel novo no jogo não muda o bot sozinho: ele só usa o que está em `BotAction`.

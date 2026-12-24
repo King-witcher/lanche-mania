@@ -108,9 +108,9 @@ export function goalsFor(ask: ChallengeAsk, size: ChallengeSize, player: Challen
     case "visit_neighbors":
       return player.hasNeighbors ? [{ type: ask.type, count: effort.neighborDays }] : [];
     case "eat_at_neighbors": {
-      // Half of the appetite of those days: part of it may be spent already.
+      // One full appetite a day, though it comes back several times: whoever plays once a day also gets there.
       const days = size === "timed" ? TIMED_DAYS * scale : 1;
-      const count = Math.min(effort.neighborServings, Math.floor((neighborAppetite(level) * days) / 2));
+      const count = Math.min(effort.neighborServings, Math.floor(neighborAppetite(level) * days));
       return player.hasNeighbors ? [{ type: ask.type, count }] : [];
     }
 

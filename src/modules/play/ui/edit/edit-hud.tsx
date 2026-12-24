@@ -1,6 +1,6 @@
 "use client";
 
-import { countSeats, type CafeView } from "@/modules/cafe/client";
+import { countSeats, stationsIn, type CafeView } from "@/modules/cafe/client";
 import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
 import type { LayoutActions } from "../interaction/use-layout-actions";
@@ -48,7 +48,7 @@ export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSel
         canUndo={layout.canUndo}
         onUndo={layout.undo}
         // `cafe.seats` is the server's; this one follows what was just moved.
-        idleSeats={Math.max(0, countSeats(cafe) - seatsForWaiters(waiters))}
+        idleSeats={Math.max(0, countSeats(cafe) - seatsForWaiters(waiters, stationsIn(cafe)))}
         onRotate={() => selected && layout.rotateItem(selected.id)}
         onStore={() => selected && layout.storeItem(selected.id)}
         onPaint={(furnitureKey) => selected && layout.paintItem(selected.id, furnitureKey)}

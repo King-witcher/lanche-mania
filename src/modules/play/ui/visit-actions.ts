@@ -9,6 +9,7 @@ import { requireUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
 import { favoriteDuringVisit } from "../application/neighbors/favorite-during-visit";
 import { readVisit, runNeighborAction, type NeighborWork } from "../application/neighbors/run-neighbor-action";
+import { cleanNeighborMess as cleanNeighborMessUseCase } from "../application/use-cases/clean-neighbor-mess";
 import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
 import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
 import { rateNeighbor as rateNeighborUseCase } from "../application/use-cases/rate-neighbor";
@@ -53,6 +54,13 @@ export async function orderAtNeighbor(
 export async function helpNeighbor(hostUsername: string, stoveId: string): Promise<VisitActionResult> {
   return perform(z.object({ hostUsername: username, stoveId: id }), { hostUsername, stoveId }, (args) => (ctx) =>
     helpNeighborUseCase(ctx, args),
+  );
+}
+
+/** Cleans a mess on the neighbor's floor or on one of their tables. */
+export async function cleanNeighborMess(hostUsername: string, slot: number): Promise<VisitActionResult> {
+  return perform(z.object({ hostUsername: username, slot: z.number().int().min(0) }), { hostUsername, slot }, (args) => (ctx) =>
+    cleanNeighborMessUseCase(ctx, args),
   );
 }
 

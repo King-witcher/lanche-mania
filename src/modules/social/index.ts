@@ -3,8 +3,9 @@ import type { Db } from "@/shared/db";
 import { endVisit } from "./application/end-visit";
 import { getAllowance, type GetAllowanceInput } from "./application/get-allowance";
 import { getVisit, type GetVisitInput } from "./application/get-visit";
+import { listMesses, type ListMessesInput } from "./application/list-messes";
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
-import { recordHelp, type RecordHelpInput } from "./application/record-help";
+import { type HelpDone, recordHelp, type RecordHelpInput } from "./application/record-help";
 import { recordOrder, type RecordOrderInput } from "./application/record-order";
 import { recordRating, type RecordRatingInput } from "./application/record-rating";
 import { renewVisit, type RenewVisitInput } from "./application/renew-visit";
@@ -27,6 +28,7 @@ export function social(db: Db) {
     recordOrder: (input: RecordOrderInput) => recordOrder(deps, input),
     recordHelp: (input: RecordHelpInput) => recordHelp(deps, input),
     recordRating: (input: RecordRatingInput) => recordRating(deps, input),
+    listMesses: (input: ListMessesInput) => listMesses(deps, input),
     listFavorites: (playerId: string) => deps.favorites.listByPlayer(playerId),
     setFavorite: (input: SetFavoriteInput) => setFavorite(deps, input),
     getVisit: (input: GetVisitInput) => getVisit(deps, input),
@@ -39,9 +41,10 @@ export function social(db: Db) {
 }
 
 export type SocialApi = ReturnType<typeof social>;
-export type { GetAllowanceInput, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
+export type { GetAllowanceInput, HelpDone, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
 export type { AllowanceView, GuestView, MealView, NeighborActionView, VisitView } from "./application/views";
 export type { NeighborActionKind } from "./domain/neighbor-action";
+export type { Mess, MessSpots } from "./domain/messes";
 export { assignCityLots, type LotCandidate } from "./domain/city-lots";
 export { arrivesAt, destinationOf, tileAt } from "./domain/stroll";
 export type { OrderPlan } from "./domain/neighbor-limits";

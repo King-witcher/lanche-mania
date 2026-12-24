@@ -14,7 +14,7 @@ type Shown = { snapshot: VisitSnapshot; scene: VisitScene };
  * walk in once instead of on every sync.
  */
 export function visitSceneSnapshot(next: VisitSnapshot, previous: Shown | null): VisitScene {
-  const { cafe, kitchen, dining, lastSync, serverNow } = next;
+  const { cafe, kitchen, dining, messes, lastSync, serverNow } = next;
   const before = previous?.snapshot.dining;
   const served = before ? dining.customersServedTotal - before.customersServedTotal : lastSync.customersServed;
   const missed = before ? dining.customersMissedTotal - before.customersMissedTotal : lastSync.customersMissed + lastSync.customersForgiven;
@@ -23,6 +23,7 @@ export function visitSceneSnapshot(next: VisitSnapshot, previous: Shown | null):
     cafe,
     kitchen,
     dining,
+    messes,
     city: cityDuringVisit(next),
     missed: (previous?.scene.missed ?? 0) + Math.max(0, missed),
     guests: [...recent, ...hostGuests(served, serverNow)],

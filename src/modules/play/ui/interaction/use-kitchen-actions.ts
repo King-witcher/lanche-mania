@@ -13,7 +13,7 @@ import {
   rushCooking,
   seasonCounter,
   serveDish,
-  swapStove,
+  swapAppliance,
   upgradeStove,
 } from "../actions";
 import type { SceneHandle } from "../scene/types";
@@ -106,9 +106,9 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
   );
 
   const swap = useCallback(
-    async (stoveId: string, furnitureKey: string) => {
-      const result = await run(() => swapStove(stoveId, furnitureKey));
-      if (result?.ok) float(stoveId, `${findFurniture(furnitureKey)?.name}!`);
+    async (itemId: string, fromKey: string, toKey: string) => {
+      const result = await run(() => swapAppliance(itemId, fromKey, toKey));
+      if (result?.ok) float(itemId, `${findFurniture(toKey)?.name}!`);
       return result?.ok ?? false;
     },
     [run, float],

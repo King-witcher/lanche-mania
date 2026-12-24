@@ -186,6 +186,18 @@ que o nível já liberou continua à venda. Cada item chega em um nível só seu
   a confirmação avisa que a reputação vai cair (§6), a não ser até o nível 2, com a lanchonete fechada ou com o fechamento agendado.
 - Um balcão com porções não pode ser vendido nem guardado no baú (§8), e o último
   balcão e o último fogão ficam sempre na sala.
+- **Trocar no lugar**: qualquer balcão pode virar outro modelo já liberado, vazio ou não. A comida e o tempero continuam nele. Custa o preço
+  do novo menos metade do atual, como vender e comprar; se der menos que zero, o jogador recebe a diferença. Conta como compra daquela
+  peça, mas não como um balcão a mais. Está no clique do balcão e no menu do botão direito.
+- **Aparador**: os balcões melhores deixam um garçom cuidar de mais lugares (§6). O bônus é da faixa de nível, não do estilo:
+
+  | Balcão | Libera no nível | Lugares a mais |
+  |---|---|---|
+  | Madeira, reto | 4 e 6 | nenhum |
+  | Mármore, retrô, industrial, entalhado | 8 a 21 | +1 |
+  | Gala, palácio | 25 em diante | +2 |
+
+  Com o tempo, toda coleção deve ter um balcão +2, para o estilo da sala não custar clientes.
 
 ## 6. Salão: clientes, garçons e reputação
 
@@ -236,10 +248,12 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   as outras peças e quanto soma, com um ✓ quando está completo.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
+- **Aparadores** (§5): cada garçom usa **um** balcão com aparador, que lhe dá +1 ou +2 lugares, onde quer que o balcão esteja. Contam os
+  melhores da sala; o que passa do número de garçons não soma. O painel "Equipe" mostra quantos estão em uso ("Aparadores: 3/5 +3 lugares").
 - **Fluxo** (clientes/hora) = `lugares com garçom × 5 × multiplicador da
   reputação × √(1 + bônus de decoração) × movimento × inauguração` (movimento: veja **Fechar a
   lanchonete**; é 1 no dia a dia), com `lugares com garçom =
-  min(lugares, garçons × 7)`. O limite é de lugares, não de clientes: por isso
+  min(lugares, garçons × 7 + aparadores em uso)`. O limite é de lugares, não de clientes: por isso
   reputação e decoração contam sempre, e uma sala bonita não precisa ser lotada.
 - Simulação em passos de 1 minuto, com acumulador fracionário persistido.
   Cada cliente que chega:
@@ -367,7 +381,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   limite fixo: um prato pode fugir da curva quando isso faz sentido para ele. Vale inclusive com o jogador offline. Missões também
   dão XP. Cozinhar e pôr no balcão não dá XP: prato encalhado não conta.
 - Vizinhos também dão XP, com limites (§12): comer na lanchonete de um
-  vizinho (10 XP por porção para cada lado) e ajudar na cozinha dele.
+  vizinho, ajudar na limpeza e dar 5 estrelas. Cresce com o nível de quem ganha.
 - **Boost de XP**: na Loja, em Despensa. As próximas porções vendidas no salão dão o dobro de XP, até com o jogador
   offline.
 
@@ -544,7 +558,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - Nada flutua sobre a sala: os botões ficam na barra de baixo. Com um móvel selecionado são Girar e Guardar
     (e Vender, só no toque); sem nenhum, Loja e Baú.
   - **Botão direito fora da edição:** abre o menu do móvel: o que ele faz agora (no fogão: escolher
-    receita, servir, limpar, evoluir ou trocar, jogar a comida fora) e mover, girar, guardar e vender. É um atalho:
+    receita, servir, limpar, evoluir ou trocar, jogar a comida fora; no balcão: temperar, trocar, jogar a comida fora) e mover, girar, guardar e vender. É um atalho:
     tudo o que está nele também se faz pelo clique ou toque.
   - **Toque:** tocar seleciona e arrastar o selecionado move; arrastar fora
     dele move a câmera.
@@ -691,7 +705,7 @@ jogo, não no cadastro.
   sozinha **não muda nada no jogo do dono**. Não dá para editar nem comprar no café dele.
 - **Andar pela lanchonete**: o visitante entra pela porta com o seu avatar e anda clicando no chão (3 casas
   por segundo, desviando dos móveis). **Pedir e ajudar exigem ir até lá**: a mesa para pedir, uma casa livre ao lado do fogão
-  para limpar. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
+  ou da mesa (ou das cadeiras dela) para limpar, a própria casa da sujeira no chão. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
 - **O que se vê do vizinho**: nível e XP, estrelas e pontos de decoração, no mesmo lugar da própria tela.
 - **O dono vê a visita acontecer**: com o jogo aberto, recebe um aviso e vê o avatar, com o nome do jogador,
   andando de verdade pela sala. Visitantes do mesmo café também se veem. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
@@ -702,24 +716,33 @@ jogo, não no cadastro.
   leva o prato à mesa, à vista do dono e dos outros visitantes (só na cena: a venda vale na hora do pedido). A cadeira do
   visitante não recebe clientes; com o salão cheio, um cliente cede a dele. **Quem pediu só levanta depois de comer**: até lá não anda,
   não ajuda, não faz outro pedido nem volta para casa. Se a lanchonete fechar, ele sai mesmo assim. Paga o preço do cardápio (`porções × pricePerServing`), que vai
-  para o dono. Cada porção dá **10 XP ao visitante** e **10 XP ao dono**,
-  seja qual for o prato. Não mexe na reputação nem conta para missões de evento
+  para o dono. Cada porção dá **`10 × nível` XP ao visitante** e **`5 × nível` XP ao dono**,
+  cada um pelo seu nível, seja qual for o prato. Não mexe na reputação nem conta para missões de evento
   (o XP vale normalmente para "alcançar nível"), mas conta para os desafios de vizinhança do visitante (§7).
 - **Metade do balcão**: cada pedido leva no máximo metade das porções do
   balcão (arredondado para baixo), para sobrar comida aos clientes do dono
   (sem comida, cliente vai embora e a reputação cai, §6).
 - **Lanchonete fechada** (§6): o visitante chega até a porta, mas **ela não abre**: ele espera na calçada, vendo a sala no escuro,
   e **não faz nenhuma ação**: não anda, não pede e não ajuda. Se ela fechar durante a visita, ele sai até a porta; quando abre, ele entra.
-- **Apetite** (limite do pedido): `5 + nível do visitante` porções por 24 h,
-  somando todos os vizinhos. Janela móvel: cada pedido "volta" 24 h depois
+- **Apetite** (limite do pedido): `5 + nível do visitante ÷ 4` porções a cada 4 h,
+  somando todos os vizinhos. Janela móvel: cada pedido "volta" 4 h depois
   de feito. Sem apetite, não dá para pedir.
-- **Ajudar**: num fogão do vizinho com prato *estragado*, o visitante limpa. Até **3 ajudas por vizinho a cada 24 h**. Cada
-  ajuda dá ao visitante `100 + 20 × nível do visitante` moedas e 20 XP.
-  Enquanto houver ajudas, esses fogões mostram "Limpar" em destaque.
+- **Ajudar**: clicar no que precisa de limpeza; o visitante vai até lá e limpa. Até **12 ajudas por vizinho a cada 4 h**, somando tudo:
+
+  | O quê | Moedas (nível do visitante) | XP |
+  |---|---|---|
+  | Sujeira no chão ou louça em uma mesa | `50 + 10 × nível` | `5 × nível` |
+  | Fogão com prato *estragado* | `100 + 20 × nível` | `10 × nível` |
+
+  Enquanto houver ajudas, os fogões estragados mostram "Limpar" em destaque.
+- **Sujeira**: em toda lanchonete surge uma a cada **10 min**, com ou sem gente, até **8 de uma vez** (3 delas em mesas com lugar,
+  se houver; o resto no chão, à vista e aonde dá para andar). A mais velha some sozinha. É a mesma para todos os visitantes: quem limpa, limpa
+  para todos. Só aparece na visita: não é tarefa do dono nem tira nada dele. Cada uma limpa vale na reputação dele (§6) como **5 clientes satisfeitos**.
+  Uma mesa com louça é limpa no primeiro clique; no seguinte, o visitante senta.
 - **Avaliar**: clicar nas estrelas do vizinho dá 5 estrelas à lanchonete dele, **1 vez a cada 24 h por vizinho**, com ela
-  aberta. Vale na reputação (§6) como **50 clientes satisfeitos**. Só existe avaliação positiva.
+  aberta. Vale na reputação (§6) como **50 clientes satisfeitos** e dá **`15 × nível` XP** a quem avalia. Só existe avaliação positiva.
 - **Avisos ao dono**: na próxima vez que o dono abre ou sincroniza o jogo,
-  vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui").
+  vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui", "Ana limpou 6 sujeiras na sua lanchonete").
   Se o pedido fizer o dono subir de nível, a recompensa é paga e os parabéns
   aparecem nessa hora; já o resumo de clientes do intervalo sincronizado pela
   ação do vizinho não aparece.
@@ -735,3 +758,13 @@ jogo, não no cadastro.
 - Social, próximos passos: presentes (o baú, §8, pode recebê-los),
   garçons com nome/avatar de vizinhos, recados.
 - Presente por cartão fidelidade completo (um enfeite, entregue no baú).
+- **Segundo restaurante** (ideia, ainda sem data): a última ampliação libera no nível 20 e a última vaga de garçom, no 21. Dali em
+  diante a casa não cresce mais, e sobram moedas. Perto do **nível 30**, o jogador poderia abrir outra casa e gerenciar as duas.
+  - **Recomeça em cada casa**: sala, ampliações, móveis, fogões, balcões, garçons, reputação e movimento. A casa nova começa com 3
+    estrelas e tem a sua própria inauguração (§6).
+  - **É do jogador e vale nas duas**: nível, XP, moedas, Diamantes, receitas, missões, cartão fidelidade, Despensa e baú.
+  - **Cada lugar tem uma regra própria**, para não ser uma cópia do primeiro. Exemplo: uma casa na serra, onde pratos longos
+    rendem mais e basta uma visita por dia.
+  - **Riscos a resolver antes**: virar tarefa em dobro a cada visita; o recomeço ser curto, porque tudo já está liberado (de 10×10 a
+    20×20 são 1,27 milhão de moedas); e o XP das duas casas acelerar os níveis. Pede preços próprios e simulação.
+  - **Em aberto**: qual casa os vizinhos visitam (§12), e se o Claude também abre a segunda.

@@ -36,7 +36,7 @@ import { setCafeOpen as setCafeOpenUseCase } from "../application/use-cases/set-
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
 import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
-import { swapStove as swapStoveUseCase } from "../application/use-cases/swap-stove";
+import { swapAppliance as swapApplianceUseCase } from "../application/use-cases/swap-appliance";
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
@@ -113,9 +113,9 @@ export async function upgradeStove(stoveId: string, toLevel: number): Promise<Ac
   );
 }
 
-/** Turns a plain stove into another model, on the spot. */
-export async function swapStove(stoveId: string, furnitureKey: string): Promise<ActionResult> {
-  return perform(z.object({ stoveId: id, furnitureKey: key }), { stoveId, furnitureKey }, (args) => (ctx) => swapStoveUseCase(ctx, args));
+/** Turns a plain stove or a counter into another model, on the spot. `fromKey` is the one the player saw there. */
+export async function swapAppliance(itemId: string, fromKey: string, toKey: string): Promise<ActionResult> {
+  return perform(z.object({ itemId: id, fromKey: key, toKey: key }), { itemId, fromKey, toKey }, (args) => (ctx) => swapApplianceUseCase(ctx, args));
 }
 
 export async function discardServings(counterId: string): Promise<ActionResult> {

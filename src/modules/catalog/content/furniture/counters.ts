@@ -1,5 +1,10 @@
 import type { Furniture } from "../../types";
 
+/**
+ * From level 8 on they come with a station, which raises how many seats a waiter
+ * looks after. What counts is the tier, never the style: every collection should
+ * get a counter of the best tier in time (docs/decisions/salao.md, 2026-12-24).
+ */
 export const COUNTERS: readonly Furniture[] = [
   {
     key: "balcao_madeira",
@@ -32,6 +37,7 @@ export const COUNTERS: readonly Furniture[] = [
     price: { currency: "coins", amount: 6_000 },
     size: { width: 1, depth: 1 },
     decorScore: 10,
+    stationSeats: 1,
     visual: { color: 0xe4e7eb, height: 32, sprite: { front: "/sprites/furniture/balcao_marmore.png" } },
   },
   {
@@ -43,6 +49,7 @@ export const COUNTERS: readonly Furniture[] = [
     price: { currency: "coins", amount: 10_000 },
     size: { width: 1, depth: 1 },
     decorScore: 14,
+    stationSeats: 1,
     visual: { color: 0x61c4bc, height: 34, sprite: { front: "/sprites/furniture/balcao_retro.png" } },
   },
   {
@@ -54,6 +61,7 @@ export const COUNTERS: readonly Furniture[] = [
     price: { currency: "coins", amount: 12_000 },
     size: { width: 1, depth: 1 },
     decorScore: 16,
+    stationSeats: 1,
     visual: { color: 0xb37141, height: 34, sprite: { front: "/sprites/furniture/balcao_industrial.png" } },
   },
   {
@@ -65,6 +73,7 @@ export const COUNTERS: readonly Furniture[] = [
     price: { currency: "coins", amount: 18_000 },
     size: { width: 1, depth: 1 },
     decorScore: 20,
+    stationSeats: 1,
     visual: { color: 0x753120, height: 33, sprite: { front: "/sprites/furniture/balcao_indiano.png" } },
   },
   {
@@ -76,6 +85,7 @@ export const COUNTERS: readonly Furniture[] = [
     price: { currency: "coins", amount: 120_000 },
     size: { width: 1, depth: 1 },
     decorScore: 38,
+    stationSeats: 2,
     visual: { color: 0x283459, height: 34, sprite: { front: "/sprites/furniture/balcao_gala.png" } },
   },
   {
@@ -87,6 +97,7 @@ export const COUNTERS: readonly Furniture[] = [
     price: { currency: "coins", amount: 350_000 },
     size: { width: 1, depth: 1 },
     decorScore: 135,
+    stationSeats: 2,
     visual: { color: 0x6f3421, height: 34, sprite: { front: "/sprites/furniture/balcao_classico.png" } },
   },
 ];

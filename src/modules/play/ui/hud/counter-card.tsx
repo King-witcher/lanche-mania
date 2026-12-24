@@ -80,12 +80,14 @@ type CounterCardProps = CounterNumbersProps & {
   /** Seasons as many servings as the player last chose for a click. */
   onSeason: (seasoningKey: string, amount: SeasonAmount) => void;
   onEdit?: () => void;
+  /** Missing until the player has the level for another model. */
+  onSwap?: () => void;
   /** Asks to throw away the servings on this counter; the screen confirms first. */
   onDiscard: () => void;
 };
 
 /** Next to a clicked counter with food: the numbers the mouse already showed, and what can be done. */
-export function CounterCard({ snapshot, counter, pending, onSeason, onEdit, onDiscard }: CounterCardProps) {
+export function CounterCard({ snapshot, counter, pending, onSeason, onEdit, onSwap, onDiscard }: CounterCardProps) {
   const { amount } = useSeasonAmount();
   return (
     <div role="status" className={cx(ui.tip, "pointer-events-auto w-68 p-1.5 text-sm")}>
@@ -95,6 +97,11 @@ export function CounterCard({ snapshot, counter, pending, onSeason, onEdit, onDi
         {onEdit && (
           <button type="button" onClick={onEdit} aria-label="Editar móvel" className={cx(ui.button, ui.wood, "flex-1 px-1!")}>
             Editar
+          </button>
+        )}
+        {onSwap && (
+          <button type="button" onClick={onSwap} aria-label="Trocar balcão" className={cx(ui.button, ui.wood, "flex-1 px-1!")}>
+            Trocar
           </button>
         )}
         <button type="button" onClick={onDiscard} aria-label="Jogar comida fora" className={cx(ui.button, ui.wood, "flex-1 px-1! whitespace-nowrap")}>

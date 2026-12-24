@@ -3,7 +3,7 @@ import { findFurniture } from "@/modules/catalog";
 import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { suppliesIn, supplyTargets } from "./supply-targets";
-import { OFFER_LABEL, stoveOfferFor, type StoveOffer } from "./stove-offer";
+import { offerFor, offerLabel, type PieceOffer } from "./piece-offer";
 
 export type ItemMenuAction =
   | "recipes"
@@ -11,7 +11,7 @@ export type ItemMenuAction =
   | "serve"
   | "clean"
   | "season"
-  | StoveOffer
+  | PieceOffer
   | "discard"
   | "move"
   | "rotate"
@@ -40,7 +40,8 @@ export function itemMenu(
   const stove = kitchen.stoves.find(({ id }) => id === item.id);
   const servings = kitchen.counters.find(({ id }) => id === item.id)?.servings ?? 0;
   const hasFood = servings > 0 || (stove !== undefined && stove.recipeKey !== null);
-  const offer = stoveOfferFor(furniture, progress.level);
+  const offer = offerFor(furniture, progress.level);
+  const offerEntry: ItemMenuEntry[] = offer ? [{ action: offer, label: offerLabel(furniture, offer) }] : [];
 
   const entries: ItemMenuEntry[] = [];
   if (stove) {
@@ -52,12 +53,13 @@ export function itemMenu(
       entries.push({ action: "serve", label: disabled ? "Sem balcão livre" : "Servir no balcão", disabled });
     }
     if (status === "spoiled") entries.push({ action: "clean", label: "Limpar fogão" });
-    if (offer) entries.push({ action: offer, label: OFFER_LABEL[offer] });
+    entries.push(...offerEntry);
     if (isDiscardable(status)) entries.push({ action: "discard", label: "Jogar comida fora" });
-  } else if (servings > 0) {
-    const canSeason = suppliesIn(pantry).some((supply) => item.id in supplyTargets(supply, kitchen, nowMs));
+  } else {
+    const canSeason = servings > 0 && suppliesIn(pantry).some((supply) => item.id in supplyTargets(supply, kitchen, nowMs));
     if (canSeason) entries.push({ action: "season", label: "Temperar" });
-    entries.push({ action: "discard", label: "Jogar comida fora" });
+    entries.push(...offerEntry);
+    if (servings > 0) entries.push({ action: "discard", label: "Jogar comida fora" });
   }
 
   if (!canEdit) return entries.length > 0 ? { title: furniture.name, entries, hasFood: false } : null;

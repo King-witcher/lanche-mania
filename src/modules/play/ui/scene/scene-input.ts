@@ -2,7 +2,7 @@ import { findFurniture } from "@/modules/catalog";
 import { footprint, isWallPiece } from "@/modules/cafe/client";
 import type { CameraHandlers, PointerKind } from "./camera";
 import { isInsideGrid, worldToFloor, worldToTile, type Cell, type Point } from "./iso";
-import { isOnItem, itemAt, type ItemView } from "./item-views";
+import { isOnItem, itemAt, itemDrawnAt, type ItemView } from "./item-views";
 import { WALL_HEIGHT } from "./draw-room";
 import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
 import { alongWall, isOnWalls, snapToWall } from "./snap-wall";
@@ -16,10 +16,13 @@ export type InputTarget = {
   isOnGhost: (point: Point) => boolean;
   /** The neighbor whose café in the city is under a world point. */
   neighborAt: (point: Point) => string | null;
+  /** The mess on the floor under a world point, by its scene id. */
+  messAt: (point: Point) => string | null;
   isOnDoor: (point: Point) => boolean;
   /** The ground of the expansion on offer; false when there is none. */
   isOnExpansion: (point: Point) => boolean;
   setHovered: (itemId: string | null) => void;
+  setHoveredMess: (messId: string | null) => void;
   /** Where the mouse is over the world; null when it is away. */
   setPointer: (point: Point | null) => void;
   setHoveredNeighbor: (neighborId: string | null) => void;
@@ -32,7 +35,7 @@ type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
 
 /**
  * Turns pointer gestures into scene events, by mode:
- * - play: click an item, the door, the floor, the ground of the next expansion
+ * - play: click an item, a mess, the door, the floor, the ground of the next expansion
  *   or a neighbor's café in the city;
  *   right click opens the menu of an item;
  * - edit: click selects, right click turns, drag carries an item. With a finger
@@ -56,6 +59,8 @@ export class SceneInput implements CameraHandlers {
 
   onTap = (screen: Point, world: Point, kind: PointerKind): void => {
     if (this.mode === "place") return this.tapWhilePlacing(world, kind);
+    const messId = this.messUnder(world);
+    if (messId) return this.callbacks.onItemClick(messId, screen);
     const item = this.itemUnder(world);
     const cell = worldToTile(world);
     const door = !item && this.isDoorUnder(world);
@@ -119,6 +124,9 @@ export class SceneInput implements CameraHandlers {
   /** Outline and cursor for what is under the mouse now; also called when the scene changes under it. */
   refresh = (): void => {
     if (this.grabbed) return;
+    const messId = this.lastHover && this.messUnder(this.lastHover);
+    this.target.setHoveredMess(messId);
+    if (messId) return this.hoverMess(messId);
     const item = this.lastHover && this.mode !== "place" ? this.itemUnder(this.lastHover) : null;
     const door = this.lastHover !== null && !item && this.isDoorUnder(this.lastHover);
     const expansion = this.lastHover !== null && !item && !door && this.target.isOnExpansion(this.lastHover);
@@ -132,6 +140,15 @@ export class SceneInput implements CameraHandlers {
     else if (!item) this.target.setCursor(neighborId || door || expansion ? "pointer" : "");
     else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
   };
+
+  private hoverMess(messId: string): void {
+    this.target.setHovered(null);
+    this.tellHovered(messId);
+    this.target.setHoveredNeighbor(null);
+    this.target.setDoorHovered(false);
+    this.target.setExpansionHovered(false);
+    this.target.setCursor("pointer");
+  }
 
   /** `refresh` runs at every update: only a change is news. */
   private tellHovered(itemId: string | null): void {
@@ -176,7 +193,17 @@ export class SceneInput implements CameraHandlers {
   }
 
   private itemUnder(world: Point): ItemView | null {
-    return itemAt(this.target.items(), world, { bubbles: this.mode === "play", offers: this.target.view()?.offers });
+    return itemAt(this.target.items(), world, this.hitOptions);
+  }
+
+  /** Furniture drawn over it comes first; the empty space around furniture does not. */
+  private messUnder(world: Point): string | null {
+    const messId = this.mode === "play" ? this.target.messAt(world) : null;
+    return messId && !itemDrawnAt(this.target.items(), world, this.hitOptions) ? messId : null;
+  }
+
+  private get hitOptions() {
+    return { bubbles: this.mode === "play", offers: this.target.view()?.offers };
   }
 
   /** Furniture in front of the door comes first. */

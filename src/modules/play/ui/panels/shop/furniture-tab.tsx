@@ -8,11 +8,11 @@ import { ColorSwatches } from "../../color-swatches";
 import { canAfford } from "./afford";
 import { decorPoints, decorText } from "./decor-points";
 import { FurnitureArt } from "./item-art";
+import { PieceBenefit } from "./piece-benefit";
 import { setLines } from "./set-lines";
 import { SetList } from "./set-list";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
-import { StoveBenefit } from "./stove-benefit";
 
 type FurnitureTabProps = {
   snapshot: GameSnapshot;
@@ -42,7 +42,7 @@ export function FurnitureCard({ snapshot, furniture: piece, wanted, onBuy }: Fur
     <ShopCard
       name={furniture.name}
       points={decorPoints(furniture, snapshot.cafe, snapshot.serverNow)}
-      benefit={<StoveBenefit furniture={furniture} />}
+      benefit={<PieceBenefit furniture={furniture} className="mb-2 justify-center" />}
       details={<FurnitureDetails furniture={furniture} room={snapshot.cafe} nowMs={snapshot.serverNow} />}
       art={<FurnitureArt furniture={furniture} />}
       colors={colors.length > 0 && <ColorSwatches pieces={colors} current={furniture.key} label={furniture.name} onChoose={setFurniture} />}
@@ -68,6 +68,7 @@ export function FurnitureDetails({ furniture, room, nowMs }: { furniture: Furnit
       {event && <p>{event.name}</p>}
       <p>{decorText(decorPoints(furniture, room, nowMs))}</p>
       {isBig && <p>{kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`}</p>}
+      {furniture.stationSeats && <p>Um garçom que use este balcão cuida de mais lugares. Cada garçom usa um, e contam os melhores.</p>}
       {stoveUpgradeOf(furniture) && <p>Evolui até o nível 3</p>}
       {furniture.color && <p>Dá para mudar a cor depois, de graça, em “Editar móvel”</p>}
       <SetList sets={setLines(key, room)} />

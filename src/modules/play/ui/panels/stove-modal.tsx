@@ -3,7 +3,7 @@
 import { findFurniture, POTIONS, type RecipeKey } from "@/modules/catalog";
 import { hasCounterFor, RecipePicker, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import { OFFER_LABEL, stoveOfferFor, type StoveOffer } from "../interaction/stove-offer";
+import { offerFor, offerLabel, type PieceOffer } from "../interaction/piece-offer";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
 import { hallFacts } from "../state/hall-facts";
 import { Modal } from "./panel-shell";
@@ -25,7 +25,7 @@ type StoveModalProps = {
   /** Missing while the tutorial keeps the stove where it is. */
   onEdit?: () => void;
   /** Opens what there is to make this stove better. */
-  onImprove: (offer: StoveOffer) => void;
+  onImprove: (offer: PieceOffer) => void;
   /** Opens the shop where potions are sold. */
   onBuyPotions: () => void;
   onClose: () => void;
@@ -53,8 +53,8 @@ export function StoveModal({
   const furniture = findFurniture(snapshot.cafe.items.find(({ id }) => id === stoveId)?.furnitureKey ?? "");
   const stoveLevel = furniture?.stove?.level ?? 0;
   const bonus = stoveBonus(stoveLevel);
-  const offer = furniture && stoveOfferFor(furniture, snapshot.progress.level);
-  const improve = offer ? { label: OFFER_LABEL[offer], onClick: () => onImprove(offer) } : undefined;
+  const offer = furniture && offerFor(furniture, snapshot.progress.level);
+  const improve = furniture && offer ? { label: offerLabel(furniture, offer), onClick: () => onImprove(offer) } : undefined;
   const closeOnSuccess = (ok: boolean) => ok && onClose();
 
   return (

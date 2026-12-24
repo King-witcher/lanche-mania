@@ -7,6 +7,7 @@ import { hallCapacityOf } from "../hall-capacity";
 import { playerLevel } from "../player-level";
 import type { SyncSummary } from "../snapshot";
 import type { VisitSnapshot } from "../visit-snapshot";
+import { listMesses } from "./list-messes";
 import { listNeighbors } from "./list-neighbors";
 import type { NeighborContext } from "./neighbor-context";
 
@@ -19,7 +20,7 @@ export async function buildVisitSnapshot(
   hostActivity: LastActive | undefined,
 ): Promise<VisitSnapshot> {
   const visitorLevel = await playerLevel(visitor);
-  const [cafeView, kitchenView, diningView, hostProgress, neighbors, wallet, allowance, [ownName]] = await Promise.all([
+  const [cafeView, kitchenView, diningView, hostProgress, neighbors, wallet, allowance, messes, [ownName]] = await Promise.all([
     host.cafe.getCafeView(host.playerId, host.now),
     host.kitchen.getKitchenView(host.playerId),
     host.dining.getDiningView(host.playerId),
@@ -32,6 +33,7 @@ export async function buildVisitSnapshot(
       visitorLevel,
       now: visitor.now,
     }),
+    listMesses(host),
     visitor.cafe.listNames([visitor.playerId]),
   ]);
   const hostView = neighbors.find((n) => n.id === host.playerId);
@@ -54,6 +56,7 @@ export async function buildVisitSnapshot(
     },
     lastSync: hostSync,
     allowance,
+    messes,
     neighbors,
     notices: [...visitor.notices],
   };

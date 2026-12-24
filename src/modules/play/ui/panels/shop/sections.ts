@@ -25,7 +25,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     icon: "gm-icon-kitchen",
     sections: [
       { type: "furniture", key: "stove", label: "Fogões", hint: "A decoração vale a média de todos os fogões." },
-      { type: "furniture", key: "counter", label: "Balcões", hint: "A decoração vale a média de todos os balcões." },
+      { type: "furniture", key: "counter", label: "Balcões", hint: "A decoração vale a média de todos os balcões. Com aparador, um garçom cuida de mais lugares: conta um balcão por garçom." },
     ],
   },
   {
@@ -38,7 +38,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
         type: "furniture",
         key: "chair",
         label: "Cadeiras",
-        hint: `A decoração vale a média de todas as cadeiras. Cada garçom cuida de no máximo ${SEATS_PER_WAITER} lugares.`,
+        hint: `A decoração vale a média de todas as cadeiras. Cada garçom cuida de ${SEATS_PER_WAITER} lugares, ou mais com um balcão com aparador.`,
       },
     ],
   },

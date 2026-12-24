@@ -103,6 +103,8 @@ export type Furniture = {
   size: { width: number; depth: number };
   /** Only on stoves. `modelKey` is the piece the shop sells, the same however improved it is. */
   stove?: { level: StoveLevel; modelKey: FurnitureKey };
+  /** Only on counters with a station ("aparador"): how many more seats the waiter who uses it looks after (GDD §6). */
+  stationSeats?: number;
   color?: PieceColor;
   /**
    * Points of looks (GDD §6). Decor and wall pieces add up. Of stoves, counters,

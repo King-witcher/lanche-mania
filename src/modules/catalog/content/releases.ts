@@ -15,6 +15,24 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 8,
+    date: "2026-12-24",
+    title: "Casa cheia, vizinhança limpa",
+    notes: [
+      {
+        kind: "new",
+        title: "Balcões com aparador",
+        text: "Do mármore em diante, cada balcão deixa um garçom atender mais lugares. E dá para trocar sem tirar a comida!",
+        items: ["balcao_marmore", "balcao_retro", "balcao_gala"],
+      },
+      {
+        kind: "new",
+        title: "Dê uma geral no vizinho",
+        text: "Limpe o chão e as mesas dos vizinhos enquanto a sua comida não sai. Ajudar, comer e dar 5 estrelas valem muito mais XP!",
+      },
+    ],
+  },
+  {
     version: 7,
     date: "2026-12-23",
     title: "Puxe uma cadeira",

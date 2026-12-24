@@ -10,6 +10,7 @@ export {
   hallBreakdown,
   SEATS_PER_WAITER,
   seatsForWaiters,
+  stationsInUse,
   type HallBreakdown,
   type HallCapacity,
 } from "./domain/rules";

@@ -2,6 +2,7 @@ import { Assets, Matrix, Sprite, Texture } from "pixi.js";
 import { ALL_FURNITURE, ALL_SURFACES, RECIPES } from "@/modules/catalog";
 import { actorArtUrls } from "./actor-art";
 import { backdropArtUrls } from "./backdrop/backdrop-art";
+import { messArtUrls } from "./mess-art";
 
 /** Sprites are drawn at 6x the scene scale: sharp at the maximum zoom (3x) on 2x screens. */
 export const SPRITE_SCALE = 1 / 6;
@@ -20,6 +21,7 @@ function allSpriteUrls(): string[] {
     ...RECIPES.flatMap((r) => r.visual.sprite ?? []),
     ...actorArtUrls(),
     ...backdropArtUrls(),
+    ...messArtUrls(),
     ...ALL_SURFACES.flatMap((s) => (s.kind === "door" ? [s.visual.sprite.leaf, s.visual.sprite.frame] : (s.visual.texture ?? []))),
     ...Object.values(UI_ICONS),
     EXPANSION_ARROW,

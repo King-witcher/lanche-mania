@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { NEIGHBOR_RATING_WORTH } from "@/modules/catalog";
+import { NEIGHBOR_RATING_WORTH, ratingXp } from "@/modules/catalog";
 import { formatStars, ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
 import { shortNumber } from "@/shared/format/short-number";
@@ -63,7 +63,7 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
         </Chip>
         <Chip icon="gm-icon-help" value={`${helpsLeft}/${helpsMax}`} label={`Suas ajudas aqui: ${helpsLeft} de ${helpsMax}`} align="right">
           <p className="font-semibold">Suas ajudas aqui</p>
-          <p>Limpe fogões com prato estragado e ganhe moedas e XP.</p>
+          <p>Limpe a sujeira do chão e das mesas e os fogões com prato estragado: você ganha moedas e XP.</p>
           {helpsLeft < helpsMax && <p>Mais uma {refillText(allowance.helpsRefillAt, nowMs)}.</p>}
         </Chip>
       </div>
@@ -98,7 +98,7 @@ function Chip({ icon, value, label, align, children }: ChipProps) {
 }
 
 /** The host's rating. Clicking on it gives five stars, now and then. */
-function Stars({ snapshot: { dining, host, allowance }, nowMs, onRate }: Pick<VisitTopBarProps, "snapshot" | "nowMs" | "onRate">) {
+function Stars({ snapshot: { dining, host, visitor, allowance }, nowMs, onRate }: Pick<VisitTopBarProps, "snapshot" | "nowMs" | "onRate">) {
   const { isOpen } = dining.opening;
   const canRate = isOpen && allowance.canRate;
   const stars = formatStars(dining.reputation);
@@ -114,7 +114,9 @@ function Stars({ snapshot: { dining, host, allowance }, nowMs, onRate }: Pick<Vi
         {canRate ? (
           <>
             <p className="font-semibold">Gostou? Clique para dar 5 estrelas!</p>
-            <p>Para {host.displayName}, vale por {NEIGHBOR_RATING_WORTH} clientes satisfeitos.</p>
+            <p>
+              Você ganha {ratingXp(visitor.level)} XP. Para {host.displayName}, vale por {NEIGHBOR_RATING_WORTH} clientes satisfeitos.
+            </p>
           </>
         ) : allowance.canRate ? (
           <p>Está fechada: dê suas estrelas quando ela abrir.</p>

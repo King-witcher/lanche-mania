@@ -8,6 +8,8 @@ export interface NeighborActionRepository {
   listOrdersSince(visitorId: string, since: Date): Promise<OrderRecord[]>;
   /** What this visitor did for this host since `since`, besides eating. */
   listFavorsSince(visitorId: string, hostId: string, since: Date): Promise<Favor[]>;
+  /** Messes from `oldestSlot` on that somebody cleaned at this host's café. */
+  listCleanedMesses(hostId: string, oldestSlot: number): Promise<number[]>;
   /** Actions at the host's café the host has not seen yet, oldest first; marks them seen. */
   takeUnseen(hostId: string, now: Date, limit: number): Promise<NeighborAction[]>;
 }

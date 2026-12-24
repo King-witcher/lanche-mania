@@ -2,6 +2,7 @@ import type { Rotation } from "@/modules/catalog";
 import { requireFurniture } from "./furniture";
 import { isInside, occupiedCells } from "./grid";
 import type { Cell, Layout, PlacedItem } from "./types";
+import { blockedCells, cellsBeside } from "./walking";
 
 /**
  * Seats (GDD §6). A chair is a seat when it faces a table it touches and
@@ -80,6 +81,13 @@ export function seatSpots(layout: Layout): SeatSpot[] {
     const chair = chairs.get(item.id);
     return chair?.seat ? [{ chairId: item.id, tableId: chair.tableId, cell: occupiedCells(item)[0] }] : [];
   });
+}
+
+/** Where a person stands to use a piece: next to it or, at a table, next to its chairs, which may close every side of it. */
+export function cellsAround(layout: Layout, item: PlacedItem): Cell[] {
+  const room = { size: layout.size, blocked: blockedCells(layout.items) };
+  const chairIds = new Set(seatSpots(layout).flatMap(({ chairId, tableId }) => (tableId === item.id ? [chairId] : [])));
+  return [item, ...layout.items.filter(({ id }) => chairIds.has(id))].flatMap((piece) => cellsBeside(room, piece));
 }
 
 /** Free tiles a waiter reaches walking from any counter (breadth-first). */

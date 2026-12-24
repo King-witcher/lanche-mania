@@ -10,5 +10,6 @@ export * from "./decor";
 export * from "./decor-sets";
 export * from "./event-sale";
 export * from "./expansion";
+export * from "./stations";
 export * from "./surfaces";
 export * from "./wall";

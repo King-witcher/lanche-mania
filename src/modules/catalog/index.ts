@@ -78,14 +78,23 @@ export { worthInRoom } from "./content/room-worth";
 export { PAIR_EXTRA, POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPPLIES } from "./content/supplies";
 export {
   CITY_LOTS,
+  CLEAN_MESS_WORTH,
   HELPS_PER_NEIGHBOR,
+  type HelpReward,
+  hostServingXp,
+  MAX_MESSES,
+  MESS_EVERY_MS,
+  messHelpReward,
+  NEIGHBOR_RATING_WORTH,
   NEIGHBOR_WINDOW_MS,
   neighborAppetite,
-  NEIGHBOR_RATING_WORTH,
-  neighborHelpReward,
   neighborOrderLimit,
+  RATING_WINDOW_MS,
   RATINGS_PER_NEIGHBOR,
-  XP_PER_NEIGHBOR_SERVING,
+  ratingXp,
+  stoveHelpReward,
+  TABLE_MESSES,
+  visitorServingXp,
 } from "./content/neighbors";
 
 /** Everything bought once and applied to the whole café, always on sale. */
@@ -146,13 +155,16 @@ export function stoveUpgradeOf({ stove, price }: Furniture): { to: Furniture; pr
   const to = stove && ALL_FURNITURE.find((f) => f.stove?.modelKey === stove.modelKey && f.stove.level === stove.level + 1);
   return to && { to, price: { currency: price.currency, amount: to.price.amount - price.amount } };
 }
-/** The models the plain stove may be swapped for, on the spot. It costs the same as selling it and buying the other one. */
-export function stoveSwapsOf({ stove, price }: Furniture): { to: Furniture; price: Price }[] {
-  if (stove?.level !== 0) return [];
-  const refund = furnitureRefund(price).amount;
-  return FURNITURE.filter((f) => f.stove?.level === 1).map((to) => ({
+/**
+ * What a piece may be swapped for, on the spot: the plain stove for any model, a counter for any other one. It costs
+ * the same as selling it and buying the other, so a much cheaper one gives coins back (`price` below 0).
+ */
+export function swapsOf({ key, kind, stove, price }: Furniture): { to: Furniture; price: Price }[] {
+  const refund = furnitureRefund(price);
+  const isOption = (to: Furniture) => (kind === "counter" ? to.kind === "counter" && to.key !== key : stove?.level === 0 && to.stove?.level === 1);
+  return FURNITURE.filter((to) => isOption(to) && to.price.currency === refund.currency).map((to) => ({
     to,
-    price: { currency: to.price.currency, amount: to.price.amount - refund },
+    price: { currency: refund.currency, amount: to.price.amount - refund.amount },
   }));
 }
 export const findSupply = (key: string): Supply | undefined => suppliesByKey.get(key);

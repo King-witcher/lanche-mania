@@ -16,7 +16,7 @@ src/
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
     progression/       # XP, níveis, missões, desafios
-    social/            # vizinhos: registro de pedidos/ajudas, limites de 24 h, favoritos e quem está visitando quem
+    social/            # vizinhos: registro de pedidos/ajudas, limites por janela de tempo, sujeiras, favoritos e quem está visitando quem
     play/              # orquestração entre módulos + tela de jogo (cena Pixi, HUD)
   shared/
     kernel/            # DomainError, ensure, constantes de tempo

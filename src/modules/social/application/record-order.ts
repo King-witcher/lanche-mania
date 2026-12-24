@@ -1,8 +1,8 @@
 import {
   appetiteAllowance,
   assertNeighbors,
+  ordersSince,
   planOrder,
-  windowStart,
   type OrderPlan,
 } from "../domain/neighbor-limits";
 import type { SocialDeps } from "./ports";
@@ -11,6 +11,7 @@ export type RecordOrderInput = {
   visitorId: string;
   hostId: string;
   visitorLevel: number;
+  hostLevel: number;
   recipeKey: string;
   servings: number;
   pricePerServing: number;
@@ -26,10 +27,10 @@ export type RecordOrderInput = {
  * past the appetite.
  */
 export async function recordOrder({ actions }: SocialDeps, input: RecordOrderInput): Promise<OrderPlan> {
-  const { visitorId, hostId, visitorLevel, recipeKey, servings, pricePerServing, servingsOnCounter, now } = input;
+  const { visitorId, hostId, visitorLevel, recipeKey, now } = input;
   assertNeighbors(visitorId, hostId);
-  const appetite = appetiteAllowance(visitorLevel, await actions.listOrdersSince(visitorId, windowStart(now)), now);
-  const plan = planOrder(servings, pricePerServing, servingsOnCounter, appetite);
+  const appetite = appetiteAllowance(visitorLevel, await actions.listOrdersSince(visitorId, ordersSince(now)), now);
+  const plan = planOrder(input, appetite);
   await actions.insert({
     visitorId,
     hostId,
@@ -38,6 +39,7 @@ export async function recordOrder({ actions }: SocialDeps, input: RecordOrderInp
     servings: plan.servings,
     coins: plan.coins,
     hostXp: plan.hostXp,
+    messSlot: null,
     createdAt: now,
   });
   return plan;

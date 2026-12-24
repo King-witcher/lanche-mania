@@ -1,6 +1,6 @@
 import type { CafeView } from "@/modules/cafe/client";
 import { findFurniture, type FurnitureKind, type StyleLineKey, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
-import { canOffer, type StoveOffer } from "./stove-offer";
+import { canOffer, type PieceOffer } from "./piece-offer";
 
 export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
 
@@ -29,8 +29,8 @@ export type Overlay =
   /** What each level gives, up to the next one. */
   | { kind: "levels" }
   | { kind: "sell"; itemId: string }
-  /** Offers the next level of a stove, or other models in place of the plain one. */
-  | { kind: StoveOffer; stoveId: string }
+  /** Offers the next level of a stove, or other models in place of the plain one or of a counter. */
+  | { kind: PieceOffer; itemId: string }
   /** Confirms throwing away the food on a stove or counter. */
   | { kind: "discard"; itemId: string }
   | null;
@@ -40,6 +40,6 @@ export function isMoot(overlay: NonNullable<Overlay>, { items, tier }: Pick<Cafe
   if (overlay.kind === "expansion") return tier >= overlay.toTier;
   if (overlay.kind === "sell" || overlay.kind === "item-menu") return !items.some((item) => item.id === overlay.itemId);
   if (overlay.kind !== "upgrade" && overlay.kind !== "swap") return false;
-  const stove = findFurniture(items.find((item) => item.id === overlay.stoveId)?.furnitureKey ?? "");
-  return !stove || !canOffer(stove, overlay.kind);
+  const piece = findFurniture(items.find((item) => item.id === overlay.itemId)?.furnitureKey ?? "");
+  return !piece || !canOffer(piece, overlay.kind);
 }

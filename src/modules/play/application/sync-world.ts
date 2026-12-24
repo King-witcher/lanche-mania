@@ -1,4 +1,5 @@
 import { FORGIVING_LEVELS, findRecipe, worthInRoom } from "@/modules/catalog";
+import { stationsIn } from "@/modules/cafe/client";
 import type { CounterSupply, DiningSimulationResult } from "@/modules/dining";
 import { decorFactor } from "@/modules/dining/client";
 import type { KitchenView, SoldServings } from "@/modules/kitchen";
@@ -26,6 +27,7 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
     playerId,
     seats,
     decorScore,
+    stations: stationsIn(cafeView),
     counters: counterSupply(kitchenView),
     forgivesNoFood: (await playerLevel(ctx)) <= FORGIVING_LEVELS,
     now,

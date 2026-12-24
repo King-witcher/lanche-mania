@@ -1,6 +1,6 @@
 import { findFurniture } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { ensureForSale, ensureSamePiece, requireStoveSwap, requireStoveUpgrade } from "./furniture";
+import { ensureForSale, ensureSamePiece, requireStoveUpgrade, requireSwap } from "./furniture";
 
 const piece = (key: string) => findFurniture(key)!;
 const code = (expected: string) => expect.objectContaining({ code: expected });
@@ -29,17 +29,31 @@ describe("improving a stove", () => {
   });
 });
 
-describe("swapping the plain stove", () => {
-  it("takes any model on sale, once the player has the level for it", () => {
-    expect(requireStoveSwap(piece("fogao_simples"), "fogao_industrial", 9).to.key).toBe("fogao_industrial");
-    expect(() => requireStoveSwap(piece("fogao_simples"), "fogao_industrial", 8)).toThrow(code("cafe.locked_by_level"));
+describe("swapping an appliance", () => {
+  const swap = (fromKey: string, toKey: string, level = 30) => requireSwap(piece(fromKey), { fromKey, toKey }, level);
+
+  it("turns the plain stove into any model on sale, once the player has the level for it", () => {
+    expect(swap("fogao_simples", "fogao_industrial", 9).to.key).toBe("fogao_industrial");
+    expect(() => swap("fogao_simples", "fogao_industrial", 8)).toThrow(code("cafe.locked_by_level"));
     for (const key of ["fogao_industrial_2", "fogao_simples", "balcao_marmore"]) {
-      expect(() => requireStoveSwap(piece("fogao_simples"), key, 30), key).toThrow(code("cafe.not_for_sale"));
+      expect(() => swap("fogao_simples", key), key).toThrow(code("cafe.not_for_sale"));
+    }
+    expect(() => swap("fogao_industrial", "fogao_retro")).toThrow(code("cafe.not_swappable"));
+  });
+
+  it("turns a counter into any other one, for what selling and buying would cost", () => {
+    expect(swap("balcao_madeira", "balcao_marmore").price.amount).toBe(5_500);
+    expect(swap("balcao_marmore", "balcao_madeira").price.amount).toBe(-2_000);
+    expect(() => swap("balcao_madeira", "balcao_marmore", 7)).toThrow(code("cafe.locked_by_level"));
+    for (const key of ["balcao_madeira", "fogao_industrial"]) {
+      expect(() => swap("balcao_madeira", key), key).toThrow(code("cafe.not_for_sale"));
     }
   });
 
-  it("happens once: a repeated request does not charge for the other model again", () => {
-    expect(() => requireStoveSwap(piece("fogao_industrial"), "fogao_industrial", 30)).toThrow(code("cafe.not_swappable"));
+  it("does not charge again when the piece is no longer the one the player saw", () => {
+    const request = { fromKey: "balcao_madeira", toKey: "balcao_retro" };
+    expect(() => requireSwap(piece("balcao_retro"), request, 30)).toThrow(code("cafe.not_swappable"));
+    expect(() => requireSwap(piece("balcao_marmore"), request, 30)).toThrow(code("cafe.not_swappable"));
   });
 });
 

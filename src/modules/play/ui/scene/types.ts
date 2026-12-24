@@ -3,7 +3,7 @@
  * purpose: React code imports these types without loading pixi.js.
  */
 import type { Rotation } from "@/modules/catalog";
-import type { MealView, Tile } from "@/modules/social/client";
+import type { MealView, Mess, Tile } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ExpansionOffer } from "../state/expansion-offer";
 import type { HallGuest } from "../state/hall-guests";
@@ -21,6 +21,8 @@ export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & 
   city: readonly SceneNeighbor[];
   /** Players visiting this café right now. */
   people: readonly ScenePerson[];
+  /** What a visitor may clean. Absent in the player's own café: only neighbors see it. */
+  messes?: readonly Mess[];
   /** Marked on the ground beside the room while it can be bought. Absent on a visit. */
   expansion?: SceneExpansion | null;
 };
@@ -54,6 +56,9 @@ export type SceneNeighbor = {
 
 /** Stands for the door where the screen names an item of the scene: it is not furniture, so it has no id of its own. */
 export const DOOR_ID = "door";
+
+/** A mess on the floor also goes by an id of its own; one on a table is part of that table. */
+export const messIdOf = ({ slot }: Pick<Mess, "slot">): string => `mess-${slot}`;
 
 export type SceneMode = "play" | "edit" | "place";
 
@@ -103,6 +108,7 @@ export type SceneEditEvent =
 
 export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
+  /** `itemId` may also be a mess on the floor (`messIdOf`), here and in `onItemHover`. */
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
   /** Right click on an item while playing. */
   onItemMenu?: (itemId: string) => void;
@@ -129,7 +135,7 @@ export type FloatTone = "good" | "info" | "bad";
 export type SceneHandle = {
   floatAtItem: (itemId: string, text: string, tone?: FloatTone) => void;
   fitToScreen: () => void;
-  /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`). */
+  /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`, or to a mess on the floor). */
   itemScreenBox: (itemId: string) => ItemScreenBox | null;
   /** This chair or, when somebody has it, the closest free one to the item; null when nobody would find a seat now. */
   freeSeatNear: (itemId: string) => string | null;

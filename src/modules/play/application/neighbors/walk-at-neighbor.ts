@@ -2,7 +2,7 @@ import type { CafeView } from "@/modules/cafe";
 import {
   blockedCells,
   type Cell,
-  cellsBeside,
+  cellsAround,
   doorCell,
   doorstepCell,
   entranceCells,
@@ -95,7 +95,7 @@ function goalsOf(cafe: CafeView, room: WalkableRoom, target: Exclude<StrollTarge
     case "item": {
       const item = cafe.items.find(({ id }) => id === target.itemId);
       ensure(item, "cafe.item_not_found");
-      return cellsBeside(room, item);
+      return cellsAround(cafe, item);
     }
   }
 }

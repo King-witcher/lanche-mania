@@ -9,9 +9,9 @@ export class SqlNeighborActionRepository implements NeighborActionRepository {
   async insert(a: NewNeighborAction): Promise<void> {
     await this.db`
       insert into social.neighbor_actions
-        (visitor_id, host_id, kind, recipe_key, servings, coins, host_xp, created_at)
+        (visitor_id, host_id, kind, recipe_key, servings, coins, host_xp, mess_slot, created_at)
       values
-        (${a.visitorId}, ${a.hostId}, ${a.kind}, ${a.recipeKey}, ${a.servings}, ${a.coins}, ${a.hostXp}, ${a.createdAt})
+        (${a.visitorId}, ${a.hostId}, ${a.kind}, ${a.recipeKey}, ${a.servings}, ${a.coins}, ${a.hostXp}, ${a.messSlot}, ${a.createdAt})
     `;
   }
 
@@ -30,12 +30,20 @@ export class SqlNeighborActionRepository implements NeighborActionRepository {
     `;
   }
 
+  async listCleanedMesses(hostId: string, oldestSlot: number): Promise<number[]> {
+    const rows = await this.db<{ messSlot: number }[]>`
+      select mess_slot from social.neighbor_actions
+       where host_id = ${hostId} and mess_slot >= ${oldestSlot}
+    `;
+    return rows.map(({ messSlot }) => messSlot);
+  }
+
   async takeUnseen(hostId: string, now: Date, limit: number): Promise<NeighborAction[]> {
     // Everything unseen is marked seen; only the newest `limit` are returned for toasts.
     const rows = await this.db<NeighborAction[]>`
       update social.neighbor_actions set seen_at = ${now}
        where host_id = ${hostId} and seen_at is null
-      returning id, visitor_id, host_id, kind, recipe_key, servings, coins, host_xp, created_at
+      returning id, visitor_id, host_id, kind, recipe_key, servings, coins, host_xp, mess_slot, created_at
     `;
     return [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).slice(-limit);
   }

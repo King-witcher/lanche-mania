@@ -9,7 +9,7 @@ import { reputationFactor } from "./reputation";
 export const CUSTOMERS_PER_SEAT_PER_HOUR = 5;
 
 /**
- * Seats one waiter looks after; chairs beyond that bring nobody. The limit is on
+ * Seats one waiter looks after, without a station; chairs beyond that bring nobody. The limit is on
  * seats, not on customers, so reputation and decor always count.
  */
 export const SEATS_PER_WAITER = 7;
@@ -43,6 +43,8 @@ export type HallCapacity = {
   reputation: number;
   decorScore: number;
   waiters: number;
+  /** One entry per counter with a station: how many more seats it gives the waiter who uses it. In any order. */
+  stations: readonly number[];
   /** 0..1, from `movementAt`: 0 while closed, under 1 right after reopening. */
   movement: number;
   /** From `crowdAt`: above 1 during the grand opening. */
@@ -67,9 +69,14 @@ export function crowdAt(customersServedTotal: number): number {
   return GRAND_OPENING.find(({ untilServed }) => customersServedTotal < untilServed)?.crowd ?? 1;
 }
 
+/** The stations in use: each waiter takes one, the best first, and the ones left over give nothing. */
+export function stationsInUse(waiters: number, stations: readonly number[]): number[] {
+  return stations.toSorted((a, b) => b - a).slice(0, Math.max(0, waiters));
+}
+
 /** How many seats this team can look after. */
-export function seatsForWaiters(waiters: number): number {
-  return Math.max(0, waiters) * SEATS_PER_WAITER;
+export function seatsForWaiters(waiters: number, stations: readonly number[]): number {
+  return stationsInUse(waiters, stations).reduce((sum, seats) => sum + seats, Math.max(0, waiters) * SEATS_PER_WAITER);
 }
 
 /** Every factor of `customersPerHour`, so the screen can explain the number. */
@@ -92,7 +99,7 @@ export type HallBreakdown = {
 
 export function hallBreakdown(hall: HallCapacity): HallBreakdown {
   const seats = Math.max(0, hall.seats);
-  const waiterSeats = seatsForWaiters(hall.waiters);
+  const waiterSeats = seatsForWaiters(hall.waiters, hall.stations);
   const attendedSeats = Math.min(seats, waiterSeats);
   const baseFlow = attendedSeats * CUSTOMERS_PER_SEAT_PER_HOUR;
   const reputation = reputationFactor(hall.reputation);

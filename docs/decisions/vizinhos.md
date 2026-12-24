@@ -2,6 +2,40 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Sujeira para limpar, e a visita que vale a pena
+
+**Problema** (levantado pelo usuário): quase ninguém consegue ajudar, porque só dava para limpar fogão com prato estragado. No banco local,
+nenhuma vez. E falta o que fazer enquanto a comida não fica pronta. O XP também tinha parado no tempo: um dia inteiro de apetite e ajudas
+valia 17 min de salão cheio no nível 2, mas 5 no 10 e 2 no 30.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| O que limpar | Sujeira no chão e louça nas mesas: uma a cada 10 min, até 8 | Sempre há o que fazer ao chegar. Ligar ao número de clientes descartado: lanchonete vazia não teria nenhuma |
+| Onde guardar | Em lugar nenhum: sai do relógio, do dono e da sala (`social/domain/messes.ts`). Só as limpas são gravadas | A visita continua sem gravar nada, e todos veem as mesmas. Descartado: uma tabela que alguém precisa encher |
+| Quem vê | Só os visitantes | Não vira tarefa do dono, nem castigo por ficar fora. Descartado: sujeira que derruba a nota |
+| O que o dono ganha | Cada uma vale 5 clientes satisfeitos na reputação | Ajudar tem de ajudar alguém. As 8 valem quase uma avaliação |
+| XP | Em passos de `5 × nível`: sujeira 1, fogão 2, porção 2 (dono 1), 5 estrelas 3. Substitui o XP fixo de 10 e 20 | Acompanha o XP dos pratos e o tamanho do salão. O visitante ganha mais que o dono porque foi até lá, esperou e pagou |
+| 5 estrelas | Passam a dar XP | Pedido do usuário |
+| Ajudas | 12 por vizinho a cada 4 h, fogão e sujeira juntos (eram 3 a cada 24 h) | Cabem as 8 sujeiras e mais algumas. Um limite só é fácil de entender |
+| Apetite | `5 + nível ÷ 4` a cada 4 h (era `5 + nível` a cada 24 h) | A espera pelos fogões acontece várias vezes por dia; o apetite precisa voltar junto |
+| Avaliação | Segue 1 por vizinho a cada 24 h | Vale 50 clientes: mais vezes, substituiria servir bem |
+| Moedas da sujeira | Metade do fogão | São moedas novas e há muito mais sujeira que fogão estragado |
+
+**Conta:** uma volta completa em um vizinho (8 sujeiras, todo o apetite e as estrelas), em minutos de salão cheio (4 garçons no nível 10 etc., nota 5,
+sem decoração, com os 5 pratos mais novos):
+
+| Nível | XP da volta | Minutos de salão | Parte do nível |
+|---|---|---|---|
+| 3 | 315 | 19 | 56% |
+| 5 | 575 | 33 | 36% |
+| 10 | 1.250 | 32 | 9% |
+| 20 | 3.100 | 27 | 4% |
+| 30 | 5.250 | 27 | 2% |
+
+**Custo aceito:** quem voltar a cada 4 h, quatro vezes por dia, e gastar tudo em três vizinhos faz 13 mil XP no nível 12, pouco mais de
+meio nível por dia. É jogo de verdade, com uns 45 min andando e limpando, e 12 h de salão cheio rendem três vezes isso. No nível 2 e no 3, uma volta adianta meio nível:
+são os níveis que já passam rápido.
+
 ## 2026-12-23 — Comer à mesa, com garçom, e avaliar o vizinho
 
 **Pedido do usuário:** sentar e ser atendido em vez de buscar no balcão; cardápio ao sentar; clicar no balcão faz tudo

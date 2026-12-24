@@ -1,21 +1,24 @@
 # social — vizinhos: limites, registro, favoritos e visitas
 
 Guarda o que um visitante fez na lanchonete de um vizinho (pedidos e ajudas)
-e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
+e aplica os limites das janelas móveis. Regras: GDD §12; números em
 `catalog/content/neighbors.ts`; o porquê em `docs/decisions.md`.
 
 ## Invariantes
 
-- `domain/neighbor-limits.ts` é puro: apetite (`5 + nível` porções somando
+- `domain/neighbor-limits.ts` é puro: apetite (porções somando
   todos os vizinhos), no máximo metade do balcão por pedido, ajudas por
-  vizinho, plano do pedido (moedas e XP dos dois lados) e recompensa da ajuda. Só registros com `created_at > now − 24 h`
-  contam; `refillAt` = registro mais antigo da janela + 24 h.
+  vizinho, plano do pedido (moedas e XP dos dois lados) e recompensa da ajuda. Duas janelas: `NEIGHBOR_WINDOW_MS` (apetite e ajudas) e `RATING_WINDOW_MS` (avaliação). Só registros
+  dentro dela contam; `refillAt` = o mais antigo + a duração da janela.
+- **Sujeiras** (`domain/messes.ts`, puro): uma por fatia de tempo (`slot`), e o lugar sai de dono + fatia + lugares livres, que o `play`
+  passa. Nunca são gravadas: só `mess_slot` de cada uma limpa. Cada fatia escolhe em uma parte da sala só dela, por isso duas nunca
+  caem no mesmo lugar e uma não se mexe quando outra some. Para limpar, o chamador também precisa do lock do **dono**.
 - `recordOrder`/`recordHelp`/`recordRating` validam o limite e gravam o registro na mesma
   chamada. O chamador (`play`) **precisa ter o lock da lanchonete do
   visitante**, senão dois pedidos simultâneos passariam do apetite.
 - O módulo não mexe em moedas, XP nem balcões: devolve o plano e o `play`
   cobra, credita, consome porções e dá XP.
-- `kind` é persistido (`order`, `help_prep`, `help_clean`, `rating`): não renomeie. `help_prep` só existe em
+- `kind` é persistido (`order`, `help_prep`, `help_clean`, `help_mess`, `rating`): não renomeie. `help_prep` só existe em
   registros antigos, de quando havia etapas de preparo; ainda conta no limite e vira aviso.
 - `takeUnseenForHost` marca como vistos todos os registros do dono e devolve
   os 200 mais recentes (o `play` soma os pedidos iguais e mostra até 10 avisos); roda dentro da transação da ação do dono
@@ -35,8 +38,8 @@ e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
 ## Tabelas
 
 `social.neighbor_actions` (visitante, dono, tipo, prato, porções, moedas e XP
-do dono, `created_at`, `seen_at`). Índices por visitante (apetite), por
-visitante+dono (ajudas) e parcial de não vistos por dono.
+do dono, `mess_slot`, `created_at`, `seen_at`). Índices por visitante (apetite), por
+visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos por dono.
 
 `social.favorites` (jogador, vizinho, `created_at`), chave primária no par.
 
@@ -45,7 +48,7 @@ visitante+dono (ajudas) e parcial de não vistos por dono.
 ## API
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
-  `recordHelp`, `recordRating`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `getVisit`, `listVisits`, `startStroll`,
+  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `getVisit`, `listVisits`, `startStroll`,
   `renewVisit`, `endVisit`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
 - Client `@/modules/social/client`: views, `messages`.
@@ -53,4 +56,4 @@ visitante+dono (ajudas) e parcial de não vistos por dono.
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `favorite_limit`, `too_far`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`.

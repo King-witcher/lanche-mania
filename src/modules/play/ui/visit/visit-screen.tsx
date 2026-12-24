@@ -34,7 +34,7 @@ const TOOLTIP_MS = 4_000;
 /** Read-only: no editing, no ghost, nothing selected. Module-level so its identity never changes. */
 const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [] };
 
-/** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table and helps at stoves. */
+/** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table, cleans up and helps at stoves. */
 export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapshot }) {
   const { snapshot, scene, nowMs, pending, run, refresh, toasts, pushToast, dismissToast } = useVisit(initialSnapshot);
   const sound = { music: useBackgroundMusic(), effects: useSoundEffects() };
@@ -44,7 +44,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
 
   const closeOverlay = useCallback(() => setOverlay(null), []);
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
-  const actions = useVisitActions(run, snapshot.host.username, sceneRef);
+  const actions = useVisitActions(run, snapshot.host.username, snapshot.visitor.level, sceneRef);
   const { isOpen } = snapshot.dining.opening;
   const { people, walkTo } = useStroll({
     hostId: snapshot.host.id,

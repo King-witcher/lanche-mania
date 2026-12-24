@@ -1,6 +1,6 @@
 import { STARTING_STATE, type Rotation } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { countSeats, seating } from "./seats";
+import { cellsAround, countSeats, seating } from "./seats";
 import type { PlacedItem } from "./types";
 
 let nextId = 0;
@@ -76,5 +76,15 @@ describe("seating", () => {
       rotation: f.rotation,
     }));
     expect(countSeats({ size: 10, items })).toBe(4);
+  });
+});
+
+describe("cellsAround", () => {
+  it("reaches a table closed in by its chairs from beside them", () => {
+    const table = item("mesa_quadrada", 5, 5);
+    const l = layout(table, chair(4, 5, 90), chair(6, 5, 270), chair(5, 4, 0), chair(5, 6, 180));
+    const cells = cellsAround(l, table);
+    expect(cells).toContainEqual({ x: 3, y: 5 });
+    expect(cells).not.toContainEqual({ x: 5, y: 5 });
   });
 });

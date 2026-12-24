@@ -27,7 +27,7 @@ export function NeighborsPanel({ neighbors, currentUsername, pending, onFavorite
   return (
     <PanelShell title="Vizinhos" onClose={onClose}>
       <p className={cx("text-sm", ui.muted)}>
-        Visite a lanchonete de um vizinho para comer por lá e dar uma mão na cozinha. Comendo lá, vocês dois ganham XP; ajudando, você ganha moedas e XP.
+        Enquanto a sua comida não fica pronta, visite um vizinho: coma por lá, limpe a sujeira e dê 5 estrelas. Tudo dá XP, e ajudar também dá moedas.
       </p>
       <p className={cx("mt-2 text-sm", ui.muted)}>
         Na rua em volta do seu café cabem {CITY_LOTS} vizinhos. Quem tem estrela mora mais perto e não perde o lugar.

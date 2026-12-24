@@ -20,7 +20,7 @@ export const toGuestView = ({ meal, ...visit }: VisitRecord & { meal: MealRecord
   meal: meal && { recipeKey: meal.recipeKey, orderedAt: meal.orderedAt.getTime() },
 });
 
-/** What the visitor may still do, over the rolling 24 h window. Timestamps in ms epoch. */
+/** What the visitor may still do, over the rolling windows. Timestamps in ms epoch. */
 export type AllowanceView = {
   /** Servings the visitor may eat at neighbors (all of them) per window. */
   appetiteMax: number;

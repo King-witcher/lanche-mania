@@ -26,6 +26,7 @@ import { drawFloorMarks } from "./floor-marks";
 import { GhostView } from "./ghost-view";
 import { TILE_WIDTH, tileToWorld } from "./iso";
 import { ItemLayer } from "./item-layer";
+import { MessLayer } from "./mess-layer";
 import { RoomArt } from "./room-art";
 import { RoomLights } from "./room-lights";
 import { SceneInput } from "./scene-input";
@@ -60,12 +61,13 @@ export class CafeScene implements SceneHandle {
   private readonly objects = new Container({ sortableChildren: true });
   private readonly overlay = new Container();
   private readonly items = new ItemLayer(this.objects, this.overlay);
+  private readonly messes = new MessLayer(this.objects);
   private readonly ghost = new GhostView();
   private readonly door = new Door();
   private readonly doorView = new DoorView(this.objects);
   private readonly doorSign = new DoorSign();
   private readonly expansionLot = new ExpansionLot();
-  private readonly lights = new RoomLights([this.room, this.roomArt.container, this.doorView.frame, this.objects]);
+  private readonly lights = new RoomLights([this.room, this.roomArt.container, this.doorView.frame, this.messes.floor, this.objects]);
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
   private readonly speech = new SpeechLayer();
@@ -111,6 +113,7 @@ export class CafeScene implements SceneHandle {
       this.roomArt.container,
       this.doorView.frame,
       this.highlight,
+      this.messes.floor,
       this.objects,
       this.overlay,
       this.speech.container,
@@ -139,9 +142,11 @@ export class CafeScene implements SceneHandle {
         items: () => this.items.all,
         isOnGhost: (point) => this.ghost.contains(point),
         neighborAt: this.backdrop.neighborAt,
+        messAt: (point) => this.messes.floorMessAt(point),
         isOnDoor: (point) => isOnDoor(point, doorCell(this.size)) || this.doorSign.contains(point),
         isOnExpansion: (point) => this.expansionLot.contains(point),
         setHovered: (itemId) => this.items.setHovered(itemId),
+        setHoveredMess: (messId) => this.messes.setHovered(messId),
         setPointer: (point) => this.actors.setPointer(point),
         setHoveredNeighbor: this.backdrop.setHoveredNeighbor,
         setDoorHovered: (hovered) => this.doorView.setHovered(hovered),
@@ -164,6 +169,7 @@ export class CafeScene implements SceneHandle {
     this.updateRoom(snapshot);
     this.expansionLot.show(snapshot.cafe.size, (view.mode === "play" && snapshot.expansion) || null);
     if (this.items.draw(snapshot.cafe, view.hiddenItemId)) this.hall = hallLayout(snapshot.cafe.size, snapshot.cafe.items);
+    this.messes.show(snapshot.messes ?? [], (itemId) => this.items.find(itemId));
     this.updateOverlay(snapshot, nowMs, view);
     this.updateFloorMarks(view);
     this.ghost.draw(view.ghost);
@@ -173,15 +179,15 @@ export class CafeScene implements SceneHandle {
   }
 
   floatAtItem = (itemId: string, text: string, tone: FloatTone = "good"): void => {
-    const view = this.items.find(itemId);
-    if (!view || this.destroyed) return;
-    this.floaters.spawn({ x: view.anchor.x, y: view.anchor.y - 34 }, text, TONE_COLORS[tone]);
+    const at = this.items.find(itemId)?.anchor ?? this.messes.boxOf(itemId)?.at;
+    if (!at || this.destroyed) return;
+    this.floaters.spawn({ x: at.x, y: at.y - 34 }, text, TONE_COLORS[tone]);
   };
 
   itemScreenBox = (itemId: string): ItemScreenBox | null => {
     if (itemId === DOOR_ID) return this.doorScreenBox();
     const view = this.items.find(itemId);
-    if (!view || this.destroyed) return null;
+    if (!view || this.destroyed) return this.messScreenBox(itemId);
     const { x, y } = this.camera.toScreen(view.anchor);
     const bounds = view.hitArea.getBounds();
     return { x, top: y, bottom: this.camera.toScreen({ x: 0, y: bounds.y + bounds.height }).y };
@@ -193,6 +199,14 @@ export class CafeScene implements SceneHandle {
   };
 
   isDining = (personId: string): boolean => !this.destroyed && this.actors.isDining(personId);
+
+  private messScreenBox(messId: string): ItemScreenBox | null {
+    const box = this.destroyed ? null : this.messes.boxOf(messId);
+    if (!box) return null;
+    const { x, y } = box.at;
+    const top = this.camera.toScreen({ x, y: y - box.halfHeight });
+    return { x: top.x, top: top.y, bottom: this.camera.toScreen({ x, y: y + box.halfHeight }).y };
+  }
 
   private doorScreenBox(): ItemScreenBox | null {
     if (this.destroyed || this.size === 0) return null;
@@ -277,6 +291,7 @@ export class CafeScene implements SceneHandle {
   private tick = (ticker: { deltaMS: number }): void => {
     const delta = Math.min(ticker.deltaMS, 100);
     this.items.tick(delta);
+    this.messes.tick(delta);
     this.floaters.tick(delta);
     this.backdrop.tick(delta, this.world.scale.x);
     this.actors.tick(delta);

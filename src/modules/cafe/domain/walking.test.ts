@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlacementCandidate } from "./types";
-import { blockedCells, cellsBeside, doorstepCell, entranceCells, sitPath, streetCell, walkPath } from "./walking";
+import { blockedCells, cellsBeside, doorstepCell, entranceCells, reachableCells, sitPath, streetCell, walkPath } from "./walking";
 
 const at = (furnitureKey: string, x: number, y: number): PlacementCandidate => ({ furnitureKey, x, y, rotation: 0 });
 const room = (...items: PlacementCandidate[]) => ({ size: 10, blocked: blockedCells(items) });
@@ -39,6 +39,14 @@ describe("walkPath", () => {
 
   it("lets out whoever had furniture placed on top of them", () => {
     expect(walkPath(room(at("vaso_planta", 3, 3)), { x: 3, y: 3 }, [{ x: 3, y: 4 }])).toHaveLength(2);
+  });
+});
+
+describe("reachableCells", () => {
+  it("is the floor on this side of what closes the way, without the street", () => {
+    const cells = reachableCells(room(...wallOfPlants(4)));
+    expect(cells).toHaveLength(40);
+    expect(cells.every(({ x }) => x >= 0 && x < 4)).toBe(true);
   });
 });
 

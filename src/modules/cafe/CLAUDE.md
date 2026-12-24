@@ -45,8 +45,10 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   jogador novo ficaria preso.
 - `upgradeStove` troca a `furniture_key` do fogão no lugar, com o mesmo id (o prato continua nele).
   Recebe o `toLevel` que o jogador confirmou e recusa outro. Fogão evoluído nunca é comprado pronto (`ensureForSale`).
-- `swapStove` troca o fogão simples por outro modelo à venda, também no lugar e com o mesmo id. O simples não evolui
-  (`stove.level` 0), e um pedido repetido é recusado, porque o fogão já não é o simples.
+- `swapAppliance` troca, no lugar e com o mesmo id (a comida fica), o fogão simples por outro modelo à venda, ou um balcão por qualquer outro
+  (`swapsOf`, do catálogo). O simples não evolui (`stove.level` 0). O pedido leva o `fromKey` que o jogador viu: repetido ou atrasado, é
+  recusado. O `price` fica negativo quando o novo custa menos do que o atual devolve.
+- **Aparador** (`stationsIn`, `domain/stations.ts`): os `stationSeats` dos balcões da sala. Quantos valem, o `dining` decide pelos garçons.
 - **Nome** (`domain/cafe-name.ts`): até `CAFE_NAME_MAX_LENGTH`; vazio vira `null`, e quem mostra decide o texto (`cafeTitle`, no `play`).
 - **Andar** (`domain/walking.ts`): caminhos entre casas livres (`walkPath`), sempre com casas vizinhas. A rua é `x < 0`,
   e só se entra pela casa da porta. Servidor e cena usam a mesma conta: mudar aqui muda onde o visitante pode chegar.
@@ -55,12 +57,12 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `paintItems`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `swapStove`, `expand`,
+`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `paintItems`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `swapAppliance`, `expand`,
 `acquireSurface`, `applySurface`, `rename`, `listNames`, `getCafeView`. Tipos: `CafeView`,
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsBeside`, `entranceCells`, `doorstepCell`, `streetCell`, `isOnStreet`, `CAFE_NAME_MAX_LENGTH`, tipos de
+`canPlace`, `countSeats`, `stationsIn`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsBeside`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `doorstepCell`, `streetCell`, `isOnStreet`, `CAFE_NAME_MAX_LENGTH`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
@@ -74,7 +76,7 @@ adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
-- Não cobra nem reembolsa: `expand`, `upgradeStove`, `swapStove` e `acquireSurface` devolvem o `price`;
+- Não cobra nem reembolsa: `expand`, `upgradeStove`, `swapAppliance` e `acquireSurface` devolvem o `price`;
   `placeItem` não sabe o preço; o reembolso de 50% na venda é do `play`.
 - Não conhece fogões/balcões em uso: antes de `removeItem`/`storeItem`, o `play`
   tira o móvel do `kitchen` (que recusa um com comida), e registra fogões/balcões

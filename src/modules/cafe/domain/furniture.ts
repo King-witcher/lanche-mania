@@ -1,4 +1,4 @@
-import { findFurniture, shopKeyOf, stoveSwapsOf, stoveUpgradeOf, type Furniture } from "@/modules/catalog";
+import { findFurniture, shopKeyOf, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireFurniture(key: string): Furniture {
@@ -33,10 +33,15 @@ export function requireStoveUpgrade(furniture: Furniture, toLevel: number, playe
   return upgrade;
 }
 
-/** The model a plain stove turns into and its cost. A repeated request finds a stove that is no longer plain. */
-export function requireStoveSwap(furniture: Furniture, toKey: string, playerLevel: number) {
-  const swaps = stoveSwapsOf(furniture);
-  if (swaps.length === 0) throw new DomainError("cafe.not_swappable", undefined, { key: furniture.key });
+export type SwapRequest = { fromKey: string; toKey: string };
+
+/**
+ * What a plain stove or a counter turns into and its cost. `fromKey` is the piece the player saw when agreeing
+ * to the price: a repeated request, or one from an outdated screen, finds another one there.
+ */
+export function requireSwap(furniture: Furniture, { fromKey, toKey }: SwapRequest, playerLevel: number) {
+  const swaps = swapsOf(furniture);
+  if (furniture.key !== fromKey || swaps.length === 0) throw new DomainError("cafe.not_swappable", undefined, { key: furniture.key });
   const swap = swaps.find(({ to }) => to.key === toKey);
   if (!swap) throw new DomainError("cafe.not_for_sale", undefined, { key: toKey });
   ensureFurnitureUnlocked(swap.to, playerLevel);

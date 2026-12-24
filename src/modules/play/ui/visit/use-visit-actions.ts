@@ -1,20 +1,22 @@
 "use client";
 
 import { useCallback, useMemo, type RefObject } from "react";
-import { XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
-import type { SceneHandle } from "../scene/types";
-import { favoriteFromVisit, helpNeighbor, orderAtNeighbor, rateNeighbor } from "../visit-actions";
+import { messHelpReward, visitorServingXp } from "@/modules/catalog";
+import { formatCoins } from "@/modules/economy/client";
+import type { Mess } from "@/modules/social/client";
+import { messIdOf, type SceneHandle } from "../scene/types";
+import { cleanNeighborMess, favoriteFromVisit, helpNeighbor, orderAtNeighbor, rateNeighbor } from "../visit-actions";
 import type { RunVisitAction } from "./use-visit";
 
-/** Visit actions with the floating feedback shown over the furniture on success. */
-export function useVisitActions(run: RunVisitAction, hostUsername: string, scene: RefObject<SceneHandle | null>) {
+/** Visit actions with the floating feedback shown over the furniture on success. `level`: the visitor's, which says what each one gives. */
+export function useVisitActions(run: RunVisitAction, hostUsername: string, level: number, scene: RefObject<SceneHandle | null>) {
   const order = useCallback(
     async (counterId: string, seatId: string) => {
       const result = await run(() => orderAtNeighbor(hostUsername, counterId, 1));
-      if (result?.ok) scene.current?.floatAtItem(seatId, `+${XP_PER_NEIGHBOR_SERVING} XP`);
+      if (result?.ok) scene.current?.floatAtItem(seatId, `+${visitorServingXp(level)} XP`);
       return result?.ok ?? false;
     },
-    [run, hostUsername, scene],
+    [run, hostUsername, level, scene],
   );
 
   const help = useCallback(
@@ -26,6 +28,15 @@ export function useVisitActions(run: RunVisitAction, hostUsername: string, scene
     [run, hostUsername, scene],
   );
 
+  const cleanMess = useCallback(
+    async (mess: Mess) => {
+      const result = await run(() => cleanNeighborMess(hostUsername, mess.slot));
+      const { coins, xp } = messHelpReward(level);
+      if (result?.ok) scene.current?.floatAtItem(mess.on === "table" ? mess.tableId : messIdOf(mess), `+${formatCoins(coins)} moedas, +${xp} XP`);
+    },
+    [run, hostUsername, level, scene],
+  );
+
   const setFavorite = useCallback(
     (neighborId: string, favorite: boolean) => run(() => favoriteFromVisit(hostUsername, neighborId, favorite)),
     [run, hostUsername],
@@ -33,7 +44,7 @@ export function useVisitActions(run: RunVisitAction, hostUsername: string, scene
 
   const rate = useCallback(() => run(() => rateNeighbor(hostUsername)), [run, hostUsername]);
 
-  return useMemo(() => ({ order, help, setFavorite, rate }), [order, help, setFavorite, rate]);
+  return useMemo(() => ({ order, help, cleanMess, setFavorite, rate }), [order, help, cleanMess, setFavorite, rate]);
 }
 
 export type VisitActions = ReturnType<typeof useVisitActions>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_FURNITURE, findFurniture, FURNITURE, RECIPES, recipeAtStove, shopKeyOf, stoveSwapsOf, stoveUpgradeOf } from "..";
+import { ALL_FURNITURE, findFurniture, FURNITURE, RECIPES, recipeAtStove, shopKeyOf, swapsOf, stoveUpgradeOf } from "..";
 
 const shopStoves = FURNITURE.filter((piece) => piece.kind === "stove");
 
@@ -26,10 +26,10 @@ describe("stove levels", () => {
   it("swap the plain stove for any other model instead of improving it, for what selling and buying would cost", () => {
     expect(stoveUpgradeOf(plain)).toBeUndefined();
     expect(ALL_FURNITURE.filter(({ key }) => shopKeyOf(key) === plain.key)).toEqual([plain]);
-    const swaps = stoveSwapsOf(plain);
+    const swaps = swapsOf(plain);
     expect(swaps.map(({ to }) => to)).toEqual(models);
     for (const { to, price } of swaps) expect(price.amount, to.key).toBe(to.price.amount - plain.price.amount / 2);
-    for (const model of models) expect(stoveSwapsOf(model), model.key).toEqual([]);
+    for (const model of models) expect(swapsOf(model), model.key).toEqual([]);
   });
 
   it("are the same piece for the shop, and only the first one is on sale", () => {

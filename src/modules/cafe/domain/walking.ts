@@ -78,6 +78,18 @@ export function entranceCells(room: WalkableRoom): Cell[] {
   return around.length > 0 ? around : [door];
 }
 
+/** Free tiles somebody coming in from the street can get to. */
+export function reachableCells(room: WalkableRoom): Cell[] {
+  const cells: Cell[] = [];
+  // No goal: the search goes everywhere there is a way to.
+  const note = (cell: Cell) => {
+    if (isFree(room, cell)) cells.push(cell);
+    return false;
+  };
+  shortestPath(streetCell(room.size), note, steppable(room));
+  return cells;
+}
+
 /** Free tiles next to a piece, where a person stands to use it. */
 export function cellsBeside(room: WalkableRoom, item: PlacementCandidate): Cell[] {
   return occupiedCells(item)

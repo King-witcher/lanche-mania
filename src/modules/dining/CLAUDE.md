@@ -8,7 +8,8 @@ contrata garçons.
 
 - Constantes ajustáveis em `domain/rules.ts` e `domain/reputation.ts` (mudou um número: atualize o GDD
   e `docs/decisions.md`).
-- Fluxo = `min(lugares, garçons × 7) × 5 × reputationFactor × decorFactor × movimento × inauguração`.
+- Fluxo = `min(lugares, seatsForWaiters) × 5 × reputationFactor × decorFactor × movimento × inauguração`.
+  `seatsForWaiters` = garçons × 7 + os melhores aparadores (`stations`, do `cafe`), um por garçom.
   `decorBonus` é logarítmica, sem teto (`DECOR_CURVE`), e `decorFactor = √(1 + decorBonus)`: a outra metade é o que cada cliente
   paga e dá de XP a mais, aplicada pelo `play`. Inauguração (`crowdAt`): degraus de `GRAND_OPENING` (3×, 2×, normal), pelo total já servido. O primeiro cliente de todos espera a comida (`arrival_carry` para em 1), porque o tutorial depende dele. Conjuntos já vêm somados em `decorScore` (do `cafe`).
   O garçom limita lugares, não clientes: nada pode cortar o fluxo depois dos
@@ -58,12 +59,12 @@ contrata garçons.
 
 `index.ts` (server): `dining(db)` →
 - `initDining({ playerId, now })`: idempotente; reputação e garçons de `STARTING_STATE`.
-- `simulate({ playerId, seats, decorScore, counters, forgivesNoFood, now })` → `DiningSimulationResult`.
+- `simulate({ playerId, seats, decorScore, stations, counters, forgivesNoFood, now })` → `DiningSimulationResult`.
 - Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
 - `setOpen({ playerId, isOpen, now })`: fecha ou abre a lanchonete.
 - `scheduleClosing({ playerId, closesWhenEmpty, now })`: agenda (ou cancela) fechar quando a comida acabar; fechada, não faz nada. Devolve se ficou agendado.
 - `receiveStarVisit({ playerId, now })` → `true` uma vez, se a visita está garantida, na data e com a lanchonete aberta. Quem paga e escolhe a hora é o `play`.
-- `receiveRating({ playerId, worth, now })`: 5 estrelas de um vizinho valem `worth` clientes satisfeitos; não mexe no piso do período sem comida.
+- `receiveRating({ playerId, worth, now })`: 5 estrelas de um vizinho, ou uma sujeira que ele limpou, valem `worth` clientes satisfeitos; não mexe no piso do período sem comida.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
 - `getDiningView(playerId)` → `DiningView`; `getOpening(playerId)` → só se está aberta (a presença pergunta a cada segundo).
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).

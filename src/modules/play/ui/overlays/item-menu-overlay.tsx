@@ -27,7 +27,7 @@ export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
         return setOverlay({ kind: "item-tip", itemId });
       case "upgrade":
       case "swap":
-        return setOverlay({ kind: action, stoveId: itemId });
+        return setOverlay({ kind: action, itemId });
       case "discard":
       case "sell":
         return setOverlay({ kind: action, itemId });
