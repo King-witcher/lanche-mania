@@ -9,8 +9,9 @@ import type { Overlay } from "../interaction/overlay";
 import { PanelShell } from "../panels/panel-shell";
 import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
 import { cx, ui } from "../theme";
+import { NewDishes } from "./new-dishes";
 import { UnlockRow } from "./unlock-row";
-import { recipeTile, shopTiles } from "./unlock-tiles";
+import { shopTiles } from "./unlock-tiles";
 import type { LevelUp } from "./use-level-up";
 
 type LevelUpDialogProps = {
@@ -54,10 +55,9 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
         </p>
       </div>
 
-      <UnlockRow
+      <NewDishes
         title="Novo no cardápio"
-        centered
-        tiles={recipes.map(recipeTile)}
+        recipes={recipes}
         linkLabel="Ver cardápio"
         onLink={onShow && (() => show({ kind: "panel", panel: "menu" }))}
       />

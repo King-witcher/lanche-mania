@@ -26,6 +26,7 @@ export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipPro
   return (
     <Tip id={id} className="w-68" {...tip}>
       <p className="gm-title text-base leading-tight">{recipe.name}</p>
+      <p className="mt-0.5 leading-snug">{recipe.description}</p>
       <dl className="mt-1.5">
         <Fact label="Porções">{recipe.servings}</Fact>
         <Fact label="Preço por porção">

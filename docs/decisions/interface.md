@@ -2,6 +2,18 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Todo prato tem uma descrição
+
+**Pedido do usuário**, que gostou do texto do gib nas notas da versão. Substitui o "só linhas de número" da tooltip do prato, de
+[Cards de moedas, diamantes, reputação e pratos mais curtos](#2026-12-23--cards-de-moedas-diamantes-reputação-e-pratos-mais-curtos).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Parabéns de nível | Cada prato novo em uma linha, com arte, nome e descrição. As peças da loja seguem 3 por linha | O jogador acabou de ganhar o prato e está com tempo de ler |
+| Tooltip do cardápio | A descrição logo abaixo do nome; os números não mudam. Vale também para prato bloqueado | É onde se relê quando quiser, e dá vontade de chegar lá |
+| Onde não aparece | Card do cardápio, painel do fogão e cardápio do vizinho | O card já tem seis informações; o painel abre toda hora e cansaria; os cards do vizinho são pequenos |
+| Texto | Uma ou duas frases curtas, até uns 90 caracteres, sem número de jogo. Uns fazem graça, outros só dão fome | Número muda no balanceamento, e piada em todos cansa |
+
 ## 2026-12-23 — Coleções da loja em galeria, não em abas
 
 **Problema** (levantado pelo usuário): coleções novas vão continuar chegando, e com 9 as abas já ocupavam três linhas no celular.

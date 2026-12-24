@@ -28,6 +28,8 @@ export type Course = "savory" | "sweet" | "drink";
 export type Recipe = {
   key: RecipeKey;
   name: string;
+  /** One or two short sentences to make the player hungry or smile. No game numbers: they change with balancing. */
+  description: string;
   style: RecipeStyle;
   course: Course;
   unlockLevel: number;

@@ -6,6 +6,7 @@ import { batchLastsMs, recipeMenu } from "./recipe-menu";
 const dish = (key: string, unlockLevel: number, style: RecipeStyle): Recipe => ({
   key,
   name: key,
+  description: key,
   style,
   course: "savory",
   unlockLevel,

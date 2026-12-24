@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-24 | [Todo prato tem uma descrição](decisions/interface.md#2026-12-24--todo-prato-tem-uma-descrição) | Interface |
 | 2026-12-23 | [Gib assado, o prato meme do nível 13](decisions/economia.md#2026-12-23--gib-assado-o-prato-meme-do-nível-13) | Economia e balanceamento |
 | 2026-12-23 | [Os parabéns mostram cada item](decisions/progressao.md#2026-12-23--os-parabéns-mostram-cada-item) | Progressão |
 | 2026-12-23 | [Comer à mesa, com garçom, e avaliar o vizinho](decisions/vizinhos.md#2026-12-23--comer-à-mesa-com-garçom-e-avaliar-o-vizinho) | Vizinhos |

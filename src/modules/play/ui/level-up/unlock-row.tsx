@@ -1,12 +1,10 @@
 import { cx } from "../theme";
 import { LockBadge } from "./lock-badge";
+import { UnlockSection, type UnlockSectionProps } from "./unlock-section";
 import type { UnlockTile } from "./unlock-tiles";
 
-type UnlockRowProps = {
-  title: string;
+type UnlockRowProps = UnlockSectionProps & {
   tiles: UnlockTile[];
-  linkLabel?: string;
-  onLink?: () => void;
   /** An incomplete row stays in the middle. */
   centered?: boolean;
   /** Still to be unlocked: the art goes gray, with a padlock. */
@@ -14,19 +12,11 @@ type UnlockRowProps = {
 };
 
 /** Everything unlocked, each with its own picture, three to a row. */
-export function UnlockRow({ title, tiles, linkLabel, onLink, centered = false, locked = false }: UnlockRowProps) {
+export function UnlockRow({ tiles, centered = false, locked = false, ...section }: UnlockRowProps) {
   if (tiles.length === 0) return null;
 
   return (
-    <section className="mt-4">
-      <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <h3 className="gm-title text-lg leading-tight">{title}</h3>
-        {onLink && (
-          <button type="button" onClick={onLink} className="gm-title cursor-pointer text-sm text-[#1f7a55] underline underline-offset-2">
-            {linkLabel}
-          </button>
-        )}
-      </div>
+    <UnlockSection {...section}>
       <ul className={centered ? "flex flex-wrap justify-center gap-2" : "grid grid-cols-3 gap-2"}>
         {tiles.map(({ key, name, art }) => (
           <li
@@ -39,6 +29,6 @@ export function UnlockRow({ title, tiles, linkLabel, onLink, centered = false, l
           </li>
         ))}
       </ul>
-    </section>
+    </UnlockSection>
   );
 }

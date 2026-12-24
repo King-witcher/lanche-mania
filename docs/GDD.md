@@ -122,7 +122,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
   menos 30 h entre ir para o fogo e estragar, para quem entra uma vez por dia.
 - **Cardápio**: cards com a arte do prato, tempo, XP, lucro da fornada e
-  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, sem frases. Só
+  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, abaixo de uma descrição curta do prato. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
   Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra; por ele, o
@@ -392,7 +392,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,8). Duas ou mais peças da
   mesma coleção (§8) que liberam juntas contam como uma novidade só nessa conta, mas aparecem uma a uma na tela.
 - **Parabéns**: ao subir de nível, uma janela mostra o nível novo, a recompensa
-  e tudo o que liberou no cardápio e na loja, cada item com a sua figura e o seu nome. Vários níveis de uma vez (ex.: de volta depois da noite)
+  e tudo o que liberou no cardápio e na loja, cada item com a sua figura e o seu nome; os pratos, também com a descrição. Vários níveis de uma vez (ex.: de volta depois da noite)
   viram uma janela só. Ela espera o jogador fechar o que estiver aberto. Na
   loja, o que o nível atual liberou leva o selo "Novo".
 - **Janela de níveis**: passar o mouse na barra de XP mostra só quanto falta; clicar abre uma janela com a

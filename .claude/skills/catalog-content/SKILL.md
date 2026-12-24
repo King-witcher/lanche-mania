@@ -49,6 +49,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       muitas porções domina o nível. 1–4 `prepSteps` (só texto, hoje sem uso na tela; verbos curtos no infinitivo), `cookMs` e
       `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
       `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
+      `description`: uma ou duas frases curtas (até uns 90 caracteres) que deem fome ou um sorriso, fiéis à arte e sem número de jogo.
       Dê ao prato de 1 a 3 fãs nos `favorites` de `characters.ts` (e em
       `docs/characters.md`); `characters.test.ts` confere.
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),

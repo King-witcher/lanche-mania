@@ -27,6 +27,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "cafe_coado",
     name: "Café coado",
+    description: "Passado na hora, no coador de pano. O cheiro chega na calçada antes de você.",
     style: "quick",
     course: "drink",
     unlockLevel: 1,
@@ -42,6 +43,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "pao_de_queijo",
     name: "Pão de queijo",
+    description: "Casquinha por fora, puxa-puxa por dentro. Ninguém na história comeu um só.",
     style: "batch",
     course: "savory",
     unlockLevel: 1,
@@ -58,6 +60,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "pao_na_chapa",
     name: "Pão na chapa",
+    description: "Muita manteiga e chapa bem quente. A padaria da esquina que se cuide.",
     style: "special",
     course: "savory",
     unlockLevel: 2,
@@ -73,6 +76,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "suco_de_laranja",
     name: "Suco de laranja",
+    description: "Só laranja, espremida agora. Os caroços ficaram na cozinha.",
     style: "quick",
     course: "drink",
     unlockLevel: 2,
@@ -88,6 +92,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "misto_quente",
     name: "Misto quente",
+    description: "Presunto, queijo e pão tostado. O queijo estica até a mesa ao lado.",
     style: "batch",
     course: "savory",
     unlockLevel: 2,
@@ -104,6 +109,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "tapioca",
     name: "Tapioca",
+    description: "Goma branquinha, queijo derretido e coco. Dobrou, comeu.",
     style: "quick",
     course: "savory",
     unlockLevel: 3,
@@ -119,6 +125,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "brigadeiro",
     name: "Brigadeiro",
+    description: "Festa sem ele é só reunião. Some da bandeja antes do parabéns.",
     style: "special",
     course: "sweet",
     unlockLevel: 3,
@@ -135,6 +142,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "acai_na_tigela",
     name: "Açaí na tigela",
+    description: "Geladinho, com banana e granola. Deixa a língua roxa e nenhum arrependimento.",
     style: "special",
     course: "sweet",
     unlockLevel: 4,
@@ -150,6 +158,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bolo_de_cenoura",
     name: "Bolo de cenoura",
+    description: "Tem cenoura, então é salada. A cobertura de chocolate é só o molho.",
     style: "batch",
     course: "sweet",
     unlockLevel: 4,
@@ -166,6 +175,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "x_salada",
     name: "X-salada",
+    description: "Carne, queijo e uma folha de alface, para ficar com a consciência leve.",
     style: "special",
     course: "savory",
     unlockLevel: 5,
@@ -181,6 +191,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "caldo_verde",
     name: "Caldo verde",
+    description: "Batata, couve bem fininha e umas rodelas de linguiça que todo mundo disputa.",
     style: "batch",
     course: "savory",
     unlockLevel: 5,
@@ -197,6 +208,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "pastel_de_queijo",
     name: "Pastel de queijo",
+    description: "Crocante, com gosto de feira. A primeira mordida é só vento; a segunda compensa.",
     style: "quick",
     course: "savory",
     unlockLevel: 6,
@@ -212,6 +224,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "coxinha",
     name: "Coxinha",
+    description: "Começar pela ponta ou pela base? Famílias já se dividiram por menos.",
     style: "batch",
     course: "savory",
     unlockLevel: 6,
@@ -228,6 +241,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "pudim",
     name: "Pudim de leite",
+    description: "Lisinho, tremendo na calda. Com furinho ou sem furinho, eis a questão.",
     style: "special",
     course: "sweet",
     unlockLevel: 7,
@@ -243,6 +257,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "lasanha",
     name: "Lasanha",
+    description: "Massa, molho, queijo, repete. O pedaço da beirada já tem dono.",
     style: "batch",
     course: "savory",
     unlockLevel: 7,
@@ -259,6 +274,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "empadinha",
     name: "Empadinha",
+    description: "Desmancha na boca e na camisa. Vale cada migalha.",
     style: "quick",
     course: "savory",
     unlockLevel: 8,
@@ -274,6 +290,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bolo_de_fuba",
     name: "Bolo de fubá",
+    description: "Pede um café, uma janela aberta e uma conversa sem pressa.",
     style: "batch",
     course: "sweet",
     unlockLevel: 8,
@@ -290,6 +307,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "panqueca",
     name: "Panqueca de carne",
+    description: "Enrolada, recheada e coberta de molho. Jogar para o alto é por conta da cozinha.",
     style: "special",
     course: "savory",
     unlockLevel: 9,
@@ -305,6 +323,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "torta_de_frango",
     name: "Torta de frango",
+    description: "Massa dourada e recheio até a borda. Fria, direto da geladeira, também conta.",
     style: "batch",
     course: "savory",
     unlockLevel: 9,
@@ -321,6 +340,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "milk_shake",
     name: "Milk-shake de morango",
+    description: "Tão grosso que o canudo fica em pé sozinho. Haja bochecha.",
     style: "quick",
     course: "drink",
     unlockLevel: 10,
@@ -336,6 +356,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "feijoada",
     name: "Feijoada",
+    description: "Pede uma rede, uma sesta e nenhum compromisso depois do almoço.",
     style: "batch",
     course: "savory",
     unlockLevel: 10,
@@ -352,6 +373,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "torta_de_limao",
     name: "Torta de limão",
+    description: "Azedinha embaixo, nuvem de merengue em cima. A careta dura um segundo.",
     style: "special",
     course: "sweet",
     unlockLevel: 11,
@@ -368,6 +390,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "esfiha",
     name: "Esfiha",
+    description: "Aberta, quentinha e cheia de carne. Cabe na mão, e sempre cabe mais uma.",
     style: "quick",
     course: "savory",
     unlockLevel: 12,
@@ -384,6 +407,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bolo_de_chocolate",
     name: "Bolo de chocolate",
+    description: "Fofo, molhadinho e bem coberto. Raspar a panela é direito de quem cozinha.",
     style: "batch",
     course: "sweet",
     unlockLevel: 13,
@@ -399,6 +423,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "gib_assado",
     name: "Gib assado",
+    description: "Um naco de carne com osso. Quem já saiu voando em pedaços vai reconhecer.",
     style: "quick",
     course: "savory",
     unlockLevel: 13,
@@ -415,6 +440,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "pizza",
     name: "Pizza",
+    description: "Queijo derretendo e borda crocante. De garfo ou com a mão, aqui ninguém julga.",
     style: "special",
     course: "savory",
     unlockLevel: 14,
@@ -431,6 +457,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "quindim",
     name: "Quindim",
+    description: "Amarelo de tanta gema, brilhando de tanto açúcar. O coco espera lá no fundo.",
     style: "quick",
     course: "sweet",
     unlockLevel: 15,
@@ -447,6 +474,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "estrogonofe",
     name: "Estrogonofe",
+    description: "Cremoso, com arroz e batata palha. Almoço de domingo em plena terça-feira.",
     style: "batch",
     course: "savory",
     unlockLevel: 16,
@@ -463,6 +491,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "moqueca",
     name: "Moqueca",
+    description: "Peixe, leite de coco e panela de barro. Chega à mesa ainda borbulhando.",
     style: "special",
     course: "savory",
     unlockLevel: 17,
@@ -479,6 +508,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bolinho_de_bacalhau",
     name: "Bolinho de bacalhau",
+    description: "Sequinho, com bacalhau de verdade. Do prato, só volta o limão.",
     style: "quick",
     course: "savory",
     unlockLevel: 18,
@@ -495,6 +525,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "baiao_de_dois",
     name: "Baião de dois",
+    description: "O arroz e o feijão dançam juntinhos, e o queijo coalho entra na roda.",
     style: "batch",
     course: "savory",
     unlockLevel: 19,
@@ -511,6 +542,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "picanha_na_chapa",
     name: "Picanha na chapa",
+    description: "Gordurinha dourada, farofa do lado e a chapa ainda chiando.",
     style: "special",
     course: "savory",
     unlockLevel: 20,
@@ -527,6 +559,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "churros",
     name: "Churros",
+    description: "Açúcar e canela por fora, doce de leite por dentro. Sujar o nariz faz parte.",
     style: "quick",
     course: "sweet",
     unlockLevel: 21,
@@ -543,6 +576,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "cuscuz_paulista",
     name: "Cuscuz paulista",
+    description: "Enfeitado feito bolo de festa, mas é salgado. Engana todo mundo uma vez.",
     style: "batch",
     course: "savory",
     unlockLevel: 22,
@@ -559,6 +593,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bobo_de_camarao",
     name: "Bobó de camarão",
+    description: "Camarão em creme de mandioca, com dendê. De bobo, só tem o nome.",
     style: "special",
     course: "savory",
     unlockLevel: 23,
@@ -575,6 +610,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "banana_split",
     name: "Banana split",
+    description: "Três bolas de sorvete e uma banana, para poder dizer que comeu fruta.",
     style: "quick",
     course: "sweet",
     unlockLevel: 24,
@@ -591,6 +627,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bacalhoada",
     name: "Bacalhoada",
+    description: "Lascas de bacalhau, batatas e azeite sem economia. Domingo de Páscoa em qualquer mês.",
     style: "batch",
     course: "savory",
     unlockLevel: 25,
@@ -607,6 +644,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "camarao_na_moranga",
     name: "Camarão na moranga",
+    description: "O creme vem dentro da abóbora. É o único prato em que se come até a louça.",
     style: "special",
     course: "savory",
     unlockLevel: 26,
@@ -623,6 +661,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "petit_gateau",
     name: "Petit gâteau",
+    description: "Bolinho quente com sorvete. A colher abre, o chocolate foge. Corra atrás.",
     style: "quick",
     course: "sweet",
     unlockLevel: 27,
@@ -639,6 +678,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "costela_assada",
     name: "Costela assada",
+    description: "Horas na brasa, até soltar do osso. A faca veio só de enfeite.",
     style: "batch",
     course: "savory",
     unlockLevel: 28,
@@ -655,6 +695,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "salmao_ao_maracuja",
     name: "Salmão ao maracujá",
+    description: "O maracujá jurava que ia virar mousse. Encontrou o salmão e mudou de vida.",
     style: "special",
     course: "savory",
     unlockLevel: 29,
@@ -671,6 +712,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "bolo_de_festa",
     name: "Bolo de festa",
+    description: "Serve para aniversário, casamento ou quarta-feira. O motivo a gente inventa.",
     style: "special",
     course: "sweet",
     unlockLevel: 30,
@@ -687,6 +729,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "limonada_suica",
     name: "Limonada suíça",
+    description: "Batida com casca e tudo, bem gelada. De suíça não tem nada: é brasileiríssima.",
     style: "quick",
     course: "drink",
     unlockLevel: 31,
@@ -703,6 +746,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "escondidinho",
     name: "Escondidinho",
+    description: "Debaixo do purê de mandioca tem carne-seca. Pronto, estragamos a surpresa.",
     style: "batch",
     course: "savory",
     unlockLevel: 32,
@@ -719,6 +763,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "file_a_parmegiana",
     name: "Filé à parmegiana",
+    description: "Um filé empanado dormindo debaixo de um cobertor de queijo. Pode acordar.",
     style: "special",
     course: "savory",
     unlockLevel: 33,
@@ -735,6 +780,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "chocolate_quente",
     name: "Chocolate quente",
+    description: "Grosso, quase de comer de colher. É um abraço servido na caneca.",
     style: "batch",
     course: "drink",
     unlockLevel: 34,
@@ -751,6 +797,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "torta_holandesa",
     name: "Torta holandesa",
+    description: "Nasceu em Campinas e nunca viu um moinho. Creme, biscoito e muito chocolate.",
     style: "special",
     course: "sweet",
     unlockLevel: 35,
@@ -767,6 +814,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "acaraje",
     name: "Acarajé",
+    description: "Frito no dendê, crocante, com camarão. Só falta responder: com ou sem pimenta?",
     style: "quick",
     course: "savory",
     unlockLevel: 36,
@@ -783,6 +831,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "barreado",
     name: "Barreado",
+    description: "Panela lacrada e paciência. Quem abre antes da hora ouve da família inteira.",
     style: "batch",
     course: "savory",
     unlockLevel: 37,
@@ -799,6 +848,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "file_ao_molho_madeira",
     name: "Filé ao molho madeira",
+    description: "Madeira é o vinho do molho, pode mastigar sem medo. Vem com cogumelos e purê.",
     style: "special",
     course: "savory",
     unlockLevel: 38,
@@ -815,6 +865,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "arroz_doce",
     name: "Arroz-doce",
+    description: "Cremoso, com canela por cima. Tem gosto de festa junina e de casa de vó.",
     style: "batch",
     course: "sweet",
     unlockLevel: 39,
@@ -831,6 +882,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "floresta_negra",
     name: "Floresta negra",
+    description: "Chocolate, cereja e chantili. A única floresta em que dá gosto se perder.",
     style: "special",
     course: "sweet",
     unlockLevel: 40,
@@ -847,6 +899,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "frape_de_cafe",
     name: "Frapê de café",
+    description: "O café saiu de férias para o polo norte e voltou de chantili.",
     style: "quick",
     course: "drink",
     unlockLevel: 41,
@@ -863,6 +916,7 @@ export const RECIPES: readonly Recipe[] = [
   {
     key: "paella",
     name: "Paella",
+    description: "Vem numa panela do tamanho da mesa. Todo mundo briga pelo queimadinho do fundo.",
     style: "batch",
     course: "savory",
     unlockLevel: 42,
