@@ -6,7 +6,7 @@ import { isOnItem, itemAt, itemDrawnAt, type ItemView } from "./item-views";
 import { WALL_HEIGHT } from "./draw-room";
 import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
 import { alongWall, isOnWalls, snapToWall } from "./snap-wall";
-import { MAILBOX_ID, ME_ID, type SceneCallbacks, type SceneGhost, type SceneView } from "./types";
+import { DOOR_ID, MAILBOX_ID, ME_ID, type SceneCallbacks, type SceneGhost, type SceneView } from "./types";
 
 /** What the input needs to know about the scene at the moment of an event. */
 export type InputTarget = {
@@ -142,7 +142,7 @@ export class SceneInput implements CameraHandlers {
     const expansion = this.lastHover !== null && !item && !door && !mailbox && this.target.isOnExpansion(this.lastHover);
     const neighborId = this.lastHover && !item && !door && !mailbox && !expansion ? this.neighborUnder(this.lastHover) : null;
     this.target.setHovered(item?.item.id ?? null);
-    this.tellHovered(item?.item.id ?? (mailbox ? MAILBOX_ID : null));
+    this.tellHovered(item?.item.id ?? (door ? DOOR_ID : mailbox ? MAILBOX_ID : null));
     this.target.setHoveredNeighbor(neighborId);
     this.target.setDoorHovered(door);
     this.target.setMailboxHovered(mailbox);

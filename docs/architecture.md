@@ -118,7 +118,7 @@ entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
 
 **Os vizinhos do jogo** (GDD §12) não existem no banco: a sala vem do catálogo (`content/residents/`) e o movimento sai do relógio
-(`play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita.
+(`play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita. Só o pedido de comida é gravado, do lado do visitante (`neighbor_actions` sem dono).
 
 ## Banco de dados
 

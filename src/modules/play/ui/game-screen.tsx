@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { SUPPLIES } from "@/modules/catalog";
+import { destinationOf } from "@/modules/social/client";
 import type { GameSnapshot } from "../application/snapshot";
 import { useBackgroundMusic } from "./audio/use-background-music";
 import { playCash, useSoundEffects } from "./audio/use-sound-effects";
@@ -11,11 +12,12 @@ import { currentGuide } from "./guide/current-guide";
 import { GuideBalloon } from "./guide/guide-balloon";
 import { guideItemId, guideOverlay, guidePanel } from "./guide/guide-target";
 import { MissionCard } from "./guide/mission-card";
-import { tutorialStage } from "./guide/tutorial";
+import { canEditPiece, tutorialStage } from "./guide/tutorial";
 import { ClickHoverTip } from "./hud/click-hover-tip";
 import { CounterHoverTip } from "./hud/counter-hover-tip";
 import { EventButton } from "./hud/event-button";
 import { HandBar } from "./hud/hand-bar";
+import { PieceHoverTip } from "./hud/piece-hover-tip";
 import { ScratchCardButton } from "./hud/scratch-card-button";
 import { SpeechBar } from "./hud/speech-bar";
 import { StoveHoverTip } from "./hud/stove-hover-tip";
@@ -28,6 +30,7 @@ import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
 import { useLayoutActions } from "./interaction/use-layout-actions";
 import { useLayoutQueue } from "./interaction/use-layout-queue";
+import { useOpenAtPress } from "./interaction/use-open-at-press";
 import { useOverlayDismiss } from "./interaction/use-overlay-dismiss";
 import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
@@ -110,6 +113,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     () => ({ ...modeApi.sceneView, offers, mailboxIsButton: isSociable, meIsButton: isSociable }),
     [modeApi.sceneView, offers, isSociable],
   );
+  const wasOpenAtPress = useOpenAtPress(overlay !== null);
   const handlers = useSceneHandlers({
     snapshot,
     nowMs,
@@ -124,6 +128,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     speak: speech.open,
     visit,
     onItemHover: setHoveredId,
+    wasOpenAtPress,
   });
   const askToSell = useCallback((itemId: string) => setOverlay({ kind: "sell", itemId }), []);
   const nothingOpen = overlay === null || isMoot(overlay, cafe);
@@ -142,7 +147,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   // What changes by itself shows with the mouse on it. The tooltip takes the place of the balloon, except on the very item it points at.
   const hoversStove = snapshot.kitchen.stoves.some(({ id }) => id === hoveredId);
   const hoversCounter = snapshot.kitchen.counters.some(({ id }) => id === hoveredId);
-  const tipAt = idle && (hoversStove || hoversCounter) && hoveredId !== balloonAt ? hoveredId : null;
+  const hoveredPiece = snapshot.cafe.items.find(({ id }) => id === hoveredId);
+  const me = people.find(({ isMe }) => isMe);
+  // In their chair, or on the way to it, the player wants to see themselves there.
+  const isMySeat = hoveredPiece?.kind === "chair" && me !== undefined && isAt(hoveredPiece, destinationOf(me));
+  const tipAt = idle && hoveredPiece && !isMySeat && hoveredId !== balloonAt ? hoveredId : null;
 
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
   const openScratchCard = () => {
@@ -174,6 +183,9 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       {guide && balloonAt && !tipAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
       {tipAt && hoversStove && <StoveHoverTip snapshot={snapshot} itemId={tipAt} nowMs={nowMs} scene={sceneRef} />}
       {tipAt && hoversCounter && <CounterHoverTip snapshot={snapshot} itemId={tipAt} scene={sceneRef} />}
+      {tipAt && !hoversStove && !hoversCounter && (
+        <PieceHoverTip snapshot={snapshot} itemId={tipAt} hasMenu={canEditPiece(tutorial, hoveredPiece?.kind)} scene={sceneRef} />
+      )}
       {idle && hoveredId === MAILBOX_ID && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={unread > 0 ? "Ler as cartinhas novas" : "Abrir a caixa de correio"} />}
       {idle && hoveredId === ME_ID && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text="Falar" />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
@@ -268,3 +280,5 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     </div>
   );
 }
+
+const isAt = (piece: { x: number; y: number }, { x, y }: { x: number; y: number }) => piece.x === x && piece.y === y;

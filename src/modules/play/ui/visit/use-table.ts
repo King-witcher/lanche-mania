@@ -16,16 +16,18 @@ type TableOptions = {
   actions: VisitActions;
   meal: Meal;
   scene: RefObject<SceneHandle | null>;
+  /** Where only this screen knows of the order. */
+  onOrdered?: (recipeKey: string) => void;
 };
 
 /** The visitor's place at a table: sitting down, and ordering from there (GDD §12). */
-export function useTable({ snapshot, people, walkTo, actions, meal, scene }: TableOptions) {
+export function useTable({ snapshot, people, walkTo, actions, meal, scene, onOrdered }: TableOptions) {
   const seats = useMemo(() => seatSpots(snapshot.cafe), [snapshot.cafe]);
   const me = people.find(({ id }) => id === snapshot.visitor.player.id);
   const seat = me ? seatAt(seats, destinationOf(me)) : null;
-  const latest = useRef({ seats, seat });
+  const latest = useRef({ seats, seat, snapshot });
   useEffect(() => {
-    latest.current = { seats, seat };
+    latest.current = { seats, seat, snapshot };
   });
 
   /** On that chair, or at that table; somebody else's becomes the closest free one. True once seated. */
@@ -45,10 +47,12 @@ export function useTable({ snapshot, people, walkTo, actions, meal, scene }: Tab
     async (counterId: string): Promise<void> => {
       const chairId = latest.current.seat?.chairId ?? scene.current?.freeSeatNear(counterId) ?? undefined;
       if (!(await walkTo({ to: "seat", chairId }))) return;
+      const dish = latest.current.snapshot.kitchen.counters.find(({ id }) => id === counterId)?.recipeKey;
       meal.begin();
-      if (!(await actions.order(counterId, latest.current.seat?.chairId ?? counterId))) meal.cancel();
+      if (!(await actions.order(counterId, latest.current.seat?.chairId ?? counterId))) return meal.cancel();
+      if (dish) onOrdered?.(dish);
     },
-    [walkTo, actions, meal, scene],
+    [walkTo, actions, meal, scene, onOrdered],
   );
 
   return { seat, sitAt, order };

@@ -13,6 +13,7 @@ export type ItemMenuAction =
   | "season"
   | PieceOffer
   | "discard"
+  | "edit"
   | "move"
   | "rotate"
   | "store"
@@ -64,6 +65,7 @@ export function itemMenu(
 
   if (!canEdit) return entries.length > 0 ? { title: furniture.name, entries, hasFood: false } : null;
   entries.push(
+    { action: "edit", label: "Editar móvel" },
     { action: "move", label: "Mover" },
     { action: "rotate", label: furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar" },
     { action: "store", label: "Guardar", disabled: hasFood },

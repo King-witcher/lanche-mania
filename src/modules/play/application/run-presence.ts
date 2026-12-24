@@ -16,7 +16,10 @@ export async function runPresence({ playerId, hostId, now }: PresenceInput, news
   try {
     await news?.(ctx);
     const [{ isOpen }, people] = await Promise.all([ctx.dining.getOpening(hostId), listPeople(ctx, hostId)]);
-    return { ok: true, presence: { serverNow: now.getTime(), isOpen, people } };
+    const isHostHere = hostId === playerId || people.some(({ isHost }) => isHost);
+    // Nobody is in two places at once.
+    const isHostOut = !isHostHere && (await ctx.social.getVisit({ visitorId: hostId, now })) !== null;
+    return { ok: true, presence: { serverNow: now.getTime(), isOpen, isHostOut, people } };
   } catch (error) {
     return failure(error, "in the presence endpoint");
   }

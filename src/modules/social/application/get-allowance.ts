@@ -1,19 +1,20 @@
 import { helpTimes, ratingTimes } from "../domain/neighbor-action";
-import { appetiteAllowance, favorsSince, helpAllowance, ordersSince, ratingAllowance } from "../domain/neighbor-limits";
+import { appetiteAllowance, favorsSince, helpAllowance, NO_ALLOWANCE, ordersSince, ratingAllowance } from "../domain/neighbor-limits";
 import type { SocialDeps } from "./ports";
 import type { AllowanceView } from "./views";
 
-export type GetAllowanceInput = { visitorId: string; hostId: string; visitorLevel: number; now: Date };
+/** `hostId`: null at a café of the game, where there is only food. */
+export type GetAllowanceInput = { visitorId: string; hostId: string | null; visitorLevel: number; now: Date };
 
 export async function getAllowance({ actions }: SocialDeps, input: GetAllowanceInput): Promise<AllowanceView> {
   const { visitorId, hostId, visitorLevel, now } = input;
   const [orders, favors] = await Promise.all([
     actions.listOrdersSince(visitorId, ordersSince(now)),
-    actions.listFavorsSince(visitorId, hostId, favorsSince(now)),
+    hostId === null ? [] : actions.listFavorsSince(visitorId, hostId, favorsSince(now)),
   ]);
   const appetite = appetiteAllowance(visitorLevel, orders, now);
-  const helps = helpAllowance(helpTimes(favors), now);
-  const ratings = ratingAllowance(ratingTimes(favors), now);
+  const helps = hostId === null ? NO_ALLOWANCE : helpAllowance(helpTimes(favors), now);
+  const ratings = hostId === null ? NO_ALLOWANCE : ratingAllowance(ratingTimes(favors), now);
   return {
     appetiteMax: appetite.max,
     appetiteLeft: appetite.left,

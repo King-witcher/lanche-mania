@@ -32,13 +32,13 @@ application/
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
                             # act-during-visit (o que não toca no café do dono: favoritar, escrever carta), neighbor-notices; quem anda na sala, dono ou visita: walk-at-cafe, list-people,
                             # ensure-open (toda ação de visita), ensure-beside e ensure-at (ajudar) e ensure-seated (pedir);
-                            # list-messes (onde pode haver sujeira), reward-help (paga qualquer ajuda)
+                            # list-messes (onde pode haver sujeira), owner-stroll (o dono que não está jogando), floor-in-sight, reward-help (paga qualquer ajuda)
   run-presence.ts           # pipeline leve da presença: notícia do jogador (está ali, anda, fala) → quem está lá (sem transação, lock nem simulação)
   presence.ts               # CONTRATO de /play/presence: quem está na lanchonete e para onde anda
   cafe-title.ts             # como chamar uma lanchonete (com ou sem nome)
   residents/                # vizinhos do jogo: resident-views (vizinho e sala), resident-day (cozinha e salão pelo relógio, puro),
-                            # residents-in-city (quem aparece na cidade), build-resident-visit (o `VisitSnapshot`)
-ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
+                            # resident-arrivals (quem já chegou, puro), build-resident-visit (o `VisitSnapshot`), order-at-resident (comer lá)
+ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, orderAtResident, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
 ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-stroll (andar e falar), use-own-stroll (na própria sala, com o aviso de visita); o da visita é `visit/use-visit-stroll`
@@ -131,11 +131,14 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Andar na visita** (GDD §12): a tela pede um destino (`useStroll.walkTo`), espera a resposta e a chegada, e só
   então abre o pedido ou ajuda. Quem garante a regra é o servidor: ação nova de visita começa por `ensureOpen` e,
   se depende do lugar, `ensureBeside`, `ensureAt` ou `ensureSeated`. A sujeira do chão não é móvel: na cena ela atende por `messIdOf` (`mess-layer.ts`), como a porta por `DOOR_ID`; a da mesa é a própria mesa. O garçom que leva o prato é só da cena (`Diner`: cliente ou visitante), e por isso quem segura o visitante à mesa até terminar de comer é a tela (`useMeal`). A presença não usa `runPlayerAction` nem lock: nada nela pode ler ou gravar o jogo de alguém além da linha em `social.visits`.
+- **O dono que não está jogando** (`neighbors/owner-stroll.ts`, puro): sai do relógio e da sala, como a sujeira, e só a tela da visita o põe em cena
+  (`alsoThere` do `useStroll`). Não tem linha em `social.visits`; quando o dono de verdade chega, a cena segue com o mesmo `id`. `PresenceView.isHostOut`: ele está em outra lanchonete.
+- **O que anda com um clique**: chão, cadeira e, na visita, o que tem ação. O clique que fecha algo aberto não anda (`useOpenAtPress`: o menu do botão direito já fechou quando a cena recebe o clique).
 - **Andar em casa** (`useOwnStroll`): nenhuma ação da própria lanchonete espera o personagem nem olha onde ele está. `ScenePerson.isMe` é quem joga nesta tela; `isHost`, o
   dono, que não segura a luz acesa. Móvel posto em cima dele na edição: `stepAside` o tira de lá ao voltar a jogar.
 - **Conversas da cena**: par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo. Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
-- **Vizinhos do jogo** (`NeighborView.isResident`): o `id` não é uuid e não existe no banco, então nenhuma ação os aceita: esconda o que
-  depende do dono (`host.isResident`). Só a leitura (`visitInTransaction` sem `work`) os conhece. `cityLot` deles começa em `CITY_LOTS`
+- **Vizinhos do jogo** (`NeighborView.isResident`): o `id` não é uuid e não existe no banco, então nenhuma ação os aceita, menos `orderAtResident`: esconda o que
+  depende do dono (`host.isResident`). A leitura (`visitInTransaction` sem `work`) também os conhece. O prato pedido lá chega à cena por `ResidentPresence.serve`. `cityLot` deles começa em `CITY_LOTS`
   (`cafe-lots.ts`). Andar e falar usam o mesmo `useStroll`, com `residentPresence` no lugar do servidor; o caminho é o mesmo `findWay`.
 - **Menu do botão direito** (`ui/interaction/item-menu.ts`, puro): só no modo jogar (`onItemMenu`); na edição o botão direito gira.
   É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. Ações de `useLayoutActions`
@@ -156,7 +159,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   Quantas porções vão em cada um: `useSeasonAmount` (navegador), que a `HandBar` muda e o `CounterCard` segue.
   As moedas do tempero já vêm em `kitchen.consumeServings`, então entram no crédito da venda e em `lastSync`. A `pantry` do
   dono não vai no `VisitSnapshot`.
-- **Passar o mouse mostra, clicar age**: fogão (`StoveHoverTip`) e balcão (`CounterHoverTip`). O clique no balcão abre `CounterCard`, com
+- **Passar o mouse mostra, clicar age**: fogão (`StoveHoverTip`), balcão (`CounterHoverTip`) e os outros móveis (`PieceHoverTip`). O clique no balcão abre `CounterCard`, com
   os mesmos números (`CounterNumbers`) e os botões; no toque só há ele.
 - **Voltar de outra página** (`ui/state/use-game.ts`): o Next guarda a tela de jogo e a mostra de novo com o estado antigo, mas a página já
   rodou `loadGame`, que grava a sync. Por isso `useGame` adota também o `initialSnapshot` novo. De resposta atrasada ele só
@@ -173,7 +176,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Avisos da sync** (`ui/state/sync-summary.ts`): saem de `lastSync`, inclusive o fechamento sozinho (`closedBecause`), e não de
   `ctx.notices`, que é só para comemorar. Perda é sempre `error`, em um aviso só.
 - **Fechar a lanchonete** (`use-cases/set-cafe-open.ts`; agendar: `schedule-closing.ts`, e quem fecha é a `syncWorld`): clicar na porta (`onDoorClick`, só com
-  `SceneView.doorIsButton`) abre o `DoorTooltip`. A porta não é móvel: na cena ela atende por `DOOR_ID`. A cena só encena. `ActorLayer` acerta na
+  `SceneView.doorIsButton`) abre o `DoorTooltip`; na visita, volta para casa. A porta não é móvel: na cena ela atende por `DOOR_ID`. A cena só encena. `ActorLayer` acerta na
   hora o dinheiro de quem não chegou a entrar, `actors/shift.ts` leva os garçons para casa e de
   volta (pode mudar de ideia no meio), e `room-lights.ts` escurece a sala quando `needsLight` é
   falso. O fluxo do snapshot já vem com o movimento da reabertura; "a comida dura X" usa o fluxo normal.

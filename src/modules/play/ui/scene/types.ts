@@ -100,7 +100,7 @@ export type SceneView = {
   /** Item drawn faded because its ghost is being moved around. */
   hiddenItemId: string | null;
   seatMarks: readonly SceneSeatMark[];
-  /** The door can be clicked: only in the player's own café, while playing. */
+  /** The door can be clicked: to close or open the own café, to go home from a neighbor's. */
   doorIsButton?: boolean;
   /** The mailbox can be clicked: to read letters in the own café, to write one in a neighbor's. */
   mailboxIsButton?: boolean;
@@ -126,7 +126,7 @@ export type SceneEditEvent =
 
 export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
-  /** `itemId` may also be a mess on the floor (`messIdOf`), here and in `onItemHover`, which knows the mailbox (`MAILBOX_ID`) and the player's character (`ME_ID`) too. */
+  /** `itemId` may also be a mess on the floor (`messIdOf`), here and in `onItemHover`, which knows the door (`DOOR_ID`), the mailbox (`MAILBOX_ID`) and the player's character (`ME_ID`) too. */
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
   /** Right click on an item while playing. */
   onItemMenu?: (itemId: string) => void;

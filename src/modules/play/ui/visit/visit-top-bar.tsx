@@ -57,7 +57,7 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
         <Chip icon="gm-icon-coin" value={shortNumber(visitor.wallet.coins)} label={`Suas moedas: ${formatCoins(visitor.wallet.coins)}`} align="right">
           <p className="font-semibold">Suas moedas: {formatCoins(visitor.wallet.coins)}</p>
         </Chip>
-        {!host.isResident && <Limits allowance={allowance} nowMs={nowMs} />}
+        <Limits allowance={allowance} nowMs={nowMs} />
       </div>
 
       <div data-hud className="pointer-events-auto flex items-center gap-1 max-lg:ml-auto sm:gap-2 lg:pt-5.5">
@@ -68,7 +68,7 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
   );
 }
 
-/** What the visitor may still do here and at the other players' cafés. */
+/** What the visitor may still do here and at the other neighbors'. A resident takes no helps. */
 function Limits({ allowance, nowMs }: { allowance: VisitSnapshot["allowance"]; nowMs: number }) {
   const { appetiteLeft, appetiteMax, helpsLeft, helpsMax } = allowance;
   return (
@@ -78,11 +78,13 @@ function Limits({ allowance, nowMs }: { allowance: VisitSnapshot["allowance"]; n
         <p>Porções que você ainda pode comer, somando todos os vizinhos.</p>
         {appetiteLeft < appetiteMax && <p>Parte dele volta {refillText(allowance.appetiteRefillAt, nowMs)}.</p>}
       </Chip>
-      <Chip icon="gm-icon-help" value={`${helpsLeft}/${helpsMax}`} label={`Suas ajudas aqui: ${helpsLeft} de ${helpsMax}`} align="right">
-        <p className="font-semibold">Suas ajudas aqui</p>
-        <p>Limpe a sujeira do chão e das mesas e os fogões com prato estragado: você ganha moedas e XP.</p>
-        {helpsLeft < helpsMax && <p>Mais uma {refillText(allowance.helpsRefillAt, nowMs)}.</p>}
-      </Chip>
+      {helpsMax > 0 && (
+        <Chip icon="gm-icon-help" value={`${helpsLeft}/${helpsMax}`} label={`Suas ajudas aqui: ${helpsLeft} de ${helpsMax}`} align="right">
+          <p className="font-semibold">Suas ajudas aqui</p>
+          <p>Limpe a sujeira do chão e das mesas e os fogões com prato estragado: você ganha moedas e XP.</p>
+          {helpsLeft < helpsMax && <p>Mais uma {refillText(allowance.helpsRefillAt, nowMs)}.</p>}
+        </Chip>
+      )}
     </>
   );
 }

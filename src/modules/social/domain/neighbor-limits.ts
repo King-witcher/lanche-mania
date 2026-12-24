@@ -61,6 +61,9 @@ function timesAllowance(max: number, windowMs: number, times: readonly Date[], n
   return { max, left: Math.max(0, max - recent.length), refillAt: refillAt(recent, windowMs) };
 }
 
+/** Where there is nothing to help with and nobody to rate. */
+export const NO_ALLOWANCE: Allowance = { max: 0, left: 0, refillAt: null };
+
 export type OrderPlan = { servings: number; coins: number; visitorXp: number; hostXp: number };
 
 export type OrderRequest = {
@@ -94,7 +97,7 @@ export function planOrder(
 }
 
 /** A player is never their own neighbor. */
-export function assertNeighbors(visitorId: string, hostId: string): void {
+export function assertNeighbors(visitorId: string, hostId: string | null): void {
   ensure(visitorId !== hostId, SocialError.ownCafe);
 }
 

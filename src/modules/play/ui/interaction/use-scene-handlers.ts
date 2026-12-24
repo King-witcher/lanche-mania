@@ -27,24 +27,43 @@ type Deps = {
   speak: () => void;
   visit: (neighborId: string) => void;
   onItemHover: (itemId: string | null) => void;
+  /** This click is to close what is open. */
+  wasOpenAtPress: () => boolean;
 };
 
 /**
  * What a click on the scene means in each mode. In play mode the stove itself
  * is the button (fast clicking, like the genre): its status decides the action.
- * The player's character walks to the floor they click, or sits on a chair; nothing else waits for it.
+ * The player's character walks to the floor they click, or sits on a chair; nothing else moves it or waits for it.
  */
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
-  const { snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, scene, walkTo, setOverlay, speak, visit, onItemHover } = deps;
+  const {
+    snapshot,
+    nowMs,
+    pending,
+    modeApi,
+    kitchen,
+    layout,
+    inHand,
+    scene,
+    walkTo,
+    setOverlay,
+    speak,
+    visit,
+    onItemHover,
+    wasOpenAtPress,
+  } = deps;
 
   const playClick = (itemId: string) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
     if (!item) return;
     if (item.kind !== "stove") {
-      // Nobody loses their chair to the owner.
-      if (item.kind === "chair" && scene.current?.freeSeatNear(itemId) === itemId) void walkTo({ to: "seat", chairId: itemId });
-      setOverlay({ kind: "item-tip", itemId });
-      return;
+      // Nobody loses their chair to the owner. Sitting there already, or with no way to sit, the click shows its card.
+      if (item.kind === "chair" && scene.current?.freeSeatNear(itemId) === itemId) {
+        setOverlay(null);
+        return void walkTo({ to: "seat", chairId: itemId });
+      }
+      return setOverlay({ kind: "item-tip", itemId });
     }
     const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
     if (!stove || pending) return;
@@ -95,7 +114,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       const mode = modeApi.current();
       if (mode.kind === "play") {
         setOverlay(null);
-        void walkTo({ to: "cell", x, y });
+        if (!wasOpenAtPress()) void walkTo({ to: "cell", x, y });
       } else if (mode.kind === "edit") modeApi.select(null);
     },
     onItemHover,

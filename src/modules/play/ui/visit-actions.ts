@@ -10,6 +10,7 @@ import { systemNow } from "@/shared/kernel";
 import type { PlayWork } from "../application/context";
 import { actDuringVisit } from "../application/neighbors/act-during-visit";
 import { readVisit, runNeighborAction, type NeighborWork } from "../application/neighbors/run-neighbor-action";
+import { orderAtResident as orderAtResidentUseCase } from "../application/residents/order-at-resident";
 import { cleanNeighborMess as cleanNeighborMessUseCase } from "../application/use-cases/clean-neighbor-mess";
 import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
 import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
@@ -63,6 +64,13 @@ export async function orderAtNeighbor(
     { hostUsername, counterId, servings },
     (args) => (ctx) => orderAtNeighborUseCase(ctx, args),
   );
+}
+
+/** Orders one serving at a resident's café, whose pieces have no uuid. */
+export async function orderAtResident(residentKey: string, counterId: string): Promise<VisitActionResult> {
+  const user = await requireUser();
+  const parsed = z.object({ residentKey: username, counterId: z.string().max(64) }).safeParse({ residentKey, counterId });
+  return parsed.success ? orderAtResidentUseCase(user, parsed.data, systemNow()) : invalidInput();
 }
 
 /** Cleans a spoiled stove for the neighbor. */

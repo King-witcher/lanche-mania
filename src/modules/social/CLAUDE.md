@@ -16,6 +16,8 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
 - `recordOrder`/`recordHelp`/`recordRating` validam o limite e gravam o registro na mesma
   chamada. O chamador (`play`) **precisa ter o lock da lanchonete do
   visitante**, senão dois pedidos simultâneos passariam do apetite.
+- `hostId` nulo em `recordOrder` e `getAllowance`: um vizinho do jogo (GDD §12), sem conta. Só há pedidos, que gastam o mesmo apetite; ajudas e
+  avaliação vêm zeradas.
 - O módulo não mexe em moedas, XP nem balcões: devolve o plano e o `play`
   cobra, credita, consome porções e dá XP.
 - `kind` é persistido (`order`, `help_prep`, `help_clean`, `help_mess`, `rating`): não renomeie. `help_prep` só existe em

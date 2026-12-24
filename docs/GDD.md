@@ -582,8 +582,10 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - Nada flutua sobre a sala: os botões ficam na barra de baixo. Com um móvel selecionado são Girar e Guardar
     (e Vender, só no toque); sem nenhum, Loja e Baú.
   - **Botão direito fora da edição:** abre o menu do móvel: o que ele faz agora (no fogão: escolher
-    receita, servir, limpar, evoluir ou trocar, jogar a comida fora; no balcão: temperar, trocar, jogar a comida fora) e mover, girar, guardar e vender. É um atalho:
+    receita, servir, limpar, evoluir ou trocar, jogar a comida fora; no balcão: temperar, trocar, jogar a comida fora) e editar, mover, girar, guardar e vender. É um atalho:
     tudo o que está nele também se faz pelo clique ou toque.
+  - **Mouse em cima, fora da edição:** o nome do móvel, os pontos de decoração e, em mesa e cadeira, se conta como lugar. A explicação
+    completa fica no cartão que o clique abre.
   - **Toque:** tocar seleciona e arrastar o selecionado move; arrastar fora
     dele move a câmera.
   - Soltar onde não cabe devolve o móvel ao lugar de antes.
@@ -720,7 +722,8 @@ jogo, não no cadastro.
 ## 12. Vizinhos
 
 - **Andar pela própria lanchonete**: o personagem do jogador (o avatar do perfil) entra pela porta quando o jogo abre. Clicar no chão
-  leva até lá, e clicar em uma cadeira livre senta nela; os outros cliques seguem iguais e nada espera por ele. O dono entra e anda
+  leva até lá, e clicar em uma cadeira livre senta nela, sem abrir nada na frente (o cartão da cadeira abre clicando de novo). **Nenhum outro clique o move**,
+  nem o que fecha um cartão ou menu aberto, e nada espera por ele. O dono entra e anda
   mesmo com ela fechada, no escuro. Quando o jogador visita alguém, ele sai da própria sala. É só presença: não atende, não limpa nem muda vendas.
 - **Falar**: clicar no próprio personagem (ou Enter) abre um campo de até **120 letras**, e a frase aparece em um balão sobre a cabeça dele,
   na própria lanchonete e nas visitas, até na porta de uma fechada. Todos os jogadores que estão ali leem. Só a última frase de cada um
@@ -743,9 +746,14 @@ jogo, não no cadastro.
 - **Andar pela lanchonete**: o visitante entra pela porta com o seu avatar e anda clicando no chão (3 casas
   por segundo, desviando dos móveis). **Pedir e ajudar exigem ir até lá**: a mesa para pedir, uma casa livre ao lado do fogão
   ou da mesa (ou das cadeiras dela) para limpar, a própria casa da sujeira no chão. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
+  Clicar no que não tem ação só mostra o que é, sem andar até lá.
+- **Voltar para casa**: clicar na porta, com a lanchonete aberta ou fechada, no botão "Voltar" ou no próprio café na cidade.
 - **O que se vê do vizinho**: nível e XP, estrelas e pontos de decoração, no mesmo lugar da própria tela.
 - **O dono vê a visita acontecer**: com o jogo aberto, recebe um aviso e vê o avatar, com o nome do jogador,
-  andando de verdade pela sala. O visitante também vê o dono, se ele estiver com o jogo aberto, e os outros visitantes. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
+  andando de verdade pela sala. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
+- **O dono está sempre lá**: com o jogo aberto, o visitante vê os passos dele de verdade, e os dos outros visitantes. Sem jogar, o personagem dele
+  cuida da lanchonete sozinho, indo dos fogões às mesas a cada 15 s, igual para todos que olham; se ele abrir o jogo, assume dali. Só não aparece com a
+  lanchonete fechada ou enquanto visita outra. É só presença: não fala, não cozinha nem limpa. Vale também para os vizinhos do jogo.
 - **Pedir comida**: o visitante clica numa cadeira ou mesa, senta e vê o cardápio, com um card para cada prato dos balcões;
   clicar num card pede 1 porção. Clicar direto num balcão faz tudo sozinho: senta no lugar livre mais perto e pede 1 porção. Um garçom
   leva o prato à mesa, à vista do dono e dos outros visitantes (só na cena: a venda vale na hora do pedido). A cadeira do
@@ -796,14 +804,28 @@ jogo, não no cadastro.
   ação do vizinho não aparece.
 - **Vizinhos do jogo**: lanchonetes prontas e caprichadas, para dar vontade de montar uma igual. Parecem as de um jogador, com nome de
   gente, avatar e nível, e vêm depois dos jogadores na lista.
-  - **Só para olhar**: dá para andar, sentar e falar, mas não pedir, limpar, avaliar, favoritar nem escrever. Passar o mouse (ou tocar) em
-    uma peça mostra nome, cor, coleção, preço e, se o jogador ainda não chegou lá, o nível; piso, parede e porta ficam no card de decoração.
+  - **Dá para** andar, sentar, falar e **pedir comida**, com o mesmo preço, XP e apetite dos outros vizinhos (o apetite é um só, somando todos).
+    O que se paga não vai para ninguém. **Não dá para** limpar, avaliar, favoritar nem escrever.
+  - **Para se inspirar**: o mouse em cima de uma peça mostra também nome, cor, coleção, preço e, se o jogador ainda não chegou lá, o nível;
+    piso, parede e porta ficam no card de decoração.
   - **Sempre no auge**: balcões cheios, fogões cozinhando, 5 estrelas e clientes entrando. Nada acaba, estraga, fecha nem muda de nota.
-  - **Tudo ao alcance**: a sala só tem o que um jogador daquele nível pode ter.
-  - **Na cidade**: cada um tem endereço fixo, nas pontas da cidade, e não ocupa o lote de ninguém. Aparecem até **3 de cada vez**: os
-    próximos que o jogador vai alcançar em nível e, faltando, os últimos que já passou. Os outros ficam só na lista.
-  - São três: **Bistrô Entrelinhas**, de Luiza Prado (nível 26, 16×16); **Quintal dos Ipês**, de Camila Tavares
-    (nível 33, 18×18); e **Casa Antunes**, de Eduardo Antunes (nível 46, 20×20).
+  - **Tudo ao alcance**: a sala só tem o que um jogador daquele nível pode ter, e o tamanho é o que se costuma ter quando as peças do estilo
+    liberam, com no máximo **uma ampliação a mais**: há quem se apegue a um estilo e cresça com ele.
+  - **Chegam aos poucos**: o jogador começa com os **2** de menor nível e, ao alcançar o nível de um deles, mais um abre a sua lanchonete, com aviso
+    nos parabéns do nível. Quem já chegou não vai embora: fica na lista para sempre, os mais novos primeiro.
+  - **Na cidade**: cada um tem endereço fixo, longe da lanchonete do jogador, e não ocupa o lote de ninguém. Aparecem os **3** que chegaram por último.
+  - São oito: umas fiéis a uma coleção, outras de misturas:
+
+    | Lanchonete | De quem | Nível e sala | Ideia |
+    |---|---|---|---|
+    | Varanda Azul | Sofia Nogueira | 7, 12×12 | as primeiras peças da loja, em azul e amarelo |
+    | Linha Clara | Valéria Monteiro | 13, 14×14 | Moderna: paredes lisas, madeira clara e uma mesa comunitária |
+    | Neon 58 | Thiago Farias | 18, 16×16 | Retrô de ponta a ponta: neon, cromado e jukebox |
+    | Galpão da Estação | Leonardo Vieira | 22, 16×16 | Industrial, com a cozinha no meio do salão |
+    | Bistrô Entrelinhas | Luiza Prado | 26, 16×16 | Bistrô, com livros e piano |
+    | Quintal dos Ipês | Camila Tavares | 33, 18×18 | Jardim em volta de uma fonte |
+    | Solar das Águas | Ricardo Moura | 40, 20×20 | Gala com azulejo, marchetaria e um caminho de plantas |
+    | Casa Antunes | Eduardo Antunes | 46, 20×20 | Clássica, com mesa de banquete |
 - Números em `catalog/content/neighbors.ts`, salas do jogo em `catalog/content/residents/`; motivo do balanceamento em
   [decisions.md](decisions.md).
 

@@ -1,12 +1,12 @@
-import { CITY_LOTS, findExpansion, findFurniture, RESIDENTS, RESIDENTS_IN_CITY, type Resident } from "@/modules/catalog";
+import { CITY_LOTS, findExpansion, findFurniture, RESIDENTS, RESIDENTS_AHEAD, RESIDENTS_IN_CITY, type Resident } from "@/modules/catalog";
 import { countSeats, type PlacedItemView, type RoomView } from "@/modules/cafe/client";
 import type { NeighborView } from "../snapshot";
-import { residentsInCity } from "./residents-in-city";
+import { residentsArrived } from "./resident-arrivals";
 
-/** Every resident as a neighbor of a player of this level (GDD §12). */
+/** The residents who already moved in, as neighbors of a player of this level (GDD §12). The latest comes first, and only the latest stand in the city. */
 export function residentNeighbors(playerLevel: number): NeighborView[] {
-  const inCity = new Set(residentsInCity(RESIDENTS, playerLevel, RESIDENTS_IN_CITY));
-  return RESIDENTS.map((resident) => ({
+  const latestFirst = residentsArrived(RESIDENTS, playerLevel, RESIDENTS_AHEAD).reverse();
+  return latestFirst.map((resident, i) => ({
     id: resident.key,
     username: resident.key,
     displayName: resident.ownerName,
@@ -15,7 +15,7 @@ export function residentNeighbors(playerLevel: number): NeighborView[] {
     level: resident.level,
     favorite: false,
     // Their lots come after the ones of the players.
-    cityLot: inCity.has(resident) ? CITY_LOTS + resident.address : null,
+    cityLot: i < RESIDENTS_IN_CITY ? CITY_LOTS + resident.address : null,
     isResident: true,
   }));
 }

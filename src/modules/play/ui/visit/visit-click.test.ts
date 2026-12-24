@@ -11,19 +11,13 @@ const cafe = snapshotWith({
   chairs: 1,
   idleChairs: 1,
 });
-const host = { isResident: false } as VisitSnapshot["host"];
-const visit = (helpsLeft: number, messes: VisitSnapshot["messes"] = []) => ({ ...cafe, messes, allowance: { helpsLeft } as VisitSnapshot["allowance"], host });
+const visit = (helpsLeft: number, messes: VisitSnapshot["messes"] = []) => ({ ...cafe, messes, allowance: { helpsLeft } as VisitSnapshot["allowance"] });
 const click = (itemId: string) => visitClick(itemId, visit(3), NOW);
 
 describe("visitClick", () => {
   it("cleans only a spoiled dish and orders only from a counter with food", () => {
     expect(["stove-0", "stove-1", "stove-2"].map(click)).toEqual(["look", "look", "clean"]);
     expect(["counter-0", "counter-1"].map(click)).toEqual(["look", "order"]);
-  });
-
-  it("only looks at the food of a resident", () => {
-    const toResident = { ...visit(0), host: { ...host, isResident: true } };
-    expect(["counter-1", "chair-0"].map((itemId) => visitClick(itemId, toResident, NOW))).toEqual(["look", "sit"]);
   });
 
   it("sits on a chair that is a seat, or at a table that has one", () => {

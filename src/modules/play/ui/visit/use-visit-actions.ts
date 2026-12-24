@@ -4,20 +4,34 @@ import { useCallback, useMemo, type RefObject } from "react";
 import { messHelpReward, visitorServingXp } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { Mess } from "@/modules/social/client";
+import type { NeighborView } from "../../application/snapshot";
 import type { LetterInput } from "../action-input";
 import { messIdOf, type SceneHandle } from "../scene/types";
-import { cleanNeighborMess, favoriteFromVisit, helpNeighbor, orderAtNeighbor, rateNeighbor, sendLetterFromVisit } from "../visit-actions";
+import {
+  cleanNeighborMess,
+  favoriteFromVisit,
+  helpNeighbor,
+  orderAtNeighbor,
+  orderAtResident,
+  rateNeighbor,
+  sendLetterFromVisit,
+} from "../visit-actions";
 import type { RunVisitAction } from "./use-visit";
 
 /** Visit actions with the floating feedback shown over the furniture on success. `level`: the visitor's, which says what each one gives. */
-export function useVisitActions(run: RunVisitAction, hostUsername: string, level: number, scene: RefObject<SceneHandle | null>) {
+export function useVisitActions(
+  run: RunVisitAction,
+  { username: hostUsername, isResident }: NeighborView,
+  level: number,
+  scene: RefObject<SceneHandle | null>,
+) {
   const order = useCallback(
     async (counterId: string, seatId: string) => {
-      const result = await run(() => orderAtNeighbor(hostUsername, counterId, 1));
+      const result = await run(() => (isResident ? orderAtResident(hostUsername, counterId) : orderAtNeighbor(hostUsername, counterId, 1)));
       if (result?.ok) scene.current?.floatAtItem(seatId, `+${visitorServingXp(level)} XP`);
       return result?.ok ?? false;
     },
-    [run, hostUsername, level, scene],
+    [run, hostUsername, isResident, level, scene],
   );
 
   const help = useCallback(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PresenceResult, PresenceView, StrollTarget } from "../../application/presence";
+import type { PersonView, PresenceResult, PresenceView, StrollTarget } from "../../application/presence";
 import type { ScenePerson } from "../scene/types";
 import type { PlayerNews, PresenceLink } from "./presence-client";
 import { isAtDoor, scenePeople } from "./scene-people";
@@ -20,6 +20,8 @@ type StrollOptions = {
   aloneMs?: number;
   /** Where the regular news take the player, if anywhere. `isArrival`: until the first answer. */
   nextStep: (isArrival: boolean) => StrollTarget | undefined;
+  /** Somebody only this screen shows, besides the people in the answer. */
+  alsoThere?: (presence: PresenceView) => PersonView | null;
   onPresence: (presence: PresenceView, people: readonly ScenePerson[]) => void;
   notify: (text: string) => void;
 };
@@ -29,9 +31,9 @@ type StrollOptions = {
  * §12), and everybody else's. The server decides every walk; here it is asked
  * for, waited for and renewed regularly, which is also what keeps them there.
  */
-export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, onPresence, notify }: StrollOptions) {
+export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, alsoThere, onPresence, notify }: StrollOptions) {
   const [people, setPeople] = useState(NOBODY);
-  const latest = useRef({ nextStep, onPresence, notify });
+  const latest = useRef({ nextStep, alsoThere, onPresence, notify });
   const inFlight = useRef<Promise<unknown> | null>(null);
   const sent = useRef(0);
   const adopted = useRef(0);
@@ -41,7 +43,7 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, o
   const turn = useRef(0);
 
   useEffect(() => {
-    latest.current = { nextStep, onPresence, notify };
+    latest.current = { nextStep, alsoThere, onPresence, notify };
   });
 
   const send = useCallback(
@@ -52,10 +54,12 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, o
       const result = await request;
       if (result?.ok && seq > adopted.current) {
         adopted.current = seq;
-        const there = scenePeople(result.presence, playerId, performance.now());
+        const { presence } = result;
+        const extra = latest.current.alsoThere?.(presence);
+        const there = scenePeople(extra ? { ...presence, people: [...presence.people, extra] } : presence, playerId, performance.now());
         hasCompany.current = there.some(({ isMe }) => !isMe);
         setPeople(there);
-        latest.current.onPresence(result.presence, there);
+        latest.current.onPresence(presence, there);
       }
       return result;
     },

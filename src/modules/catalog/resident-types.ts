@@ -19,6 +19,7 @@ export type Resident = {
   level: number;
   /** Their lot, among the ones far from the player's café. Never changes, and nobody shares it. */
   address: number;
+  /** The room of when the pieces of the style unlock, or one expansion more: some players grow attached to a style. */
   expansionTier: number;
   comfortLevel: number;
   floorKey: string;

@@ -25,6 +25,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-24 | [O dono sempre em casa, a porta que volta e menos passos por clique](decisions/vizinhos.md#2026-12-24--o-dono-sempre-em-casa-a-porta-que-volta-e-menos-passos-por-clique) | Vizinhos |
+| 2026-12-24 | [Vizinhos do jogo chegam por nível, servem comida e misturam coleções](decisions/vizinhos.md#2026-12-24--vizinhos-do-jogo-chegam-por-nível-servem-comida-e-misturam-coleções) | Vizinhos |
 | 2026-12-24 | [Vizinhos do jogo no lugar do Claude](decisions/vizinhos.md#2026-12-24--vizinhos-do-jogo-no-lugar-do-claude) | Vizinhos |
 | 2026-12-24 | [Falar na lanchonete dos outros a partir do nível 5](decisions/vizinhos.md#2026-12-24--falar-na-lanchonete-dos-outros-a-partir-do-nível-5) | Vizinhos |
 | 2026-12-24 | [Cartinhas a partir do nível 5](decisions/vizinhos.md#2026-12-24--cartinhas-a-partir-do-nível-5) | Vizinhos |

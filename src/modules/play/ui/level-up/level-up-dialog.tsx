@@ -2,12 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { levelRewardFor } from "@/modules/catalog";
+import { newResidents } from "../../application/residents/resident-arrivals";
 import { playSuccess } from "../audio/use-sound-effects";
 import { unlocksBetween, type AlreadyHas } from "../../application/level-unlocks";
 import { PriceTag } from "../hud/currency";
+import { Portrait } from "../hud/portrait";
 import type { Overlay } from "../interaction/overlay";
 import { PanelShell } from "../panels/panel-shell";
 import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
+import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { NewDishes } from "./new-dishes";
 import { UnlockRow } from "./unlock-row";
@@ -96,6 +99,15 @@ export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: L
           Você já pode escrever cartinhas e falar na lanchonete dos vizinhos!
         </p>
       )}
+
+      {newResidents(from, to).map(({ key, ownerName, avatarKey, cafeName }) => (
+        <p key={key} className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">
+          <span className="flex shrink-0">
+            <Portrait art={avatarArt(avatarKey)} />
+          </span>
+          Novidade na vizinhança: {ownerName} abriu {cafeName}. Faça uma visita!
+        </p>
+      ))}
 
       <div className="sticky bottom-0 bg-[#fdf3e0] pt-4 pb-1">
         <button ref={continueButton} type="button" onClick={close} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>

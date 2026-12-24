@@ -2,6 +2,41 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Vizinhos do jogo chegam por nível, servem comida e misturam coleções
+
+**Pedido do usuário:** mais vizinhos do jogo, que vão chegando em vez de estarem todos lá desde o início; salas que não sejam só de uma
+coleção, com disposições diferentes; e poder comer neles.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quando chegam | Dois desde o início e mais um cada vez que o jogador alcança o nível de um deles. **Substitui** "Quem aparece no mapa" de "Vizinhos do jogo no lugar do Claude" | Sempre há duas metas próximas, e cada chegada é novidade. Por dias descartado: chegaria longe demais do nível de quem joga pouco |
+| Quem já chegou | Fica na lista para sempre; no mapa, os 3 últimos | Dá para rever quando quiser sem encher a cidade |
+| Aviso | Nos parabéns do nível, como novidade da vizinhança; a prévia do próximo nível não conta | Um cadeado na prévia revelaria que não é um jogador |
+| Comer | Pedido normal: mesmo preço, XP e apetite. **Substitui**, só nisso, "O que se faz lá" da mesma decisão | Sentar e não ser atendido era estranho, e o apetite, dividido entre todos, já limita o ganho |
+| Dinheiro do pedido | Não vai para ninguém | Não há dono |
+| Registro | `neighbor_actions` com `host_id` nulo, só para pedidos | O apetite sai desses registros. Contas falsas só para ter um `host_id` descartadas |
+| Sentado de verdade | Só a tela confere | O servidor não sabe onde o visitante está ali, e pedir em pé não dá vantagem |
+| Tamanho da sala | O de quando o estilo libera, com no máximo uma ampliação a mais. A Varanda Azul, a primeira, é de nível 7 e 12×12, só com peças até esse nível | Pedido do usuário: quem está começando precisa conseguir imitar a primeira. Em 14×14 e nível 11, não conseguiria |
+| Salas | Umas fiéis a uma coleção (Retrô, Industrial e Moderna por pedido do usuário), outras misturando, sem cota; cozinha, mesas e caminhos mudam de uma para outra | Mostra que combinar também fica bonito |
+
+## 2026-12-24 — O dono sempre em casa, a porta que volta e menos passos por clique
+
+**Pedido do usuário:** ver o vizinho no restaurante dele ao visitá-lo; clique de ação não mover o personagem o tempo todo; clicar na porta, na
+visita, volta para casa; e clicar em uma cadeira só para sentar não abrir um cartão na frente.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Dono sem o jogo aberto | O personagem dele aparece e cuida da lanchonete. **Substitui**, em "O jogador anda e fala na própria lanchonete", ver o dono só quando ele está jogando | Quase nunca os dois jogam ao mesmo tempo, e a visita parecia a uma casa vazia |
+| De onde vem | Do relógio e da sala (`owner-stroll.ts`), como a sujeira; nada é gravado | Todos veem o mesmo sem custo no servidor. Mostrar parado descartado: parece um boneco |
+| Quando não aparece | Lanchonete fechada, ou ele visitando outra | Fechada é a casa vazia; ninguém está em dois lugares |
+| Vizinhos do jogo | Iguais aos jogadores | Uma sala sem dono revelaria que ali não mora um jogador |
+| Porta na visita | Volta para casa, até fechada, com "Voltar para casa" no mouse; o botão "Voltar" continua | É por onde se sai. Comendo, espera terminar, como o botão |
+| Clicar para olhar, na visita | Mostra o que é, sem andar até lá. Limpar e pedir continuam indo até o lugar | Só anda quem vai fazer algo |
+| Fechar um cartão clicando no chão | Só fecha; o clique seguinte anda | Era o que mais movia o personagem sem querer, em casa e na visita |
+| Cadeira livre em casa | Clicar só senta. Clicar de novo nela, ou em uma que não dá para sentar, abre o cartão. **Substitui** "Cadeira" da mesma decisão | Quem quer sentar não quer ler. No toque, o segundo clique ainda leva a "Editar móvel" |
+| Atributos dos móveis | Em uma tooltip curta com o mouse em cima, como fogão e balcão. O cartão completo fica no clique | Só no botão direito, ninguém descobriria. Um X no cartão descartado: ainda seria um clique a mais para quem só quer sentar |
+| "Editar móvel" | Entra também no menu do botão direito, e fica no cartão | Era o único caminho para a edição (trocar a cor, desfazer); no toque não há botão direito |
+
 ## 2026-12-24 — Vizinhos do jogo no lugar do Claude
 
 **Pedido do usuário:** apagar o bot Claude, que não é mais necessário, e ter lanchonetes elegantes e de nível alto para o jogador se

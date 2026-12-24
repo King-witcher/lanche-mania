@@ -33,4 +33,5 @@ export type NeighborAction = {
   createdAt: Date;
 };
 
-export type NewNeighborAction = Omit<NeighborAction, "id">;
+/** Without a host, at a café of the game, which nobody plays: only orders. */
+export type NewNeighborAction = Omit<NeighborAction, "id" | "hostId"> & { hostId: string | null };

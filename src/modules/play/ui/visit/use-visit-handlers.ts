@@ -1,7 +1,6 @@
 "use client";
 
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
-import { isWallPiece } from "@/modules/cafe/client";
 import { canTalkToNeighbors, messages } from "@/modules/social/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { StrollTarget } from "../../application/presence";
@@ -29,17 +28,21 @@ type Deps = {
   onItemHover: (itemId: string | null) => void;
   notify: (text: string) => void;
   goTo: (neighborId: string) => void;
+  goHome: () => void;
+  /** This click is to close what is open. */
+  wasOpenAtPress: () => boolean;
 };
 
 /**
- * What a click means in a neighbor's café (`visitClick`): the visitor walks
- * there first, and only then something happens. A chair or a table opens the
+ * What a click means in a neighbor's café (`visitClick`): where there is
+ * something to do, the visitor walks there first, and only then it happens. A chair or a table opens the
  * menu; a counter with food skips it and orders one serving to the table; a
  * stove with a spoiled dish is cleaned right away, like in the own kitchen, and so is a mess.
  * While the café is closed they stay at the door; while they eat, at the table.
+ * Looking at a piece takes no walk, and the door leads home.
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
-  const { setOverlay, speak, onItemHover, goTo } = deps;
+  const { setOverlay, speak, onItemHover, goTo, goHome, wasOpenAtPress } = deps;
   /** The café goes on while the visitor walks: what they do on arrival looks at it again. */
   const latest = useRef(deps);
   useEffect(() => {
@@ -84,15 +87,8 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
 
   const sitDown = async (itemId: string) => {
     const isSeated = await latest.current.table.sitAt(itemId);
-    // A resident serves no visitors. Whatever the player opened on the way stays.
-    if (isSeated && !latest.current.snapshot.host.isResident) setOverlay((open) => open ?? { kind: "menu" });
-  };
-
-  const lookAt = (itemId: string) => {
-    const item = latest.current.snapshot.cafe.items.find(({ id }) => id === itemId);
-    if (!item) return;
-    setOverlay({ kind: "item-tip", itemId });
-    if (!isWallPiece(item.furnitureKey)) void latest.current.walkTo({ to: "item", itemId });
+    // Whatever the player opened on the way stays.
+    if (isSeated) setOverlay((open) => open ?? { kind: "menu" });
   };
 
   return {
@@ -110,12 +106,13 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
         case "sit":
           return void sitDown(itemId);
         case "look":
-          return lookAt(itemId);
+          return setOverlay({ kind: "item-tip", itemId });
       }
     },
     onItemHover,
     onTileClick: ({ x, y }) => {
       setOverlay(null);
+      if (wasOpenAtPress()) return;
       if (!isClosed() && !latest.current.meal.holds()) void latest.current.walkTo({ to: "cell", x, y });
     },
     // It is outside: open or closed, eating or not, the visitor writes from where they are.
@@ -132,5 +129,6 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
       else notify(messages["social.speech_locked"]);
     },
     onNeighborClick: goTo,
+    onDoorClick: goHome,
   };
 }

@@ -25,6 +25,8 @@ export type PresenceView = {
   serverNow: number;
   /** As last saved: a café that closes by itself is known closed first by the visit's own sync. */
   isOpen: boolean;
+  /** The owner is at somebody else's café right now, so not here. */
+  isHostOut: boolean;
   people: PersonView[];
 };
 

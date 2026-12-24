@@ -1,13 +1,11 @@
-import { findRecipe } from "@/modules/catalog";
-import { formatCoins } from "@/modules/economy/client";
 import type { KitchenErrorCode } from "@/modules/kitchen/client";
 import { ensure } from "@/shared/kernel";
 import { grantXpWithRewards } from "../grant-xp-with-rewards";
+import { eatOut } from "../neighbors/eat-out";
 import { ensureOpen } from "../neighbors/ensure-open";
 import { ensureSeated } from "../neighbors/ensure-seated";
 import type { NeighborContext } from "../neighbors/neighbor-context";
 import { playerLevel } from "../player-level";
-import { servingsText } from "../servings";
 
 export type OrderAtNeighborArgs = { counterId: string; servings: number };
 
@@ -32,24 +30,14 @@ export async function orderAtNeighbor(
   ensure(counter?.recipeKey, counterEmpty);
   const recipeKey = counter.recipeKey;
 
-  const plan = await visitor.social.recordOrder({
-    visitorId: visitor.playerId,
+  const plan = await eatOut(visitor, {
     hostId: host.playerId,
-    visitorLevel: await playerLevel(visitor),
+    hostName: hostUser.displayName,
     hostLevel: await playerLevel(host),
     recipeKey,
     servings,
     pricePerServing: counter.pricePerServing,
     servingsOnCounter: counter.servings,
-    now,
-  });
-  await visitor.economy.debit({
-    playerId: visitor.playerId,
-    currency: "coins",
-    amount: plan.coins,
-    reason: "neighbor_order",
-    ref: recipeKey,
-    now,
   });
   await host.kitchen.serveNeighbor({ playerId: host.playerId, counterId, servings: plan.servings, now });
   await host.economy.credit({
@@ -62,11 +50,4 @@ export async function orderAtNeighbor(
   });
   // The host's screen celebrates a level gained here on its next sync.
   await grantXpWithRewards(host, plan.hostXp);
-  await grantXpWithRewards(visitor, plan.visitorXp, [{ type: "ate_at_neighbor", servings: plan.servings }]);
-
-  const dish = findRecipe(recipeKey)?.name ?? "prato";
-  visitor.notices.push(
-    `Você pediu ${servingsText(plan.servings)} de ${dish} na lanchonete de ${hostUser.displayName}: ` +
-      `−${formatCoins(plan.coins)} moedas, +${plan.visitorXp} XP`,
-  );
 }

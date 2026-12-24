@@ -8,6 +8,7 @@ import { COUNTER_BADGE_CLEARANCE, STOVE_BUBBLE_CLEARANCE } from "../guide/guide-
 import { PriceTag } from "../hud/currency";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";
+import { cx } from "../theme";
 import { blockText, orderBlock } from "./order-limit";
 import { PieceCard } from "./piece-card";
 import { refillText } from "./refill-text";
@@ -23,29 +24,26 @@ type VisitHoverTipProps = {
 };
 type TipText = { title: string; detail?: ReactNode; clearance?: number };
 
-/** What a click does there, while the mouse is on it; nothing over what takes no action. */
+/** What a click does there, while the mouse is on it. Over what takes no action, nothing, unless the piece itself is to be looked at: at a resident's. */
 export function VisitHoverTip({ snapshot, itemId, seat, nowMs, scene }: VisitHoverTipProps) {
-  if (snapshot.host.isResident) return <ResidentPieceTip snapshot={snapshot} itemId={itemId} scene={scene} />;
   const tip = tipText(itemId, snapshot, seat, nowMs);
-  if (!tip) return null;
+  const piece = snapshot.host.isResident
+    ? findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "")
+    : undefined;
+  if (!tip && !piece) return null;
   return (
-    <Tip scene={scene} itemId={itemId} clearance={tip.clearance}>
-      <p className="gm-title text-base leading-tight">{tip.title}</p>
-      {tip.detail && <p className="font-semibold tabular-nums">{tip.detail}</p>}
-    </Tip>
-  );
-}
-
-/** Over any piece: a resident's room is there to be looked at. */
-function ResidentPieceTip({ snapshot, itemId, scene }: Pick<VisitHoverTipProps, "snapshot" | "itemId" | "scene">) {
-  const { cafe, kitchen, visitor } = snapshot;
-  const piece = findFurniture(cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "");
-  if (!piece) return null;
-  const appliance = [...kitchen.stoves, ...kitchen.counters].find(({ id }) => id === itemId);
-  const clearance = { stove: STOVE_BUBBLE_CLEARANCE, counter: COUNTER_BADGE_CLEARANCE }[piece.kind as string];
-  return (
-    <Tip scene={scene} itemId={itemId} clearance={clearance}>
-      <PieceCard piece={piece} recipeKey={appliance?.recipeKey} playerLevel={visitor.level} />
+    <Tip scene={scene} itemId={itemId} clearance={tip?.clearance ?? (piece?.kind === "stove" ? STOVE_BUBBLE_CLEARANCE : undefined)}>
+      {tip && <p className="gm-title text-base leading-tight">{tip.title}</p>}
+      {tip?.detail && <p className="font-semibold tabular-nums">{tip.detail}</p>}
+      {piece && (
+        <div className={cx(tip && "mt-1 border-t border-current/20 pt-1")}>
+          <PieceCard
+            piece={piece}
+            recipeKey={snapshot.kitchen.stoves.find(({ id }) => id === itemId)?.recipeKey}
+            playerLevel={snapshot.visitor.level}
+          />
+        </div>
+      )}
     </Tip>
   );
 }

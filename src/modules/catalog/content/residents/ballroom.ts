@@ -1,5 +1,5 @@
 import type { Resident } from "../../resident-types";
-import { at, each, tableForFour } from "./place";
+import { at, each, longTable, tableForFour } from "./place";
 
 const SET = { table: "mesa_classica", chair: "cadeira_classica" };
 
@@ -39,34 +39,7 @@ export const BALLROOM: Resident = {
       [17, 2],
     ]),
     // The banquet table, between four golden cups.
-    ...each(SET.table, [
-      [8, 9],
-      [9, 9],
-      [10, 9],
-      [11, 9],
-    ]),
-    ...each(
-      SET.chair,
-      [
-        [8, 8],
-        [9, 8],
-        [10, 8],
-        [11, 8],
-      ],
-      0,
-    ),
-    ...each(
-      SET.chair,
-      [
-        [8, 10],
-        [9, 10],
-        [10, 10],
-        [11, 10],
-      ],
-      180,
-    ),
-    at(SET.chair, 7, 9, 90),
-    at(SET.chair, 12, 9, 270),
+    ...longTable(SET, 8, 9, 4),
     ...each("xicara_ouro", [
       [6, 7],
       [13, 7],

@@ -38,6 +38,10 @@ export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
     close();
     if (action === "serve" && stove) void kitchen.serve(stove);
     if (action === "clean") void kitchen.clean(itemId);
+    if (action === "edit") {
+      layout.clearHistory();
+      modeApi.select(itemId);
+    }
     if (action === "move") modeApi.startMove(itemId, { held: false });
     if (action === "store") layout.storeItem(itemId);
   };

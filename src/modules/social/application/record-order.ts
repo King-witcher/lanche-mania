@@ -9,7 +9,8 @@ import type { SocialDeps } from "./ports";
 
 export type RecordOrderInput = {
   visitorId: string;
-  hostId: string;
+  /** Null at a café of the game, which nobody plays: what is paid goes to no one. */
+  hostId: string | null;
   visitorLevel: number;
   hostLevel: number;
   recipeKey: string;
@@ -37,8 +38,8 @@ export async function recordOrder({ actions }: SocialDeps, input: RecordOrderInp
     kind: "order",
     recipeKey,
     servings: plan.servings,
-    coins: plan.coins,
-    hostXp: plan.hostXp,
+    coins: hostId === null ? 0 : plan.coins,
+    hostXp: hostId === null ? 0 : plan.hostXp,
     messSlot: null,
     createdAt: now,
   });

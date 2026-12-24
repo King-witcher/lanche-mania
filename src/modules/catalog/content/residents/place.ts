@@ -18,6 +18,13 @@ export const tableForTwo = ({ table, chair }: TableSet, x: number, y: number): R
   at(chair, x + 1, y, 270),
 ];
 
+/** So many tables together along x, with chairs all around them. */
+export const longTable = ({ table, chair }: TableSet, x: number, y: number, tables: number): ResidentPiece[] => [
+  at(chair, x - 1, y, 90),
+  at(chair, x + tables, y, 270),
+  ...Array.from({ length: tables }, (_, i) => [at(table, x + i, y), at(chair, x + i, y - 1, 0), at(chair, x + i, y + 1, 180)]).flat(),
+];
+
 /** A table with chairs all around. */
 export const tableForFour = (set: TableSet, x: number, y: number): ResidentPiece[] => [
   ...tableForTwo(set, x, y),

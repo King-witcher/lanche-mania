@@ -13,25 +13,16 @@ import { residentRoom } from "./resident-views";
 /** Who is already at the tables when the visitor gets there. */
 const GUESTS_ON_ARRIVAL = 6;
 
-/** There to be looked at: no orders, helps or ratings, which would be coins and XP for free with each new resident. */
-const NOTHING_TO_DO: VisitSnapshot["allowance"] = {
-  appetiteMax: 0,
-  appetiteLeft: 0,
-  appetiteRefillAt: null,
-  helpsMax: 0,
-  helpsLeft: 0,
-  helpsRefillAt: null,
-  canRate: false,
-  ratingRefillAt: null,
-};
-
 /** The visit to a resident's café (GDD §12): only the visitor comes from the database. */
 export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser, resident: Resident): Promise<VisitSnapshot> {
-  const [level, neighbors, wallet, [ownName]] = await Promise.all([
-    playerLevel(visitor),
+  const visitorId = visitor.playerId;
+  const level = await playerLevel(visitor);
+  const [neighbors, wallet, allowance, [ownName]] = await Promise.all([
     listNeighbors(visitor),
-    visitor.economy.getWalletView(visitor.playerId),
-    visitor.cafe.listNames([visitor.playerId]),
+    visitor.economy.getWalletView(visitorId),
+    // Only to eat: helps and ratings have a limit per neighbor, so each new resident would be coins and XP for free.
+    visitor.social.getAllowance({ visitorId, hostId: null, visitorLevel: level, now: visitor.now }),
+    visitor.cafe.listNames([visitorId]),
   ]);
   const host = neighbors.find(({ id }) => id === resident.key);
   ensure(host, SocialError.neighborNotFound);
@@ -58,7 +49,7 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
       starVisitor: null,
       sales: [],
     },
-    allowance: NOTHING_TO_DO,
+    allowance,
     messes: [],
     neighbors,
     notices: [...visitor.notices],

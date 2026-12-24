@@ -29,6 +29,11 @@ const RESIDENTS: readonly Address[] = [
   { column: 0, row: -2, building: 3 },
   { column: 2, row: 0, building: 4 },
   { column: -2, row: 0, building: 0 },
+  { column: 1, row: 1, building: 3 },
+  { column: -1, row: 0, lawn: { x: 1, y: 1 } },
+  { column: 0, row: 2, building: 0 },
+  { column: -1, row: -1, building: 0 },
+  { column: 1, row: 0, building: 2 },
 ];
 
 /** Where neighbors' cafés may stand, by `NeighborView.cityLot`. What nobody took stays as it is. */

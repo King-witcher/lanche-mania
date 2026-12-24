@@ -1,9 +1,12 @@
 import type { RoomView } from "@/modules/cafe/client";
-import { destinationOf, isStillHeard, normalizeSpeech, type Stroll, type WordsView } from "@/modules/social/client";
+import { destinationOf, isStillHeard, type MealView, normalizeSpeech, type Stroll, type WordsView } from "@/modules/social/client";
 import { failure } from "../../application/failure";
 import { findWay, isTheirSeat } from "../../application/neighbors/find-way";
 import type { PersonView, StrollTarget } from "../../application/presence";
 import type { PresenceLink } from "./presence-client";
+
+/** Also hears what the visitor ordered, which at a player's the server knows. */
+export type ResidentPresence = PresenceLink & { serve: (recipeKey: string) => void };
 
 type Me = Pick<PersonView, "id" | "name" | "avatarKey">;
 
@@ -12,12 +15,15 @@ type Me = Pick<PersonView, "id" | "name" | "avatarKey">;
  * at a player's. Nobody else sees it and nothing depends on where the visitor
  * is, so it stays on this screen: the server has no such café to keep it for.
  */
-export function residentPresence(cafe: RoomView, me: Me): PresenceLink {
+export function residentPresence(cafe: RoomView, me: Me): ResidentPresence {
   let stroll: Stroll | null = null;
   let words: WordsView | null = null;
+  let meal: MealView | null = null;
 
   const walk = (target: StrollTarget, nowMs: number): Stroll => {
     if (stroll && target.to === "seat" && isTheirSeat(cafe, target, destinationOf(stroll))) return stroll;
+    // Leaving the table takes the dish away.
+    meal = null;
     return { path: findWay(cafe, stroll, target, [], nowMs), startedAt: nowMs };
   };
 
@@ -32,11 +38,15 @@ export function residentPresence(cafe: RoomView, me: Me): PresenceLink {
         return failure(error, "at a resident's café");
       }
       const heard = words && isStillHeard(new Date(words.saidAt), now) ? words : null;
-      const people = stroll ? [{ ...me, isHost: false, ...stroll, meal: null, words: heard }] : [];
-      return { ok: true, presence: { serverNow: nowMs, isOpen: true, people } };
+      const people = stroll ? [{ ...me, isHost: false, ...stroll, meal, words: heard }] : [];
+      return { ok: true, presence: { serverNow: nowMs, isOpen: true, isHostOut: false, people } };
+    },
+    serve: (recipeKey) => {
+      meal = { recipeKey, orderedAt: Date.now() };
     },
     leave: () => {
       stroll = null;
+      meal = null;
       words = null;
     },
   };

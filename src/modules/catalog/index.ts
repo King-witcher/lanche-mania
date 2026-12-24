@@ -72,7 +72,7 @@ export {
 } from "./content/progression";
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
 export { PATCH_NOTE_KINDS, RELEASES } from "./content/releases";
-export { RESIDENTS, RESIDENTS_IN_CITY } from "./content/residents";
+export { RESIDENTS, RESIDENTS_AHEAD, RESIDENTS_IN_CITY } from "./content/residents";
 export { STAR_VISIT } from "./content/star-visit";
 export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";

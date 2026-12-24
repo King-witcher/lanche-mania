@@ -43,7 +43,7 @@ export async function visitInTransaction(
 ): Promise<VisitSnapshot> {
   const visitor = createPlayContext(tx, user.id, now);
   const resident = findResident(hostUsername);
-  // Looking is all there is to do there: with `work`, no such player is found.
+  // Nobody plays them: with `work`, no such player is found. Eating there is `orderAtResident`.
   if (resident && !work) {
     await ensurePlayerInitialized(visitor);
     return buildResidentVisit(visitor, user, resident);
