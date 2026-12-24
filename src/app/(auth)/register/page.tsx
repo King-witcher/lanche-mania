@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { RegisterForm } from "@/modules/identity/client";
-import { GAME_TITLE } from "@/shared/config/game";
 
-export const metadata: Metadata = { title: `Criar conta · ${GAME_TITLE}` };
+export const metadata: Metadata = { title: "Criar conta" };
 
 export default function RegisterPage() {
   // Static page: changing INVITE_CODE takes a new build to show or hide the field.

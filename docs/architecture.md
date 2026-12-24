@@ -108,7 +108,7 @@ clique no navegador
 
 **Quem está andando na lanchonete** (`src/app/play/presence/route.ts` → `play/ui/presence/presence-edge.ts` →
 `application/run-presence.ts`):
-a única rota HTTP do jogo, fora das server actions porque o Next as roda uma por vez e ela é chamada a cada
+a única rota HTTP do jogo além das imagens de link, fora das server actions porque o Next as roda uma por vez e ela é chamada a cada
 segundo. O jogador, na própria lanchonete ou em visita, manda para onde quer ir (`walk-at-cafe.ts`) ou o que fala; o servidor calcula o caminho e o
 guarda em `social.visits` com a hora de início, e a posição sai dessa conta em qualquer lado. Sem transação
 nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o dono inclusive.
@@ -116,6 +116,11 @@ nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
+
+**O link de uma lanchonete** (`src/app/cafe/[username]/`): página pública e a imagem da prévia (`opengraph-image.tsx`), as duas de
+`loadCafeShowcase`, que só lê o que está gravado. A foto sai de `play/ui/picture/`: um SVG com os PNGs do jogo nas posições da cena, convertido
+com `sharp`, e o letreiro por `next/og`. A do próprio jogo (`src/app/opengraph-image.tsx`) é desenhada no build. O servidor lê esses PNGs do
+disco: arte de uma pasta nova precisa entrar em `PICTURE_FILES` (`next.config.ts`), senão falta na foto em produção.
 
 **Os vizinhos do jogo** (GDD §12) não existem no banco: a sala vem do catálogo (`content/residents/`) e o movimento sai do relógio
 (`play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita. Só o pedido de comida é gravado, do lado do visitante (`neighbor_actions` sem dono).

@@ -5,7 +5,7 @@ import { loadGame } from "@/modules/play";
 import { GameScreen } from "@/modules/play/client";
 import { GAME_TITLE } from "@/shared/config/game";
 
-export const metadata: Metadata = { title: GAME_TITLE };
+export const metadata: Metadata = { title: { absolute: GAME_TITLE } };
 
 export default function PlayPage() {
   return (

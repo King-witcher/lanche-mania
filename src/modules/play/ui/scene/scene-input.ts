@@ -3,7 +3,7 @@ import { footprint, isWallPiece } from "@/modules/cafe/client";
 import type { CameraHandlers, PointerKind } from "./camera";
 import { isInsideGrid, worldToFloor, worldToTile, type Cell, type Point } from "./iso";
 import { isOnItem, itemAt, itemDrawnAt, type ItemView } from "./item-views";
-import { WALL_HEIGHT } from "./draw-room";
+import { WALL_HEIGHT } from "./wall-line";
 import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
 import { alongWall, isOnWalls, snapToWall } from "./snap-wall";
 import { DOOR_ID, MAILBOX_ID, ME_ID, type SceneCallbacks, type SceneGhost, type SceneView } from "./types";

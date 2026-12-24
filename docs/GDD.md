@@ -740,6 +740,9 @@ jogo, não no cadastro.
 - **Favoritos** (estrela no painel, até 8): têm lote garantido, nos lugares
   mais próximos. Os lotes que sobram vão para quem jogou por último.
   Favoritar é particular (o vizinho não fica sabendo) e não dá bônus.
+- **Compartilhar** (na barra da visita e no perfil): entrega o link `/cafe/<usuário>`, uma página pública com a foto do salão, o nome, o dono, o
+  nível e a nota. A foto aparece também na conversa onde o link é colado. Quem tem conta entra dali na lanchonete; quem não tem é convidado
+  a montar a sua. A foto mostra os móveis, os pratos dos balcões e o dono de verdade; os clientes nas mesas são só enfeite.
 - **Visitar** (`/play/visit/<usuário>`): mostra a lanchonete do vizinho como
   ela está *agora* (o salão dele é simulado até o momento), mas uma visita
   sozinha **não muda nada no jogo do dono**. Não dá para editar nem comprar no café dele.
@@ -752,7 +755,7 @@ jogo, não no cadastro.
 - **O dono vê a visita acontecer**: com o jogo aberto, recebe um aviso e vê o avatar, com o nome do jogador,
   andando de verdade pela sala. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
 - **O dono está sempre lá**: com o jogo aberto, o visitante vê os passos dele de verdade, e os dos outros visitantes. Sem jogar, o personagem dele
-  cuida da lanchonete sozinho, indo dos fogões às mesas a cada 15 s, igual para todos que olham; se ele abrir o jogo, assume dali. Só não aparece com a
+  fica **parado**, perto dos fogões ou das mesas (ou onde estava, se parou de jogar durante a visita): só anda quando é ele mesmo jogando. Só não aparece com a
   lanchonete fechada ou enquanto visita outra. É só presença: não fala, não cozinha nem limpa. Vale também para os vizinhos do jogo.
 - **Pedir comida**: o visitante clica numa cadeira ou mesa, senta e vê o cardápio, com um card para cada prato dos balcões;
   clicar num card pede 1 porção. Clicar direto num balcão faz tudo sozinho: senta no lugar livre mais perto e pede 1 porção. Um garçom
@@ -834,6 +837,8 @@ jogo, não no cadastro.
 - Social, próximos passos: presentes (o baú, §8, pode recebê-los),
   garçons com nome/avatar de vizinhos.
 - Presente por raspadinha completa (um enfeite, entregue no baú).
+- **9º garçom** (ideia, ainda sem data): no nível 46, por 4 milhões de moedas, quando houver um personagem novo para a vaga. Por que
+  esperar: [decisão](decisions/salao.md#2026-12-24--o-9º-garçom-fica-para-depois).
 - **Segundo andar** (ideia, ainda sem data): a mesma casa ganha mais uma sala, entre os níveis 50 e 55, por 15 a 20 milhões de moedas. É a
   alternativa ao segundo restaurante, abaixo; convém existir antes de alguém chegar ao nível 50.
 - **Segundo restaurante** (ideia, ainda sem data): a última ampliação libera no nível 32, a última vaga de garçom, no 39, e o último

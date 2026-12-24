@@ -6,6 +6,8 @@ export { cellKey } from "@/modules/cafe/client";
  */
 export const TILE_WIDTH = 64;
 export const TILE_HEIGHT = 32;
+/** Sprites are drawn at 6x the scene scale: sharp at the maximum zoom (3x) on 2x screens. */
+export const SPRITE_SCALE = 1 / 6;
 const HALF_W = TILE_WIDTH / 2;
 const HALF_H = TILE_HEIGHT / 2;
 

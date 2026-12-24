@@ -4,9 +4,8 @@ import { Suspense } from "react";
 import { requireUser } from "@/modules/identity";
 import { loadVisit } from "@/modules/play";
 import { VisitScreen } from "@/modules/play/client";
-import { GAME_TITLE } from "@/shared/config/game";
 
-export const metadata: Metadata = { title: `Visita · ${GAME_TITLE}` };
+export const metadata: Metadata = { title: "Visita" };
 
 type VisitPageProps = { params: Promise<{ username: string }> };
 

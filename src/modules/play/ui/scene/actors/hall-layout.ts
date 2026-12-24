@@ -17,6 +17,10 @@ export type HallLayout = {
   waiterHomes: Cell[];
 };
 
+/** How far off the floor somebody sits, in px. */
+export const SEATED_LIFT = 6;
+/** Small enough for four on a table. */
+export const PLATE_WIDTH = 16;
 /** How far from the middle of the table a plate rests, in tiles: four fit without covering each other. */
 const PLATE_REACH = 0.32;
 

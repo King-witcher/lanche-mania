@@ -19,13 +19,15 @@ type ProfileDialogProps = {
   player: PlayerView;
   pending: boolean;
   onSave: (changes: ProfileChanges) => void;
+  /** Hands over the link to this café. */
+  onShare: () => void;
   /** Shows the latest release notes again. */
   onNews: () => void;
   onClose: () => void;
 };
 
 /** Who the player is for the neighbors: the café's name, their own and the avatar who walks around on visits (GDD §10). */
-export function ProfileDialog({ player, pending, onSave, onNews, onClose }: ProfileDialogProps) {
+export function ProfileDialog({ player, pending, onSave, onShare, onNews, onClose }: ProfileDialogProps) {
   const [cafeName, setCafeName] = useState(player.cafeName ?? "");
   const [displayName, setDisplayName] = useState(player.displayName);
   const [avatarKey, setAvatarKey] = useState(player.avatarKey);
@@ -39,17 +41,23 @@ export function ProfileDialog({ player, pending, onSave, onNews, onClose }: Prof
   return (
     <PanelShell title="Seu perfil" onClose={onClose}>
       <form id={FORM_ID} onSubmit={save} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-sm font-bold">
-          Nome da lanchonete
-          <input
-            value={cafeName}
-            onChange={(event) => setCafeName(event.target.value)}
-            maxLength={CAFE_NAME_MAX_LENGTH}
-            placeholder={cafeTitle({ cafeName: null, displayName: displayName.trim() || player.username })}
-            autoComplete="off"
-            className="gm-input px-3 py-2 text-base font-semibold"
-          />
-        </label>
+        <div className="flex items-end gap-2">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-bold">
+            Nome da lanchonete
+            <input
+              value={cafeName}
+              onChange={(event) => setCafeName(event.target.value)}
+              maxLength={CAFE_NAME_MAX_LENGTH}
+              placeholder={cafeTitle({ cafeName: null, displayName: displayName.trim() || player.username })}
+              autoComplete="off"
+              className="gm-input px-3 py-2 text-base font-semibold"
+            />
+          </label>
+          <button type="button" onClick={onShare} title="Compartilhar o link da sua lanchonete" className={cx(ui.button, ui.gold, "h-11")}>
+            <span aria-hidden className="gm-icon gm-icon-share size-7" />
+            Compartilhar
+          </button>
+        </div>
         <label className="flex flex-col gap-1 text-sm font-bold">
           Seu nome
           <input

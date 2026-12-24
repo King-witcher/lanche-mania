@@ -2,6 +2,30 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Compartilhar uma lanchonete
+
+**Pedido do usuário:** compartilhar o café de alguém e o link aparecer bonito na conversa.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Para onde o link leva | Página pública, `/cafe/<usuário>` | Quem monta a prévia (WhatsApp, Discord) não tem conta e, na visita, só via a tela de entrar |
+| Endereço da visita colado na conversa | Sem conta, leva à página pública | É o que se copia da barra do navegador |
+| Imagem | Foto do salão de verdade, montada no servidor com a arte e as medidas da cena | É o que dá vontade de clicar. Cartão só com nome e nível descartado. Tirar foto da cena no navegador descartado: dependeria de o dono abrir o jogo |
+| Clientes na foto | Enfeite, sempre os mesmos para a mesma lanchonete | Um salão vazio parece abandonado. Fechada, a foto também sai acesa |
+| O que fica público | Nome da lanchonete, do dono e usuário, nível, nota e salão. Moedas, cartas e quem está jogando, não | Basta para a foto, e qualquer um com o link vê |
+| Buscadores | Não indexam a página | Quem escolhe para quem mostrar é o jogador |
+| Idade da foto | Até uns 10 minutos, sem simular o salão | Muita gente abre o mesmo link de uma vez |
+
+## 2026-12-24 — O dono que não está jogando fica parado
+
+**Pedido do usuário:** o personagem do vizinho não deve se mover sozinho, porque dá a impressão de que ele está jogando agora.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Dono sem o jogo aberto | Aparece parado, sempre no mesmo lugar, perto dos fogões ou das mesas. **Substitui**, em "O dono sempre em casa, a porta que volta e menos passos por clique", ele cuidar da lanchonete andando ("Dono sem o jogo aberto" e "De onde vem") | Personagem de jogador andando quer dizer que há alguém ali. Tirá-lo da sala descartado: a visita voltaria a parecer a uma casa vazia |
+| Parou de jogar durante a visita | Fica onde estava | Ir até o lugar de sempre seria andar sozinho |
+| Vizinhos do jogo | Também parados | Se só eles andassem, pareceriam estar sempre jogando |
+
 ## 2026-12-24 — Vizinhos do jogo chegam por nível, servem comida e misturam coleções
 
 **Pedido do usuário:** mais vizinhos do jogo, que vão chegando em vez de estarem todos lá desde o início; salas que não sejam só de uma

@@ -32,12 +32,14 @@ application/
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
                             # act-during-visit (o que não toca no café do dono: favoritar, escrever carta), neighbor-notices; quem anda na sala, dono ou visita: walk-at-cafe, list-people,
                             # ensure-open (toda ação de visita), ensure-beside e ensure-at (ajudar) e ensure-seated (pedir);
-                            # list-messes (onde pode haver sujeira), owner-stroll (o dono que não está jogando), floor-in-sight, reward-help (paga qualquer ajuda)
+                            # list-messes (onde pode haver sujeira), owner-spot (onde fica o dono que não está jogando), floor-in-sight, reward-help (paga qualquer ajuda)
   run-presence.ts           # pipeline leve da presença: notícia do jogador (está ali, anda, fala) → quem está lá (sem transação, lock nem simulação)
   presence.ts               # CONTRATO de /play/presence: quem está na lanchonete e para onde anda
   cafe-title.ts             # como chamar uma lanchonete (com ou sem nome)
   residents/                # vizinhos do jogo: resident-views (vizinho e sala), resident-day (cozinha e salão pelo relógio, puro),
                             # resident-arrivals (quem já chegou, puro), build-resident-visit (o `VisitSnapshot`), order-at-resident (comer lá)
+  showcase/                 # o que o link público de uma lanchonete mostra (`CafeShowcase`: nada privado entra ali), de jogador ou de vizinho do jogo
+ui/picture/                 # a foto do salão no servidor (sem Pixi), para a prévia dos links; ui/share/: botão, endereço e cartão da página pública
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, orderAtResident, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
@@ -131,11 +133,13 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Andar na visita** (GDD §12): a tela pede um destino (`useStroll.walkTo`), espera a resposta e a chegada, e só
   então abre o pedido ou ajuda. Quem garante a regra é o servidor: ação nova de visita começa por `ensureOpen` e,
   se depende do lugar, `ensureBeside`, `ensureAt` ou `ensureSeated`. A sujeira do chão não é móvel: na cena ela atende por `messIdOf` (`mess-layer.ts`), como a porta por `DOOR_ID`; a da mesa é a própria mesa. O garçom que leva o prato é só da cena (`Diner`: cliente ou visitante), e por isso quem segura o visitante à mesa até terminar de comer é a tela (`useMeal`). A presença não usa `runPlayerAction` nem lock: nada nela pode ler ou gravar o jogo de alguém além da linha em `social.visits`.
-- **O dono que não está jogando** (`neighbors/owner-stroll.ts`, puro): sai do relógio e da sala, como a sujeira, e só a tela da visita o põe em cena
+- **O dono que não está jogando** (`neighbors/owner-spot.ts`, puro): fica parado, porque andar pareceria que ele está jogando agora. O lugar sai da sala, e só a tela da visita o põe em cena
   (`alsoThere` do `useStroll`). Não tem linha em `social.visits`; quando o dono de verdade chega, a cena segue com o mesmo `id`. `PresenceView.isHostOut`: ele está em outra lanchonete.
 - **O que anda com um clique**: chão, cadeira e, na visita, o que tem ação. O clique que fecha algo aberto não anda (`useOpenAtPress`: o menu do botão direito já fechou quando a cena recebe o clique).
 - **Andar em casa** (`useOwnStroll`): nenhuma ação da própria lanchonete espera o personagem nem olha onde ele está. `ScenePerson.isMe` é quem joga nesta tela; `isHost`, o
   dono, que não segura a luz acesa. Móvel posto em cima dele na edição: `stepAside` o tira de lá ao voltar a jogar.
+- **Foto do salão** (`ui/picture/`): usa as medidas da cena que não dependem do Pixi (`iso`, `wall-line`, `furniture-stance`, `door-shape`, `hall-layout`). Mudou onde algo é desenhado?
+  Mude ali, e a cena e a foto seguem juntas. Esses arquivos não podem importar `pixi.js`: rodam no servidor.
 - **Conversas da cena**: par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo. Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
 - **Vizinhos do jogo** (`NeighborView.isResident`): o `id` não é uuid e não existe no banco, então nenhuma ação os aceita, menos `orderAtResident`: esconda o que
   depende do dono (`host.isResident`). A leitura (`visitInTransaction` sem `work`) também os conhece. O prato pedido lá chega à cena por `ResidentPresence.serve`. `cityLot` deles começa em `CITY_LOTS`

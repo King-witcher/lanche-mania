@@ -2,10 +2,11 @@ import type { Graphics } from "pixi.js";
 import { findFurniture } from "@/modules/catalog";
 import { FACING, isWallPiece } from "@/modules/cafe/client";
 import { ghostColor, SCENE_COLORS } from "./colors";
-import { furnitureShape, type FurniturePlacement } from "./draw-furniture";
+import { furnitureShape } from "./draw-furniture";
+import type { FurniturePlacement } from "./furniture-stance";
 import { areaPolygon, tileToWorld } from "./iso";
 import type { SceneView } from "./types";
-import { wallLine, wallPatch } from "./wall-plane";
+import { wallLine, wallPatch } from "./wall-line";
 
 /** Everything painted on the floor and walls while editing: grid, chairs that count, selection and ghost. */
 export function drawFloorMarks(g: Graphics, size: number, view: SceneView, selected: FurniturePlacement | null): void {

@@ -9,6 +9,9 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 const SESSION_COOKIE = "lm_session"; // identity/ui/session-cookie.ts
 const SESSION_LIFETIME_SECONDS = 30 * 24 * 60 * 60; // identity/domain/session-lifetime.ts
+/** A visit needs an account, but its address is what players copy: whoever has none sees the public page of that café. */
+const VISIT = "/play/visit/"; // play/ui/visit-href.ts
+const SHOWCASE = "/cafe/"; // play/ui/share/showcase-href.ts
 
 export function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -20,7 +23,9 @@ export function proxy(request: NextRequest) {
   }
   if (!token) {
     // Server actions (POST) verify the session themselves.
-    return isPageLoad ? NextResponse.redirect(new URL("/login", request.url)) : NextResponse.next();
+    if (!isPageLoad) return NextResponse.next();
+    const publicPath = pathname.startsWith(VISIT) ? pathname.replace(VISIT, SHOWCASE) : "/login";
+    return NextResponse.redirect(new URL(publicPath, request.url));
   }
 
   // The database slides the session expiry; keep the browser cookie alive too.

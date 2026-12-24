@@ -2,7 +2,8 @@ import { Sprite, type Container } from "pixi.js";
 import { PARKED_BIKE } from "../actor-art";
 import { BIKE_LANE_X } from "../backdrop/city-plan";
 import { zIndexAt, tileToWorld, type Cell, type Point } from "../iso";
-import { SPRITE_SCALE, spriteTexture } from "../sprites";
+import { SPRITE_SCALE } from "../iso";
+import { spriteTexture } from "../sprites";
 
 /** Before the door, where neither the cars' passengers nor the taxi line walk. */
 const BEFORE_DOOR = 1.6;

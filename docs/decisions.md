@@ -25,6 +25,9 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-24 | [Compartilhar uma lanchonete](decisions/vizinhos.md#2026-12-24--compartilhar-uma-lanchonete) | Vizinhos |
+| 2026-12-24 | [O 9º garçom fica para depois](decisions/salao.md#2026-12-24--o-9º-garçom-fica-para-depois) | Salão, cozinha e reputação |
+| 2026-12-24 | [O dono que não está jogando fica parado](decisions/vizinhos.md#2026-12-24--o-dono-que-não-está-jogando-fica-parado) | Vizinhos |
 | 2026-12-24 | [O dono sempre em casa, a porta que volta e menos passos por clique](decisions/vizinhos.md#2026-12-24--o-dono-sempre-em-casa-a-porta-que-volta-e-menos-passos-por-clique) | Vizinhos |
 | 2026-12-24 | [Vizinhos do jogo chegam por nível, servem comida e misturam coleções](decisions/vizinhos.md#2026-12-24--vizinhos-do-jogo-chegam-por-nível-servem-comida-e-misturam-coleções) | Vizinhos |
 | 2026-12-24 | [Vizinhos do jogo no lugar do Claude](decisions/vizinhos.md#2026-12-24--vizinhos-do-jogo-no-lugar-do-claude) | Vizinhos |

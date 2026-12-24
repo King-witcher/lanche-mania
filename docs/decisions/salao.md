@@ -2,6 +2,24 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — O 9º garçom fica para depois
+
+O usuário perguntou se balcões com aparador poderiam voltar mais tarde no jogo, com +1 lugar por garçom. A alternativa simulada foi um 9º garçom no
+nível 46 (63 lugares). **Nada muda por enquanto**: a equipe para em 8 garçons e 56 lugares.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| 9º garçom | Adiado, até haver um personagem novo para a vaga | Só ajuda quem já enche o salão. No nível 46, com 12 fogões: +10% de XP e +7% de moedas para quem entra de hora em hora, e zero para quem entra 1 ou 2× por dia, a quem falta comida, não lugar. Com 20 fogões, 2× por dia também ganha |
+| Aparador de volta, com +1 | Não | 64 lugares, quase o mesmo que os 63 do 9º garçom, mas com uma regra a mais e prendendo o estilo do balcão |
+| Mais lugares por garçom | Continuam 7 | Com até um terço das mesas em dupla, 8 lota a sala 12×12 do nível 7, e 9 nem cabe nela |
+
+**Quando for feito**, o ponto de partida é:
+- **Nível 46 e 4 milhões de moedas**, preço próprio: a fórmula (§6 do GDD) daria 128 mil. Vale de 77% a 89% do Conforto de hotel (6 milhões) para
+  quem enche o salão, menos as cadeiras e mesas que ele pede (445 mil nas clássicas) e um desconto por não servir a todos.
+- **Fora da conta dos desafios**: a meta deles usa os garçons que o nível permite, e subiria uns 12% até para quem não o contratou.
+- **Simular de novo**: a simulação supôs 5 estrelas e fogões no nível 3, deixou de fora missões, temperos, poções e boost de XP, e andou mais rápido que o
+  ritmo registrado. As porcentagens são mais confiáveis que os dias.
+
 ## 2026-12-24 — O aparador sai, e entra o conforto da casa
 
 Pedido do usuário: que as cadeiras de cada nível caibam na sala sem forçar bagunça, sobretudo com a equipe completa. **Substitui** o aparador de

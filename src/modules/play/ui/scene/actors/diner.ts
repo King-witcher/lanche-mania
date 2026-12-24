@@ -2,11 +2,7 @@ import type { Container } from "pixi.js";
 import { dishView } from "../dish-art";
 import type { Point } from "../iso";
 import type { ActorSprite } from "./actor-sprite";
-import { facesViewer, plateSpot, type Seat } from "./hall-layout";
-
-const SEATED_LIFT = 6;
-/** Small enough for four on a table. */
-const PLATE_WIDTH = 16;
+import { facesViewer, PLATE_WIDTH, plateSpot, SEATED_LIFT, type Seat } from "./hall-layout";
 
 export const EATING_MS = 10_000;
 export const HAPPY_MS = 2_000;

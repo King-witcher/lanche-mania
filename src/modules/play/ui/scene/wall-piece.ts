@@ -1,9 +1,11 @@
 import { Graphics, Polygon, Sprite, type Container } from "pixi.js";
 import type { Furniture } from "@/modules/catalog";
 import { SCENE_COLORS } from "./colors";
-import type { FurniturePlacement, FurnitureShape } from "./draw-furniture";
+import type { FurnitureShape } from "./draw-furniture";
+import type { FurniturePlacement } from "./furniture-stance";
 import { spriteTexture } from "./sprites";
-import { hangOnWall, HANGING, IN_SHADE, wallLine, wallPatch } from "./wall-plane";
+import { HANGING, IN_SHADE, wallLine, wallPatch } from "./wall-line";
+import { hangOnWall } from "./wall-plane";
 
 /** Behind everything that stands in the room. */
 const WALL_DEPTH = -5;

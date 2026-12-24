@@ -4,11 +4,9 @@ import type { PaintSurface } from "@/modules/catalog";
 import { shade } from "./colors";
 import { OPENING_HEIGHT, openingEnds } from "./door/door-shape";
 import { areaPolygon, tileToWorld, type Point } from "./iso";
+import { LEFT_WALL_SHADE, WALL_HEIGHT } from "./wall-line";
 
-export const WALL_HEIGHT = 96;
 const BASEBOARD = 10;
-/** The left wall is in the shade. */
-export const LEFT_WALL_SHADE = 0.88;
 
 export type RoomSpec = { size: number; floor: PaintSurface; wall: PaintSurface };
 

@@ -48,12 +48,12 @@ export function Toolbar({ openPanel, missionsBadge, missionsNews, unreadLetters,
   );
 }
 
-type ToolProps = { icon: string; label: string; badge?: number; news?: boolean; pressed?: boolean; highlighted?: boolean; onClick: () => void };
+type ToolProps = { icon: string; label: string; badge?: number; news?: boolean; pressed?: boolean; highlighted?: boolean; /** For a long label. */ wide?: boolean; onClick: () => void };
 
 /** The icon rises above the wooden sign; the label sits on the paper. */
-export function Tool({ icon, label, badge = 0, news = false, pressed, highlighted, onClick }: ToolProps) {
+export function Tool({ icon, label, badge = 0, news = false, pressed, highlighted, wide, onClick }: ToolProps) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={pressed} className={cx("gm-tool relative w-16 min-w-0 px-0.5 pb-0.5 sm:w-20 sm:px-1", highlighted && "gm-guide-pulse")}>
+    <button type="button" onClick={onClick} aria-pressed={pressed} className={cx("gm-tool relative min-w-0 px-0.5 pb-0.5 sm:px-1", wide ? "w-24 sm:w-28" : "w-16 sm:w-20", highlighted && "gm-guide-pulse")}>
       <span aria-hidden className={cx("gm-icon -mt-5 size-12 sm:-mt-7 sm:size-15", icon)} />
       <span className="text-[clamp(0.7rem,3.3vw,0.875rem)] leading-tight sm:text-base">{label}</span>
       {badge > 0 && (

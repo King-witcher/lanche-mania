@@ -2,10 +2,8 @@ import { Assets, Matrix, Sprite, Texture } from "pixi.js";
 import { ALL_FURNITURE, ALL_SURFACES, RECIPES } from "@/modules/catalog";
 import { actorArtUrls } from "./actor-art";
 import { backdropArtUrls } from "./backdrop/backdrop-art";
+import { SPRITE_SCALE } from "./iso";
 import { messArtUrls } from "./mess-art";
-
-/** Sprites are drawn at 6x the scene scale: sharp at the maximum zoom (3x) on 2x screens. */
-export const SPRITE_SCALE = 1 / 6;
 
 /** HUD icons the scene also draws (what a customer pays). */
 export const UI_ICONS = { coin: "/ui/icon_coin.png", diamond: "/ui/icon_diamond.png", xp: "/ui/icon_xp.png" } as const;

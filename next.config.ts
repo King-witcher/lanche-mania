@@ -1,5 +1,14 @@
 import type { NextConfig } from "next";
 
+/** What the server draws the pictures of shared links with (play/ui/picture). Nothing imports these files, so the build has to be told. */
+const PICTURE_FILES = [
+  "public/sprites/{furniture,wall,door,surfaces,dishes}/*.png",
+  "public/sprites/backdrop/arvore_*.png",
+  "public/sprites/actors/*/*_{frente,frente_sentado,costas_sentado}.png",
+  "public/ui/{logo,icon_star}.png",
+  "src/modules/play/ui/picture/*.ttf",
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -12,6 +21,7 @@ const nextConfig: NextConfig = {
     "*.local",
   ],
   partialPrefetching: true,
+  outputFileTracingIncludes: { "/opengraph-image*": PICTURE_FILES, "/cafe/*/opengraph-image*": PICTURE_FILES },
   turbopack: {
     rules: {
       "*.css": {

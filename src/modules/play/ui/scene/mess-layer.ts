@@ -1,10 +1,10 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import type { Mess } from "@/modules/social/client";
 import { SCENE_COLORS } from "./colors";
-import { tileToWorld, worldToTile, type Point } from "./iso";
+import { SPRITE_SCALE, tileToWorld, worldToTile, type Point } from "./iso";
 import type { ItemView } from "./item-views";
 import { messArt } from "./mess-art";
-import { outlineSprite, SPRITE_SCALE, spriteTexture } from "./sprites";
+import { outlineSprite, spriteTexture } from "./sprites";
 import { messIdOf } from "./types";
 
 const FADE_MS = 350;

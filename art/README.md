@@ -28,4 +28,5 @@ svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 - `npm run art:draw`, sem nome, lista o que existe.
 - As fotos da galeria de Coleções (`public/sprites/lines/`) são montadas com os PNGs do jogo: mudou uma peça que aparece
   nelas, ou criou uma coleção? Acerte `line-photos.mjs` e rode `node art/line-photos.mjs <coleção>`.
+- O ícone da aba e do celular (`src/app/favicon.ico`, `icon.png`, `apple-icon.png`) é o café do cardápio em um azulejo: `node art/app-icon.mjs`.
 - Mudou o visual de alguém? Atualize [docs/characters.md](../docs/characters.md).

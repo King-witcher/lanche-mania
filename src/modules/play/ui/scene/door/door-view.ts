@@ -3,7 +3,8 @@ import type { DoorStyle } from "@/modules/catalog";
 import { SCENE_COLORS, shade } from "../colors";
 import { areaPolygon, tileToWorld, zIndexAt, type Cell, type Point } from "../iso";
 import { outlineSprite, spriteTexture } from "../sprites";
-import { IN_SHADE, layOnWall } from "../wall-plane";
+import { IN_SHADE } from "../wall-line";
+import { layOnWall } from "../wall-plane";
 import { FRAME, leafAt, OPENING_HEIGHT, OPENING_WIDTH, openingEnds } from "./door-shape";
 
 /** How deep the wall looks through the opening, in tiles. */

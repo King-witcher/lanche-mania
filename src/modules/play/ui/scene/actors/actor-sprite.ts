@@ -2,9 +2,9 @@ import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { SCENE_COLORS } from "../colors";
 import { dishView } from "../dish-art";
 import { drawHeart } from "../heart";
-import { tileToWorld, zIndexAt, type Point } from "../iso";
-import type { ActorArt, ActorPoses } from "../actor-art";
-import { isOnSprite, SPRITE_SCALE, spriteTexture } from "../sprites";
+import { SPRITE_SCALE, tileToWorld, zIndexAt, type Point } from "../iso";
+import { SOLES, type ActorArt, type ActorPoses } from "../actor-art";
+import { isOnSprite, spriteTexture } from "../sprites";
 
 /** `order`: the dish the customer is waiting for. */
 export type Bubble = { kind: "sad" } | { kind: "order"; recipeKey: string | null } | { kind: "happy" } | { kind: "charmed" } | null;
@@ -45,7 +45,7 @@ export class ActorSprite {
     const back = poseTextures(look.art.back);
     if (front && back) {
       this.art = { front, back };
-      this.body = new Sprite({ texture: front.idle, anchor: { x: 0.5, y: 0.96 } });
+      this.body = new Sprite({ texture: front.idle, anchor: { x: 0.5, y: SOLES } });
       this.body.scale.set(SPRITE_SCALE);
       this.container.addChild(this.shadow, this.body, this.tray, this.bubble);
     } else {

@@ -21,6 +21,7 @@ import { NeighborsPanel } from "../panels/neighbors-panel";
 import { FollowItem } from "../scene/follow-item";
 import { SceneCanvas } from "../scene/scene-canvas";
 import { DOOR_ID, MAILBOX_ID, ME_ID, type SceneHandle, type SceneView } from "../scene/types";
+import { shareCafe } from "../share/share-cafe";
 import { cx } from "../theme";
 import { visitHref } from "../visit-href";
 import { MenuDialog } from "./menu-dialog";
@@ -111,6 +112,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           <VisitBottomBar
             neighborsOpen={overlay?.kind === "neighbors"}
             onHome={goHome}
+            onShare={() => void shareCafe(snapshot.host).then((text) => text && notify(text))}
             onToggleNeighbors={() => !meal.holds() && setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
           />
         </div>

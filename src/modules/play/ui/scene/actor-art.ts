@@ -17,6 +17,9 @@ export type ActorPoses = {
  */
 export type ActorArt = { front: ActorPoses; back: ActorPoses };
 
+/** Where the soles are in every picture, as a share of its height. */
+export const SOLES = 0.96;
+
 /** The bicycle alone, parked, drawn like the front view of who rides it. */
 export const PARKED_BIKE = "/sprites/actors/bicicleta/parada.png";
 

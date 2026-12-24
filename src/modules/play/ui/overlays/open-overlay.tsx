@@ -21,6 +21,7 @@ import { SwapDialog } from "../panels/swap-dialog";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
 import { DOOR_ID } from "../scene/types";
+import { shareCafe } from "../share/share-cafe";
 import { WhatsNewDialog } from "../whats-new/whats-new-dialog";
 import { ItemMenuOverlay } from "./item-menu-overlay";
 import { OpenPanel } from "./open-panel";
@@ -30,7 +31,7 @@ type OpenOverlayProps = OverlayContext & { overlay: Overlay };
 
 /** The one dialog, panel or tooltip open on the game screen, if any. */
 export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
-  const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, layout, setOverlay, close } = context;
+  const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, layout, notify, setOverlay, close } = context;
   const playing = modeApi.mode.kind === "play";
 
   const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
@@ -148,6 +149,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
           player={snapshot.player}
           pending={pending}
           onSave={save}
+          onShare={() => void shareCafe(snapshot.player).then((text) => text && notify(text))}
           onNews={() => setOverlay({ kind: "whats-new" })}
           onClose={close}
         />
