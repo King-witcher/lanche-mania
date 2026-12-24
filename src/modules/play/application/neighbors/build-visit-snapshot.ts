@@ -19,10 +19,11 @@ export async function buildVisitSnapshot(
   hostActivity: LastActive | undefined,
 ): Promise<VisitSnapshot> {
   const visitorLevel = await playerLevel(visitor);
-  const [cafeView, kitchenView, diningView, neighbors, wallet, allowance, [ownName]] = await Promise.all([
+  const [cafeView, kitchenView, diningView, hostProgress, neighbors, wallet, allowance, [ownName]] = await Promise.all([
     host.cafe.getCafeView(host.playerId, host.now),
     host.kitchen.getKitchenView(host.playerId),
     host.dining.getDiningView(host.playerId),
+    host.progression.getLevelProgress(host.playerId),
     listNeighbors(visitor, hostActivity),
     visitor.economy.getWalletView(visitor.playerId),
     visitor.social.getAllowance({
@@ -44,6 +45,7 @@ export async function buildVisitSnapshot(
       wallet,
     },
     host: hostView,
+    hostProgress,
     cafe: cafeView,
     kitchen: kitchenView,
     dining: {

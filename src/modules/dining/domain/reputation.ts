@@ -65,6 +65,16 @@ export function afterServed({ reputation }: ReputationState): ReputationState {
   return { reputation: clampReputation(raised), floor: null };
 }
 
+/**
+ * A neighbor's five stars count as `worth` satisfied customers. Nobody ate, so
+ * a stretch without food goes on with the limit it had.
+ */
+export function afterNeighborRating({ reputation, floor }: ReputationState, worth: number): ReputationState {
+  let standing: ReputationState = { reputation, floor };
+  for (let i = 0; i < worth; i++) standing = afterServed(standing);
+  return { ...standing, floor };
+}
+
 export function afterMissed({ reputation, floor }: ReputationState): ReputationState {
   const lowest = floor ?? clampReputation(reputation - MAX_LOSS_WITHOUT_FOOD);
   return { reputation: Math.max(lowest, pull(reputation, MIN_REPUTATION)), floor: lowest };

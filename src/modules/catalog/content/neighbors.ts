@@ -26,15 +26,21 @@ export function neighborOrderLimit(servingsOnCounter: number): number {
 }
 
 /** XP the visitor and the host each earn per serving eaten at a neighbor's café, whatever the dish. */
-export const XP_PER_NEIGHBOR_SERVING = 1;
+export const XP_PER_NEIGHBOR_SERVING = 10;
 
-/** Helps (clean a spoiled stove, do a prep step) per neighbor per window. */
+/** Helps (clean a spoiled stove) per neighbor per window. */
 export const HELPS_PER_NEIGHBOR = 3;
+
+/** Five-star ratings per neighbor per window. */
+export const RATINGS_PER_NEIGHBOR = 1;
+
+/** One rating lifts the host's reputation as much as this many customers who ate well. */
+export const NEIGHBOR_RATING_WORTH = 50;
 
 /** Neighbors' cafés in the city around the player's own; also how many favorites one may have. */
 export const CITY_LOTS = 8;
 
 /** What the helper earns for one help. New coins, so kept small. */
 export function neighborHelpReward(level: number): { coins: number; xp: number } {
-  return { coins: 10 + 2 * level, xp: 2 };
+  return { coins: 100 + 20 * level, xp: 20 };
 }

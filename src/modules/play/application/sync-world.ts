@@ -1,17 +1,20 @@
-import { findRecipe, xpPerServing } from "@/modules/catalog";
+import { FORGIVING_LEVELS, findRecipe, worthInRoom } from "@/modules/catalog";
 import type { CounterSupply, DiningSimulationResult } from "@/modules/dining";
+import { decorFactor } from "@/modules/dining/client";
 import type { KitchenView, SoldServings } from "@/modules/kitchen";
 import type { ProgressEvent } from "@/modules/progression";
 import type { PlayContext } from "./context";
 import { grantXpWithRewards } from "./grant-xp-with-rewards";
 import { loadWorld } from "./load-world";
+import { playerLevel } from "./player-level";
 import type { SaleSummary, SyncSummary } from "./snapshot";
 
 /**
  * Brings the dining hall up to `now` (GDD §6): simulates the customers since
  * the last sync, takes the servings they ate from the counters, credits what
- * they paid, more for the seasoned servings (GDD §4), grants the XP of each
- * dish eaten (GDD §7), doubled while the player's boost lasts, and counts them for missions. Must run once per action,
+ * they paid, more for the seasoned servings (GDD §4) and in a prettier room
+ * (GDD §6), grants the XP of each dish eaten (GDD §7), doubled
+ * while the player's boost lasts, and counts them for missions. Must run once per action,
  * after the café lock, so an interval is never simulated twice.
  */
 export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
@@ -24,15 +27,18 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
     seats,
     decorScore,
     counters: counterSupply(kitchenView),
+    forgivesNoFood: (await playerLevel(ctx)) <= FORGIVING_LEVELS,
     now,
   });
 
-  const sold = await ctx.kitchen.consumeServings({ playerId, consumption: result.consumption, now });
+  const eaten = await ctx.kitchen.consumeServings({ playerId, consumption: result.consumption, now });
+  const roomFactor = decorFactor(decorScore);
+  const sold = eaten.map((sale) => worthInRoom(withXp(sale), roomFactor));
   const coinsEarned = sold.reduce((sum, { servings, pricePerServing }) => sum + servings * pricePerServing, 0);
   if (coinsEarned > 0) {
     await ctx.economy.credit({ playerId, currency: "coins", amount: coinsEarned, reason: "customers", now });
   }
-  const sales = await ctx.progression.spendXpBoost({ playerId, sales: sold.map(withXp) });
+  const sales = await ctx.progression.spendXpBoost({ playerId, sales: sold });
   const xpEarned = sales.reduce((sum, sale) => sum + sale.servings * sale.xpPerServing, 0);
   const events = hallEvents(result, sales);
   if (events.length > 0) await grantXpWithRewards(ctx, xpEarned, events);
@@ -40,6 +46,7 @@ export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   return {
     customersServed: result.customersServed,
     customersMissed: result.customersMissed,
+    customersForgiven: result.customersForgiven,
     coinsEarned,
     xpEarned,
     starsChange: result.starsChange,
@@ -71,8 +78,7 @@ function hallEvents(
 }
 
 function withXp(sold: SoldServings): SaleSummary {
-  const recipe = findRecipe(sold.recipeKey);
-  return { ...sold, xpPerServing: recipe ? xpPerServing(recipe) : 0 };
+  return { ...sold, xpPerServing: findRecipe(sold.recipeKey)?.xpPerServing ?? 0 };
 }
 
 function counterSupply({ counters }: KitchenView): CounterSupply[] {

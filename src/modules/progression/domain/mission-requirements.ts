@@ -10,6 +10,9 @@ import {
   type MissionGoal,
 } from "@/modules/catalog";
 
+/** The door works from the start, but its lesson waits until there is food for a while on the counters. */
+const CLOSING_LESSON_LEVEL = 2;
+
 /**
  * Lowest player level at which the goal can be worked on; 1 when nothing
  * locks it. Reaching a level is not locked by anything: it only takes XP.
@@ -22,6 +25,8 @@ export function missionUnlockLevel(goal: MissionGoal): number {
       return levelWithRecipes(goal.count);
     case "buy_furniture":
       return furnitureUnlockLevel(goal.kind);
+    case "have_seats":
+      return furnitureUnlockLevel("chair");
     case "place_decor":
       return furnitureUnlockLevel("decor");
     case "expand_cafe":
@@ -32,6 +37,8 @@ export function missionUnlockLevel(goal: MissionGoal): number {
       return Math.min(...SEASONINGS.map(({ unlockLevel }) => unlockLevel));
     case "use_potions":
       return Math.min(...POTIONS.map(({ unlockLevel }) => unlockLevel));
+    case "schedule_closing":
+      return CLOSING_LESSON_LEVEL;
     case "serve_customers":
     case "serve_at_five_stars":
     case "reach_level":

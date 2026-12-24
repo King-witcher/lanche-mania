@@ -48,6 +48,7 @@ function isMissionEvent(event: ProgressEvent): event is MissionEvent {
     case "waiter_hired":
     case "servings_seasoned":
     case "potion_used":
+    case "closing_scheduled":
       return true;
     default:
       return false;

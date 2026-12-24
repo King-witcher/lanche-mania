@@ -74,7 +74,7 @@ describe("enqueueOp", () => {
 });
 
 it("unsavedCost adds up purchases of that currency", () => {
-  expect(unsavedCost([buy(1, 1), move(2, "a", 1), buy(3, 2)], "coins")).toBe(50);
+  expect(unsavedCost([buy(1, 1), move(2, "a", 1), buy(3, 2)], "coins")).toBe(500);
   expect(unsavedCost([buy(1, 1)], "premium")).toBe(0);
 });
 

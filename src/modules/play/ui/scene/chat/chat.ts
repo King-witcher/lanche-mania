@@ -1,4 +1,4 @@
-import { DIALOGUES, type Character, type CharacterKey, type CharacterMoment, type Dialogue } from "@/modules/catalog";
+import { CHARMED_LINES, DIALOGUES, type Character, type CharacterKey, type CharacterMoment, type Dialogue } from "@/modules/catalog";
 import type { ActorSprite } from "../actors/actor-sprite";
 import { areFriends } from "../actors/friends";
 import { pickDialogue } from "./pick-dialogue";
@@ -97,6 +97,11 @@ export class Chat {
     if (!this.isFree || this.random() >= REMARK_CHANCE[moment]) return;
     const text = this.lineOf(who, moment);
     if (text) this.start([{ who, text }]);
+  }
+
+  /** In love with the room: they say so, unless somebody is talking. */
+  charmed(who: ChatPerson): void {
+    if (this.isFree) this.start([{ who, text: CHARMED_LINES[Math.floor(this.random() * CHARMED_LINES.length)] }]);
   }
 
   /** The visitor of the 5 stars says why they came: right away, or as soon as whoever is talking is done. */

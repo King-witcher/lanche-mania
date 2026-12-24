@@ -17,6 +17,7 @@ const target = z.discriminatedUnion("to", [
   z.object({ to: z.literal("inside") }),
   z.object({ to: z.literal("cell"), x: tile, y: tile }),
   z.object({ to: z.literal("item"), itemId: id }),
+  z.object({ to: z.literal("seat"), chairId: id.optional() }),
 ]);
 const news = z.union([z.object({ hostId: id, leaving: z.literal(true) }), z.object({ hostId: id, target: target.optional() })]);
 

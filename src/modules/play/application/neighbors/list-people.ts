@@ -6,8 +6,8 @@ export async function listPeople(ctx: PlayContext, hostId: string): Promise<Pers
   const visits = await ctx.social.listVisits({ hostId, now: ctx.now });
   if (visits.length === 0) return [];
   const users = new Map((await ctx.identity.listUsersByIds(visits.map(({ visitorId }) => visitorId))).map((user) => [user.id, user]));
-  return visits.flatMap(({ visitorId, path, startedAt }) => {
+  return visits.flatMap(({ visitorId, path, startedAt, meal }) => {
     const user = users.get(visitorId);
-    return user ? [{ id: user.id, name: user.displayName, avatarKey: user.avatarKey, path, startedAt }] : [];
+    return user ? [{ id: user.id, name: user.displayName, avatarKey: user.avatarKey, path, startedAt, meal }] : [];
   });
 }

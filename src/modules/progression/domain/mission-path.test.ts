@@ -16,12 +16,12 @@ describe("missionsToOpen", () => {
     expect(opened([], 1)).toEqual(["primeiro_cafe"]);
     expect(opened([inProgress("primeiro_cafe")], 1)).toEqual([]);
     expect(opened([completed("primeiro_cafe")], 1)).toEqual([]);
-    expect(opened([claimed("primeiro_cafe")], 1)).toEqual(["primeiros_clientes", "mais_lugares", "fornada"]);
+    expect(opened([claimed("primeiro_cafe")], 1)).toEqual(["fornada", "mais_lugares", "primeiros_clientes"]);
   });
 
   it("replaces a finished mission before the claim", () => {
     const records = [...claimedBefore("ambiente_agradavel"), completed("ambiente_agradavel"), inProgress("para_render"), inProgress("freguesia_da_rua")];
-    expect(opened(records, 2)).toEqual(["nivel_tres"]);
+    expect(opened(records, 2)).toEqual(["antes_de_sair"]);
   });
 
   it("waits at a mission the level does not allow yet", () => {
@@ -31,13 +31,13 @@ describe("missionsToOpen", () => {
   });
 
   it("opens the next mission even if locked when there is no other", () => {
-    expect(opened(claimedBefore("ambiente_agradavel"), 1)).toEqual(["ambiente_agradavel"]);
+    expect(opened(claimedBefore("antes_de_sair"), 1)).toEqual(["antes_de_sair"]);
   });
 
   it("goes back for a mission added to the catalog, once there is a free slot", () => {
-    const others = ["mais_lugares", "fornada", "ambiente_agradavel"];
+    const others = ["mais_lugares", "primeiros_clientes", "antes_de_sair"];
     expect(opened([claimed("primeiro_cafe"), ...others.map(inProgress)], 2)).toEqual([]);
-    expect(opened([claimed("primeiro_cafe"), completed(others[0]), ...others.slice(1).map(inProgress)], 2)).toEqual(["primeiros_clientes"]);
+    expect(opened([claimed("primeiro_cafe"), completed(others[0]), ...others.slice(1).map(inProgress)], 2)).toEqual(["fornada"]);
   });
 
   it("opens a lesson as soon as the level allows, even with every slot taken", () => {

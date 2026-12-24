@@ -17,7 +17,7 @@ const cooking = (startedAgo: number, left: number, potionKey: string | null = nu
 describe("supplyTargets", () => {
   it("shows on each counter what the seasoning adds there, and skips the ones it does not go on", () => {
     const counters = [{ recipeKey: "lasanha", servings: 9 }, { recipeKey: "feijoada", servings: 9 }, { recipeKey: "cafe_coado", servings: 9 }, {}];
-    expect(targets("cheiro_verde", { counters })).toEqual({ "counter-0": "+1", "counter-1": "+2" });
+    expect(targets("cheiro_verde", { counters })).toEqual({ "counter-0": "+12", "counter-1": "+18" });
   });
 
   it("points a sweet seasoning to the drinks it suits", () => {
@@ -25,7 +25,7 @@ describe("supplyTargets", () => {
       { recipeKey: "milk_shake", servings: 9 },
       { recipeKey: "limonada_suica", servings: 9 },
     ];
-    expect(targets("canela", { counters })).toEqual({ "counter-0": "+1" });
+    expect(targets("canela", { counters })).toEqual({ "counter-0": "+14" });
   });
 
   it("shows on each stove what the potion takes off, without the seconds", () => {

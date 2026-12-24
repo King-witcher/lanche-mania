@@ -1,4 +1,4 @@
-import { MISSIONS, RECIPES, xpPerServing } from "@/modules/catalog";
+import { MISSIONS, RECIPES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { levelForXp } from "./levels";
 import { missionUnlockLevel } from "./mission-requirements";
@@ -15,15 +15,16 @@ describe("missionUnlockLevel", () => {
   });
 
   it("asks variety for a level with enough recipes", () => {
-    expect(missionUnlockLevel({ type: "cook_variety", count: 3 })).toBe(1);
-    expect(missionUnlockLevel({ type: "cook_variety", count: 4 })).toBe(2);
+    expect(missionUnlockLevel({ type: "cook_variety", count: 2 })).toBe(1);
+    expect(missionUnlockLevel({ type: "cook_variety", count: 5 })).toBe(2);
+    expect(missionUnlockLevel({ type: "cook_variety", count: 6 })).toBe(3);
   });
 });
 
 /** The path must never get stuck on something the player cannot buy or cook yet. */
 describe("guided path", () => {
   it("only asks for what the missions before it already unlocked", () => {
-    const leastXpPerCustomer = Math.min(...RECIPES.map(xpPerServing));
+    const leastXpPerCustomer = Math.min(...RECIPES.map(({ xpPerServing }) => xpPerServing));
     let reached = 1;
     let rewardXp = 0;
     let served = 0;

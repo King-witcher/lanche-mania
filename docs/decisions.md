@@ -25,6 +25,16 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-23 | [Gib assado, o prato meme do nível 13](decisions/economia.md#2026-12-23--gib-assado-o-prato-meme-do-nível-13) | Economia e balanceamento |
+| 2026-12-23 | [Os parabéns mostram cada item](decisions/progressao.md#2026-12-23--os-parabéns-mostram-cada-item) | Progressão |
+| 2026-12-23 | [Comer à mesa, com garçom, e avaliar o vizinho](decisions/vizinhos.md#2026-12-23--comer-à-mesa-com-garçom-e-avaliar-o-vizinho) | Vizinhos |
+| 2026-12-23 | [A decoração vale dos dois lados](decisions/decoracao.md#2026-12-23--a-decoração-vale-dos-dois-lados) | Móveis, decoração e editor |
+| 2026-12-23 | [Pratos de moedas, pratos de XP e temperos em escada](decisions/economia.md#2026-12-23--pratos-de-moedas-pratos-de-xp-e-temperos-em-escada) | Economia e balanceamento |
+| 2026-12-23 | [Decoração sem teto e o cliente encantado](decisions/decoracao.md#2026-12-23--decoração-sem-teto-e-o-cliente-encantado) | Móveis, decoração e editor |
+| 2026-12-23 | [Mais XP por nível, para a decoração não acelerar o jogo](decisions/progressao.md#2026-12-23--mais-xp-por-nível-para-a-decoração-não-acelerar-o-jogo) | Progressão |
+| 2026-12-23 | [O começo sem espera vazia, e o som de sucesso](decisions/progressao.md#2026-12-23--o-começo-sem-espera-vazia-e-o-som-de-sucesso) | Progressão |
+| 2026-12-23 | [O começo vira tutorial](decisions/progressao.md#2026-12-23--o-começo-vira-tutorial) | Progressão |
+| 2026-12-23 | [Moedas e XP valem 10 vezes mais](decisions/economia.md#2026-12-23--moedas-e-xp-valem-10-vezes-mais) | Economia e balanceamento |
 | 2026-12-23 | [Bolo de chocolate rende mais](decisions/economia.md#2026-12-23--bolo-de-chocolate-rende-mais) | Economia e balanceamento |
 | 2026-12-23 | [Bônus de nível que acompanha o jogo](decisions/progressao.md#2026-12-23--bônus-de-nível-que-acompanha-o-jogo) | Progressão |
 | 2026-12-23 | [Sete pratos do nível 36 ao 42](decisions/economia.md#2026-12-23--sete-pratos-do-nível-36-ao-42) | Economia e balanceamento |

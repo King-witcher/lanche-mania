@@ -7,6 +7,8 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
 
 - Nível = maior N com `xp >= xpToReachLevel(N)` (catálogo). Não há nível máximo:
   o jogo não tem fim, e níveis sem conteúdo ainda só pagam a recompensa. O nível nunca desce.
+- O XP fica na coluna `total_xp`: o nome mudou para o código de antes da inflação de 10× falhar em vez de gravar níveis errados.
+- Missão nova entre as lições (`LESSONS`) deixa o veterano sem desafios até concluí-la: a migração precisa gravá-la como feita para ele.
 - `addXp` devolve `levelsGained` (cada nível com `levelRewardFor`), mesmo
   ganhando vários de uma vez.
 - **Até `MISSION_SLOTS` missões em andamento**, na ordem do array `MISSIONS`:
@@ -29,7 +31,8 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
   `cook_variety` conta receitas distintas já servidas;
   `serve_at_five_stars` soma `served_at_five_stars`, os clientes que comeram e deixaram a nota em 5,0;
   `season_servings` soma `servings_seasoned`, as porções temperadas no balcão, e `use_potions` soma `potion_used`;
-  `reach_level` e `expand_cafe` espelham `WorldFacts` (avaliados mesmo sem
+  `schedule_closing` soma `closing_scheduled`;
+  `reach_level`, `expand_cafe` e `have_seats` espelham `WorldFacts` (avaliados mesmo sem
   eventos). Progresso é limitado ao alvo e nunca diminui.
 - Concluída (`completed_at`) → aguarda resgate manual. Resgatada
   (`claimed_at`) → sai da view.

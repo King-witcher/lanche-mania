@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
+import { useSoundEffects } from "../audio/use-sound-effects";
 import { ToastStack } from "../hud/toast-stack";
 import { useOverlayDismiss } from "../interaction/use-overlay-dismiss";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
@@ -14,13 +15,16 @@ import { SceneCanvas } from "../scene/scene-canvas";
 import type { SceneHandle, SceneView } from "../scene/types";
 import { cx } from "../theme";
 import { visitHref } from "../visit-href";
-import { OrderDialog } from "./order-dialog";
+import { MenuDialog } from "./menu-dialog";
 import { stoveCallsAt } from "./stove-help";
+import { useMeal } from "./use-meal";
 import { useStroll } from "./use-stroll";
+import { useTable } from "./use-table";
 import { useVisit } from "./use-visit";
 import { useVisitActions } from "./use-visit-actions";
 import { useVisitHandlers } from "./use-visit-handlers";
 import { VisitBottomBar } from "./visit-bottom-bar";
+import { VisitHoverTip } from "./visit-hover-tip";
 import { VisitItemTip } from "./visit-item-tip";
 import type { VisitOverlay } from "./visit-overlay";
 import { VisitTopBar } from "./visit-top-bar";
@@ -30,11 +34,12 @@ const TOOLTIP_MS = 4_000;
 /** Read-only: no editing, no ghost, nothing selected. Module-level so its identity never changes. */
 const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [] };
 
-/** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at counters and helps at stoves. */
+/** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table and helps at stoves. */
 export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapshot }) {
   const { snapshot, scene, nowMs, pending, run, refresh, toasts, pushToast, dismissToast } = useVisit(initialSnapshot);
-  const music = useBackgroundMusic();
+  const sound = { music: useBackgroundMusic(), effects: useSoundEffects() };
   const [overlay, setOverlay] = useState<VisitOverlay>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const sceneRef = useRef<SceneHandle | null>(null);
 
   const closeOverlay = useCallback(() => setOverlay(null), []);
@@ -50,53 +55,43 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   });
   const sceneSnapshot = useMemo(() => ({ ...scene, people }), [scene, people]);
   const router = useRouter();
+  const meal = useMeal({ visitorId: snapshot.visitor.player.id, isOpen, scene: sceneRef, notify });
   const goTo = (neighborId: string) => {
+    if (meal.holds()) return;
     const isHome = neighborId === snapshot.visitor.player.id;
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
     if (!isHome && !neighbor) return;
     notify(neighbor ? `Indo até ${neighbor.displayName}...` : "Voltando para casa...");
     router.push(neighbor ? visitHref(neighbor.username) : "/play");
   };
-  const handlers = useVisitHandlers({ snapshot, nowMs, actions, walkTo, setOverlay, notify, goTo });
+  const table = useTable({ snapshot, people, walkTo, actions, meal, scene: sceneRef });
+  const onItemHover = (itemId: string | null) => {
+    setHoveredId(itemId);
+    // What a click left open must not sit next to the tooltip of another piece.
+    if (itemId) setOverlay((open) => (open?.kind === "item-tip" && open.itemId !== itemId ? null : open));
+  };
+  const handlers = useVisitHandlers({ snapshot, nowMs, actions, walkTo, table, meal, setOverlay, onItemHover, notify, goTo });
   const onSceneReady = useCallback((handle: SceneHandle | null) => {
     sceneRef.current = handle;
   }, []);
   useOverlayDismiss(overlay, closeOverlay, TOOLTIP_MS);
   const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.visitor.player.id, snapshot.visitor.level);
 
-  const { helpsLeft } = snapshot.allowance;
-  const stoveCalls = stoveCallsAt(snapshot.kitchen.stoves, nowMs);
   // Without helps left, or at the door of a closed café, the stoves show their plain status: a call would only lead to a refusal.
-  const view: SceneView = helpsLeft > 0 && isOpen ? { ...VISIT_VIEW, stoveCalls } : VISIT_VIEW;
-
-  const orderCounter =
-    overlay?.kind === "order" ? snapshot.kitchen.counters.find((c) => c.id === overlay.counterId) : undefined;
-  const [walkingToOrder, setWalkingToOrder] = useState(false);
-  const isOrdering = useRef(false);
-  useEffect(() => {
-    isOrdering.current = overlay?.kind === "order";
-  }, [overlay]);
-  const order = async (counterId: string, servings: number) => {
-    // Usually there already; not after a while in another tab, or if the owner moved the counter.
-    setWalkingToOrder(true);
-    const arrived = await walkTo({ to: "item", itemId: counterId }).finally(() => setWalkingToOrder(false));
-    // Closing the dialog on the way is giving up.
-    if (arrived && isOrdering.current && (await actions.order(counterId, servings))) closeOverlay();
-  };
+  const canHelp = snapshot.allowance.helpsLeft > 0 && isOpen;
+  const view: SceneView = canHelp ? { ...VISIT_VIEW, stoveCalls: stoveCallsAt(snapshot.kitchen.stoves, nowMs) } : VISIT_VIEW;
 
   return (
     <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && "cursor-progress")}>
       <SceneCanvas snapshot={sceneSnapshot} nowMs={nowMs} view={view} onReady={onSceneReady} {...handlers} />
-      <VisitTopBar snapshot={snapshot} nowMs={nowMs} pending={pending} music={music} />
+      <VisitTopBar snapshot={snapshot} nowMs={nowMs} pending={pending} sound={sound} onRate={() => void actions.rate()} />
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
         <VisitBottomBar
-          isOpen={isOpen}
-          helpsLeft={helpsLeft}
-          canHelp={Object.keys(stoveCalls).length > 0}
           neighborsOpen={overlay?.kind === "neighbors"}
-          onToggleNeighbors={() => setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
+          onHome={() => goTo(snapshot.visitor.player.id)}
+          onToggleNeighbors={() => !meal.holds() && setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
         />
       </div>
 
@@ -110,19 +105,19 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           onClose={closeOverlay}
         />
       )}
-      {orderCounter && (
-        <OrderDialog
-          counter={orderCounter}
-          hostName={snapshot.host.displayName}
-          allowance={snapshot.allowance}
-          coins={snapshot.visitor.wallet.coins}
-          isOpen={isOpen}
+      {overlay?.kind === "menu" && (
+        <MenuDialog
+          snapshot={snapshot}
           nowMs={nowMs}
-          pending={pending || walkingToOrder}
-          onOrder={(servings) => void order(orderCounter.id, servings)}
+          pending={pending}
+          onOrder={(counterId) => {
+            closeOverlay();
+            void table.order(counterId);
+          }}
           onClose={closeOverlay}
         />
       )}
+      {hoveredId && isOpen && !overlay && !meal.isEating && <VisitHoverTip snapshot={snapshot} itemId={hoveredId} seat={table.seat} nowMs={nowMs} scene={sceneRef} />}
       {overlay?.kind === "item-tip" && (
         <FollowItem key={overlay.itemId} scene={sceneRef} itemId={overlay.itemId}>
           <VisitItemTip snapshot={snapshot} itemId={overlay.itemId} nowMs={nowMs} />

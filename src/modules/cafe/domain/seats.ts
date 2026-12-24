@@ -71,6 +71,17 @@ export function countSeats(layout: Layout): number {
   return [...seating(layout).chairs.values()].filter((chair) => chair.seat).length;
 }
 
+/** `cell` is the chair's tile, where the person sits. */
+export type SeatSpot = { chairId: string; tableId: string; cell: Cell };
+
+export function seatSpots(layout: Layout): SeatSpot[] {
+  const { chairs } = seating(layout);
+  return layout.items.flatMap((item) => {
+    const chair = chairs.get(item.id);
+    return chair?.seat ? [{ chairId: item.id, tableId: chair.tableId, cell: occupiedCells(item)[0] }] : [];
+  });
+}
+
 /** Free tiles a waiter reaches walking from any counter (breadth-first). */
 function reachableFromCounters(
   items: readonly PlacedItem[],

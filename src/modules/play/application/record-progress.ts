@@ -6,13 +6,13 @@ import { playerLevel } from "./player-level";
 /** Facts goals ("reach level N", "expand to tier T") look at the current world. */
 export async function currentWorldFacts(ctx: PlayContext): Promise<WorldFacts> {
   const level = await playerLevel(ctx);
-  const { tier, items } = await ctx.cafe.getCafeView(ctx.playerId, ctx.now);
-  return { level, expansionTier: tier, furnitureKeys: items.map((item) => shopKeyOf(item.furnitureKey)) };
+  const { tier, seats, items } = await ctx.cafe.getCafeView(ctx.playerId, ctx.now);
+  return { level, expansionTier: tier, seats, furnitureKeys: items.map((item) => shopKeyOf(item.furnitureKey)) };
 }
 
 /**
  * Feeds events to the missions and challenges, re-evaluates fact goals and opens the next
- * missions. Call it with no events after anything that changes level or café size.
+ * missions. Call it with no events after anything that changes the level, the café size or its seats.
  */
 export async function recordProgress(
   ctx: PlayContext,

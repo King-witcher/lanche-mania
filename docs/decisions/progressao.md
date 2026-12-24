@@ -2,6 +2,80 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Os parabéns mostram cada item
+
+**Pedido do usuário:** ver os itens novos, não "Coleção Retrô: 2 peças". Substitui, na tela, o agrupamento por coleção e o "+N" de
+[Desbloqueios espalhados](#2026-12-22--desbloqueios-espalhados-até-o-nível-30-e-parabéns-ao-subir).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Peças da mesma coleção | Uma a uma, com figura e nome, lado a lado; nos parabéns e na janela de níveis | O jogador quer ver o que ganhou |
+| "+N" | Sai: a lista aparece inteira, 3 por linha | Sem o agrupamento, ele esconderia justamente as peças. Custo aceito: vários níveis de uma vez pedem rolagem |
+| Conta de novidades por nível | Não muda: o conjunto ainda vale uma | É regra de ritmo, não de tela |
+
+## 2026-12-23 — O começo sem espera vazia, e o som de sucesso
+
+**Problema:** dos primeiros jogadores em produção, três pararam na primeira visita, de 3 a 16 min depois de começar, com 0, 3 e 6 clientes
+servidos. Todos começaram a cozinhar em menos de 1 min: entenderam o jogo, mas não viam nada acontecer. Jogando a versão com o tutorial,
+ainda sobravam quatro furos.
+
+| Furo | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Comprar cadeiras esvazia a sala, e o primeiro cliente pagava sem ninguém ver | A Loja só aparece depois que ele come na tela | Descartado: manter as pessoas na cena durante a edição, porque elas ficariam em cima dos móveis que mudam de lugar |
+| Cadeira longe da mesa concluía "Mais lugares" | As quatro missões de cadeira pedem **lugares** (6, 8, 12 e 18: os mesmos números de antes, com os 4 do começo) | Quem errava recebia parabéns e não ganhava clientes |
+| Com um fogão vazio, o guia só dizia quanto faltava para o pão de queijo | Com menos de 15 min de comida no balcão, sugere um prato rápido | Sugerir sempre encalharia café |
+| A primeira lição do nível 2 era fechar a lanchonete | "Antes de sair" vai para depois do misto quente | Um prato de 1 h no fogo é a hora natural de sair |
+| Com a Loja à espera do primeiro cliente, ele chegava a demorar mais de 1 min | Ele espera na porta até haver comida | Antes ele vinha e desistia enquanto o café ainda estava no fogo |
+| No 20º cliente, o movimento caía de 3× para 1× de uma vez | Inauguração em degraus: 3× até 20, 2× até 40 | Leva até perto do nível 3, quando chegam o segundo garçom e mais lugares |
+
+**Som:** uma fanfarra ao resgatar uma missão ou desafio e ao subir de nível, sintetizada no tom da música. O botão de música virou "Som", com
+uma chave para cada coisa. A cada cliente que paga, um "cha-ching" gravado
+(`public/sounds/`, gerado no Codex e escolhido pelo usuário). Descartado: tilintar de moeda sintetizado, que não parecia dinheiro.
+
+**Sem pular:** o "Já sei jogar: mostrar tudo" saiu do cartão da missão (pedido do usuário). São uns 10 min: melhor todo mundo passar por eles
+do que um iniciante tocar ali sem querer.
+
+**Conta** (mesma simulação, sem comprar garçom nem mesas): nível 2 em 11 min, como antes; nível 3 em 30 (antes, 39).
+
+## 2026-12-23 — O começo vira tutorial
+
+**Problema:** no nível 1, a missão do pão de queijo pedia um segundo prato, e o segundo balcão só liberava no nível 4: a comida
+ficava uns 50 min pronta sem lugar, e o jogador jogava o café fora. O nível 2 levava uns 30 min. E o pão na chapa, que não faz
+parte do aprendizado, aparecia no cardápio desde o início.
+
+| Tema | Decisão | Motivo |
+|---|---|---|
+| Balcões | Começa com 2. A missão do nível 4 passa a ser o terceiro | O segundo prato nunca trava. Quem estava abaixo do nível 4 ganha um no baú |
+| Nível 1 | Só café e pão de queijo; o pão na chapa vai para o 2 | O usuário pediu "só o necessário, para não dar brecha para erro" |
+| Tela | Três etapas: café, inauguração (cadeiras e segundo prato) e livre no nível 2 | As escolhas abrem aos poucos |
+| Quem esconde | Só a tela; o servidor aceita o que o nível permite | Nenhuma regra nova, nenhum estado a guardar |
+| Nível 2 | As missões do nível 1 e o café todo vendido somam o XP dele | Uma pequena espera, para não aparecer tudo de uma vez |
+| Inauguração | Os 20 primeiros clientes chegam 3× mais rápido | O começo não fica arrastado |
+| Fechar ao sair | "Antes de sair", no nível 2 | Era ensinado só depois de todas as lições |
+| Erro no começo | Até o nível 2, balcão vazio não derruba a nota, e um aviso explica | Aprender sem punição |
+
+**Conta** (primeira sessão simulada, agindo de 1 a 5 min): nível 2 em 10 a 16 min (antes, 26 a 31), nível 3 em 38 e nível 4 em 71 a
+73, sem nenhum prato travado.
+
+**Também mudou:** "Ambiente agradável" pede 1 enfeite, não 2. No nível 2 só existe o vaso, o jogador já começa com um, e o terceiro
+igual não conta. No nível 1, os móveis do começo não se vendem.
+
+**Alternativa descartada:** ensinar a encher o balcão para a noite inteira já no começo. Dá para fazer desde o nível 1, e a missão
+"Boa noite, lanchonete", no 5, ensina: melhor o jogador descobrir.
+
+**Exceção aceita:** o nível 2 traz 3 pratos, e a média de novidades dos níveis 2 a 6 sobe para 4,8 (o teste aceitava 4,6).
+
+## 2026-12-23 — Mais XP por nível, para a decoração não acelerar o jogo
+
+**Decisão:** a parte da curva que começa no nível 5 vai de `80` para `100 × (N − 4)³`
+(na escala antiga, os `8 × (N − 4)³` da [progressão roteirizada](economia.md#2026-12-22--progressão-roteirizada-receitas-com-estilo-e-economia-revista)). É o que compensa o XP dos
+[clientes encantados](decoracao.md#2026-12-23--decoração-sem-teto-e-o-cliente-encantado). Quem já joga mantém o nível e o mesmo ponto da barra.
+
+**Custo aceito:** quem nunca decora leva de 7% a 32% mais dias até o nível 42.
+
+**Depois, no mesmo dia:** os encantados saíram, e a curva ficou. Agora ela compensa o XP que
+[a decoração soma a cada venda](decoracao.md#2026-12-23--a-decoração-vale-dos-dois-lados).
+
 ## 2026-12-23 — Bônus de nível que acompanha o jogo
 
 **Problema** (levantado pelo usuário, que perguntou se o ritmo está bom): `50 × N` moedas valiam 13% do que se ganha para chegar ao nível

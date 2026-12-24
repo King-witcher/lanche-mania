@@ -1,4 +1,4 @@
-import { xpPerServing, type Recipe } from "@/modules/catalog";
+import type { Recipe } from "@/modules/catalog";
 import { HOUR, MINUTE, SECOND } from "@/shared/kernel";
 
 /**
@@ -17,9 +17,9 @@ const SAFETY_MS = 5 * MINUTE;
 /** Food worth having ready; more only ties coins up while better dishes unlock. */
 const MAX_STOCK_MS = 3 * HOUR;
 
-/** What a sold serving is worth, in coins. */
-export function servingValue(recipe: Recipe): number {
-  return recipe.pricePerServing - recipe.cost / recipe.servings + COINS_PER_XP * xpPerServing(recipe);
+/** What a sold serving is worth, in coins, to customers who pay `decorFactor` times the dish. */
+export function servingValue(recipe: Recipe, decorFactor = 1): number {
+  return decorFactor * (recipe.pricePerServing + COINS_PER_XP * recipe.xpPerServing) - recipe.cost / recipe.servings;
 }
 
 export function servingsPerHour(recipe: Recipe): number {
@@ -36,23 +36,25 @@ export type Kitchen = {
   stoves: number;
   /** Customers per hour. */
   flow: number;
+  /** How many times the dish they pay, because of the room. */
+  decorFactor?: number;
 };
 
-export function bestMenu(recipes: readonly Recipe[], { stoves, flow }: Kitchen): Menu {
+export function bestMenu(recipes: readonly Recipe[], { stoves, flow, decorFactor }: Kitchen): Menu {
   let best: Menu = { dishes: [], valuePerHour: -1 };
   const consider = (dishes: Recipe[], valuePerHour: number) => {
     if (valuePerHour > best.valuePerHour) best = { dishes, valuePerHour };
   };
   for (const main of recipes) {
     const mainRate = servingsPerHour(main);
-    consider([main], Math.min(stoves * mainRate, flow) * servingValue(main));
+    consider([main], Math.min(stoves * mainRate, flow) * servingValue(main, decorFactor));
     if (stoves * mainRate >= flow) continue;
     for (const filler of recipes) {
       const fillerRate = servingsPerHour(filler);
       if (stoves * fillerRate <= flow) continue;
       const fillerStoves = (flow - stoves * mainRate) / (fillerRate - mainRate);
       const fillerSales = fillerStoves * fillerRate;
-      consider([main, filler], (flow - fillerSales) * servingValue(main) + fillerSales * servingValue(filler));
+      consider([main, filler], (flow - fillerSales) * servingValue(main, decorFactor) + fillerSales * servingValue(filler, decorFactor));
     }
   }
   return best;
@@ -85,7 +87,7 @@ export function chooseDish(outlook: FoodOutlook, recipes: readonly Recipe[], wan
   if (needed.length === 0) return null;
   // Food is running out before any of them is ready: the best that still arrives in time.
   const inTime = recipes.filter(canWait);
-  return needed.find(canWait) ?? (inTime.length > 0 ? maxBy(inTime, servingValue) : fastest);
+  return needed.find(canWait) ?? (inTime.length > 0 ? maxBy(inTime, (dish) => servingValue(dish, outlook.decorFactor)) : fastest);
 }
 
 /** Whether customers still find food until `dish` is ready, with the other stoves making `fastest` as they free up. */

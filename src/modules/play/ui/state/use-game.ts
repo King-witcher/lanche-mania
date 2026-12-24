@@ -32,7 +32,10 @@ function snapshotToasts(snapshot: GameSnapshot): ToastInput[] {
 export function useGame(initialSnapshot: GameSnapshot) {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [guests, setGuests] = useState<HallGuest[]>(() => guestsFromSync(initialSnapshot.lastSync, initialSnapshot.serverNow));
-  const [missedBefore] = useState(() => initialSnapshot.dining.customersMissedTotal - initialSnapshot.lastSync.customersMissed);
+  const [missedBefore] = useState(() => {
+    const { dining, lastSync } = initialSnapshot;
+    return dining.customersMissedTotal - lastSync.customersMissed - lastSync.customersForgiven;
+  });
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
   /** Server time of the state on the screen. */

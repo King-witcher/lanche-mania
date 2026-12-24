@@ -39,6 +39,7 @@ export type * from "./supply-types";
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
 export { CUSTOMERS, WAITERS } from "./content/characters";
+export { CHARMED_LINES } from "./content/charmed-lines";
 export { DIALOGUES } from "./content/dialogues";
 export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
@@ -58,12 +59,12 @@ export { LESSONS, MISSION_SLOTS, MISSIONS } from "./content/missions";
 export { SPECIAL_CHALLENGES } from "./content/special-challenges";
 export {
   EXPANSIONS,
+  FORGIVING_LEVELS,
   MAX_CAFE_SIZE,
   levelForWaiters,
   levelRewardFor,
   maxWaitersForLevel,
   waiterHirePrice,
-  xpPerServing,
   xpToReachLevel,
 } from "./content/progression";
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
@@ -73,14 +74,17 @@ export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
 export { STARTING_STATE } from "./content/starting-state";
 export { STYLE_LINES } from "./content/style-lines";
-export { POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPPLIES } from "./content/supplies";
+export { worthInRoom } from "./content/room-worth";
+export { PAIR_EXTRA, POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPPLIES } from "./content/supplies";
 export {
   CITY_LOTS,
   HELPS_PER_NEIGHBOR,
   NEIGHBOR_WINDOW_MS,
   neighborAppetite,
+  NEIGHBOR_RATING_WORTH,
   neighborHelpReward,
   neighborOrderLimit,
+  RATINGS_PER_NEIGHBOR,
   XP_PER_NEIGHBOR_SERVING,
 } from "./content/neighbors";
 

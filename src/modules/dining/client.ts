@@ -3,7 +3,10 @@ export type { DiningView, WaiterView } from "./application/views";
 export type { DiningErrorCode } from "./domain/errors";
 export type { ClosingReason } from "./domain/simulate";
 export {
+  crowdAt,
   customersPerHour,
+  decorFactor,
+  GRAND_OPENING,
   hallBreakdown,
   SEATS_PER_WAITER,
   seatsForWaiters,

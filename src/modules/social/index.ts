@@ -6,6 +6,7 @@ import { getVisit, type GetVisitInput } from "./application/get-visit";
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
 import { recordHelp, type RecordHelpInput } from "./application/record-help";
 import { recordOrder, type RecordOrderInput } from "./application/record-order";
+import { recordRating, type RecordRatingInput } from "./application/record-rating";
 import { renewVisit, type RenewVisitInput } from "./application/renew-visit";
 import { setFavorite, type SetFavoriteInput } from "./application/set-favorite";
 import { startStroll, type StartStrollInput, type VisitInput } from "./application/start-stroll";
@@ -25,6 +26,7 @@ export function social(db: Db) {
     getAllowance: (input: GetAllowanceInput) => getAllowance(deps, input),
     recordOrder: (input: RecordOrderInput) => recordOrder(deps, input),
     recordHelp: (input: RecordHelpInput) => recordHelp(deps, input),
+    recordRating: (input: RecordRatingInput) => recordRating(deps, input),
     listFavorites: (playerId: string) => deps.favorites.listByPlayer(playerId),
     setFavorite: (input: SetFavoriteInput) => setFavorite(deps, input),
     getVisit: (input: GetVisitInput) => getVisit(deps, input),
@@ -37,8 +39,8 @@ export function social(db: Db) {
 }
 
 export type SocialApi = ReturnType<typeof social>;
-export type { GetAllowanceInput, RecordHelpInput, RecordOrderInput, SetFavoriteInput, TakeUnseenInput };
-export type { AllowanceView, NeighborActionView, VisitView } from "./application/views";
+export type { GetAllowanceInput, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
+export type { AllowanceView, GuestView, MealView, NeighborActionView, VisitView } from "./application/views";
 export type { NeighborActionKind } from "./domain/neighbor-action";
 export { assignCityLots, type LotCandidate } from "./domain/city-lots";
 export { arrivesAt, destinationOf, tileAt } from "./domain/stroll";

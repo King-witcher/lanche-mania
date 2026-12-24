@@ -14,7 +14,7 @@ import { ExpansionTab } from "./shop/expansion-tab";
 import { FurnitureTab } from "./shop/furniture-tab";
 import { LinesTab } from "./shop/lines-tab";
 import { hasLineNewsAt } from "./shop/line-shelf";
-import { eventGroup, groupOf, SECTION_GROUPS, sectionToOpen, type Section } from "./shop/sections";
+import { eventGroup, groupOf, groupsWith, SECTION_GROUPS, sectionToOpen, type Section } from "./shop/sections";
 import { isNewAt } from "./shop/shop-card";
 import { SectionTabs, ShopMenu } from "./shop/shop-nav";
 import { SupplyTab } from "./shop/supply-tab";
@@ -29,6 +29,8 @@ type ShopPanelProps = {
   pending: boolean;
   /** Section open at first. */
   initialSection?: ShopSection;
+  /** The only sections open to who is in the tutorial; null for the whole shop. */
+  onlySections: readonly ShopSection[] | null;
   /** Collection open at first in "Coleções". */
   initialLine?: StyleLineKey;
   /** Section with what the current mission asks for: its items get a "Missão" tag. */
@@ -49,6 +51,7 @@ export function ShopPanel({
   nowMs,
   pending,
   initialSection,
+  onlySections,
   initialLine,
   wantedSection,
   onClose,
@@ -61,7 +64,8 @@ export function ShopPanel({
 }: ShopPanelProps) {
   const news = sectionsWithNews(snapshot);
   const events = eventGroup(snapshot.progress.level, nowMs);
-  const groups = events ? [events, ...SECTION_GROUPS] : SECTION_GROUPS;
+  const everyGroup = events ? [events, ...SECTION_GROUPS] : SECTION_GROUPS;
+  const groups = onlySections ? groupsWith(onlySections) : everyGroup;
   const [chosen, setSection] = useState<Section>(() =>
     sectionToOpen(groupOf(initialSection ?? "stove", groups), initialSection ?? wantedSection, news),
   );

@@ -43,6 +43,6 @@ function stoveLine(stove: StoveView, nowMs: number): string {
     case "ready":
       return `${dish ?? "Prato"} pronto, esperando o dono servir.`;
     case "spoiled":
-      return "Prato estragado. Clique para limpar o fogão.";
+      return "Prato estragado.";
   }
 }

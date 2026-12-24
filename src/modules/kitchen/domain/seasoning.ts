@@ -28,9 +28,11 @@ export function seasoningOn(counter: SeasonableCounter): { seasoning: Seasoning;
   return seasoning?.kind === "seasoning" ? { seasoning, bonus: bonusFor(counter, seasoning) } : null;
 }
 
-/** Coins the customers pay for everything on the counter. Also used by the client. */
-export function counterWorth(counter: SeasonableCounter & Pick<Counter, "pricePerServing">): number {
-  return counter.servings * counter.pricePerServing + counter.seasonedServings * (seasoningOn(counter)?.bonus ?? 0);
+/** Coins the customers pay for everything on the counter, each serving rounded as in a sale. Also used by the client. */
+export function counterWorth(counter: SeasonableCounter & Pick<Counter, "pricePerServing">, decorFactor: number): number {
+  const { servings, seasonedServings, pricePerServing } = counter;
+  const paid = (price: number) => Math.round(price * decorFactor);
+  return (servings - seasonedServings) * paid(pricePerServing) + seasonedServings * paid(pricePerServing + (seasoningOn(counter)?.bonus ?? 0));
 }
 
 /** How many servings still without seasoning the `available` ones cover. Also used by the client. */

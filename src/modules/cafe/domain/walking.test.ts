@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlacementCandidate } from "./types";
-import { blockedCells, cellsBeside, doorstepCell, entranceCells, streetCell, walkPath } from "./walking";
+import { blockedCells, cellsBeside, doorstepCell, entranceCells, sitPath, streetCell, walkPath } from "./walking";
 
 const at = (furnitureKey: string, x: number, y: number): PlacementCandidate => ({ furnitureKey, x, y, rotation: 0 });
 const room = (...items: PlacementCandidate[]) => ({ size: 10, blocked: blockedCells(items) });
@@ -46,5 +46,27 @@ describe("entranceCells", () => {
   it("is the door's own tile when there is no room past it", () => {
     expect(entranceCells(room())).toContainEqual({ x: 1, y: 8 });
     expect(entranceCells(room(...wallOfPlants(1), ...wallOfPlants(2)))).toEqual([{ x: 0, y: 8 }]);
+  });
+});
+
+describe("sitPath", () => {
+  it("ends on the chair, never passing over another one, and gets up from it", () => {
+    const chairs = room(at("cadeira_madeira", 4, 5), at("cadeira_madeira", 3, 5));
+    const path = sitPath(chairs, { x: 1, y: 5 }, [{ x: 4, y: 5 }])!;
+    expect(path.at(-1)).toEqual({ x: 4, y: 5 });
+    expect(path).not.toContainEqual({ x: 3, y: 5 });
+    expect(walkPath(chairs, { x: 4, y: 5 }, [{ x: 1, y: 5 }])).not.toBeNull();
+  });
+
+  it("goes to the closest chair, and stays in the one they are in", () => {
+    const options = [{ x: 4, y: 5 }, { x: 8, y: 5 }];
+    const chairs = room(at("cadeira_madeira", 4, 5), at("cadeira_madeira", 8, 5));
+    expect(sitPath(chairs, { x: 9, y: 5 }, options)).toEqual([{ x: 9, y: 5 }, { x: 8, y: 5 }]);
+    expect(sitPath(chairs, { x: 4, y: 5 }, options)).toEqual([{ x: 4, y: 5 }]);
+  });
+
+  it("has no way to a chair closed in by furniture", () => {
+    const closedIn = [at("cadeira_madeira", 5, 5), at("vaso_planta", 4, 5), at("vaso_planta", 6, 5), at("vaso_planta", 5, 4), at("vaso_planta", 5, 6)];
+    expect(sitPath(room(...closedIn), { x: 1, y: 1 }, [{ x: 5, y: 5 }])).toBeNull();
   });
 });

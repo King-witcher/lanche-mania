@@ -1,31 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { customersPerHour, decorBonus, hallBreakdown } from "./rules";
+import { customersPerHour, decorBonus, decorFactor, hallBreakdown } from "./rules";
 
 describe("customersPerHour", () => {
   it("multiplies reputation and decor", () => {
-    expect(customersPerHour({ seats: 4, reputation: 0, decorScore: 0, waiters: 6, movement: 1 })).toBeCloseTo(8);
-    expect(customersPerHour({ seats: 4, reputation: 100, decorScore: 80, waiters: 6, movement: 1 })).toBeCloseTo(24 * 1.5);
+    expect(customersPerHour({ seats: 4, reputation: 0, decorScore: 0, waiters: 6, movement: 1, crowd: 1 })).toBeCloseTo(8);
+    expect(customersPerHour({ seats: 4, reputation: 100, decorScore: 80, waiters: 6, movement: 1, crowd: 1 })).toBeCloseTo(
+      24 * decorFactor(80),
+    );
   });
 
   it("ignores the chairs no waiter looks after", () => {
-    const hall = { reputation: 75, decorScore: 0, waiters: 2, movement: 1 };
+    const hall = { reputation: 75, decorScore: 0, waiters: 2, movement: 1, crowd: 1 };
     expect(customersPerHour({ ...hall, seats: 14 })).toBeCloseTo(70);
     expect(customersPerHour({ ...hall, seats: 30 })).toBeCloseTo(70);
     expect(customersPerHour({ ...hall, seats: 30, waiters: 0 })).toBe(0);
   });
 
   it("still rewards reputation and decor in a hall with chairs to spare", () => {
-    const crowded = { seats: 30, reputation: 50, decorScore: 0, waiters: 2, movement: 1 };
+    const crowded = { seats: 30, reputation: 50, decorScore: 0, waiters: 2, movement: 1, crowd: 1 };
     expect(customersPerHour({ ...crowded, reputation: 100 })).toBeGreaterThan(customersPerHour(crowded));
     expect(customersPerHour({ ...crowded, decorScore: 20 })).toBeGreaterThan(customersPerHour(crowded));
   });
 });
 
 describe("decorBonus", () => {
-  it("brings half more customers at 80 points and never doubles them", () => {
+  it("is worth half more at 80 points and a steady gain each time the points double", () => {
     expect(decorBonus(0)).toBe(0);
-    expect(decorBonus(80)).toBeCloseTo(0.5);
-    expect(decorBonus(10_000)).toBeLessThan(1);
+    expect(decorBonus(80)).toBeCloseTo(0.5, 2);
+    for (const points of [400, 800, 3_200]) expect(decorBonus(points * 2) - decorBonus(points)).toBeCloseTo(0.21, 1);
   });
 
   it("always grows, each time by less", () => {
@@ -35,13 +37,20 @@ describe("decorBonus", () => {
   });
 });
 
+describe("decorFactor", () => {
+  it("splits the bonus evenly: customers times what each one pays make the whole of it", () => {
+    expect(decorFactor(0)).toBe(1);
+    for (const points of [30, 80, 500]) expect(decorFactor(points) ** 2).toBeCloseTo(1 + decorBonus(points));
+  });
+});
+
 describe("hallBreakdown", () => {
   it("explains the flow factor by factor", () => {
-    const hall = { seats: 26, reputation: 50, decorScore: 2, waiters: 3, movement: 1 };
+    const hall = { seats: 26, reputation: 50, decorScore: 2, waiters: 3, movement: 1, crowd: 1 };
     const b = hallBreakdown(hall);
     expect(b).toMatchObject({ seats: 26, waiterSeats: 21, attendedSeats: 21, baseFlow: 105 });
     expect(b.reputationFactor).toBeCloseTo(0.8);
-    expect(b.decorBonus).toBeCloseTo(2 / 82);
-    expect(b.flow).toBeCloseTo(105 * 0.8 * (1 + 2 / 82));
+    expect(b.decorFactor).toBeCloseTo(Math.sqrt(1 + 0.31 * Math.log(1.1)));
+    expect(b.flow).toBeCloseTo(105 * 0.8 * b.decorFactor);
   });
 });

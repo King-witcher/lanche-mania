@@ -1,3 +1,4 @@
+import { FORGIVING_LEVELS } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { SyncSummary } from "../../application/snapshot";
 import { formatSigned } from "../format";
@@ -18,7 +19,7 @@ const CLOSING_TIP = "Dica: antes de sair, toque na porta e agende o fechamento. 
  * to pay on screen.
  */
 export function syncToasts(sync: SyncSummary, nowMs: number): ToastInput[] {
-  const toasts = [...salesToasts(sync, nowMs), ...lossToasts(sync)];
+  const toasts = [...salesToasts(sync, nowMs), ...forgivenToasts(sync), ...lossToasts(sync)];
   if (sync.closedBecause === "scheduled") toasts.push({ text: CLOSED_AS_ASKED, tone: "info" });
   return toasts;
 }
@@ -34,6 +35,16 @@ function salesToasts(sync: SyncSummary, nowMs: number): ToastInput[] {
     `+${formatCoins(sync.xpEarned - held.xp)} XP`,
   ].join(" • ");
   return [{ text, tone: "success" }];
+}
+
+/** Nothing was lost this time: what would have happened, and how to avoid it. */
+function forgivenToasts({ customersForgiven }: SyncSummary): ToastInput[] {
+  if (customersForgiven <= MAX_MISSED_PER_SYNC) return [];
+  const who = `${formatCoins(customersForgiven)} ${customersForgiven === 1 ? "cliente não achou" : "clientes não acharam"} comida`;
+  return [
+    { text: `${who}. Você está começando, então a sua nota não caiu.`, tone: "info" },
+    { text: `A partir do nível ${FORGIVING_LEVELS + 1} ela cai. Antes de sair, toque na porta e agende o fechamento.`, tone: "info" },
+  ];
 }
 
 /** The loss in red, and apart from it what to do about it. */

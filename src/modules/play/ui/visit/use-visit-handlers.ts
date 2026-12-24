@@ -5,10 +5,13 @@ import { isWallPiece } from "@/modules/cafe/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import type { SceneCallbacks } from "../scene/types";
+import { blockText, orderBlock } from "./order-limit";
 import { refillText } from "./refill-text";
-import { takesHelpAt } from "./stove-help";
+import type { Meal } from "./use-meal";
 import type { WalkTo } from "./use-stroll";
+import type { Table } from "./use-table";
 import type { VisitActions } from "./use-visit-actions";
+import { visitClick } from "./visit-click";
 import type { VisitOverlay } from "./visit-overlay";
 
 type Deps = {
@@ -16,19 +19,23 @@ type Deps = {
   nowMs: number;
   actions: VisitActions;
   walkTo: WalkTo;
+  table: Table;
+  meal: Meal;
   setOverlay: Dispatch<SetStateAction<VisitOverlay>>;
+  onItemHover: (itemId: string | null) => void;
   notify: (text: string) => void;
   goTo: (neighborId: string) => void;
 };
 
 /**
- * What a click means in a neighbor's café: the visitor walks there first, and
- * only then something happens. A filled counter opens the order dialog; a stove
- * with a spoiled dish is cleaned right away, like in the own kitchen; anything
- * else just shows what it is. While the café is closed they stay at the door.
+ * What a click means in a neighbor's café (`visitClick`): the visitor walks
+ * there first, and only then something happens. A chair or a table opens the
+ * menu; a counter with food skips it and orders one serving to the table; a
+ * stove with a spoiled dish is cleaned right away, like in the own kitchen.
+ * While the café is closed they stay at the door; while they eat, at the table.
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
-  const { setOverlay, goTo } = deps;
+  const { setOverlay, onItemHover, goTo } = deps;
   /** The café goes on while the visitor walks: what they do on arrival looks at it again. */
   const latest = useRef(deps);
   useEffect(() => {
@@ -48,35 +55,50 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
     if (allowance.helpsLeft <= 0) {
       return notify(`Você já ajudou ${host.displayName} bastante. Mais uma ajuda ${refillText(allowance.helpsRefillAt, nowMs)}.`);
     }
-    setOverlay(null);
     if (await walkTo({ to: "item", itemId: stoveId })) await latest.current.actions.help(stoveId);
   };
 
-  const openCounter = async (counterId: string) => {
-    setOverlay(null);
-    // Whatever the player opened on the way stays.
-    if (await latest.current.walkTo({ to: "item", itemId: counterId })) setOverlay((open) => open ?? { kind: "order", counterId });
+  const orderOne = (counterId: string) => {
+    const { snapshot, nowMs, notify, table } = latest.current;
+    const counter = snapshot.kitchen.counters.find(({ id }) => id === counterId);
+    if (!counter) return;
+    const block = orderBlock(counter, snapshot);
+    if (block) return notify(blockText(block, snapshot, nowMs));
+    void table.order(counterId);
   };
 
-  const lookAt = (itemId: string, furnitureKey: string) => {
+  const sitDown = async (itemId: string) => {
+    // Whatever the player opened on the way stays.
+    if (await latest.current.table.sitAt(itemId)) setOverlay((open) => open ?? { kind: "menu" });
+  };
+
+  const lookAt = (itemId: string) => {
+    const item = latest.current.snapshot.cafe.items.find(({ id }) => id === itemId);
+    if (!item) return;
     setOverlay({ kind: "item-tip", itemId });
-    if (!isWallPiece(furnitureKey)) void latest.current.walkTo({ to: "item", itemId });
+    if (!isWallPiece(item.furnitureKey)) void latest.current.walkTo({ to: "item", itemId });
   };
 
   return {
     onItemClick: (itemId) => {
-      if (isClosed()) return;
+      if (isClosed() || latest.current.meal.holds()) return;
+      setOverlay(null);
       const { snapshot, nowMs } = latest.current;
-      const item = snapshot.cafe.items.find((i) => i.id === itemId);
-      const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
-      const counter = snapshot.kitchen.counters.find((c) => c.id === itemId);
-      if (stove && takesHelpAt(stove, nowMs)) void cleanStove(itemId);
-      else if (counter?.recipeKey && counter.servings > 0) void openCounter(itemId);
-      else if (item) lookAt(itemId, item.furnitureKey);
+      switch (visitClick(itemId, snapshot, nowMs)) {
+        case "clean":
+          return void cleanStove(itemId);
+        case "order":
+          return orderOne(itemId);
+        case "sit":
+          return void sitDown(itemId);
+        case "look":
+          return lookAt(itemId);
+      }
     },
+    onItemHover,
     onTileClick: ({ x, y }) => {
       setOverlay(null);
-      if (!isClosed()) void latest.current.walkTo({ to: "cell", x, y });
+      if (!isClosed() && !latest.current.meal.holds()) void latest.current.walkTo({ to: "cell", x, y });
     },
     onNeighborClick: goTo,
   };

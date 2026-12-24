@@ -3,6 +3,8 @@
 import { PantryTray } from "../hud/pantry-tray";
 import { buySupply, buyXpBoost, hireWaiter, setFavoriteNeighbor } from "../actions";
 import type { Overlay } from "../interaction/overlay";
+import { tablesAreFull } from "../guide/next-step";
+import { onlyDishAt, shopSectionsAt } from "../guide/tutorial";
 import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
 import { NeighborsPanel } from "../panels/neighbors-panel";
@@ -18,12 +20,19 @@ type OpenPanelProps = OverlayContext & {
 
 /** The panel of the toolbar button the player pressed. */
 export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
-  const { snapshot, cafe, nowMs, pending, guide, run, modeApi, kitchen, layout, rewards, seenGoals, setOverlay, close } = context;
+  const { snapshot, cafe, nowMs, pending, guide, tutorial, run, modeApi, kitchen, layout, rewards, seenGoals, setOverlay, close } = context;
 
   switch (open.panel) {
     case "menu":
       return (
-        <MenuModal snapshot={snapshot} nowMs={nowMs} wantedRecipeKey={guide?.wantedRecipeKey} kitchen={kitchen} onClose={close} />
+        <MenuModal
+          snapshot={snapshot}
+          nowMs={nowMs}
+          wantedRecipeKey={guide?.wantedRecipeKey}
+          onlyRecipeKey={onlyDishAt(tutorial)}
+          kitchen={kitchen}
+          onClose={close}
+        />
       );
 
     case "pantry": {
@@ -50,6 +59,7 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
           nowMs={nowMs}
           pending={pending}
           initialSection={open.shopSection}
+          onlySections={shopSectionsAt(tutorial, { needsTable: tablesAreFull(cafe), hasStored: cafe.stored.length > 0 })}
           initialLine={open.shopLine}
           wantedSection={guide?.wantedShopSection ?? null}
           onClose={close}

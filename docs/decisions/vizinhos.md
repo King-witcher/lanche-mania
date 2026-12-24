@@ -2,6 +2,22 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Comer à mesa, com garçom, e avaliar o vizinho
+
+**Pedido do usuário:** sentar e ser atendido em vez de buscar no balcão; cardápio ao sentar; clicar no balcão faz tudo
+sozinho; dar avaliação positiva de tempos em tempos; ver XP e decoração do vizinho, numa tela parecida com a própria.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pedido | Exige estar sentado (`ensureSeated`). **Substitui**, só para o pedido, a casa ao lado do balcão de "Visita andando, e o dono vê" | Pedido do usuário. Ajudar continua exigindo ficar ao lado do fogão |
+| Quantidade | Sempre 1 porção por pedido, no cardápio em cards e no clique no balcão, com o preço à vista | Pedido do usuário: um menu em que clicar já pede. Escolher quantas porções descartado: mais um passo antes de comer |
+| Garçom | Só na cena; moedas, XP e porções mudam na hora do pedido | O servidor não depende de animação. O pedido recente vai na presença, tirado de `neighbor_actions`, e cada tela encena |
+| Levantar | Só depois de comer, inclusive para pedir outro prato, "Voltar" e "Vizinhos". Quem segura é a tela do visitante (`useMeal`) | Pedido do usuário. O servidor não recusa a saída: o tempo do garçom só existe na cena, e a venda já valeu. Fechar a página ou a lanchonete fechar tira da mesa |
+| Lugar ocupado por cliente | Vai para o livre mais perto; sem nenhum, o cliente cede (o que ele pagou conta) | Clientes são só da cena e diferem em cada tela: o servidor não sabe onde estão |
+| Avaliação | Só 5 estrelas, 1 por vizinho a cada 24 h, vale 50 clientes satisfeitos | Dá para notar (3,0 vira 3,3) sem substituir servir bem. Nota ruim descartada: briga em jogo de casa |
+| Topo da visita | Foto e barra de XP do dono como na própria tela; moedas, apetite e ajudas do visitante à direita, com ícones | Pedido do usuário: sem o quadro de madeira |
+| Barra de baixo | Só "Voltar" e "Vizinhos"; o texto de instruções virou tooltip em cada móvel | Pedido do usuário |
+
 ## 2026-12-23 — A porta da lanchonete fechada não abre para o visitante
 
 **Pedido do usuário:** com a lanchonete do vizinho fechada, dá para chegar na porta, mas não abri-la.

@@ -15,6 +15,7 @@ const dish = (key: string, unlockLevel: number, style: RecipeStyle): Recipe => (
   freshMs: 1000,
   servings: 10,
   pricePerServing: 2,
+  xpPerServing: 10,
   visual: { color: 0 },
 });
 

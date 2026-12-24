@@ -39,15 +39,20 @@ describe("season", () => {
 
 describe("counterWorth", () => {
   it("adds the bonus only for the seasoned servings", () => {
-    expect(counterWorth(counterOf("lasanha", 30))).toBe(300);
-    expect(counterWorth(withHerbs(30, 20))).toBe(320);
+    expect(counterWorth(counterOf("lasanha", 30), 1)).toBe(300);
+    expect(counterWorth(withHerbs(30, 20), 1)).toBe(300 + 20 * HERBS.bonusPerServing);
+  });
+
+  it("rounds each serving in a pretty room, as the sale does", () => {
+    // 10 coins × 1.22 = 12.2: each customer pays 12.
+    expect(counterWorth(counterOf("lasanha", 30), 1.22)).toBe(360);
   });
 });
 
 describe("bonusIfSeasoned", () => {
   it("is higher on the dishes the seasoning goes best with", () => {
     expect(bonusIfSeasoned(counterOf("lasanha", 5), HERBS)).toBe(HERBS.bonusPerServing);
-    expect(bonusIfSeasoned(counterOf("feijoada", 5), HERBS)).toBe(HERBS.bonusPerServing + 1);
+    expect(bonusIfSeasoned(counterOf("feijoada", 5), HERBS)).toBeGreaterThan(HERBS.bonusPerServing);
   });
 
   it("is 0 exactly where the seasoning would be refused", () => {

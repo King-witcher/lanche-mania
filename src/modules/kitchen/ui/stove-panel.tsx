@@ -35,7 +35,7 @@ export type StovePanelProps = {
   /** Asks to throw the dish away; the screen confirms first. */
   onDiscard: () => void;
   /** Goes to the layout editor with this stove selected. */
-  onEdit: () => void;
+  onEdit?: () => void;
   /** How this stove can get better. Without it, there is nothing better for now. */
   improve?: { label: string; onClick: () => void };
   onClose: () => void;
@@ -72,9 +72,11 @@ export function StovePanel(props: StovePanelProps) {
             <ActionButton {...props.improve} tone="muted" />
           </div>
         )}
-        <div className="mt-2">
-          <ActionButton label="Editar móvel" onClick={props.onEdit} tone="muted" />
-        </div>
+        {props.onEdit && (
+          <div className="mt-2">
+            <ActionButton label="Editar móvel" onClick={props.onEdit} tone="muted" />
+          </div>
+        )}
       </div>
     </section>
   );

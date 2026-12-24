@@ -10,47 +10,47 @@ export const MISSION_SLOTS = 3;
  * and totals count from the start of the game (GDD §7).
  */
 export const MISSIONS: readonly Mission[] = [
-  // level 1: cook, serve, seats
+  // level 1: cook, serve, seats. Together with the first coffee sold out they add up to level 2, and not before.
   {
     key: "primeiro_cafe",
     title: "O primeiro café",
     description: "Prepare um café coado no fogão e leve ao balcão.",
     tip: "Os clientes só comem o que está no balcão. Prato pronto não pode ficar esquecido no fogão.",
     goal: { type: "cook_recipe", recipeKey: "cafe_coado", count: 1 },
-    reward: { coins: 30, premium: 0, xp: 5 },
+    reward: { coins: 300, premium: 0, xp: 50 },
+  },
+  {
+    key: "fornada",
+    title: "Fornada",
+    description: "Prepare uma fornada de pão de queijo para o segundo balcão.",
+    tip: "Cada balcão guarda um prato. O pão de queijo demora mais, mas rende muitas porções, e cada uma vendida dá XP.",
+    goal: { type: "cook_recipe", recipeKey: "pao_de_queijo", count: 1 },
+    reward: { coins: 600, premium: 0, xp: 50 },
+  },
+  {
+    key: "mais_lugares",
+    title: "Mais lugares",
+    description: "Compre 2 cadeiras e encoste cada uma em uma mesa, virada para ela.",
+    tip: "Mais lugares trazem mais clientes por hora. É o que mais aumenta a renda no começo.",
+    goal: { type: "have_seats", count: 6 },
+    reward: { coins: 600, premium: 0, xp: 50 },
   },
   {
     key: "primeiros_clientes",
     title: "Casa cheia",
     description: "Sirva 10 clientes.",
-    tip: "Os garçons servem sozinhos, até com o jogo fechado. Cada cliente que come paga e dá XP.",
+    tip: "É a inauguração: a rua toda veio conhecer. Os garçons servem sozinhos, e cada cliente que come paga e dá XP.",
     goal: { type: "serve_customers", count: 10 },
-    reward: { coins: 50, premium: 0, xp: 5 },
+    reward: { coins: 500, premium: 0, xp: 50 },
   },
-  {
-    key: "mais_lugares",
-    title: "Mais lugares",
-    description: "Compre 2 cadeiras e vire cada uma para uma mesa.",
-    tip: "Mais lugares trazem mais clientes por hora. É o que mais aumenta a renda no começo.",
-    goal: { type: "buy_furniture", kind: "chair", count: 2 },
-    reward: { coins: 60, premium: 0, xp: 5 },
-  },
-  {
-    key: "fornada",
-    title: "Fornada",
-    description: "Prepare 2 fornadas de pão de queijo.",
-    tip: "Pão de queijo rende muitas porções: o balcão dura mais e cada porção vendida dá XP.",
-    goal: { type: "cook_recipe", recipeKey: "pao_de_queijo", count: 2 },
-    reward: { coins: 60, premium: 0, xp: 5 },
-  },
-  // level 2: decoration, dishes that hold while the player is away
+  // level 2: decoration, dishes that hold while the player is away, and only then leaving without losing reputation
   {
     key: "ambiente_agradavel",
     title: "Ambiente agradável",
-    description: "Coloque 2 itens de decoração.",
-    tip: "Sala bonita atrai mais clientes. Varie: de cada peça, só 2 iguais contam.",
-    goal: { type: "place_decor", count: 2 },
-    reward: { coins: 100, premium: 1, xp: 5 },
+    description: "Coloque mais um enfeite na sala.",
+    tip: "Sala bonita atrai mais clientes. De cada peça, só 2 iguais contam: os próximos níveis trazem outras.",
+    goal: { type: "place_decor", count: 1 },
+    reward: { coins: 1_000, premium: 1, xp: 50 },
   },
   {
     key: "para_render",
@@ -58,15 +58,23 @@ export const MISSIONS: readonly Mission[] = [
     description: "Prepare um misto quente.",
     tip: "Vai sair um pouco? Deixe no fogão um prato demorado, que rende mais e espera por você.",
     goal: { type: "cook_recipe", recipeKey: "misto_quente", count: 1 },
-    reward: { coins: 80, premium: 0, xp: 5 },
+    reward: { coins: 800, premium: 0, xp: 50 },
+  },
+  {
+    key: "antes_de_sair",
+    title: "Antes de sair",
+    description: "Toque na porta e agende o fechamento.",
+    tip: "Quem chega e não acha comida sai bravo: a partir do nível 3, isso derruba a nota. Com a porta fechada, não acontece.",
+    goal: { type: "schedule_closing", count: 1 },
+    reward: { coins: 800, premium: 1, xp: 100 },
   },
   {
     key: "freguesia_da_rua",
     title: "Freguesia da rua",
     description: "Sirva 50 clientes.",
-    tip: "Balcão vazio derruba a reputação, e reputação baixa traz menos gente. Reponha antes de acabar.",
+    tip: "Do nível 3 em diante, balcão vazio derruba a reputação, e isso traz menos gente. Reponha antes de acabar.",
     goal: { type: "serve_customers", count: 50 },
-    reward: { coins: 100, premium: 0, xp: 5 },
+    reward: { coins: 1_000, premium: 0, xp: 50 },
   },
   // level 3: a second waiter, then the seats that keep them busy (one waiter looks after 7)
   {
@@ -75,7 +83,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 3.",
     tip: "Cada nível libera pratos novos e uma novidade para a lanchonete.",
     goal: { type: "reach_level", level: 3 },
-    reward: { coins: 150, premium: 1, xp: 0 },
+    reward: { coins: 1_500, premium: 1, xp: 0 },
   },
   {
     key: "reforco_na_equipe",
@@ -83,23 +91,23 @@ export const MISSIONS: readonly Mission[] = [
     description: "Contrate mais um garçom.",
     tip: "Cada garçom cuida de 7 lugares, e o seu está quase no limite. Com mais um, novas cadeiras continuam trazendo clientes.",
     goal: { type: "hire_waiter", count: 1 },
-    reward: { coins: 150, premium: 1, xp: 10 },
+    reward: { coins: 1_500, premium: 1, xp: 100 },
   },
   {
     key: "mesas_completas",
     title: "Mesas completas",
-    description: "Complete 4 cadeiras compradas e encoste nas mesas que você já tem.",
+    description: "Chegue a 8 lugares: encoste mais cadeiras nas mesas que você já tem.",
     tip: "Cada mesa aceita até 4 cadeiras, uma de cada lado. Sai mais barato do que comprar outra mesa.",
-    goal: { type: "buy_furniture", kind: "chair", count: 4 },
-    reward: { coins: 60, premium: 0, xp: 5 },
+    goal: { type: "have_seats", count: 8 },
+    reward: { coins: 600, premium: 0, xp: 50 },
   },
   {
     key: "mesa_nova",
     title: "Mesa nova",
-    description: "Compre mais uma mesa e complete 8 cadeiras compradas.",
+    description: "Compre mais uma mesa e chegue a 12 lugares.",
     tip: "Deixe um corredor livre: o garçom precisa chegar até a mesa.",
-    goal: { type: "buy_furniture", kind: "chair", count: 8 },
-    reward: { coins: 100, premium: 0, xp: 5 },
+    goal: { type: "have_seats", count: 12 },
+    reward: { coins: 1_000, premium: 0, xp: 50 },
   },
   {
     key: "prato_especial",
@@ -107,7 +115,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Prepare um brigadeiro.",
     tip: "Os especiais pagam mais por porção, mas acabam logo. São bons para quando você está por perto.",
     goal: { type: "cook_recipe", recipeKey: "brigadeiro", count: 1 },
-    reward: { coins: 100, premium: 0, xp: 5 },
+    reward: { coins: 1_000, premium: 0, xp: 50 },
   },
   {
     key: "cem_clientes",
@@ -115,24 +123,24 @@ export const MISSIONS: readonly Mission[] = [
     description: "Sirva 120 clientes.",
     tip: "Quem come satisfeito aumenta a reputação da lanchonete.",
     goal: { type: "serve_customers", count: 120 },
-    reward: { coins: 200, premium: 1, xp: 10 },
+    reward: { coins: 2_000, premium: 1, xp: 100 },
   },
-  // level 4: a second dish on the counters
+  // level 4: a third dish on the counters
   {
     key: "nivel_quatro",
     title: "Casa conhecida",
     description: "Chegue ao nível 4.",
-    tip: "No nível 4 a loja libera mais um balcão: dois pratos à venda ao mesmo tempo.",
+    tip: "No nível 4 a loja libera mais um balcão: três pratos à venda ao mesmo tempo.",
     goal: { type: "reach_level", level: 4 },
-    reward: { coins: 150, premium: 0, xp: 0 },
+    reward: { coins: 1_500, premium: 0, xp: 0 },
   },
   {
     key: "segundo_balcao",
-    title: "Dois pratos à venda",
+    title: "Três pratos à venda",
     description: "Compre mais um balcão.",
-    tip: "Cada balcão guarda um tipo de prato. Com dois, você serve o próximo antes de o primeiro acabar.",
+    tip: "Cada balcão guarda um tipo de prato. Com três, sempre há lugar para servir o próximo.",
     goal: { type: "buy_furniture", kind: "counter", count: 1 },
-    reward: { coins: 150, premium: 1, xp: 10 },
+    reward: { coins: 1_500, premium: 1, xp: 100 },
   },
   {
     key: "cardapio_variado",
@@ -140,7 +148,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Sirva 6 receitas diferentes.",
     tip: "Rápido, especial ou para render: o melhor prato depende de quando você volta.",
     goal: { type: "cook_variety", count: 6 },
-    reward: { coins: 200, premium: 0, xp: 10 },
+    reward: { coins: 2_000, premium: 0, xp: 100 },
   },
   // level 5: a third stove, dishes for the night
   {
@@ -149,7 +157,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 5.",
     tip: "A comida acaba antes de você voltar? No nível 5 a loja libera mais um fogão.",
     goal: { type: "reach_level", level: 5 },
-    reward: { coins: 200, premium: 1, xp: 0 },
+    reward: { coins: 2_000, premium: 1, xp: 0 },
   },
   {
     key: "terceiro_fogao",
@@ -157,7 +165,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Compre mais um fogão.",
     tip: "Com mais um fogão, um prato demorado cozinha enquanto os outros repõem o balcão.",
     goal: { type: "buy_furniture", kind: "stove", count: 1 },
-    reward: { coins: 200, premium: 1, xp: 10 },
+    reward: { coins: 2_000, premium: 1, xp: 100 },
   },
   {
     key: "boa_noite",
@@ -165,7 +173,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Prepare um caldo verde.",
     tip: "Antes de dormir, encha o balcão e deixe no fogão um prato para render: ele não estraga até de manhã.",
     goal: { type: "cook_recipe", recipeKey: "caldo_verde", count: 1 },
-    reward: { coins: 200, premium: 1, xp: 10 },
+    reward: { coins: 2_000, premium: 1, xp: 100 },
   },
   // level 6: more room
   {
@@ -174,7 +182,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 6.",
     tip: "Salão cheio? No nível 6 dá para ampliar a lanchonete.",
     goal: { type: "reach_level", level: 6 },
-    reward: { coins: 250, premium: 1, xp: 0 },
+    reward: { coins: 2_500, premium: 1, xp: 0 },
   },
   {
     key: "primeira_reforma",
@@ -182,7 +190,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Amplie a lanchonete.",
     tip: "A sala cresce para a frente e os móveis ficam no lugar.",
     goal: { type: "expand_cafe", tier: 1 },
-    reward: { coins: 300, premium: 2, xp: 15 },
+    reward: { coins: 3_000, premium: 2, xp: 150 },
   },
   {
     key: "equipe_completa",
@@ -190,15 +198,15 @@ export const MISSIONS: readonly Mission[] = [
     description: "Contrate o terceiro garçom.",
     tip: "Dois garçons cuidam de 14 lugares, três cuidam de 21. Com mais um, novas cadeiras continuam trazendo clientes.",
     goal: { type: "hire_waiter", count: 2 },
-    reward: { coins: 300, premium: 1, xp: 15 },
+    reward: { coins: 3_000, premium: 1, xp: 150 },
   },
   {
     key: "salao_cheio",
     title: "Salão cheio",
-    description: "Complete 14 cadeiras compradas.",
-    tip: "Com as 4 do começo, são 18 lugares. Três garçons cuidam de até 21: cadeira além disso não traz ninguém.",
-    goal: { type: "buy_furniture", kind: "chair", count: 14 },
-    reward: { coins: 300, premium: 1, xp: 15 },
+    description: "Chegue a 18 lugares.",
+    tip: "Três garçons cuidam de até 21 lugares: cadeira além disso não traz ninguém.",
+    goal: { type: "have_seats", count: 18 },
+    reward: { coins: 3_000, premium: 1, xp: 150 },
   },
   {
     key: "cozinha_abastecida",
@@ -206,7 +214,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Complete 4 fogões comprados.",
     tip: "Só entra uma vez por dia? Com 6 fogões cheios de pratos para render, a comida dura muito mais.",
     goal: { type: "buy_furniture", kind: "stove", count: 4 },
-    reward: { coins: 400, premium: 1, xp: 15 },
+    reward: { coins: 4_000, premium: 1, xp: 150 },
   },
   // from here on, milestones
   {
@@ -220,10 +228,10 @@ export const MISSIONS: readonly Mission[] = [
   {
     key: "quinhentos_clientes",
     title: "Ponto de encontro",
-    description: "Sirva 500 clientes.",
+    description: "Sirva 450 clientes.",
     tip: "Seus clientes contam mesmo com o jogo fechado, desde que haja comida no balcão.",
-    goal: { type: "serve_customers", count: 500 },
-    reward: { coins: 500, premium: 2, xp: 30 },
+    goal: { type: "serve_customers", count: 450 },
+    reward: { coins: 5_000, premium: 2, xp: 300 },
   },
   {
     key: "cardapio_de_respeito",
@@ -231,15 +239,15 @@ export const MISSIONS: readonly Mission[] = [
     description: "Sirva 14 receitas diferentes.",
     tip: "Experimente os pratos novos de cada nível: um deles combina com o seu ritmo.",
     goal: { type: "cook_variety", count: 14 },
-    reward: { coins: 600, premium: 2, xp: 30 },
+    reward: { coins: 6_000, premium: 2, xp: 300 },
   },
   {
     key: "dois_mil_clientes",
     title: "Fama na cidade",
-    description: "Sirva 2.000 clientes.",
+    description: "Sirva 1.700 clientes.",
     tip: "Uma porta bonita soma decoração sem ocupar espaço no salão.",
-    goal: { type: "serve_customers", count: 2000 },
-    reward: { coins: 1500, premium: 3, xp: 80 },
+    goal: { type: "serve_customers", count: 1_700 },
+    reward: { coins: 15_000, premium: 3, xp: 800 },
   },
   {
     key: "nivel_dez",
@@ -247,7 +255,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 10.",
     tip: "A feijoada chega no nível 10: um prato só abastece a lanchonete por horas.",
     goal: { type: "reach_level", level: 10 },
-    reward: { coins: 800, premium: 2, xp: 0 },
+    reward: { coins: 8_000, premium: 2, xp: 0 },
   },
   {
     key: "toque_de_tempero",
@@ -255,7 +263,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Tempere 30 porções no balcão.",
     tip: "Dividido entre os balcões, o tempero volta mais rápido em moedas. Compare os números: alguns pratos rendem mais.",
     goal: { type: "season_servings", count: 30 },
-    reward: { coins: 300, premium: 1, xp: 30 },
+    reward: { coins: 3_000, premium: 1, xp: 300 },
     guided: true,
   },
   {
@@ -264,7 +272,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Amplie a lanchonete de novo.",
     tip: "Mais espaço dá para mais fogões e decoração. Mesas novas só valem com garçom para cuidar delas.",
     goal: { type: "expand_cafe", tier: 2 },
-    reward: { coins: 1000, premium: 3, xp: 50 },
+    reward: { coins: 10_000, premium: 3, xp: 500 },
   },
   {
     key: "nivel_quinze",
@@ -272,7 +280,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 15.",
     tip: "O próximo nível já traz mais um prato novo.",
     goal: { type: "reach_level", level: 15 },
-    reward: { coins: 1500, premium: 3, xp: 0 },
+    reward: { coins: 15_000, premium: 3, xp: 0 },
   },
   {
     key: "pressa_na_cozinha",
@@ -280,7 +288,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Use uma poção em um prato no fogo.",
     tip: "A poção tira no máximo metade do tempo do prato: rende mais nos demorados.",
     goal: { type: "use_potions", count: 1 },
-    reward: { coins: 200, premium: 1, xp: 30 },
+    reward: { coins: 2_000, premium: 1, xp: 300 },
     guided: true,
   },
   {
@@ -289,7 +297,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Sirva 24 receitas diferentes.",
     tip: "Ainda há pratos para descobrir: suba de nível para liberar mais.",
     goal: { type: "cook_variety", count: 24 },
-    reward: { coins: 2000, premium: 3, xp: 100 },
+    reward: { coins: 20_000, premium: 3, xp: 1_000 },
   },
   {
     key: "nivel_vinte",
@@ -297,7 +305,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 20.",
     tip: "No nível 20 a lanchonete já pode chegar ao tamanho máximo.",
     goal: { type: "reach_level", level: 20 },
-    reward: { coins: 5000, premium: 5, xp: 0 },
+    reward: { coins: 50_000, premium: 5, xp: 0 },
   },
   {
     key: "casa_no_tamanho_maximo",
@@ -305,23 +313,23 @@ export const MISSIONS: readonly Mission[] = [
     description: "Amplie a lanchonete até o tamanho máximo.",
     tip: "Com a sala inteira, cabe tudo: cozinha grande, mesas para oito garçons e muita decoração.",
     goal: { type: "expand_cafe", tier: 5 },
-    reward: { coins: 6000, premium: 3, xp: 0 },
+    reward: { coins: 60_000, premium: 3, xp: 0 },
   },
   {
     key: "vinte_mil_clientes",
     title: "Todo mundo já passou aqui",
-    description: "Sirva 20.000 clientes.",
+    description: "Sirva 15.000 clientes.",
     tip: "Oito garçons cuidam de 56 lugares. Com eles cheios, isso passa voando.",
-    goal: { type: "serve_customers", count: 20_000 },
-    reward: { coins: 6000, premium: 3, xp: 0 },
+    goal: { type: "serve_customers", count: 15_000 },
+    reward: { coins: 60_000, premium: 3, xp: 0 },
   },
   {
     key: "nivel_vinte_e_cinco",
     title: "Sucesso de público",
     description: "Chegue ao nível 25.",
-    tip: "Os pratos do nível 21 em diante dão 3 XP por cliente.",
+    tip: "Alguns pratos dão mais XP, outros pagam mais. Compare no Cardápio o que você quer agora.",
     goal: { type: "reach_level", level: 25 },
-    reward: { coins: 6000, premium: 5, xp: 0 },
+    reward: { coins: 60_000, premium: 5, xp: 0 },
   },
   {
     key: "enciclopedia_de_sabores",
@@ -329,7 +337,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Sirva 34 receitas diferentes.",
     tip: "O selo Novo no cardápio mostra o que você ainda não serviu.",
     goal: { type: "cook_variety", count: 34 },
-    reward: { coins: 7000, premium: 3, xp: 0 },
+    reward: { coins: 70_000, premium: 3, xp: 0 },
   },
   {
     key: "nivel_trinta",
@@ -337,7 +345,7 @@ export const MISSIONS: readonly Mission[] = [
     description: "Chegue ao nível 30.",
     tip: "O bolo de festa chega no nível 30. E não para aí: depois dele vem a limonada suíça.",
     goal: { type: "reach_level", level: 30 },
-    reward: { coins: 8000, premium: 10, xp: 0 },
+    reward: { coins: 80_000, premium: 10, xp: 0 },
   },
 ];
 

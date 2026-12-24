@@ -40,13 +40,16 @@ export type XpBoostView = {
   boughtToday: boolean;
 };
 
-export type ProgressView = {
+export type LevelProgressView = {
   xp: number;
   level: number;
   /** Total XP at which the current level was reached. */
   xpForCurrentLevel: number;
   /** Total XP needed for the next level. */
   xpForNextLevel: number;
+};
+
+export type ProgressView = LevelProgressView & {
   /** Active missions and completed-but-unclaimed ones, in catalog order. */
   missions: MissionView[];
   /** Still doing the missions that teach: no challenges yet. */

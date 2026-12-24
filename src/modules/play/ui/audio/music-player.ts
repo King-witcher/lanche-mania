@@ -8,9 +8,10 @@ const LOOKAHEAD_SECONDS = 0.3;
 const TICK_MS = 60;
 
 export type MusicPlayer = {
-  /** Idempotent. Must first be called from a user gesture (browser autoplay rules). */
+  /** Idempotent. */
   play: () => void;
   pause: () => void;
+  isPlaying: () => boolean;
   dispose: () => void;
 };
 
@@ -18,9 +19,8 @@ function durationOf(event: ScoreEvent) {
   return "length" in event ? stepToSeconds(event.step + event.length) - stepToSeconds(event.step) : 0;
 }
 
-/** Plays the score in a seamless loop. Paused, the audio context is suspended, so it costs nothing. */
-export function createMusicPlayer(): MusicPlayer {
-  const ctx = new AudioContext({ latencyHint: "playback" });
+/** Plays the score in a seamless loop. */
+export function createMusicPlayer(ctx: AudioContext): MusicPlayer {
   const master = ctx.createGain();
   master.gain.value = 0;
   const limiter = ctx.createDynamicsCompressor();
@@ -32,11 +32,10 @@ export function createMusicPlayer(): MusicPlayer {
   let cursor = 0;
   let loopStart: number | null = null;
   let ticker: ReturnType<typeof setInterval> | null = null;
-  let suspendTimer: ReturnType<typeof setTimeout> | null = null;
 
   function schedule() {
     const now = ctx.currentTime;
-    // Way behind (e.g. the context kept running while the timer was throttled): restart cleanly.
+    // Way behind (the context keeps running for the effects while the music is off): restart cleanly.
     if (loopStart === null || now - loopStart > LOOP_SECONDS * 2) {
       loopStart = now + 0.1;
       cursor = 0;
@@ -57,9 +56,6 @@ export function createMusicPlayer(): MusicPlayer {
 
   return {
     play() {
-      if (suspendTimer) clearTimeout(suspendTimer);
-      suspendTimer = null;
-      void ctx.resume();
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(VOLUME, ctx.currentTime, FADE_SECONDS);
       if (ticker) return;
@@ -71,13 +67,12 @@ export function createMusicPlayer(): MusicPlayer {
       ticker = null;
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(0, ctx.currentTime, FADE_SECONDS / 4);
-      suspendTimer ??= setTimeout(() => void ctx.suspend(), FADE_SECONDS * 1000);
     },
+    isPlaying: () => ticker !== null,
     dispose() {
       if (ticker) clearInterval(ticker);
-      if (suspendTimer) clearTimeout(suspendTimer);
       band.stop();
-      void ctx.close();
+      limiter.disconnect();
     },
   };
 }

@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { HOUR, MINUTE } from "@/shared/kernel/time";
 import type { Recipe } from "../types";
-import { xpPerServing } from "./progression";
 import { RECIPES } from "./recipes";
+
+const profit = (r: Recipe) => r.pricePerServing - r.cost / r.servings;
 
 /** Whoever has `better` never has a reason to cook `worse`. */
 function dominates(better: Recipe, worse: Recipe): boolean {
   return (
     better.unlockLevel <= worse.unlockLevel &&
-    better.pricePerServing - better.cost / better.servings >= worse.pricePerServing - worse.cost / worse.servings &&
+    profit(better) >= profit(worse) &&
+    better.xpPerServing >= worse.xpPerServing &&
     better.servings >= worse.servings &&
     better.cookMs <= worse.cookMs &&
     better.freshMs >= worse.freshMs
@@ -32,9 +34,9 @@ describe("recipes", () => {
     });
   });
 
-  it("offers more than one style from the first level", () => {
-    const styles = new Set(RECIPES.filter((r) => r.unlockLevel === 1).map((r) => r.style));
-    expect(styles.size).toBe(3);
+  it("starts with the two dishes of the tutorial and offers every style at level 2", () => {
+    expect(RECIPES.filter((r) => r.unlockLevel === 1).map((r) => r.key)).toEqual(["cafe_coado", "pao_de_queijo"]);
+    expect(new Set(RECIPES.filter((r) => r.unlockLevel === 2).map((r) => r.style)).size).toBe(3);
   });
 
   it("always profits when sold out", () => {
@@ -47,8 +49,12 @@ describe("recipes", () => {
     }
   });
 
-  it("gives more XP per serving every 10 levels", () => {
-    const xpAt = (unlockLevel: number) => xpPerServing({ unlockLevel });
-    expect([1, 10, 11, 20, 21, 30].map(xpAt)).toEqual([1, 1, 2, 2, 3, 3]);
+  it("gives more XP as the levels go by, and more in the specials, which make few servings", () => {
+    const average = (dishes: Recipe[]) => dishes.reduce((sum, r) => sum + r.xpPerServing, 0) / dishes.length;
+    const between = (from: number, to: number) => average(RECIPES.filter((r) => r.unlockLevel >= from && r.unlockLevel <= to));
+    const steps = [between(1, 9), between(10, 18), between(19, 27), between(28, 36), between(37, 42)];
+    expect(steps).toEqual(steps.toSorted((a, b) => a - b));
+    const isSpecial = (r: Recipe) => r.style === "special";
+    expect(average(RECIPES.filter(isSpecial))).toBeGreaterThan(average(RECIPES.filter((r) => !isSpecial(r))));
   });
 });

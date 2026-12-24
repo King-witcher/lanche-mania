@@ -24,7 +24,7 @@ export class SqlProgressRepository implements ProgressRepository {
   async find(playerId: string): Promise<XpState | null> {
     return this.xp.read(playerId, async () => {
       const [row] = await this.db<XpState[]>`
-        select xp, level from progression.player_progress where player_id = ${playerId}
+        select total_xp as xp, level from progression.player_progress where player_id = ${playerId}
       `;
       return row ?? null;
     });
@@ -40,7 +40,7 @@ export class SqlProgressRepository implements ProgressRepository {
 
   async lock(playerId: string): Promise<XpState | null> {
     const [row] = await this.db<XpState[]>`
-      select xp, level from progression.player_progress
+      select total_xp as xp, level from progression.player_progress
        where player_id = ${playerId}
          for update
     `;
@@ -51,7 +51,7 @@ export class SqlProgressRepository implements ProgressRepository {
   async save(playerId: string, { xp, level }: XpState, now: Date): Promise<void> {
     await this.db`
       update progression.player_progress
-         set xp = ${xp}, level = ${level}, updated_at = ${now}
+         set total_xp = ${xp}, level = ${level}, updated_at = ${now}
        where player_id = ${playerId}
     `;
     this.xp.set(playerId, { xp, level });

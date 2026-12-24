@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { levelRewardFor } from "@/modules/catalog";
+import { playSuccess } from "../audio/use-sound-effects";
 import { unlocksBetween } from "../../application/level-unlocks";
 import { PriceTag } from "../hud/currency";
 import type { Overlay } from "../interaction/overlay";
@@ -9,7 +10,7 @@ import { PanelShell } from "../panels/panel-shell";
 import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
 import { cx, ui } from "../theme";
 import { UnlockRow } from "./unlock-row";
-import { expansionTile, itemTile, lineTile, recipeTile, supplyTile } from "./unlock-tiles";
+import { recipeTile, shopTiles } from "./unlock-tiles";
 import type { LevelUp } from "./use-level-up";
 
 type LevelUpDialogProps = {
@@ -23,13 +24,15 @@ type LevelUpDialogProps = {
 export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelUpDialogProps) {
   const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
-  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(from, to);
+  const unlocks = unlocksBetween(from, to);
+  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocks;
   const reward = rewardBetween(from, to);
   const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? supplies[0]?.kind ?? "expansion");
 
   useEffect(() => {
     // Not autoFocus: on a short screen it would scroll the badge away.
     continueButton.current?.focus({ preventScroll: true });
+    playSuccess();
   }, []);
   const show = (overlay: Overlay) => {
     if (!ready || !onShow) return;
@@ -53,13 +56,15 @@ export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelU
 
       <UnlockRow
         title="Novo no cardápio"
+        centered
         tiles={recipes.map(recipeTile)}
         linkLabel="Ver cardápio"
         onLink={onShow && (() => show({ kind: "panel", panel: "menu" }))}
       />
       <UnlockRow
         title="Novo na loja"
-        tiles={[...lines.map(lineTile), ...items.map(itemTile), ...supplies.map(supplyTile), ...expansions.map(expansionTile)]}
+        centered
+        tiles={shopTiles(unlocks)}
         linkLabel="Ver loja"
         onLink={onShow && (() => show({ kind: "panel", panel: "shop", shopSection, shopLine: lines[0]?.line.key }))}
       />

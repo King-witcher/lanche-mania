@@ -1,37 +1,21 @@
 import type { Container } from "pixi.js";
-import { isOnStreet, streetCell, walkPath } from "@/modules/cafe/client";
+import { isOnStreet, sitPath, streetCell, walkPath } from "@/modules/cafe/client";
 import type { CharacterKey } from "@/modules/catalog";
 import { destinationOf, TILES_PER_SECOND } from "@/modules/social/client";
-import { avatarArt } from "../actor-art";
 import type { Street } from "../backdrop/backdrop";
 import type { SpeechLayer } from "../chat/speech-layer";
 import type { Door } from "../door/door";
-import type { Cell, Point } from "../iso";
+import { cellKey, type Cell, type Point } from "../iso";
 import type { ScenePerson } from "../types";
-import { ActorSprite } from "./actor-sprite";
 import { isSameCell, type HallMood } from "./hall-mood";
 import { FADE_MS } from "./trip";
+import { Visitor } from "./visitor";
 import { Walker } from "./walker";
 
 /** News of a walk arrive a little late: they hurry up to this much to be on time. */
 const MAX_HURRY = 1.8;
 /** The leaf opens before they reach it, in tiles from the doorway. Who waits at a closed café (`doorstepCell`) is out of its reach. */
 const DOOR_REACH = { outside: -1.4, inside: 1 };
-/** Waiting at a closed café they step back from the shut door, or the wall would hide their face. */
-const WAITING_STEP: Point = { x: -0.4, y: 0 };
-const WAITING_STEP_MS = 250;
-
-type Visitor = {
-  person: ScenePerson;
-  sprite: ActorSprite;
-  walker: Walker;
-  /** No longer at the café: on the way out, then fading. */
-  leaving: boolean;
-  alpha: number;
-  /** How much of `WAITING_STEP` they took, 0 to 1. */
-  waiting: number;
-};
-
 /**
  * The players walking around the café, each with the avatar they chose. Unlike
  * customers they are real: the server says where each one is going.
@@ -53,12 +37,22 @@ export class Visitors {
     return this.everyone.map(({ person }) => person.avatarKey);
   }
 
+  /** In the order they arrived. */
+  get all(): readonly Visitor[] {
+    return this.everyone;
+  }
+
+  /** The tiles they are on, or going to: a customer cannot have the chair there. */
+  get spots(): ReadonlySet<string> {
+    return new Set(this.everyone.filter(({ leaving }) => !leaving).map(({ person }) => cellKey(destinationOf(person))));
+  }
+
   get isAnyoneInside(): boolean {
     return this.everyone.some(({ walker }) => walker.pos.x >= 0);
   }
 
   get isAnyoneWaiting(): boolean {
-    return this.everyone.some(({ waiting }) => waiting > 0);
+    return this.everyone.some(({ isAtClosedDoor }) => isAtClosedDoor);
   }
 
   setMood(mood: HallMood): void {
@@ -67,7 +61,7 @@ export class Visitors {
 
   setHidden(hidden: boolean): void {
     this.hidden = hidden;
-    for (const { sprite } of this.everyone) sprite.container.visible = !hidden;
+    for (const visitor of this.everyone) visitor.visible = !hidden;
     this.speech.setNamesVisible(!hidden);
   }
 
@@ -83,6 +77,7 @@ export class Visitors {
         this.welcome(person);
       }
     }
+    for (const visitor of this.everyone) if (visitor.person.meal) visitor.order(visitor.person.meal);
     const present = new Set(people.map(({ id }) => id));
     for (const visitor of this.everyone) if (!visitor.leaving && !present.has(visitor.person.id)) this.sayGoodbye(visitor, mood);
   }
@@ -96,13 +91,12 @@ export class Visitors {
   }
 
   private welcome(person: ScenePerson): void {
-    const sprite = new ActorSprite({ art: avatarArt(person.avatarKey), bodyColor: 0x6c8ebf });
-    sprite.alpha = 0;
-    sprite.container.visible = !this.hidden;
     const walker = new Walker(centerOf(person.isFresh ? person.path[0] : destinationOf(person)));
     if (person.isFresh) walk(walker, person.path, person);
-    this.everyone.push({ person, sprite, walker, leaving: false, alpha: 0, waiting: 0 });
-    this.speech.pinName(sprite, person.name);
+    const visitor = new Visitor(person, walker);
+    visitor.visible = !this.hidden;
+    this.everyone.push(visitor);
+    this.speech.pinName(visitor.sprite, person.name);
   }
 
   private follow(visitor: Visitor, person: ScenePerson, mood: HallMood): void {
@@ -111,7 +105,10 @@ export class Visitors {
     visitor.person = person;
     if (!visitor.leaving && isSameCell(walker.destination, goal)) return;
     visitor.leaving = false;
-    const way = walkPath(mood.layout, walker.cell, [goal]);
+    visitor.dropMeal();
+    const { layout } = mood;
+    const isChair = layout.seats.some(({ chair }) => isSameCell(chair, goal));
+    const way = isChair ? sitPath(layout, walker.cell, [goal]) : walkPath(layout, walker.cell, [goal]);
     // No way from where they are drawn: the room changed. The server's own is the truth.
     if (!way) walker.pos = centerOf(person.path[0]);
     walk(walker, way ?? person.path, person);
@@ -137,13 +134,9 @@ export class Visitors {
     sprite.alpha = visitor.alpha;
     if (isGone && visitor.alpha === 0) return this.remove(visitor);
 
-    // Waiting at the door, they look in.
-    const isWaiting = !visitor.leaving && walker.arrived && isOnStreet(walker.cell);
-    if (isWaiting) walker.heading = { x: 1, y: 0 };
-    visitor.waiting = Math.min(1, Math.max(0, visitor.waiting + (isWaiting ? deltaMs : -deltaMs) / WAITING_STEP_MS));
-    const { x, y } = walker.pos;
-    sprite.place({ x: x + WAITING_STEP.x * visitor.waiting, y: y + WAITING_STEP.y * visitor.waiting }, { outdoors });
-    sprite.animate(walker.heading, walker.arrived ? "idle" : "walk", deltaMs);
+    visitor.updateSeat(mood.layout);
+    visitor.eat(this.room, deltaMs);
+    visitor.draw(deltaMs, { outdoors, atDoor: !visitor.leaving && walker.arrived && isOnStreet(walker.cell) });
   }
 
   private isAtDoorway({ x, y }: Point, { door }: HallMood): boolean {
@@ -153,7 +146,7 @@ export class Visitors {
   private remove(visitor: Visitor): void {
     this.door.done(visitor);
     this.speech.unpinName(visitor.sprite);
-    visitor.sprite.destroy();
+    visitor.destroy();
     this.everyone = this.everyone.filter((other) => other !== visitor);
   }
 }

@@ -17,10 +17,13 @@ type StoveModalProps = {
   pending: boolean;
   /** Dish the current mission asks for. */
   wantedRecipeKey?: RecipeKey;
+  /** The one dish on the menu, in the first step of the tutorial. */
+  onlyRecipeKey?: RecipeKey;
   kitchen: KitchenActions;
   onShowRecipes: () => void;
   onDiscard: () => void;
-  onEdit: () => void;
+  /** Missing while the tutorial keeps the stove where it is. */
+  onEdit?: () => void;
   /** Opens what there is to make this stove better. */
   onImprove: (offer: StoveOffer) => void;
   /** Opens the shop where potions are sold. */
@@ -36,6 +39,7 @@ export function StoveModal({
   nowMs,
   pending,
   wantedRecipeKey,
+  onlyRecipeKey,
   kitchen,
   onShowRecipes,
   onDiscard,
@@ -62,7 +66,9 @@ export function StoveModal({
           playerLevel={snapshot.progress.level}
           coins={snapshot.wallet.coins}
           customersPerHour={hallFacts(snapshot).usualFlow}
+          decorFactor={hallFacts(snapshot).decorFactor}
           wantedRecipeKey={wantedRecipeKey}
+          onlyRecipeKey={onlyRecipeKey}
           servedRecipeKeys={snapshot.progress.servedRecipeKeys}
           onChoose={(recipeKey) => void kitchen.choose(stoveId, recipeKey).then(closeOnSuccess)}
           onEditStove={onEdit}

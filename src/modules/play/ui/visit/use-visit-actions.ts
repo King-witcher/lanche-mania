@@ -1,17 +1,17 @@
 "use client";
 
-import { useCallback, type RefObject } from "react";
+import { useCallback, useMemo, type RefObject } from "react";
 import { XP_PER_NEIGHBOR_SERVING } from "@/modules/catalog";
 import type { SceneHandle } from "../scene/types";
-import { favoriteFromVisit, helpNeighbor, orderAtNeighbor } from "../visit-actions";
+import { favoriteFromVisit, helpNeighbor, orderAtNeighbor, rateNeighbor } from "../visit-actions";
 import type { RunVisitAction } from "./use-visit";
 
 /** Visit actions with the floating feedback shown over the furniture on success. */
 export function useVisitActions(run: RunVisitAction, hostUsername: string, scene: RefObject<SceneHandle | null>) {
   const order = useCallback(
-    async (counterId: string, servings: number) => {
-      const result = await run(() => orderAtNeighbor(hostUsername, counterId, servings));
-      if (result?.ok) scene.current?.floatAtItem(counterId, `+${servings * XP_PER_NEIGHBOR_SERVING} XP`);
+    async (counterId: string, seatId: string) => {
+      const result = await run(() => orderAtNeighbor(hostUsername, counterId, 1));
+      if (result?.ok) scene.current?.floatAtItem(seatId, `+${XP_PER_NEIGHBOR_SERVING} XP`);
       return result?.ok ?? false;
     },
     [run, hostUsername, scene],
@@ -31,7 +31,9 @@ export function useVisitActions(run: RunVisitAction, hostUsername: string, scene
     [run, hostUsername],
   );
 
-  return { order, help, setFavorite };
+  const rate = useCallback(() => run(() => rateNeighbor(hostUsername)), [run, hostUsername]);
+
+  return useMemo(() => ({ order, help, setFavorite, rate }), [order, help, setFavorite, rate]);
 }
 
 export type VisitActions = ReturnType<typeof useVisitActions>;

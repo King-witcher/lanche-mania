@@ -5,7 +5,7 @@ import type { ProgressEvent, WorldFacts } from "../missions";
 import { advance, isDone, lateEvents, NOT_STARTED, type ChallengeState } from "./challenge-progress";
 
 const TODAY = 20_000;
-const FACTS: WorldFacts = { level: 9, expansionTier: 1, furnitureKeys: [] };
+const FACTS: WorldFacts = { level: 9, seats: 4, expansionTier: 1, furnitureKeys: [] };
 const after = (goal: ChallengeGoal, events: ProgressEvent[], state: ChallengeState = NOT_STARTED) =>
   advance(goal, state, events, FACTS, TODAY);
 

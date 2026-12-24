@@ -4,6 +4,7 @@ import { RELEASES } from "@/modules/catalog";
 import { scheduleClosing, setCafeOpen, updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
 import { COUNTER_BADGE_CLEARANCE, DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
+import { canEditPiece, onlyDishAt } from "../guide/tutorial";
 import { CounterCard } from "../hud/counter-card";
 import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
@@ -26,7 +27,7 @@ type OpenOverlayProps = OverlayContext & { overlay: Overlay; onStampedHere: () =
 
 /** The one dialog, panel or tooltip open on the game screen, if any. */
 export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayProps) {
-  const { snapshot, cafe, nowMs, pending, scene, guide, run, modeApi, kitchen, layout, setOverlay, close } = context;
+  const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, layout, setOverlay, close } = context;
   const playing = modeApi.mode.kind === "play";
 
   const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
@@ -34,6 +35,10 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
     close();
     layout.clearHistory();
     modeApi.select(itemId);
+  };
+  const editOf = (itemId: string) => {
+    const kind = cafe.items.find(({ id }) => id === itemId)?.kind;
+    return canEditPiece(tutorial, kind) ? () => startEdit(itemId) : undefined;
   };
 
   switch (overlay?.kind) {
@@ -54,10 +59,11 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
           nowMs={nowMs}
           pending={pending}
           wantedRecipeKey={guide?.wantedRecipeKey}
+          onlyRecipeKey={onlyDishAt(tutorial)}
           kitchen={kitchen}
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
-          onEdit={() => startEdit(stoveId)}
+          onEdit={editOf(stoveId)}
           onImprove={(offer) => setOverlay({ kind: offer, stoveId })}
           onBuyPotions={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "potion" })}
           onClose={close}
@@ -81,11 +87,11 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
                 setOverlay({ kind: "item-tip", itemId });
                 void kitchen.season(itemId, seasoningKey, amount);
               }}
-              onEdit={() => startEdit(itemId)}
+              onEdit={editOf(itemId)}
               onDiscard={() => askToDiscard(itemId)}
             />
           ) : (
-            <ItemTooltip snapshot={snapshot} itemId={itemId} onEdit={() => startEdit(itemId)} />
+            <ItemTooltip snapshot={snapshot} itemId={itemId} onEdit={editOf(itemId)} />
           )}
         </FollowItem>
       );

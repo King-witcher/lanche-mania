@@ -7,7 +7,7 @@ import { ExplainTip } from "../hud/explain/explain-parts";
 import { cx } from "../theme";
 import { LockBadge } from "./lock-badge";
 import { UnlockRow } from "./unlock-row";
-import { expansionTile, itemTile, lineTile, recipeTile, supplyTile } from "./unlock-tiles";
+import { recipeTile, shopTiles } from "./unlock-tiles";
 import { xpLeftText } from "./xp-left-text";
 
 type LevelDetailsProps = Pick<GameSnapshot, "progress" | "xpBoost"> & { level: number };
@@ -15,7 +15,8 @@ type LevelDetailsProps = Pick<GameSnapshot, "progress" | "xpBoost"> & { level: n
 /** What one level pays and unlocks. One still to be reached shows as locked, with how much XP is missing. */
 export function LevelDetails({ level, progress, xpBoost }: LevelDetailsProps) {
   const locked = level > progress.level;
-  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(level - 1, level);
+  const unlocks = unlocksBetween(level - 1, level);
+  const { recipes, waiterSlots, stoveLevels, xpBoosts } = unlocks;
   const reward = levelRewardFor(level);
 
   return (
@@ -53,13 +54,8 @@ export function LevelDetails({ level, progress, xpBoost }: LevelDetailsProps) {
         </ExplainTip>
       )}
 
-      <UnlockRow title="No cardápio" tiles={recipes.map(recipeTile)} showAll locked={locked} />
-      <UnlockRow
-        title="Na loja"
-        tiles={[...lines.map(lineTile), ...items.map(itemTile), ...supplies.map(supplyTile), ...expansions.map(expansionTile)]}
-        showAll
-        locked={locked}
-      />
+      <UnlockRow title="No cardápio" tiles={recipes.map(recipeTile)} locked={locked} />
+      <UnlockRow title="Na loja" tiles={shopTiles(unlocks)} locked={locked} />
       {waiterSlots > 0 && <OtherUnlock icon="gm-icon-staff" text="Vaga para mais um garçom" locked={locked} />}
       {stoveLevels.map((stoveLevel) => (
         <OtherUnlock

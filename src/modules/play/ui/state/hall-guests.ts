@@ -65,6 +65,10 @@ export function heldBy(guests: readonly HallGuest[]): Payment {
   );
 }
 
+/** How many ate and paid since the first day, as far as the player has seen: not who the scene still has to act out. */
+export const customersSeen = ({ dining }: Pick<GameSnapshot, "dining">, guests: readonly HallGuest[]): number =>
+  Math.max(0, dining.customersServedTotal - guests.length);
+
 /** The snapshot as the player should see it: without what the guests have not paid yet. */
 export function withoutHeld(snapshot: GameSnapshot, guests: readonly HallGuest[]): GameSnapshot {
   if (guests.length === 0) return snapshot;

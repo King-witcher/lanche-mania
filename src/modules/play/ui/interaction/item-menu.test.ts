@@ -49,4 +49,9 @@ describe("itemMenu", () => {
   it("does not offer the kitchen actions for other furniture", () => {
     expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["move", "rotate", "store", "sell"]);
   });
+
+  it("keeps only what the piece is for while the tutorial holds the room still", () => {
+    expect(itemMenu(plainStove, snapshotWith({}), NOW, false)?.entries.map(({ action }) => action)).toEqual(["recipes"]);
+    expect(itemMenu(placed("table-0", "mesa_quadrada", "table"), snapshotWith({}), NOW, false)).toBeNull();
+  });
 });

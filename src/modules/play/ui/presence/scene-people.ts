@@ -14,6 +14,7 @@ export function scenePeople({ people, serverNow }: PresenceView, pageNow: number
     path: person.path,
     arrivesAt: pageNow + arrivesAt(person) - serverNow,
     isFresh: serverNow - person.startedAt < FRESH_MS,
+    meal: person.meal,
   }));
 }
 

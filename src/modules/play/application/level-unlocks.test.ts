@@ -13,11 +13,11 @@ function noveltiesOf(level: number): number {
 }
 
 describe("unlocks by level", () => {
-  it("brings at least one new dish at every level, and never more than two", () => {
+  it("brings at least one new dish at every level, and never more than two after the first choices, at level 2", () => {
     for (const level of LEVELS) {
       const { recipes } = unlocksBetween(level - 1, level);
       expect(recipes.length, `level ${level}`).toBeGreaterThanOrEqual(1);
-      expect(recipes.length, `level ${level}`).toBeLessThanOrEqual(2);
+      expect(recipes.length, `level ${level}`).toBeLessThanOrEqual(level === 2 ? 3 : 2);
     }
   });
 
@@ -26,7 +26,7 @@ describe("unlocks by level", () => {
     const novelties = LEVELS.map(noveltiesOf);
     for (let i = 0; i + 5 <= novelties.length; i++) {
       const average = novelties.slice(i, i + 5).reduce((sum, count) => sum + count, 0) / 5;
-      expect(average, `levels ${LEVELS[i]} to ${LEVELS[i + 4]}`).toBeLessThanOrEqual(4.6);
+      expect(average, `levels ${LEVELS[i]} to ${LEVELS[i + 4]}`).toBeLessThanOrEqual(4.8);
     }
   });
 

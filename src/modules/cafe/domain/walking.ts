@@ -48,13 +48,22 @@ export function shortestPath(from: Cell, isGoal: (cell: Cell) => boolean, canSte
 
 /** The way to the closest goal, or null when furniture closes every way. */
 export function walkPath(room: WalkableRoom, from: Cell, goals: readonly Cell[]): Cell[] | null {
-  const door = doorCell(room.size);
-  const canStep = (cell: Cell) => {
-    if (cell.x <= 0 && cell.y === door.y) return cell.x >= STREET_X;
-    return isFree(room, cell);
-  };
+  const canStep = steppable(room);
   const wanted = new Set(goals.filter(canStep).map(cellKey));
   return wanted.size > 0 ? shortestPath(from, (cell) => wanted.has(cellKey(cell)), canStep) : null;
+}
+
+/** The way to the closest of these chairs: only the last step goes onto furniture. */
+export function sitPath(room: WalkableRoom, from: Cell, chairs: readonly Cell[]): Cell[] | null {
+  const canStep = steppable(room);
+  const wanted = new Set(chairs.map(cellKey));
+  const isChair = (cell: Cell) => wanted.has(cellKey(cell));
+  return shortestPath(from, isChair, (cell) => isChair(cell) || canStep(cell));
+}
+
+function steppable(room: WalkableRoom): (cell: Cell) => boolean {
+  const door = doorCell(room.size);
+  return (cell) => (cell.x <= 0 && cell.y === door.y ? cell.x >= STREET_X : isFree(room, cell));
 }
 
 export const isOnStreet = (cell: Cell) => cell.x < 0;

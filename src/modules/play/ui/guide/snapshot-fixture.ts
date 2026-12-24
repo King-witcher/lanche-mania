@@ -1,4 +1,5 @@
-import { STARTING_STATE, xpToReachLevel, type FurnitureKind } from "@/modules/catalog";
+import { countSeats, type PlacedItemView } from "@/modules/cafe/client";
+import { type Rotation, STARTING_STATE, xpToReachLevel } from "@/modules/catalog";
 import { NO_STAR_VISIT } from "@/modules/dining/client";
 import type { CounterView, Pantry, StoveView } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
@@ -12,8 +13,11 @@ export type Setup = {
   counters?: Partial<CounterView>[];
   coins?: number;
   level?: number;
-  /** Chairs next to the two tables of a new café. */
+  /** Chairs at the two tables of a new café: up to 8, all of them seats. */
   chairs?: number;
+  /** More chairs, away from any table. */
+  idleChairs?: number;
+  customersPerHour?: number;
   missions?: MissionSetup[];
   isOpen?: boolean;
   pantry?: Pantry;
@@ -21,20 +25,53 @@ export type Setup = {
   learning?: boolean;
 };
 
+/** Around a table at (0, 0): where each chair stands and faces. */
+const SIDES: { x: number; y: number; rotation: Rotation }[] = [
+  { x: -1, y: 0, rotation: 90 },
+  { x: 1, y: 0, rotation: 270 },
+  { x: 0, y: -1, rotation: 0 },
+  { x: 0, y: 1, rotation: 180 },
+];
+const TABLES = [3, 7].map((x) => ({ x, y: 5 }));
+
+function room(chairs: number, idleChairs: number): PlacedItemView[] {
+  const spots = TABLES.flatMap((table) => SIDES.map((side) => ({ x: table.x + side.x, y: table.y + side.y, rotation: side.rotation })));
+  return [
+    { id: "counter-piece", furnitureKey: "balcao_madeira", kind: "counter", x: 3, y: 0, rotation: 0 },
+    ...TABLES.map((spot, i) => ({
+      id: `table-${i}`,
+      furnitureKey: "mesa_quadrada",
+      kind: "table" as const,
+      ...spot,
+      rotation: 0 as const,
+    })),
+    ...spots.slice(0, chairs).map((spot, i) => ({ id: `chair-${i}`, furnitureKey: "cadeira_madeira", kind: "chair" as const, ...spot })),
+    ...Array.from({ length: idleChairs }, (_, i) => ({
+      id: `idle-chair-${i}`,
+      furnitureKey: "cadeira_madeira",
+      kind: "chair" as const,
+      x: i,
+      y: 9,
+      rotation: 0 as const,
+    })),
+  ];
+}
+
 /** A new café with only what the test cares about changed. */
 export function snapshotWith({
   stoves = [{}],
   counters = [{}],
-  coins = 500,
+  coins = STARTING_STATE.coins,
   level = 1,
   chairs = 4,
+  idleChairs = 0,
+  customersPerHour = 20,
   missions = [],
   isOpen = true,
   pantry = {},
   learning = true,
 }: Setup): GameSnapshot {
-  const furniture = (kind: FurnitureKind, furnitureKey: string, count: number) =>
-    Array.from({ length: count }, (_, i) => ({ id: `${kind}-${i}`, furnitureKey, kind, x: i, y: 0, rotation: 0 as const }));
+  const items = room(chairs, idleChairs);
   return {
     serverNow: NOW,
     player: { id: "p", username: "p", displayName: "P", avatarKey: "teo", cafeName: null },
@@ -60,8 +97,8 @@ export function snapshotWith({
       doorKey: STARTING_STATE.doorKey,
       ownedSurfaceKeys: [],
       stored: [],
-      items: [...furniture("table", "mesa_quadrada", 2), ...furniture("chair", "cadeira_madeira", chairs)],
-      seats: chairs,
+      items,
+      seats: countSeats({ size: 10, items }),
       decorScore: 0,
     },
     kitchen: {
@@ -94,9 +131,19 @@ export function snapshotWith({
       customersServedTotal: 0,
       customersMissedTotal: 0,
       lastSimulatedAt: NOW,
-      customersPerHour: 20,
+      customersPerHour,
     },
-    lastSync: { customersServed: 0, customersMissed: 0, coinsEarned: 0, xpEarned: 0, starsChange: 0, closedBecause: null, starVisitor: null, sales: [] },
+    lastSync: {
+      customersServed: 0,
+      customersMissed: 0,
+      customersForgiven: 0,
+      coinsEarned: 0,
+      xpEarned: 0,
+      starsChange: 0,
+      closedBecause: null,
+      starVisitor: null,
+      sales: [],
+    },
     notices: [],
     neighbors: [],
   };

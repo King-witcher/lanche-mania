@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import type { CafeView } from "@/modules/cafe/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { Guide } from "../guide/current-guide";
+import type { TutorialStage } from "../guide/tutorial";
 import type { Overlay } from "../interaction/overlay";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
 import type { LayoutActions } from "../interaction/use-layout-actions";
@@ -20,6 +21,7 @@ export type OverlayContext = {
   pending: boolean;
   scene: RefObject<SceneHandle | null>;
   guide: Guide | null;
+  tutorial: TutorialStage;
   run: RunAction;
   modeApi: ScreenModeApi;
   kitchen: KitchenActions;

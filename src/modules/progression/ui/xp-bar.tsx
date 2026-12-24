@@ -1,6 +1,7 @@
 "use client";
 
 import { XP_BOOST_MULTIPLIER } from "@/modules/catalog";
+import { shortNumber } from "@/shared/format/short-number";
 
 export type XpBarProps = {
   level: number;
@@ -27,7 +28,7 @@ export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel, boosted }:
         </span>
         <span className="gm-title absolute inset-0 grid place-items-center pl-2 text-sm leading-none sm:text-base text-[#3b2414] tabular-nums">
           <span>
-            {format(xp)} / {format(xpForNextLevel)}
+            {shortNumber(xp)} / {shortNumber(xpForNextLevel)}
             {/* At high levels the numbers take the whole bar of a phone. */}
             <span className="max-sm:hidden"> XP</span>
           </span>
@@ -41,5 +42,3 @@ export function XpBar({ level, xp, xpForCurrentLevel, xpForNextLevel, boosted }:
     </span>
   );
 }
-
-const format = (value: number) => value.toLocaleString("pt-BR");

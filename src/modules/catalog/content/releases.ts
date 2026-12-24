@@ -15,6 +15,48 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 7,
+    date: "2026-12-23",
+    title: "Puxe uma cadeira",
+    notes: [
+      {
+        kind: "new",
+        title: "Coma à mesa no vizinho",
+        text: "Sente, escolha no cardápio e o garçom leva o prato até você. Gostou? Clique nas estrelas e dê nota 5!",
+        items: ["cadeira_madeira", "mesa_quadrada", "cafe_coado"],
+      },
+      {
+        kind: "new",
+        title: "Sete pratos do nível 36 ao 42",
+        text: "Acarajé, barreado, floresta negra... e a paella, que alimenta 380 pessoas de uma vez.",
+        items: ["acaraje", "floresta_negra", "paella"],
+      },
+      {
+        kind: "new",
+        title: "Gib assado, direto da arena",
+        text: "Um naco de carne com osso, dourado em 5 minutos. Quem já saiu voando em pedaços vai reconhecer.",
+        items: ["gib_assado"],
+      },
+      {
+        kind: "balance",
+        title: "Sala bonita vale mais",
+        text: "Além de trazer clientes, agora ela faz cada um pagar mais e dar mais XP. E as peças caras decoram muito mais.",
+        items: ["cadeira_classica", "parede_palacio", "porta_palacio"],
+      },
+      {
+        kind: "balance",
+        title: "Moedas ou XP? Você escolhe",
+        text: "Agora cada prato tem seu forte: uns pagam mais, outros fazem subir de nível mais rápido. Compare no Cardápio!",
+        items: ["bolo_de_cenoura", "estrogonofe", "arroz_doce"],
+      },
+      {
+        kind: "balance",
+        title: "Moedas e XP com um zero a mais",
+        text: "Saldo, preços e XP ganharam um zero (Diamantes, não). E, do nível 11 em diante, subir de nível paga bem mais.",
+      },
+    ],
+  },
+  {
     version: 6,
     date: "2026-12-23",
     title: "A lanchonete com a sua cara",

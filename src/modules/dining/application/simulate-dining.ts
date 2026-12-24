@@ -8,6 +8,8 @@ export type SimulateDiningInput = {
   seats: number;
   decorScore: number;
   counters: readonly CounterSupply[];
+  /** See `DiningSimulationInput`. */
+  forgivesNoFood: boolean;
   now: Date;
 };
 
@@ -18,7 +20,7 @@ export type SimulateDiningInput = {
  */
 export async function simulateDiningUntil(
   deps: DiningDeps,
-  { playerId, seats, decorScore, counters, now }: SimulateDiningInput,
+  { playerId, seats, decorScore, counters, forgivesNoFood, now }: SimulateDiningInput,
 ): Promise<DiningSimulationResult> {
   const [state, waiters] = await Promise.all([
     loadDiningState(deps.states, playerId),
@@ -32,6 +34,8 @@ export async function simulateDiningUntil(
     reputationFloor: state.reputationFloor,
     streakMinutes: state.starVisit.streakMinutes,
     arrivalCarry: state.arrivalCarry,
+    customersServedTotal: state.customersServedTotal,
+    forgivesNoFood,
     seats,
     decorScore,
     waiters,
@@ -49,7 +53,7 @@ export async function simulateDiningUntil(
       arrivalCarry: result.arrivalCarry,
       lastSimulatedAt: new Date(result.simulatedUntilMs),
       customersServedTotal: state.customersServedTotal + result.customersServed,
-      customersMissedTotal: state.customersMissedTotal + result.customersMissed,
+      customersMissedTotal: state.customersMissedTotal + result.customersMissed + result.customersForgiven,
     },
     now,
   );

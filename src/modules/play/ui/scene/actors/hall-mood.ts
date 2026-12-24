@@ -10,6 +10,8 @@ export type HallMood = {
   isOpen: boolean;
   /** 1..5: a good name brings Aurora more often. */
   stars: number;
+  /** 0..1: how many of those who eat leave in love with the room. Only for show. */
+  charm: number;
   waiters: readonly { name: string }[];
   /** Recipes on the counters, for guests who come without a dish. */
   dishKeys: string[];

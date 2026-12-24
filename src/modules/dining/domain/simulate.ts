@@ -9,7 +9,7 @@ import { HOUR } from "@/shared/kernel";
 import { chooseCounter } from "./choose-counter";
 import { movementAt, type Opening } from "./opening";
 import { afterMissed, afterServed, clampReputation, hasFiveStars, isAtFloor, reputationStars, type ReputationState } from "./reputation";
-import { customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
+import { crowdAt, customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
 import { afterClosing, afterOpenMinute } from "./star-visit";
 
 export type CounterSupply = {
@@ -26,6 +26,10 @@ export type DiningSimulationInput = {
   /** See `StarVisit`; carried between calls like the reputation. */
   streakMinutes: number;
   arrivalCarry: number;
+  /** Everyone who has eaten here before this window: the first ones come faster. */
+  customersServedTotal: number;
+  /** A beginner's café: whoever finds no food leaves without a review. */
+  forgivesNoFood: boolean;
   seats: number;
   decorScore: number;
   waiters: number;
@@ -34,7 +38,10 @@ export type DiningSimulationInput = {
   counters: readonly CounterSupply[];
 };
 
-export type CounterConsumption = { counterId: string; count: number };
+export type CounterConsumption = {
+  counterId: string;
+  count: number;
+};
 
 /** Why the café closed by itself: the player asked it to when the food ran out, or the reputation lost all it may. */
 export type ClosingReason = "scheduled" | "reputation_limit";
@@ -46,6 +53,8 @@ export type DiningSimulationResult = {
   /** Those of them who left the rating at 5 stars. */
   servedAtFiveStars: number;
   customersMissed: number;
+  /** Found no food and left without a review (`forgivesNoFood`); not among the missed ones. */
+  customersForgiven: number;
   reputation: number;
   reputationFloor: number | null;
   /** How many stars the player sees the rating move, for the "why did it change" toast. */
@@ -74,6 +83,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   let customersServed = 0;
   let servedAtFiveStars = 0;
   let customersMissed = 0;
+  let customersForgiven = 0;
   const closesAsScheduled = (): ClosingReason | null =>
     input.opening.closesWhenEmpty && counters.every((c) => c.servings <= 0) ? "scheduled" : null;
   // The food may also have left without a customer: thrown away, or eaten by a neighbor.
@@ -82,12 +92,18 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   for (let step = 0; step < steps && !closedBecause; step++) {
     const { seats, decorScore, waiters } = input;
     const movement = movementAt(input.opening, startMs + step * SIMULATION_STEP_MS);
-    const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, waiters, movement });
+    const crowd = crowdAt(input.customersServedTotal + customersServed);
+    const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, waiters, movement, crowd });
     // Even 1 star keeps the rate above 0 unless it is closed or has no seats or
     // no waiters, which no later step can change: skip the rest of the window.
     if (rate === 0) break;
 
     const expected = carry + rate / STEPS_PER_HOUR;
+    // The very first customer waits at the door for the food, and comes in as soon as there is any.
+    if (input.forgivesNoFood && input.customersServedTotal + customersServed === 0 && counters.every((c) => c.servings <= 0)) {
+      carry = Math.min(1 - ARRIVAL_EPSILON, expected);
+      continue;
+    }
     const arrivals = Math.floor(expected + ARRIVAL_EPSILON);
     carry = Math.max(0, expected - arrivals);
 
@@ -102,6 +118,8 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
         if (hasFiveStars(standing.reputation)) servedAtFiveStars += 1;
         // Before the next customer, who would find nothing to eat.
         closedBecause = closesAsScheduled();
+      } else if (input.forgivesNoFood) {
+        customersForgiven += 1;
       } else {
         customersMissed += 1;
         standing = afterMissed(standing);
@@ -118,6 +136,7 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
     customersServed,
     servedAtFiveStars,
     customersMissed,
+    customersForgiven,
     reputation: standing.reputation,
     reputationFloor: standing.floor,
     starsChange: reputationStars(standing.reputation) - reputationStars(startReputation),

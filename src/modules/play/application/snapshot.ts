@@ -28,13 +28,21 @@ export type NeighborView = PlayerView & {
   cityLot: number | null;
 };
 
-/** Servings of one dish sold to the hall's customers. A dish that a seasoning or the double XP covered only in part comes as more than one. */
-export type SaleSummary = { recipeKey: string; servings: number; pricePerServing: number; xpPerServing: number };
+/** Servings of one dish sold to the hall's customers. A dish that a seasoning or the double XP covered only in part, or that charmed only some customers, comes as more than one. */
+export type SaleSummary = {
+  recipeKey: string;
+  servings: number;
+  pricePerServing: number;
+  xpPerServing: number;
+  /** These customers fell in love with the room: price and XP are already doubled. */
+};
 
 /** What happened in the dining room since the previous sync, for the scene to act out. */
 export type SyncSummary = {
   customersServed: number;
   customersMissed: number;
+  /** Found no food, but left no bad review: the player is still learning (GDD §6). */
+  customersForgiven: number;
   coinsEarned: number;
   xpEarned: number;
   /** How many stars the player sees the rating move over the simulated interval. */

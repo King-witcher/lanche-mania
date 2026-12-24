@@ -3,7 +3,7 @@
  * purpose: React code imports these types without loading pixi.js.
  */
 import type { Rotation } from "@/modules/catalog";
-import type { Tile } from "@/modules/social/client";
+import type { MealView, Tile } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ExpansionOffer } from "../state/expansion-offer";
 import type { HallGuest } from "../state/hall-guests";
@@ -37,6 +37,8 @@ export type ScenePerson = {
   arrivesAt: number;
   /** It started moments ago: worth showing from its first tile. */
   isFresh: boolean;
+  /** What they ordered moments ago, for a waiter to bring. */
+  meal: MealView | null;
 };
 
 export type SceneNeighbor = {
@@ -112,6 +114,8 @@ export type SceneCallbacks = {
   onExpansionClick?: () => void;
   /** The guest paid (or never will on screen): their money now counts. */
   onGuestSettled?: (guestId: string) => void;
+  /** The money rises from a customer who has just eaten. */
+  onGuestPaid?: () => void;
   /** Absent in read-only scenes (a visit). */
   onEdit?: (event: SceneEditEvent) => void;
 };
@@ -127,4 +131,8 @@ export type SceneHandle = {
   fitToScreen: () => void;
   /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`). */
   itemScreenBox: (itemId: string) => ItemScreenBox | null;
+  /** This chair or, when somebody has it, the closest free one to the item; null when nobody would find a seat now. */
+  freeSeatNear: (itemId: string) => string | null;
+  /** This player is at a table with a dish on the way or not finished yet. */
+  isDining: (personId: string) => boolean;
 };

@@ -5,8 +5,9 @@
  *     src/modules/<module>/infrastructure/migrations/<YYYYMMDDHHMM>__<module>__<what>.sql
  * - All files are applied in global filename order, so the timestamp prefix
  *   decides ordering across modules (foreign keys between schemas).
- * - Each file runs in its own transaction and is recorded in
- *   public.schema_migrations with a checksum.
+ * - All pending files run in one transaction and are recorded in
+ *   public.schema_migrations with a checksum: in production the old code is
+ *   still serving, so it must never see half of a release, nor be left with it.
  * - An applied migration must never change: a checksum mismatch aborts.
  *   Fix mistakes with a new migration.
  *
@@ -84,13 +85,15 @@ async function main() {
       return;
     }
 
-    for (const file of pending) {
-      await sql.begin(async (tx) => {
-        await tx.unsafe(file.body);
+    await sql.begin(async (tx) => {
+      for (const file of pending) {
+        await tx.unsafe(file.body).catch((error) => {
+          throw new Error(`Migration ${file.id} failed, so none was applied: ${error.message}`);
+        });
         await tx`insert into public.schema_migrations (id, checksum) values (${file.id}, ${file.checksum})`;
-      });
-      console.log(`applied  ${file.id}`);
-    }
+      }
+    });
+    for (const file of pending) console.log(`applied  ${file.id}`);
     console.log(pending.length ? `${pending.length} migration(s) applied.` : "Database is up to date.");
   } finally {
     await sql.end();

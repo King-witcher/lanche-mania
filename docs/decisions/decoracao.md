@@ -2,6 +2,75 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — A decoração vale dos dois lados
+
+**Problema** (levantado pelo usuário): o cliente encantado era uma regra a mais para explicar. E cliente a mais só ajuda quem tem comida
+sobrando.
+
+**Decisão** (ideia do usuário): o bônus se divide em duas partes iguais, `√(1 + bônus)`. Uma traz clientes, a outra aumenta o que cada
+um paga e o XP que dá. Substitui "Cliente encantado" da [decisão de baixo](#2026-12-23--decoração-sem-teto-e-o-cliente-encantado); a curva
+e as notas ficam. Os corações e os elogios continuam na cena, só como enfeite.
+
+| Alternativa descartada | Motivo |
+|---|---|
+| Raiz só nas moedas, sem XP | Quem decora ainda ficaria até 7% atrás no nível 30 |
+| Ingredientes 40% mais baratos | O limite é o tempo de fogão, não o dinheiro: 1% a 4% menos dias |
+| Fogões pela metade do preço | Quase nada, pelo mesmo motivo |
+| Pratos de 6 h ou mais rendendo 20% a mais | Aliviaria quem entra pouco (uns 15% menos dias), mas a raiz já faz isso |
+
+**Conta** (simulador do jogador médio, com o [XP e os temperos novos](economia.md#2026-12-23--pratos-de-moedas-pratos-de-xp-e-temperos-em-escada);
+sem poções, boost nem vizinhos):
+
+| Ritmo | Dias até o 42, antes | Agora | Decorar × nunca decorar, até o 30 |
+|---|---|---|---|
+| 1× por dia | 72,3 | 63,7 | −9% |
+| 2× por dia | 33,3 | 29,6 | −8% |
+| A cada 3 h | 23,5 | 21,3 | −10% |
+| A cada 1 h | 18,2 | 18,9 | −15% |
+| 2 h por noite | 47,4 | 47,8 | −11% |
+| A cada 10 min | 13,2 | 17,4 | −27% |
+
+**Custo aceito:** o salão fica menos cheio (no nível 42, de uns 758 para 505 clientes por hora), e quem joga sem parar demora mais. As
+missões de clientes do meio para a frente baixaram junto: 500 → 450, 2.000 → 1.700 e 20.000 → 15.000.
+
+## 2026-12-23 — Decoração sem teto e o cliente encantado
+
+**Problema:** `p / (p + 80)` nunca passa de +100%. É a curva de armadura dos jogos, que serve para o que não pode chegar a 100%.
+Aqui os níveis não acabam: do 30 em diante, uma peça cara trazia cerca de 1 cliente por hora. Além disso, decorar **atrasava** quem
+entra poucas vezes por dia, em até 15% até o nível 30: o dinheiro saía da cozinha, e cliente a mais não ajuda quem já vende tudo.
+
+| Tema | Decisão | Motivo |
+|---|---|---|
+| Curva | `0,31 × ln(1 + p / 20)` | Coincide com a antiga até uns 80 pontos (+50%) e nunca para de crescer: dobrar os pontos soma uns 21 pontos percentuais. Substitui o `p / (p + 80)` que as decisões de baixo mantinham |
+| Notas | Do nível 21 em diante crescem uns 9% por nível; preços iguais | A peça cara passa a trazer de 4 a 5 clientes por hora |
+| Cliente encantado | Um quarto do bônus é a parte dos clientes que paga em dobro e dá XP em dobro | Decorar passa a valer por porção vendida, que é o que limita quem entra pouco |
+| XP por nível | Veja [progressão](progressao.md#2026-12-23--mais-xp-por-nível-para-a-decoração-não-acelerar-o-jogo) | Compensa o XP dos encantados |
+
+**Alternativas descartadas**
+
+| Ideia | Motivo |
+|---|---|
+| XP extra em toda venda | O usuário achou pouco claro: "qualquer buff inteiro dobra" o que se ganha. Assim o dobro só vem de um cliente que se vê na cena |
+| Só gorjeta, sem XP | Quem entra 1× por dia ainda ficaria 11% atrás no nível 30 |
+| Curva mais forte (`0,40 × ln(1 + p / 32)`) | 1 cliente por hora a mais por peça e o jogo mais rápido para quem já é rápido |
+| Sortear os encantados | A simulação é determinística: a fração fica guardada, como a das chegadas |
+
+**Conta** (simulador do jogador médio, que falta a visitas e erra; sem temperos, poções, boost nem vizinhos), dias até o nível 42:
+
+| Ritmo | Antes | Agora | Agora, sem decorar nada |
+|---|---|---|---|
+| 1× por dia | 73,9 | 74,0 | 79,0 |
+| 2× por dia | 34,0 | 33,9 | 36,5 |
+| A cada 3 h | 24,6 | 23,9 | 27,0 |
+| A cada 1 h | 19,9 | 18,5 | 23,3 |
+| 2 h por noite | 50,9 | 49,9 | 55,0 |
+| A cada 10 min | 13,4 | 13,2 | 24,0 |
+
+No nível 42, o bônus vai a uns +120%, e o saldo fica entre 0,8 e 1,7 milhão (de 0,4 a 1,2 milhão antes, na mesma escala).
+
+**Para a próxima leva:** do 31 ao 37 faltam cadeira, mesa, balcão e enfeites, e a sala quase não cresce. Peça nova segue a régua
+`30 × 1,09^(nível − 21)` para piso, parede e porta.
+
 ## 2026-12-23 — Clássica vira a coleção mais rica; entram Moderna, Bistrô e Jardim
 
 **Problema** (levantado pelo usuário): faltam mesas e cadeiras, baratas no começo e ricas depois. E o clássico, gosto de quem tem dinheiro,

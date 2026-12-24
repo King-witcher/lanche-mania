@@ -1,6 +1,6 @@
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
-import type { VisitRecord } from "./ports";
+import type { MealRecord, VisitRecord } from "./ports";
 
 /** Somebody at a host's café, and their last walk there. */
 export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
@@ -9,6 +9,15 @@ export const toVisitView = ({ startedAt, seenAt, ...visit }: VisitRecord): Visit
   ...visit,
   startedAt: startedAt.getTime(),
   seenAt: seenAt.getTime(),
+});
+
+/** What somebody ordered at their table moments ago. */
+export type MealView = { recipeKey: string; orderedAt: number };
+export type GuestView = VisitView & { meal: MealView | null };
+
+export const toGuestView = ({ meal, ...visit }: VisitRecord & { meal: MealRecord | null }): GuestView => ({
+  ...toVisitView(visit),
+  meal: meal && { recipeKey: meal.recipeKey, orderedAt: meal.orderedAt.getTime() },
 });
 
 /** What the visitor may still do, over the rolling 24 h window. Timestamps in ms epoch. */
@@ -23,6 +32,10 @@ export type AllowanceView = {
   helpsLeft: number;
   /** When a help comes back; null when all are available. */
   helpsRefillAt: number | null;
+  /** May give THIS host five stars now. */
+  canRate: boolean;
+  /** When they may again; null while they can. */
+  ratingRefillAt: number | null;
 };
 
 /** Something a neighbor did at the host's café, for the host's notices. */

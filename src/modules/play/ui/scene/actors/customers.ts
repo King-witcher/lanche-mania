@@ -14,6 +14,7 @@ import { startBikeArrival, startBikeDeparture } from "./bike-trip";
 import { Cast } from "./cast";
 import { chooseSeat } from "./choose-seat";
 import { Customer, type CustomerState } from "./customer";
+import { EATING_MS, HAPPY_MS, MAX_WAIT_MS } from "./diner";
 import { areFriends } from "./friends";
 import type { Seat } from "./hall-layout";
 import { hasFood, insideDoor, isSameCell, type HallEvents, type HallMood } from "./hall-mood";
@@ -22,8 +23,6 @@ import { TaxiStand } from "./taxi-stand";
 import { startArrival, startArrivalWith, startDeparture, type Arriving } from "./trip";
 import { Walker } from "./walker";
 
-const EATING_MS = 10_000;
-const HAPPY_MS = 2_000;
 /** They say thanks once what they paid has risen out of the way. */
 const THANKS_AFTER_MS = 1_800;
 const SAD_LINGER_MS = 2_500;
@@ -31,8 +30,6 @@ const SAD_LINGER_MS = 2_500;
 const WITH_FRIEND_MS = 20_000;
 /** They comment on the food after the first bites, and on its absence after "Sem comida!" rises. */
 const REMARK_AFTER_MS = { enjoy: 4_000, noFood: 1_200 };
-/** If no waiter can reach the table, the dish "arrives" anyway: the server already served it. */
-const MAX_WAIT_MS = 25_000;
 /** Placeholder bodies, used only when the customer art did not load. */
 const CUSTOMER_COLORS = [0x6c8ebf, 0xe08e6d, 0x9b7fc7, 0x5fa88a, 0xd4a843, 0xc46a8a];
 
@@ -69,6 +66,8 @@ export class Customers {
     missedShown: number,
     /** Characters who are here as somebody's avatar. */
     private readonly avatars: () => readonly CharacterKey[],
+    /** Chairs the players visiting sit on, by tile. */
+    private readonly playersChairs: () => ReadonlySet<string>,
   ) {
     this.arrivals = new Arrivals(events.onSettled, missedShown);
     this.stand = new TaxiStand((vehicle) => street.hail(vehicle === "minibus" ? "leaveTogether" : "leave"));
@@ -85,11 +84,24 @@ export class Customers {
     // The sync that reports the customers may have emptied the counters they ate from.
     if (hasFood(mood)) this.lastDishKeys = mood.dishKeys;
     if (!mood.isOpen) this.settleThoseOutside();
-    const seats = new Set(mood.layout.seats.map(seatSpot));
+    this.leaveLostSeats();
+  }
+
+  /** The seat was sold, moved away from under them or taken by a player: they pay and go. */
+  leaveLostSeats(): void {
+    const { mood } = this;
+    if (!mood) return;
+    const seats = this.seatsFor(mood);
     for (const customer of this.everyone) {
-      // The seat is gone or was moved away from under them.
-      if (customer.seat && !seats.has(seatSpot(customer.seat)) && !SEATLESS.has(customer.state)) this.leave(customer, mood);
+      if (customer.seat && !SEATLESS.has(customer.state) && !isAmong(seats, customer.seat)) this.leave(customer, mood);
     }
+  }
+
+  /** The chair on this tile or, when somebody has it, the closest free one. */
+  freeSeatNear(cell: Cell): Seat | null {
+    const free = this.mood ? this.freeSeats(this.mood) : [];
+    const distance = ({ chair }: Seat) => Math.abs(chair.x - cell.x) + Math.abs(chair.y - cell.y);
+    return free.reduce<Seat | null>((best, seat) => (best && distance(best) <= distance(seat) ? best : seat), null);
   }
 
   setHidden(hidden: boolean): void {
@@ -115,13 +127,6 @@ export class Customers {
     else if (arrival) this.bringMissed(mood);
     for (const customer of this.everyone) this.update(customer, mood, deltaMs);
     this.removeGone();
-  }
-
-  /** The dish is on the table, and they start eating. */
-  serve(customer: Customer): void {
-    customer.setState("eating");
-    customer.sprite.setBubble(null);
-    customer.putPlate(this.room);
   }
 
   destroy(): void {
@@ -217,12 +222,13 @@ export class Customers {
         return customer.guest?.characterKey ? this.chat.announce(customer) : this.chat.arrived(customer);
       case "waiting":
         sprite.setBubble({ kind: "order", recipeKey: customer.dishKey });
-        if (customer.timerMs > MAX_WAIT_MS) this.serve(customer);
+        if (customer.timerMs > MAX_WAIT_MS) customer.serve(this.room);
         return;
       case "eating":
         if (customer.hasJustPassed(REMARK_AFTER_MS.enjoy, deltaMs)) this.chat.remark(customer, "enjoy");
         if (customer.timerMs <= EATING_MS) return;
         customer.setState("happy");
+        customer.isCharmed = Math.random() < mood.charm;
         return this.pay(customer);
       case "happy":
         if (this.waitsForFriend(customer, mood)) {
@@ -230,8 +236,11 @@ export class Customers {
           customer.timerMs = 0;
           return;
         }
-        sprite.setBubble({ kind: "happy" });
-        if (customer.hasJustPassed(THANKS_AFTER_MS, deltaMs)) this.chat.leaving(customer);
+        sprite.setBubble({ kind: customer.isCharmed ? "charmed" : "happy" });
+        if (customer.hasJustPassed(THANKS_AFTER_MS, deltaMs)) {
+          if (customer.isCharmed) this.chat.charmed(customer);
+          else this.chat.leaving(customer);
+        }
         if (customer.timerMs > HAPPY_MS && !this.chat.isTalking(customer)) this.leave(customer, mood);
         return;
       case "sad":
@@ -270,7 +279,13 @@ export class Customers {
 
   private freeSeats(mood: HallMood): Seat[] {
     const taken = new Set(this.everyone.map((c) => c.seat?.id));
-    return mood.layout.seats.filter((seat) => !taken.has(seat.id));
+    return this.seatsFor(mood).filter((seat) => !taken.has(seat.id));
+  }
+
+  /** The seats of the room, but for the ones of players. */
+  private seatsFor({ layout }: HallMood): Seat[] {
+    const players = this.playersChairs();
+    return layout.seats.filter(({ chair }) => !players.has(cellKey(chair)));
   }
 
   private seatFor(key: CharacterKey, mood: HallMood, inPair = false): Seat | null {
@@ -281,8 +296,8 @@ export class Customers {
   /** Through the open door, from the street into the room. */
   private comeIn(customer: Customer, mood: HallMood): void {
     const { seat } = customer;
-    if (seat && !mood.layout.seats.some((s) => seatSpot(s) === seatSpot(seat))) {
-      // Sold or moved while they were on the way: any other seat will do.
+    if (seat && !isAmong(this.seatsFor(mood), seat)) {
+      // Sold, moved or taken by a player while they were on the way: any other seat will do.
       customer.seat = null;
       customer.seat = this.seatFor(customer.character.key, mood);
       if (!customer.seat) {
@@ -376,4 +391,5 @@ export class Customers {
   }
 }
 
+const isAmong = (seats: readonly Seat[], seat: Seat) => seats.some((other) => seatSpot(other) === seatSpot(seat));
 const seatSpot = ({ id, chair, table }: Seat) => `${id}|${chair.x},${chair.y}|${table.x},${table.y}`;

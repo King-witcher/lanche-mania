@@ -12,7 +12,8 @@ export type MissionEvent =
   | { type: "waiter_hired"; count: number }
   /** Servings on a counter that got a seasoning. */
   | { type: "servings_seasoned"; count: number }
-  | { type: "potion_used"; count: number };
+  | { type: "potion_used"; count: number }
+  | { type: "closing_scheduled"; count: number };
 
 /** Something the player did, reported by other modules (via `play`) in the order it happened. */
 export type ProgressEvent =
@@ -29,6 +30,8 @@ export type ProgressEvent =
 export type WorldFacts = {
   level: number;
   expansionTier: number;
+  /** Chairs that count as a seat, not every chair in the room. */
+  seats: number;
   /** What stands in the room; the chest is out. */
   furnitureKeys: readonly string[];
 };
@@ -65,10 +68,14 @@ function goalProgress(goal: MissionGoal, tallies: readonly EventTally[], facts: 
       return totalOf(tallies, "servings_seasoned");
     case "use_potions":
       return totalOf(tallies, "potion_used");
+    case "schedule_closing":
+      return totalOf(tallies, "closing_scheduled");
     case "reach_level":
       return facts.level;
     case "expand_cafe":
       return facts.expansionTier;
+    case "have_seats":
+      return facts.seats;
   }
 }
 

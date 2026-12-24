@@ -2,6 +2,59 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-23 — Gib assado, o prato meme do nível 13
+
+**Pedido do usuário:** um prato meme, o "gib" dos jogos de tiro de arena, muito rápido de preparar, de preço razoável e, se não
+poluísse o cardápio, antes do nível 15.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Nível | 13, que passa a ter 2 pratos | Entre a esfiha (12) e o quindim (15) não chegava nenhum rápido, e a média de novidades por nível continua no limite. O 14 já é o nível mais cheio da faixa. O 43, depois da paella, descartado: a piada demoraria demais a aparecer |
+| Números | 5 min, 20 porções × 60, custo 360 (30% do bruto), lucro de 840, 17 XP por porção | Rende 152,7 moedas por minuto de fogão, entre a esfiha (149,4) e o quindim (154,5) |
+| Papel | O rápido de XP | Com 3 fogões e volta a cada 15 min, dá 13% mais XP por hora que a esfiha e 17% menos moedas. De hora em hora, perde para ela nos dois |
+| Nome e arte | "Gib" é gíria do gênero. O nome do jogo não aparece para o jogador, e o desenho é nosso, já assado e sem sangue | O jogo é original (regra 10 do CLAUDE.md), e a piada funciona sem citar ninguém |
+| Favorito | Zuleide troca a feijoada por ele | Todo prato precisa de fã, e a feijoada continua com a Dalva |
+
+## 2026-12-23 — Pratos de moedas, pratos de XP e temperos em escada
+
+**Pedido do usuário:** rever o XP dos pratos e os temperos, sem números redondos, e com variação entre os pratos: "alguém que quer mais XP
+pode escolher um prato a outro".
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| XP por porção | Escolhido prato a prato (`xpPerServing` em `recipes.ts`), perto de nível + 5 e maior nos especiais. Substitui o [degrau a cada 10 níveis](progressao.md#2026-12-22--pratos-mais-avançados-dão-mais-xp) | O degrau dobrava o XP do nível 10 para o 11 e parava por 10 níveis. Fórmula exata descartada: o prato mais novo seria sempre o melhor |
+| Subida | Gradual dentro de cada estilo, julgada prato a prato | O usuário sentiu saltos na primeira versão: o estrogonofe dava 50% a mais que o melhor anterior. Limite fixo por prato, cobrado em teste, descartado (pedido do usuário): o jogo segue o que faz sentido para ele, e um prato pode se destacar de propósito |
+| Preços | Vários pratos trocam XP por preço ou o contrário; o custo segue uns 30% do bruto | Em cada estilo, o melhor prato para moedas muitas vezes não é o melhor para XP |
+| Bônus do tempero | 12, 14, 20, 24, 32 e 36 moedas (eram 10, 10, 20, 20, 30 e 30) | Cada pote novo rende mais que o anterior |
+| Combinação | Metade a mais. Substitui o valor fixo de [Tempero vai no prato à mão](#2026-12-23--tempero-vai-no-prato-à-mão-e-combina-com-alguns) | O fixo dobrava o cheiro-verde e quase sumia na baunilha |
+| Preço do pote | 360, 560, 600, 960, 960 e 1.440 | Mantém a regra: salgado custa 60% do que devolve; doce, metade |
+| Na tela | A tooltip do prato no cardápio mostra o XP por porção, já com a decoração | O card só tinha o XP da fornada, que mistura XP com quantidade |
+
+Os testes só guardam o que seria erro em qualquer balanceamento: nenhum prato é pior em tudo que outro, e o XP cresce ao longo dos níveis.
+O efeito no ritmo está na [decisão da decoração](decoracao.md#2026-12-23--a-decoração-vale-dos-dois-lados), que entrou junto.
+
+## 2026-12-23 — Moedas e XP valem 10 vezes mais
+
+**Problema:** com 1 XP por venda e pratos de 2 ou 3 moedas, o menor ajuste possível já era de 33% a 100%. Não dava para dar um
+bônus de 10%, subir o XP dos pratos aos poucos nem calibrar um tempero.
+
+**Decisão:** tudo em moedas e XP fica 10× maior: preços, custos, recompensas, fórmulas por nível, saldos e extrato. Diamantes não
+mudam. A inflação entrou **sozinha**, sem rebalancear nada: o catálogo inteiro foi comparado antes e depois, e tudo deu 10×.
+
+| Alternativa descartada | Motivo |
+|---|---|
+| 5× no XP e 3× nas moedas | Um bônus de 10% numa venda de 5 XP ainda seria meio ponto; preços ficariam quebrados (cadeira a 75), e dois fatores são fáceis de trocar |
+| Só somar frações por dentro | O jogador veria números que não batem com o saldo |
+
+**Tela:** de 1 milhão em diante, a barra do topo abrevia ("1,25 mi"), sempre cortando para baixo. A loja e os avisos mostram o número inteiro.
+
+**Publicação:** um servidor com o código antigo leria o XP novo na curva velha e daria níveis que não voltam (aconteceu no banco
+local, com o vizinho Claude: do 9 ao 17). Por isso:
+
+- As migrações pendentes passam a rodar em **uma transação só**, e a primeira trava `player_progress`: ninguém joga com metade dos valores.
+- A coluna de XP muda de nome para `total_xp`: até o código novo assumir, o antigo falha em vez de estragar o progresso.
+- Voltar a versão anterior na Vercel **não funciona** depois disso: ela procura a coluna antiga. Publique com ninguém jogando.
+
 ## 2026-12-23 — Bolo de chocolate rende mais
 
 **Problema:** o usuário pediu uma revisão do ritmo com os pratos de 2 XP ou mais. Ele está bom, menos do nível 11 ao 15 para quem

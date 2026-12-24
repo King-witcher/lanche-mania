@@ -118,7 +118,7 @@ function Stats({ recipe }: { recipe: Recipe }) {
         </span>
         <span className="inline-flex items-center gap-1">
           <span aria-hidden className="gm-icon gm-icon-xp size-5" />
-          {xp} XP
+          {xp.toLocaleString("pt-BR")} XP
         </span>
       </span>
       <span className="flex flex-wrap items-center justify-center gap-x-1.5 whitespace-nowrap text-[#1f7a55]">

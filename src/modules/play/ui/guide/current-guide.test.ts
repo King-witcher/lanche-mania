@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MINUTE } from "@/shared/kernel";
 import { currentGuide } from "./current-guide";
-import { NOW, snapshotWith, type Setup } from "./snapshot-fixture";
+import { NOW, type Setup, snapshotWith } from "./snapshot-fixture";
 
 const guideWith = (setup: Setup) => currentGuide(snapshotWith(setup), NOW)!;
 
 const CUSTOMERS = { key: "primeiros_clientes", progress: 3, target: 10 };
-const SEATS = { key: "mais_lugares", progress: 0, target: 2 };
+const SEATS = { key: "mais_lugares", progress: 4, target: 6 };
 const BATCH = { key: "fornada", progress: 0, target: 2 };
 const COFFEE_ON_SALE = { recipeKey: "cafe_coado", servings: 7 } as const;
 
@@ -37,11 +37,53 @@ describe("currentGuide", () => {
   });
 
   it("asks for the claim only when nothing is in progress", () => {
-    const done = { ...SEATS, progress: 2, completed: true };
+    const done = { ...SEATS, progress: 6, completed: true };
     const busy = guideWith({ missions: [done, BATCH] });
     expect(busy.mission.key).toBe("fornada");
     expect(busy.claimable.map((m) => m.key)).toEqual(["mais_lugares"]);
     expect(guideWith({ missions: [done] }).step.target).toEqual({ kind: "panel", panel: "missions" });
+  });
+});
+
+describe("currentGuide while every mission waits", () => {
+  const batch = { recipeKey: "pao_de_queijo", cookingStartedAt: NOW, readyAt: NOW + 9 * MINUTE, spoilsAt: NOW + 99 * MINUTE } as const;
+  const BATCHES = { key: "fornada", progress: 0, target: 1 };
+  const setup: Setup = { missions: [BATCHES, CUSTOMERS], stoves: [batch, {}], counters: [COFFEE_ON_SALE, {}], customersPerHour: 60 };
+
+  it("keeps the counters full with something quick on the idle stove", () => {
+    const guide = guideWith(setup);
+    expect(guide.mission.key).toBe("fornada");
+    expect(guide.step).toEqual({
+      text: "O balcão esvazia logo: toque no fogão e escolha Café coado.",
+      target: { kind: "stove", stoveId: "stove-1" },
+    });
+    expect(guide.wantedRecipeKey).toBe("cafe_coado");
+  });
+
+  it("does not pile up food nor offer what no counter could take", () => {
+    expect(guideWith({ ...setup, counters: [{ ...COFFEE_ON_SALE, servings: 20 }, {}] }).step.target).toBeNull();
+    const taken = [{ recipeKey: "misto_quente", servings: 2 }, {}] as const;
+    // The bread on the stove takes the empty counter.
+    expect(guideWith({ ...setup, counters: [...taken] }).step.target).toBeNull();
+  });
+
+  it("shows the way out only after the lessons of the kitchen", () => {
+    const leaving = { key: "antes_de_sair", progress: 0, target: 1 };
+    const cook = { key: "para_render", progress: 0, target: 1 };
+    const at = (extra: Setup) => guideWith({ ...setup, level: 2, ...extra });
+    expect(at({ missions: [leaving, cook], stoves: [{}, {}] }).mission.key).toBe("para_render");
+    expect(at({ missions: [leaving] }).step.target).toEqual({ kind: "stove", stoveId: "stove-1" });
+    expect(at({ missions: [leaving], stoves: [batch, batch] }).step.target).toEqual({ kind: "door" });
+  });
+});
+
+describe("currentGuide in the tutorial", () => {
+  it("does not send anyone to the shop before the first customer has eaten", () => {
+    const snapshot = snapshotWith({ missions: [SEATS, CUSTOMERS], counters: [{ ...COFFEE_ON_SALE, servings: 20 }] });
+    const guide = currentGuide(snapshot, NOW, "welcome")!;
+    expect(guide.mission.key).toBe("primeiros_clientes");
+    expect(guide.step.text).toMatch(/primeiro cliente já está a caminho/);
+    expect(currentGuide(snapshot, NOW, "opening")!.step.target).toEqual({ kind: "shop", section: "chair" });
   });
 });
 

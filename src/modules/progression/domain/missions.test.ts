@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isComplete, missionProgress, type WorldFacts } from "./missions";
 import { tallyEvents } from "./tallies";
 
-const facts: WorldFacts = { level: 1, expansionTier: 0, furnitureKeys: [] };
+const facts: WorldFacts = { level: 1, expansionTier: 0, seats: 4, furnitureKeys: [] };
 
 function mission(goal: Mission["goal"]): Mission {
   return { key: "test", title: "", description: "", tip: "", goal, reward: { coins: 0, premium: 0, xp: 0 } };
@@ -44,12 +44,19 @@ describe("missionProgress", () => {
 
   it("starts a new mission from what was done before it", () => {
     const decor = findMission("ambiente_agradavel")!;
-    const twoBought = tallyEvents([{ type: "decor_placed", count: 2 }]);
-    expect(missionProgress(decor, 0, twoBought, facts)).toBe(2);
+    const bought = tallyEvents([{ type: "decor_placed", count: 1 }]);
+    expect(missionProgress(decor, 0, bought, facts)).toBe(1);
 
     const hire = findMission("reforco_na_equipe")!;
     const hired = tallyEvents([{ type: "waiter_hired", count: 1 }]);
     expect(isComplete(hire, missionProgress(hire, 0, hired, facts))).toBe(true);
+  });
+
+  it("counts the seats of the room, not the chairs bought", () => {
+    const seats = findMission("mais_lugares")!;
+    const bought = tallyEvents([{ type: "furniture_bought", kind: "chair", count: 2 }]);
+    expect(isComplete(seats, missionProgress(seats, 0, bought, facts))).toBe(false);
+    expect(isComplete(seats, missionProgress(seats, 0, [], { ...facts, seats: 6 }))).toBe(true);
   });
 
   it("clamps at the target and never goes down", () => {
@@ -60,10 +67,10 @@ describe("missionProgress", () => {
 
   it("uses world facts for level and expansion goals", () => {
     const level = findMission("nivel_tres")!;
-    expect(missionProgress(level, 0, [], { level: 2, expansionTier: 0, furnitureKeys: [] })).toBe(2);
-    expect(isComplete(level, missionProgress(level, 2, [], { level: 4, expansionTier: 0, furnitureKeys: [] }))).toBe(true);
+    expect(missionProgress(level, 0, [], { level: 2, expansionTier: 0, seats: 4, furnitureKeys: [] })).toBe(2);
+    expect(isComplete(level, missionProgress(level, 2, [], { level: 4, expansionTier: 0, seats: 4, furnitureKeys: [] }))).toBe(true);
 
     const expand = mission({ type: "expand_cafe", tier: 1 });
-    expect(missionProgress(expand, 0, [], { level: 1, expansionTier: 1, furnitureKeys: [] })).toBe(1);
+    expect(missionProgress(expand, 0, [], { level: 1, expansionTier: 1, seats: 4, furnitureKeys: [] })).toBe(1);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { canEditPiece } from "../guide/tutorial";
 import { ItemMenuCard } from "../hud/item-menu-card";
 import { itemMenu, type ItemMenuAction } from "../interaction/item-menu";
 import { isUnsaved } from "../interaction/layout-ops";
@@ -10,9 +11,9 @@ type ItemMenuOverlayProps = OverlayContext & { itemId: string };
 
 /** The right-click menu next to its item, and what each entry does. */
 export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
-  const { snapshot, cafe, nowMs, pending, scene, modeApi, kitchen, layout, setOverlay, close } = context;
+  const { snapshot, cafe, tutorial, nowMs, pending, scene, modeApi, kitchen, layout, setOverlay, close } = context;
   const item = cafe.items.find(({ id }) => id === itemId);
-  const menu = item && !isUnsaved(itemId) ? itemMenu(item, snapshot, nowMs) : null;
+  const menu = item && !isUnsaved(itemId) ? itemMenu(item, snapshot, nowMs, canEditPiece(tutorial, item.kind)) : null;
   if (!menu) return null;
 
   const pick = (action: ItemMenuAction) => {

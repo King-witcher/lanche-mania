@@ -1,4 +1,4 @@
-import { xpPerServing, type Recipe, type RecipeKey, type RecipeStyle } from "@/modules/catalog";
+import type { Recipe, RecipeKey, RecipeStyle } from "@/modules/catalog";
 import { HOUR, MINUTE } from "@/shared/kernel";
 
 export type StyleFilter = RecipeStyle | "all";
@@ -8,13 +8,16 @@ type MenuQuery = {
   filter: StyleFilter;
   /** Dish the current mission asks for: it comes first. */
   wantedRecipeKey?: RecipeKey;
+  /** The one dish on the board, for who is cooking for the first time. */
+  onlyRecipeKey?: RecipeKey;
 };
 
 /**
  * Dishes on the board: the unlocked ones, then a peek at the next level that
  * brings something new. Later ones stay out, they would only be noise.
  */
-export function recipeMenu(recipes: readonly Recipe[], { playerLevel, filter, wantedRecipeKey }: MenuQuery): Recipe[] {
+export function recipeMenu(recipes: readonly Recipe[], { playerLevel, filter, wantedRecipeKey, onlyRecipeKey }: MenuQuery): Recipe[] {
+  if (onlyRecipeKey) return recipes.filter(({ key }) => key === onlyRecipeKey);
   const locked = recipes.filter((r) => r.unlockLevel > playerLevel);
   const nextLevel = Math.min(...locked.map((r) => r.unlockLevel));
 
@@ -29,9 +32,9 @@ export function recipeMenu(recipes: readonly Recipe[], { playerLevel, filter, wa
 
 /** What a whole batch brings in, once customers have eaten all of it. */
 export function batchEarnings(recipe: Recipe) {
-  const { servings, pricePerServing, cost } = recipe;
+  const { servings, pricePerServing, xpPerServing, cost } = recipe;
   const gross = servings * pricePerServing;
-  return { gross, profit: gross - cost, xp: servings * xpPerServing(recipe) };
+  return { gross, profit: gross - cost, xp: servings * xpPerServing };
 }
 
 /** How long a batch feeds the hall as the only dish for sale, in whole minutes; null when nobody comes. */

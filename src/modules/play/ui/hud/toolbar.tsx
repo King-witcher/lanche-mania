@@ -1,5 +1,6 @@
 "use client";
 
+import { showsPanel, type TutorialStage } from "../guide/tutorial";
 import type { PanelKind } from "../interaction/overlay";
 import { cx, ui } from "../theme";
 
@@ -9,6 +10,8 @@ type ToolbarProps = {
   missionsBadge: number;
   /** A goal the player has not looked at yet. */
   missionsNews: boolean;
+  /** A beginner only sees the buttons of the current step. */
+  tutorial: TutorialStage;
   /** From the level of the first seasoning on. */
   hasPantry: boolean;
   /** Button the current mission points at. */
@@ -17,18 +20,19 @@ type ToolbarProps = {
 };
 
 /** From the counter outwards: cook, furnish, staff, then goals and the neighborhood. */
-export function Toolbar({ openPanel, missionsBadge, missionsNews, hasPantry, highlight, onToggle }: ToolbarProps) {
-  const panelTool = (panel: PanelKind, label: string, badge = 0, news = false) => (
-    <Tool
-      icon={`gm-icon-${panel}`}
-      label={label}
-      badge={badge}
-      news={news}
-      pressed={openPanel === panel}
-      highlighted={highlight === panel}
-      onClick={() => onToggle(panel)}
-    />
-  );
+export function Toolbar({ openPanel, missionsBadge, missionsNews, tutorial, hasPantry, highlight, onToggle }: ToolbarProps) {
+  const panelTool = (panel: PanelKind, label: string, badge = 0, news = false) =>
+    showsPanel(tutorial, panel) && (
+      <Tool
+        icon={`gm-icon-${panel}`}
+        label={label}
+        badge={badge}
+        news={news}
+        pressed={openPanel === panel}
+        highlighted={highlight === panel}
+        onClick={() => onToggle(panel)}
+      />
+    );
 
   return (
     <nav className={cx(ui.panel, "pointer-events-auto flex max-w-full min-w-0 justify-center sm:gap-1")} aria-label="Ferramentas">

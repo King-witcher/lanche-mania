@@ -61,7 +61,7 @@ function outlookOf(stove: StoveView, { serverNow: nowMs, cafe, dining, kitchen }
   return {
     nowMs,
     stoves: kitchen.stoves.length,
-    flow: customersPerHour({ ...hallCapacityOf(cafe, dining, nowMs), movement: 1 }),
+    flow: customersPerHour({ ...hallCapacityOf(cafe, dining, nowMs), movement: 1, crowd: 1 }),
     supply: [
       ...kitchen.counters.map(({ servings }) => ({ atMs: nowMs, servings })),
       ...others.map((other) => ({ atMs: readyAtMs(other), servings: servingsOn(other) })),

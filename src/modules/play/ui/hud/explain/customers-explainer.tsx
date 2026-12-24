@@ -36,11 +36,22 @@ export function CustomersExplainer({ snapshot, nowMs }: { snapshot: GameSnapshot
           icon={<Icon name="gm-icon-beauty" />}
           name="Pontos de decoração"
           amount={formatCoins(cafe.decorScore)}
-          value={`× ${formatFactor(1 + facts.decorBonus)}`}
+          value={`× ${formatFactor(facts.decorFactor)}`}
         />
+        {facts.crowd > 1 && (
+          <ExplainRow icon={<Icon name="gm-icon-customers" />} name="Primeiros clientes" amount="Inauguração" value={`× ${formatFactor(facts.crowd)}`} />
+        )}
         {facts.warmUpLeftMs > 0 && <ExplainRow icon={<Icon name="gm-icon-clock" />} name="Movimento voltando" value={`× ${formatFactor(facts.movement)}`} />}
         {!facts.isOpen && <ExplainRow icon={<Icon name="gm-icon-close" />} name="Lanchonete fechada" value="× 0" />}
         <ExplainRow icon={<Icon name="gm-icon-customers" />} name="Clientes por hora" value={`${formatCoins(Math.round(facts.flow))}/h`} strong />
+        {formatFactor(facts.decorFactor) !== formatFactor(1) && (
+          <ExplainRow
+            icon={<Icon name="gm-icon-beauty" />}
+            name="Quanto cada cliente paga e dá de XP, por causa da decoração"
+            amount="Cada um paga"
+            value={`× ${formatFactor(facts.decorFactor)}`}
+          />
+        )}
       </div>
       <KitchenTimers facts={facts} kitchen={snapshot.kitchen} nowMs={nowMs} />
     </>

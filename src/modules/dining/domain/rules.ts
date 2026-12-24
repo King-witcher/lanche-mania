@@ -15,11 +15,23 @@ export const CUSTOMERS_PER_SEAT_PER_HOUR = 5;
 export const SEATS_PER_WAITER = 7;
 
 /**
- * Decor brings `limit × points / (points + halfway)` more customers: every point
- * counts, each a little less than the one before. `halfway` points bring half
- * of the limit (+50%), and the limit, twice the customers, is never reached.
+ * Decor is worth `gain × ln(1 + points / softness)` more to the café. Each point is
+ * worth a little less than the one before, but there is no limit to get close
+ * to: with many points, doubling them always adds about 21%. The levels never
+ * end, so the better pieces of the next ones have to be felt too.
  */
-export const DECOR_CURVE = { limit: 1, halfway: 80 };
+export const DECOR_CURVE = { gain: 0.31, softness: 20 };
+
+/**
+ * The street comes to see the new café: until this many have eaten, customers
+ * come this many times faster. It fades in steps, so the hall never seems to
+ * empty all at once; the last one ends near level 3, when the second waiter
+ * and more seats take over.
+ */
+export const GRAND_OPENING: readonly { untilServed: number; crowd: number }[] = [
+  { untilServed: 20, crowd: 3 },
+  { untilServed: 40, crowd: 2 },
+];
 
 /** The simulation advances in whole steps of this size. */
 export const SIMULATION_STEP_MS = MINUTE;
@@ -33,11 +45,26 @@ export type HallCapacity = {
   waiters: number;
   /** 0..1, from `movementAt`: 0 while closed, under 1 right after reopening. */
   movement: number;
+  /** From `crowdAt`: above 1 during the grand opening. */
+  crowd: number;
 };
 
 export function decorBonus(decorScore: number): number {
-  const points = Math.max(0, decorScore);
-  return (DECOR_CURVE.limit * points) / (points + DECOR_CURVE.halfway);
+  return DECOR_CURVE.gain * Math.log1p(Math.max(0, decorScore) / DECOR_CURVE.softness);
+}
+
+/**
+ * The bonus split in two equal parts: this many times the customers, each worth
+ * this many times the coins and XP of the dish. Together they are the whole
+ * bonus; and whoever sells all they cook still gets the second one.
+ */
+export function decorFactor(decorScore: number): number {
+  return Math.sqrt(1 + decorBonus(decorScore));
+}
+
+/** How many times the usual customers come, given how many have eaten here since the first day. */
+export function crowdAt(customersServedTotal: number): number {
+  return GRAND_OPENING.find(({ untilServed }) => customersServedTotal < untilServed)?.crowd ?? 1;
 }
 
 /** How many seats this team can look after. */
@@ -56,8 +83,10 @@ export type HallBreakdown = {
   baseFlow: number;
   /** 0.4..1.2; 1 at 4 stars. */
   reputationFactor: number;
-  decorBonus: number;
+  /** 1 with no decor. The customers also pay this many times the dish. */
+  decorFactor: number;
   movement: number;
+  crowd: number;
   flow: number;
 };
 
@@ -67,16 +96,17 @@ export function hallBreakdown(hall: HallCapacity): HallBreakdown {
   const attendedSeats = Math.min(seats, waiterSeats);
   const baseFlow = attendedSeats * CUSTOMERS_PER_SEAT_PER_HOUR;
   const reputation = reputationFactor(hall.reputation);
-  const decor = decorBonus(hall.decorScore);
+  const decor = decorFactor(hall.decorScore);
   return {
     seats,
     waiterSeats,
     attendedSeats,
     baseFlow,
     reputationFactor: reputation,
-    decorBonus: decor,
+    decorFactor: decor,
     movement: hall.movement,
-    flow: baseFlow * reputation * (1 + decor) * hall.movement,
+    crowd: hall.crowd,
+    flow: baseFlow * reputation * decor * hall.movement * hall.crowd,
   };
 }
 

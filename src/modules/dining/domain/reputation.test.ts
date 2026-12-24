@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterMissed, afterServed, isAtFloor, reputationFactor, reputationStars, type ReputationState } from "./reputation";
+import { afterMissed, afterNeighborRating, afterServed, isAtFloor, reputationFactor, reputationStars, type ReputationState } from "./reputation";
 
 const gain = (reputation: number) => afterServed({ reputation, floor: null }).reputation - reputation;
 const loss = (reputation: number) => reputation - afterMissed({ reputation, floor: null }).reputation;
@@ -67,5 +67,18 @@ describe("reputation", () => {
 
     expect([100, 87.5, 50, 10].map(starsAtFloor)).toEqual([3, 2.5, 1, 1]);
     expect(isAtFloor({ reputation: 0, floor: null })).toBe(false);
+  });
+});
+
+describe("afterNeighborRating", () => {
+  it("lifts the rating like that many satisfied customers, never past 5 stars", () => {
+    let served: ReputationState = { reputation: 50, floor: null };
+    for (let i = 0; i < 50; i++) served = afterServed(served);
+    expect(afterNeighborRating({ reputation: 50, floor: null }, 50)).toEqual(served);
+    expect(afterNeighborRating({ reputation: 100, floor: null }, 50).reputation).toBe(100);
+  });
+
+  it("does not end a stretch without food: its limit stays", () => {
+    expect(afterNeighborRating({ reputation: 40, floor: 30 }, 50).floor).toBe(30);
   });
 });

@@ -13,15 +13,17 @@ type InfoPopoverProps = {
   fit?: boolean;
   /** Where the full story is: clicking goes there instead of pinning the card, which only shows on hover. */
   onOpen?: () => void;
+  /** Clicking does something right away, which the card explains. */
+  onAct?: () => void;
   children: ReactNode;
 };
 
 /**
  * A HUD element that explains itself: hovering with a mouse peeks at the
  * card, clicking (or tapping, on touch screens) pins it until a click outside or Esc,
- * or opens a dialog when there is one (`onOpen`).
+ * or opens a dialog (`onOpen`) or acts (`onAct`) when there is one.
  */
-export function InfoPopover({ label, trigger, triggerClassName, align = "left", fit = false, onOpen, children }: InfoPopoverProps) {
+export function InfoPopover({ label, trigger, triggerClassName, align = "left", fit = false, onOpen, onAct, children }: InfoPopoverProps) {
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -66,8 +68,8 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
         aria-haspopup={openDialog && "dialog"}
         aria-expanded={openDialog ? undefined : open}
         aria-controls={open ? cardId : undefined}
-        onClick={openDialog ?? (() => setPinned((value) => !value))}
-        className={cx(openDialog ? "cursor-pointer" : "cursor-help", triggerClassName)}
+        onClick={openDialog ?? onAct ?? (() => setPinned((value) => !value))}
+        className={cx(openDialog || onAct ? "cursor-pointer" : "cursor-help", triggerClassName)}
       >
         {trigger}
       </button>

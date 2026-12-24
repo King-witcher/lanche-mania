@@ -1,16 +1,12 @@
 import type { Container } from "pixi.js";
 import type { Character } from "@/modules/catalog";
 import type { HallGuest } from "../../state/hall-guests";
-import { dishView } from "../dish-art";
 import type { ActorSprite } from "./actor-sprite";
 import type { Bike } from "./bike";
-import { facesViewer, plateSpot, type Seat } from "./hall-layout";
+import { type Diner, drawSeated, putPlate } from "./diner";
+import type { Seat } from "./hall-layout";
 import type { Trip } from "./trip";
 import type { Walker } from "./walker";
-
-const SEATED_LIFT = 6;
-/** Small enough for four on a table. */
-const PLATE_WIDTH = 16;
 
 /**
  * `arriving` and `departing` happen on the street, between a car and the door;
@@ -36,12 +32,14 @@ type CustomerParts = {
 };
 
 /** One person who came to eat: their body, their plate and how far along the visit is. `Customers` decides what they do. */
-export class Customer {
+export class Customer implements Diner {
   readonly character: Character;
   readonly sprite: ActorSprite;
   readonly walker: Walker;
   readonly dishKey: string | null;
   readonly bike: Bike | null;
+  /** Left in love with the room; decided when they finish eating. */
+  isCharmed = false;
   seat: Seat | null;
   /** Their unsettled bill; null once settled, or when they never got food. */
   guest: HallGuest | null;
@@ -96,9 +94,7 @@ export class Customer {
     const layer = this.isOutside ? street : room;
     if (sprite.container.parent !== layer) layer.addChild(sprite.container);
     if (seat && walker.arrived && AT_TABLE.has(this.state)) {
-      const toTable = { x: seat.table.x - seat.chair.x, y: seat.table.y - seat.chair.y };
-      sprite.place(walker.pos, { lift: SEATED_LIFT, behind: !facesViewer(seat) });
-      sprite.animate(toTable, "sit", deltaMs);
+      drawSeated(sprite, walker.pos, seat, deltaMs);
     } else {
       sprite.place(walker.pos, { outdoors: this.isOutside });
       sprite.animate(walker.heading, walker.arrived ? "idle" : "walk", deltaMs);
@@ -106,15 +102,14 @@ export class Customer {
     this.timerMs += deltaMs;
   }
 
-  /** The dish lands on their side of the table. */
-  putPlate(room: Container): void {
-    if (!this.seat) return;
-    const spot = plateSpot(this.seat);
-    this.plate = dishView(this.dishKey, PLATE_WIDTH);
-    this.plate.position.set(spot.x, spot.y);
-    this.plate.zIndex = spot.zIndex;
-    this.plate.eventMode = "none";
-    room.addChild(this.plate);
+  get isWaiting(): boolean {
+    return this.state === "waiting";
+  }
+
+  serve(room: Container): void {
+    this.setState("eating");
+    this.sprite.setBubble(null);
+    if (this.seat) this.plate = putPlate(room, this.seat, this.dishKey);
   }
 
   clearPlate(): void {

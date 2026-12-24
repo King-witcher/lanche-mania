@@ -6,8 +6,9 @@ import type { Chat } from "../chat/chat";
 import type { Door } from "../door/door";
 import type { Cell } from "../iso";
 import { ActorSprite } from "./actor-sprite";
-import type { Customer } from "./customer";
+import { Customer } from "./customer";
 import type { Customers } from "./customers";
+import type { Diner } from "./diner";
 import { insideDoor, isSameCell, type HallMood } from "./hall-mood";
 import { findPath } from "./pathfinding";
 import { Shift } from "./shift";
@@ -16,7 +17,7 @@ import { Walker } from "./walker";
 
 const PICKUP_MS = 600;
 
-type WaiterTask = { customer: Customer; phase: "fetching" | "picking" | "delivering"; timerMs: number };
+type WaiterTask = { diner: Diner; phase: "fetching" | "picking" | "delivering"; timerMs: number };
 
 export type Waiter = {
   character: Character;
@@ -37,6 +38,8 @@ export class WaiterCrew {
     private readonly door: Door,
     private readonly chat: Chat,
     private readonly customers: Customers,
+    /** Everyone a dish may go to, in the order they are served. */
+    private readonly diners: () => readonly Diner[],
   ) {}
 
   get all(): readonly Waiter[] {
@@ -94,18 +97,18 @@ export class WaiterCrew {
     if (!shift.isWorking) return this.dropTask(waiter);
 
     const task = waiter.task;
-    if (task && (task.customer.state !== "waiting" || !task.customer.seat)) this.dropTask(waiter);
+    if (task && (!task.diner.isWaiting || !task.diner.seat)) this.dropTask(waiter);
     if (!waiter.task) this.takeNextOrder(waiter, mood);
     if (waiter.task) this.advanceTask(waiter, waiter.task, mood, deltaMs);
     else this.goHome(waiter, mood);
   }
 
-  /** The oldest waiting customer nobody is serving yet: walk to the counter for their dish. */
+  /** The first one waiting whom nobody is serving yet: walk to the counter for their dish. */
   private takeNextOrder(waiter: Waiter, mood: HallMood): void {
-    const busy = new Set(this.waiters.map((w) => w.task?.customer));
-    const customer = this.customers.all.find((c) => c.state === "waiting" && c.seat && !busy.has(c));
-    if (!customer) return;
-    waiter.task = { customer, phase: "fetching", timerMs: 0 };
+    const busy = new Set(this.waiters.map((w) => w.task?.diner));
+    const diner = this.diners().find((d) => d.isWaiting && d.seat && !busy.has(d));
+    if (!diner) return;
+    waiter.task = { diner, phase: "fetching", timerMs: 0 };
     const homes = mood.layout.waiterHomes;
     const free = homes.filter((home) => !this.waiters.some((w) => w !== waiter && isSameCell(w.walker.destination, home)));
     walkTo(waiter, nearest(waiter.walker.cell, free.length > 0 ? free : homes), mood);
@@ -113,7 +116,7 @@ export class WaiterCrew {
 
   private advanceTask(waiter: Waiter, task: WaiterTask, mood: HallMood, deltaMs: number): void {
     if (!waiter.walker.arrived) return;
-    const { customer } = task;
+    const { diner } = task;
     if (task.phase === "fetching") {
       task.phase = "picking";
       task.timerMs = 0;
@@ -121,12 +124,12 @@ export class WaiterCrew {
       task.timerMs += deltaMs;
       if (task.timerMs < PICKUP_MS) return;
       task.phase = "delivering";
-      waiter.sprite.setCarrying({ recipeKey: customer.dishKey });
-      walkTo(waiter, customer.seat!.serviceCell, mood);
+      waiter.sprite.setCarrying({ recipeKey: diner.dishKey });
+      walkTo(waiter, diner.seat!.serviceCell, mood);
     } else {
-      this.customers.serve(customer);
+      diner.serve(this.room);
       this.dropTask(waiter);
-      this.chat.met(waiter, customer);
+      if (diner instanceof Customer) this.chat.met(waiter, diner);
     }
   }
 

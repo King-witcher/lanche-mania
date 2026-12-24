@@ -1,3 +1,4 @@
+import { helpTimes } from "../domain/neighbor-action";
 import { assertNeighbors, helpAllowance, planHelp, windowStart } from "../domain/neighbor-limits";
 import type { SocialDeps } from "./ports";
 
@@ -17,7 +18,8 @@ export async function recordHelp(
   { visitorId, hostId, visitorLevel, now }: RecordHelpInput,
 ): Promise<{ coins: number; xp: number }> {
   assertNeighbors(visitorId, hostId);
-  const helps = helpAllowance(await actions.listHelpsSince(visitorId, hostId, windowStart(now)), now);
+  const favors = await actions.listFavorsSince(visitorId, hostId, windowStart(now));
+  const helps = helpAllowance(helpTimes(favors), now);
   const reward = planHelp(visitorLevel, helps);
   await actions.insert({
     visitorId,

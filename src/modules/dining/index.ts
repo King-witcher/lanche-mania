@@ -5,6 +5,7 @@ import { getOpening } from "./application/get-opening";
 import { hireWaiter, type HireWaiterInput } from "./application/hire-waiter";
 import { initDining, type InitDiningInput } from "./application/init-dining";
 import { listLastActive } from "./application/list-last-active";
+import { receiveRating, type ReceiveRatingInput } from "./application/receive-rating";
 import { receiveStarVisit, type ReceiveStarVisitInput } from "./application/receive-star-visit";
 import { scheduleClosing, type ScheduleClosingInput } from "./application/schedule-closing";
 import { setOpen, type SetOpenInput } from "./application/set-open";
@@ -23,6 +24,7 @@ export function dining(db: Db) {
     simulate: (input: SimulateDiningInput) => simulateDiningUntil(deps, input),
     setOpen: (input: SetOpenInput) => setOpen(deps, input),
     scheduleClosing: (input: ScheduleClosingInput) => scheduleClosing(deps, input),
+    receiveRating: (input: ReceiveRatingInput) => receiveRating(deps, input),
     receiveStarVisit: (input: ReceiveStarVisitInput) => receiveStarVisit(deps, input),
     hireWaiter: (input: HireWaiterInput) => hireWaiter(deps, input),
     listLastActive: (playerIds: readonly string[]) => listLastActive(deps, playerIds),
@@ -32,7 +34,7 @@ export function dining(db: Db) {
 }
 
 export type DiningApi = ReturnType<typeof dining>;
-export type { InitDiningInput, SimulateDiningInput, SetOpenInput, ScheduleClosingInput, ReceiveStarVisitInput, HireWaiterInput };
+export type { InitDiningInput, SimulateDiningInput, SetOpenInput, ScheduleClosingInput, ReceiveRatingInput, ReceiveStarVisitInput, HireWaiterInput };
 export type { HireWaiterResult } from "./application/hire-waiter";
 export type { LastActive } from "./application/ports";
 export type { DiningView, WaiterView } from "./application/views";

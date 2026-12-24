@@ -1,6 +1,6 @@
 import type { Db } from "@/shared/db";
 import type { NeighborActionRepository } from "../application/ports";
-import type { NeighborAction, NewNeighborAction } from "../domain/neighbor-action";
+import type { Favor, NeighborAction, NewNeighborAction } from "../domain/neighbor-action";
 import type { OrderRecord } from "../domain/neighbor-limits";
 
 export class SqlNeighborActionRepository implements NeighborActionRepository {
@@ -22,13 +22,12 @@ export class SqlNeighborActionRepository implements NeighborActionRepository {
     `;
   }
 
-  async listHelpsSince(visitorId: string, hostId: string, since: Date): Promise<Date[]> {
-    const rows = await this.db<{ createdAt: Date }[]>`
-      select created_at from social.neighbor_actions
+  async listFavorsSince(visitorId: string, hostId: string, since: Date): Promise<Favor[]> {
+    return this.db<Favor[]>`
+      select kind, created_at as at from social.neighbor_actions
        where visitor_id = ${visitorId} and host_id = ${hostId}
          and kind <> 'order' and created_at > ${since}
     `;
-    return rows.map((r) => r.createdAt);
   }
 
   async takeUnseen(hostId: string, now: Date, limit: number): Promise<NeighborAction[]> {

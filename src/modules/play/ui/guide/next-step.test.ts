@@ -3,7 +3,7 @@ import { findMission, MISSIONS, xpToReachLevel } from "@/modules/catalog";
 import type { StoveView } from "@/modules/kitchen/client";
 import { MINUTE, SECOND } from "@/shared/kernel";
 import { missionShopSection, nextStep } from "./next-step";
-import { NOW, snapshotWith, type Setup } from "./snapshot-fixture";
+import { NOW, type Setup, snapshotWith } from "./snapshot-fixture";
 
 const step = (missionKey: string, setup: Setup) => nextStep(findMission(missionKey)!, snapshotWith(setup), NOW);
 const onStove = (stoveId: string) => ({ kind: "stove", stoveId });
@@ -43,7 +43,7 @@ describe("nextStep: cooking the first coffee", () => {
 
   it("sells something cheaper first when the dish is too expensive", () => {
     const stoves = [{}, ready("cafe_coado")];
-    expect(step("prato_especial", { level: 3, coins: 20, stoves })).toEqual({
+    expect(step("prato_especial", { level: 3, coins: 200, stoves })).toEqual({
       text: expect.stringMatching(/^Faltam \d+ moedas para Brigadeiro\. Café coado: toque no fogão/),
       target: onStove("stove-1"),
     });
@@ -78,19 +78,26 @@ describe("nextStep: serving and leveling up", () => {
 
 describe("nextStep: buying", () => {
   const food = [{ recipeKey: "cafe_coado", servings: 8 }];
-  const progress = { key: "mais_lugares", progress: 0, target: 2 };
+  const progress = { key: "mais_lugares", progress: 4, target: 6 };
 
   it("leads to the right shop section, with what is left to buy", () => {
     expect(step("mais_lugares", { missions: [progress] })).toEqual({
       text: "Compre mais 2 cadeiras na Loja.",
       target: { kind: "shop", section: "chair" },
     });
-    expect(step("mais_lugares", { missions: [{ ...progress, progress: 1 }] }).text).toBe("Compre mais uma cadeira na Loja.");
+    expect(step("mais_lugares", { missions: [{ ...progress, progress: 5 }] }).text).toBe("Compre mais uma cadeira na Loja.");
+  });
+
+  it("puts right a chair that brings nobody before buying another", () => {
+    expect(step("mais_lugares", { missions: [progress], idleChairs: 1 })).toEqual({
+      text: expect.stringMatching(/não conta como lugar/),
+      target: { kind: "chair", itemId: "idle-chair-0" },
+    });
   });
 
   it("says how much money is missing instead of sending to the shop", () => {
-    expect(step("mais_lugares", { coins: 10, counters: food })).toEqual({
-      text: "Faltam 15 moedas para uma cadeira: continue servindo.",
+    expect(step("mais_lugares", { coins: 100, counters: food })).toEqual({
+      text: "Faltam 150 moedas para uma cadeira: continue servindo.",
       target: null,
     });
   });
@@ -165,5 +172,13 @@ describe("nextStep: using a potion", () => {
     expect(at({}).target).toEqual({ kind: "shop", section: "potion" });
     expect(at({ pantry }).target).toEqual(onStove("stove-0"));
     expect(at({ pantry, stoves: [cooking("coxinha", 60 * MINUTE)] }).target).toEqual(PANTRY);
+  });
+});
+
+describe("nextStep: learning to leave", () => {
+  it("points at the door once there is food to sell", () => {
+    expect(step("antes_de_sair", { level: 2 }).target).toEqual(onStove("stove-0"));
+    const food = [{ recipeKey: "pao_de_queijo", servings: 20 }];
+    expect(step("antes_de_sair", { level: 2, counters: food })).toEqual({ text: expect.stringMatching(/porta/), target: { kind: "door" } });
   });
 });

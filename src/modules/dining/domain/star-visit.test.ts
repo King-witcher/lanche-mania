@@ -14,6 +14,8 @@ const hall: DiningSimulationInput = {
   reputationFloor: null,
   streakMinutes: 0,
   arrivalCarry: 0,
+  customersServedTotal: 1_000,
+  forgivesNoFood: false,
   seats: 14,
   decorScore: 0,
   waiters: 2,

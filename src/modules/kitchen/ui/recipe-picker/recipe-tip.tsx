@@ -18,7 +18,7 @@ type RecipeTipProps = {
   onClose: () => void;
 };
 
-/** What does not fit on the card of a dish, and only that: the card already has the time, the XP, the cost and the profit. */
+/** What does not fit on the card of a dish, and only that: the card already has the time, the cost, and the XP and profit of the whole batch. */
 export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipProps) {
   const { gross } = batchEarnings(recipe);
   const lastsMs = batchLastsMs(recipe, customersPerHour);
@@ -30,6 +30,12 @@ export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipPro
         <Fact label="Porções">{recipe.servings}</Fact>
         <Fact label="Preço por porção">
           <Coins amount={recipe.pricePerServing} className="size-4" />
+        </Fact>
+        <Fact label="XP por porção">
+          <span className="inline-flex items-center gap-1">
+            <span aria-hidden className="gm-icon gm-icon-xp size-4" />
+            {recipe.xpPerServing}
+          </span>
         </Fact>
         <Fact label="Venda total">
           <Coins amount={gross} className="size-4" />

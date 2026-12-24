@@ -1,7 +1,7 @@
 "use client";
 
 import { equalLimitAt, seating } from "@/modules/cafe/client";
-import { findFurniture, type Furniture } from "@/modules/catalog";
+import { findFurniture, FORGIVING_LEVELS, type Furniture } from "@/modules/catalog";
 import type { GameSnapshot } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { SEAT_PROBLEM_TEXT } from "../format";
@@ -14,7 +14,7 @@ import { hallFacts } from "../state/hall-facts";
 type ItemTooltipProps = {
   snapshot: GameSnapshot;
   itemId: string;
-  onEdit: () => void;
+  onEdit?: () => void;
 };
 
 /** Small card next to a clicked piece without food: what it is and what it does. */
@@ -35,19 +35,22 @@ export function ItemTooltip({ snapshot, itemId, onEdit }: ItemTooltipProps) {
       {furniture.decorScore > 0 && (
         <DecorLine snapshot={snapshot} furniture={furniture} />
       )}
-      <button type="button" onClick={onEdit} className={cx(ui.button, ui.mint, "pointer-events-auto mt-1.5 w-full")}>
-        Editar móvel
-      </button>
+      {onEdit && (
+        <button type="button" onClick={onEdit} className={cx(ui.button, ui.mint, "pointer-events-auto mt-1.5 w-full")}>
+          Editar móvel
+        </button>
+      )}
     </div>
   );
 }
 
 function EmptyCounterLines({ snapshot }: { snapshot: GameSnapshot }) {
   const { isOpen, servingsOnCounters } = hallFacts(snapshot);
+  const reviewed = snapshot.progress.level > FORGIVING_LEVELS;
   return (
     <>
       <p className={ui.muted}>Vazio. Sirva um prato pronto do fogão.</p>
-      {isOpen && servingsOnCounters === 0 && <p className="mt-1 text-xs text-[#8a2a24]">Sem comida, os clientes vão embora e avaliam mal.</p>}
+      {isOpen && servingsOnCounters === 0 && <p className="mt-1 text-xs text-[#8a2a24]">Sem comida, os clientes vão embora{reviewed && " e avaliam mal"}.</p>}
     </>
   );
 }

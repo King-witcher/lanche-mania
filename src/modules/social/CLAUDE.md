@@ -10,15 +10,15 @@ e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
   todos os vizinhos), no máximo metade do balcão por pedido, ajudas por
   vizinho, plano do pedido (moedas e XP dos dois lados) e recompensa da ajuda. Só registros com `created_at > now − 24 h`
   contam; `refillAt` = registro mais antigo da janela + 24 h.
-- `recordOrder`/`recordHelp` validam o limite e gravam o registro na mesma
+- `recordOrder`/`recordHelp`/`recordRating` validam o limite e gravam o registro na mesma
   chamada. O chamador (`play`) **precisa ter o lock da lanchonete do
   visitante**, senão dois pedidos simultâneos passariam do apetite.
 - O módulo não mexe em moedas, XP nem balcões: devolve o plano e o `play`
   cobra, credita, consome porções e dá XP.
-- `kind` é persistido (`order`, `help_prep`, `help_clean`): não renomeie. `help_prep` só existe em
+- `kind` é persistido (`order`, `help_prep`, `help_clean`, `rating`): não renomeie. `help_prep` só existe em
   registros antigos, de quando havia etapas de preparo; ainda conta no limite e vira aviso.
 - `takeUnseenForHost` marca como vistos todos os registros do dono e devolve
-  os 10 mais recentes (avisos); roda dentro da transação da ação do dono
+  os 200 mais recentes (o `play` soma os pedidos iguais e mostra até 10 avisos); roda dentro da transação da ação do dono
   (`play/application/run-player-action.ts`, depois do caso de uso).
 
 - **Favoritos** (`social.favorites`): no máximo `CITY_LOTS`, um por lote da
@@ -30,6 +30,7 @@ e aplica os limites da janela móvel de 24 h. Regras: GDD §12; números em
   (`tileAt`) e a chegada (`arrivesAt`) saem dessa conta, nunca são gravadas. Sem notícia por 12 s, o visitante foi embora: a
   linha fica lá (quem sai fica com `seen_at` em 1970), então leia sempre por `getVisit`/`listVisits`. Não precisa do lock da lanchonete: pedidos fora de ordem se
   resolvem pelo `started_at`, e o mais antigo não muda nada. O caminho vem pronto do `play`.
+  `listVisits` traz também o prato pedido há pouco (`meal`), lido de `neighbor_actions`; quem andou depois de pedir não tem.
 
 ## Tabelas
 
@@ -44,7 +45,7 @@ visitante+dono (ajudas) e parcial de não vistos por dono.
 ## API
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
-  `recordHelp`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `getVisit`, `listVisits`, `startStroll`,
+  `recordHelp`, `recordRating`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `getVisit`, `listVisits`, `startStroll`,
   `renewVisit`, `endVisit`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
 - Client `@/modules/social/client`: views, `messages`.
@@ -52,4 +53,4 @@ visitante+dono (ajudas) e parcial de não vistos por dono.
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `nothing_to_help`, `favorite_limit`, `too_far`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `favorite_limit`, `too_far`.

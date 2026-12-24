@@ -1,5 +1,5 @@
-import { findRecipe, recipeAtStove, RECIPES, type Recipe, type RecipeKey } from "@/modules/catalog";
-import { formatDuration, hasCounterFor, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
+import { findRecipe, RECIPES, type Recipe, type RecipeKey, recipeAtStove } from "@/modules/catalog";
+import { formatDuration, hasCounterFor, msUntilReady, type StoveView, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { stoveLevelIn } from "../../application/stove-level";
 import { coinsShort } from "./guide-text";
@@ -17,7 +17,11 @@ type CookGoal = {
 };
 
 /** What to do in the kitchen now, from the most urgent: serve, start a dish, clean, wait. */
-export function cookStep(snapshot: GameSnapshot, nowMs: number, { wanted, counts = (key) => !wanted || key === wanted.key, batches = Infinity, choose }: CookGoal): NextStep {
+export function cookStep(
+  snapshot: GameSnapshot,
+  nowMs: number,
+  { wanted, counts = (key) => !wanted || key === wanted.key, batches = Infinity, choose }: CookGoal,
+): NextStep {
   const { counters } = snapshot.kitchen;
   const stoves = snapshot.kitchen.stoves.map((stove) => ({ stove, status: stoveStatusAt(stove, nowMs) }));
   const busy = stoves.filter(({ status }) => status !== "empty" && status !== "spoiled");
@@ -64,6 +68,6 @@ const atStove = ({ id: stoveId }: StoveView, text: string): NextStep => ({ text,
 const dishName = (stove: StoveView) => (stove.recipeKey && findRecipe(stove.recipeKey)?.name) || "O prato";
 
 const noCounter = (stove: StoveView): NextStep => ({
-  text: `${dishName(stove)} espera um balcão livre: o de agora tem outro prato.`,
+  text: `${dishName(stove)} espera um balcão livre: os de agora têm outro prato.`,
   target: null,
 });

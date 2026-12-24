@@ -4,7 +4,7 @@ import type { Street } from "../backdrop/backdrop";
 import { Chat, type ChatPerson } from "../chat/chat";
 import type { SpeechLayer } from "../chat/speech-layer";
 import type { Door } from "../door/door";
-import type { Point } from "../iso";
+import type { Cell, Point } from "../iso";
 import type { ScenePerson } from "../types";
 import { Customers } from "./customers";
 import type { HallEvents, HallMood } from "./hall-mood";
@@ -36,9 +36,9 @@ export class ActorLayer {
     missedShown: number,
   ) {
     this.chat = new Chat(speech.say);
-    this.customers = new Customers(room, street, door, this.chat, events, missedShown, () => this.visitors.avatars);
+    this.customers = new Customers(room, street, door, this.chat, events, missedShown, () => this.visitors.avatars, () => this.visitors.spots);
     this.visitors = new Visitors(room, street, door, speech);
-    this.crew = new WaiterCrew(room, street, door, this.chat, this.customers);
+    this.crew = new WaiterCrew(room, street, door, this.chat, this.customers, () => [...this.visitors.all, ...this.customers.all]);
   }
 
   setMood(mood: HallMood): void {
@@ -78,6 +78,17 @@ export class ActorLayer {
   /** The players visiting now. Call after `setMood` too. */
   setPeople(people: readonly ScenePerson[]): void {
     this.visitors.setPeople(people);
+    this.customers.leaveLostSeats();
+  }
+
+  /** The chair on this tile or, when somebody has it, the closest free one. */
+  freeSeatNear(cell: Cell): string | null {
+    return this.customers.freeSeatNear(cell)?.id ?? null;
+  }
+
+  /** This player ordered and has not finished eating. */
+  isDining(personId: string): boolean {
+    return this.visitors.all.some(({ person, isDining }) => person.id === personId && isDining);
   }
 
   /** A player at the door of the closed café. */

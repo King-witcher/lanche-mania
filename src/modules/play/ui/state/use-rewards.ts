@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { LoyaltyCardProps } from "@/modules/progression/client";
+import { playSuccess } from "../audio/use-sound-effects";
 import type { ActionResult, GameSnapshot } from "../../application/snapshot";
 import { claimAllMissions, claimChallenge, claimMission, stampLoyaltyCard } from "../actions";
 import { waitingRewards } from "./goal-sections";
@@ -13,8 +14,13 @@ export function useRewards(run: RunAction, { challenges, loyalty, progress }: Ga
 
   const claim = async (action: () => Promise<ActionResult>) => {
     setClaiming(true);
-    await run(action);
+    const result = await run(action);
     setClaiming(false);
+    return result?.ok ?? false;
+  };
+
+  const claimGoal = async (action: () => Promise<ActionResult>) => {
+    if (await claim(action)) playSuccess();
   };
 
   const loyaltyCard: LoyaltyCardProps = {
@@ -28,9 +34,9 @@ export function useRewards(run: RunAction, { challenges, loyalty, progress }: Ga
 
   return {
     claiming,
-    claimOne: (missionKey: string) => void claim(() => claimMission(missionKey)),
-    claimChallenge: (challengeId: string) => void claim(() => claimChallenge(challengeId)),
-    claimAll: () => void claim(claimAllMissions),
+    claimOne: (missionKey: string) => void claimGoal(() => claimMission(missionKey)),
+    claimChallenge: (challengeId: string) => void claimGoal(() => claimChallenge(challengeId)),
+    claimAll: () => void claimGoal(claimAllMissions),
     loyaltyCard,
     /** Rewards to collect by section of the missions panel, the stamp included. */
     waiting,

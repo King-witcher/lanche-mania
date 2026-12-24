@@ -1,6 +1,6 @@
 "use client";
 
-import { findRecipe, recipeAtStove } from "@/modules/catalog";
+import { FORGIVING_LEVELS, findRecipe, recipeAtStove } from "@/modules/catalog";
 import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { servingsText } from "../../application/servings";
@@ -62,7 +62,7 @@ export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onC
   );
 }
 
-function foodOn({ cafe, kitchen, dining }: GameSnapshot, itemId: string, nowMs: number): Food | null {
+function foodOn({ cafe, kitchen, dining, progress }: GameSnapshot, itemId: string, nowMs: number): Food | null {
   const stove = kitchen.stoves.find((s) => s.id === itemId);
   if (stove) {
     const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
@@ -75,5 +75,6 @@ function foodOn({ cafe, kitchen, dining }: GameSnapshot, itemId: string, nowMs: 
   if (!counter || !recipe) return null;
   const { isOpen, closesWhenEmpty } = dining.opening;
   const lastOnCounters = kitchen.counters.every((c) => c.id === itemId || c.servings === 0);
-  return { from: "counter", dish: recipe.name, servings: counter.servings, costsReputation: lastOnCounters && isOpen && !closesWhenEmpty };
+  const costsReputation = lastOnCounters && isOpen && !closesWhenEmpty && progress.level > FORGIVING_LEVELS;
+  return { from: "counter", dish: recipe.name, servings: counter.servings, costsReputation };
 }

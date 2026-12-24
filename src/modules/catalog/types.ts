@@ -43,6 +43,8 @@ export type Recipe = {
   servings: number;
   /** Coins a customer pays for one serving. */
   pricePerServing: number;
+  /** XP each customer who eats it gives. Chosen dish by dish, so that some are better for XP and others for coins. */
+  xpPerServing: number;
   /** `sprite`: dish art under /public, e.g. "/sprites/dishes/cafe_coado.png"; `color` is the fallback. */
   visual: { color: number; sprite?: string };
 };
@@ -230,13 +232,17 @@ export type MissionGoal =
   /** Customers who left the rating at 5 stars. */
   | { type: "serve_at_five_stars"; count: number }
   | { type: "buy_furniture"; kind?: FurnitureKind; count: number }
+  /** Seats in the room: a chair only counts at a table, facing it, where the waiter can get to. */
+  | { type: "have_seats"; count: number }
   | { type: "place_decor"; count: number }
   | { type: "reach_level"; level: number }
   | { type: "expand_cafe"; tier: number }
   | { type: "hire_waiter"; count: number }
   /** Servings the player put a seasoning on. */
   | { type: "season_servings"; count: number }
-  | { type: "use_potions"; count: number };
+  | { type: "use_potions"; count: number }
+  /** Setting the café to close when the food runs out. */
+  | { type: "schedule_closing"; count: number };
 
 export type Mission = {
   key: string;

@@ -6,6 +6,7 @@ import { formatCoins } from "@/modules/economy/client";
 import { type CounterView, counterWorth, SeasoningRow, seasoningOn } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { type SeasonAmount, useSeasonAmount } from "../interaction/use-season-amount";
+import { formatFactor } from "../format";
 import { foodLastsText, hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
 import { CurrencyIcon, PriceTag } from "./currency";
@@ -26,7 +27,7 @@ export function CounterNumbers({ snapshot, counter }: CounterNumbersProps) {
     );
   }
   const seasoned = seasoningOn(counter);
-  const { foodLastsMs } = hallFacts(snapshot);
+  const { foodLastsMs, decorFactor } = hallFacts(snapshot);
   return (
     <>
       <p className="gm-title text-base leading-tight">{dish.name}</p>
@@ -44,11 +45,19 @@ export function CounterNumbers({ snapshot, counter }: CounterNumbersProps) {
           value={<span className="font-bold text-[#1f7a55]">+{seasoned.bonus}</span>}
         />
       )}
+      {formatFactor(decorFactor) !== formatFactor(1) && (
+        <ExplainRow
+          icon={<span className="gm-icon gm-icon-beauty size-6" />}
+          name="Quanto a decoração faz cada cliente pagar"
+          amount="Decoração"
+          value={`× ${formatFactor(decorFactor)}`}
+        />
+      )}
       <ExplainRow
         icon={<CurrencyIcon currency="coins" className="size-6" />}
         name="Quanto este balcão rende"
         amount="Rende"
-        value={formatCoins(counterWorth(counter))}
+        value={formatCoins(counterWorth(counter, decorFactor))}
         strong
       />
       {foodLastsMs !== null && (
@@ -70,7 +79,7 @@ type CounterCardProps = CounterNumbersProps & {
   pending: boolean;
   /** Seasons as many servings as the player last chose for a click. */
   onSeason: (seasoningKey: string, amount: SeasonAmount) => void;
-  onEdit: () => void;
+  onEdit?: () => void;
   /** Asks to throw away the servings on this counter; the screen confirms first. */
   onDiscard: () => void;
 };
@@ -83,9 +92,11 @@ export function CounterCard({ snapshot, counter, pending, onSeason, onEdit, onDi
       <CounterNumbers snapshot={snapshot} counter={counter} />
       <SeasoningRow counter={counter} pantry={snapshot.pantry} amount={amount} pending={pending} onSeason={(key) => onSeason(key, amount)} />
       <div className="mt-1.5 flex gap-1.5">
-        <button type="button" onClick={onEdit} aria-label="Editar móvel" className={cx(ui.button, ui.wood, "flex-1 px-1!")}>
-          Editar
-        </button>
+        {onEdit && (
+          <button type="button" onClick={onEdit} aria-label="Editar móvel" className={cx(ui.button, ui.wood, "flex-1 px-1!")}>
+            Editar
+          </button>
+        )}
         <button type="button" onClick={onDiscard} aria-label="Jogar comida fora" className={cx(ui.button, ui.wood, "flex-1 px-1! whitespace-nowrap")}>
           Jogar fora
         </button>

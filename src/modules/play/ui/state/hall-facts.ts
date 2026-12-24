@@ -26,7 +26,7 @@ export function hallFacts({ cafe, dining, kitchen, serverNow }: GameSnapshot): H
   const capacity = hallCapacityOf(cafe, dining, serverNow);
   const breakdown = hallBreakdown(capacity);
   const { isOpen, reopenedAtMs, closesWhenEmpty } = dining.opening;
-  const usualFlow = customersPerHour({ ...capacity, movement: 1 });
+  const usualFlow = customersPerHour({ ...capacity, movement: 1, crowd: 1 });
   const servings = servingsOnCounters(kitchen);
   return {
     ...breakdown,

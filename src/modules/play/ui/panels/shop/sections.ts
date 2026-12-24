@@ -1,5 +1,5 @@
 import { EQUAL_DECOR_LIMIT } from "@/modules/cafe/client";
-import { openEvents, type EventCollection, type FurnitureKind, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
+import { openEvents, PAIR_EXTRA, type EventCollection, type FurnitureKind, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
 import { timeLeft } from "@/modules/progression/client";
 import type { ShopSection } from "../../interaction/overlay";
@@ -79,7 +79,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
         type: "supply",
         key: "seasoning",
         label: "Temperos",
-        hint: "Pegue na Despensa da barra de baixo e toque em um balcão. Nos pratos com que combina, cada porção paga 1 moeda a mais.",
+        hint: `Pegue na Despensa da barra de baixo e toque em um balcão. Nos pratos com que combina, o bônus é ${PAIR_EXTRA * 100}% maior.`,
       },
       {
         type: "supply",
@@ -126,7 +126,14 @@ const eventSection = (event: EventCollection): Section => ({
 
 /** A section that is no longer in the shop (the event is over) gives the first of the usual groups. */
 export const groupOf = (section: ShopSection, groups: readonly SectionGroup[] = SECTION_GROUPS): SectionGroup =>
-  groups.find((group) => group.sections.some(({ key }) => key === section)) ?? SECTION_GROUPS[0];
+  groups.find((group) => group.sections.some(({ key }) => key === section)) ?? groups[0];
+
+/** The usual groups with only these sections in them. */
+export const groupsWith = (sections: readonly ShopSection[]): SectionGroup[] =>
+  SECTION_GROUPS.flatMap((group) => {
+    const [first, ...others] = group.sections.filter(({ key }) => sections.includes(key));
+    return first ? [{ ...group, sections: [first, ...others] as const }] : [];
+  });
 
 /** The tab a group opens on: what the mission asks for, then what the level just unlocked, then the first one. */
 export function sectionToOpen({ sections }: SectionGroup, wanted: ShopSection | null, news: ReadonlySet<ShopSection>): Section {

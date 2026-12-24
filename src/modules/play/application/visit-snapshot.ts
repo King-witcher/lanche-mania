@@ -7,6 +7,7 @@ import type { CafeView } from "@/modules/cafe/client";
 import type { DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView } from "@/modules/kitchen/client";
+import type { LevelProgressView } from "@/modules/progression/client";
 import type { AllowanceView } from "@/modules/social/client";
 import type { NeighborView, PlayerView, SyncSummary } from "./snapshot";
 
@@ -22,6 +23,7 @@ export type VisitSnapshot = {
   visitor: { player: PlayerView; level: number; wallet: WalletView };
   /** Owner of the café being shown. */
   host: NeighborView;
+  hostProgress: LevelProgressView;
   cafe: CafeView;
   kitchen: KitchenView;
   dining: DiningView & { customersPerHour: number };

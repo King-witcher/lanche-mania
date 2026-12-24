@@ -18,7 +18,7 @@ e o runner [scripts/db-migrate.ts](../../../scripts/db-migrate.ts).
       Liste: `ls src/modules/*/infrastructure/migrations/`.
 - [ ] **Nunca edite migração aplicada** (o runner compara checksum e aborta).
       Corrija com uma nova migração.
-- [ ] Sem `begin`/`commit` no arquivo: o runner já roda cada arquivo numa transação.
+- [ ] Sem `begin`/`commit` no arquivo: o runner já roda todas as pendentes numa transação só (ou entram todas, ou nenhuma).
 
 ## 2. Conteúdo
 

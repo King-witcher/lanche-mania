@@ -7,7 +7,8 @@ import {
   XP_PER_NEIGHBOR_SERVING,
 } from "@/modules/catalog";
 import { addMs, HOUR } from "@/shared/kernel";
-import { appetiteAllowance, helpAllowance, planHelp, planOrder, type Allowance } from "./neighbor-limits";
+import { type Favor, helpTimes, ratingTimes } from "./neighbor-action";
+import { appetiteAllowance, helpAllowance, planHelp, planOrder, ratingAllowance, type Allowance } from "./neighbor-limits";
 
 const now = new Date("2026-01-01T12:00:00Z");
 const ago = (ms: number) => addMs(now, -ms);
@@ -90,5 +91,17 @@ describe("planHelp", () => {
   it("dá a recompensa do nível enquanto há ajudas e bloqueia no limite", () => {
     expect(planHelp(4, allowance(1))).toEqual(neighborHelpReward(4));
     expect(() => planHelp(4, allowance(0, addMs(now, HOUR)))).toThrow("social.help_limit");
+  });
+});
+
+describe("ratingAllowance", () => {
+  it("volta 24 h depois, e não gasta as ajudas (nem o contrário)", () => {
+    const favors: Favor[] = [
+      { kind: "rating", at: ago(HOUR) },
+      { kind: "help_clean", at: ago(2 * HOUR) },
+    ];
+    expect(ratingAllowance(ratingTimes(favors), now)).toMatchObject({ left: 0, refillAt: addMs(ago(HOUR), NEIGHBOR_WINDOW_MS) });
+    expect(helpAllowance(helpTimes(favors), now).left).toBe(HELPS_PER_NEIGHBOR - 1);
+    expect(ratingAllowance([ago(NEIGHBOR_WINDOW_MS)], now).left).toBe(1);
   });
 });

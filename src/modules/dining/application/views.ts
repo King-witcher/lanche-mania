@@ -10,6 +10,7 @@ export type DiningView = {
   starVisit: StarVisit;
   waiters: WaiterView[];
   customersServedTotal: number;
+  /** Left without eating, whether or not they left a review. */
   customersMissedTotal: number;
   lastSimulatedAt: number;
 };

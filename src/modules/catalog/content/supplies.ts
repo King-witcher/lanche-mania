@@ -13,7 +13,7 @@ const sprite = (key: string) => `/sprites/pantry/${key}.png`;
  * ones take longer, since few dishes are sweet and the jar has 80 servings, but
  * they give back twice their price. Checked in docs/decisions/economia.md, 2026-12-23.
  *
- * Coffee takes only cinnamon: vanilla would double its price, and coffee would
+ * Coffee takes only cinnamon: vanilla would more than double its price, and coffee would
  * beat every quick dish for who cooks it again each minute.
  */
 export const SEASONINGS: readonly Seasoning[] = [
@@ -24,10 +24,10 @@ export const SEASONINGS: readonly Seasoning[] = [
     course: "savory",
     drinks: [],
     unlockLevel: 10,
-    bonusPerServing: 1,
+    bonusPerServing: 12,
     servings: 50,
     pairsWith: ["caldo_verde", "torta_de_frango", "feijoada"],
-    price: { currency: "coins", amount: 30 },
+    price: { currency: "coins", amount: 360 },
     visual: { sprite: sprite("cheiro_verde") },
   },
   {
@@ -37,10 +37,10 @@ export const SEASONINGS: readonly Seasoning[] = [
     course: "sweet",
     drinks: ["cafe_coado", "milk_shake", "chocolate_quente", "frape_de_cafe"],
     unlockLevel: 12,
-    bonusPerServing: 1,
+    bonusPerServing: 14,
     servings: 80,
     pairsWith: ["bolo_de_fuba", "churros", "banana_split"],
-    price: { currency: "coins", amount: 40 },
+    price: { currency: "coins", amount: 560 },
     visual: { sprite: sprite("canela") },
   },
   {
@@ -50,10 +50,10 @@ export const SEASONINGS: readonly Seasoning[] = [
     course: "savory",
     drinks: [],
     unlockLevel: 17,
-    bonusPerServing: 2,
+    bonusPerServing: 20,
     servings: 50,
     pairsWith: ["coxinha", "moqueca", "picanha_na_chapa"],
-    price: { currency: "coins", amount: 60 },
+    price: { currency: "coins", amount: 600 },
     visual: { sprite: sprite("pimenta") },
   },
   {
@@ -63,10 +63,10 @@ export const SEASONINGS: readonly Seasoning[] = [
     course: "sweet",
     drinks: ["suco_de_laranja", "chocolate_quente"],
     unlockLevel: 21,
-    bonusPerServing: 2,
+    bonusPerServing: 24,
     servings: 80,
     pairsWith: ["pudim", "torta_de_limao", "quindim"],
-    price: { currency: "coins", amount: 80 },
+    price: { currency: "coins", amount: 960 },
     visual: { sprite: sprite("cravo") },
   },
   {
@@ -76,10 +76,10 @@ export const SEASONINGS: readonly Seasoning[] = [
     course: "savory",
     drinks: [],
     unlockLevel: 23,
-    bonusPerServing: 3,
+    bonusPerServing: 32,
     servings: 50,
     pairsWith: ["bobo_de_camarao", "bacalhoada", "camarao_na_moranga"],
-    price: { currency: "coins", amount: 90 },
+    price: { currency: "coins", amount: 960 },
     visual: { sprite: sprite("acafrao") },
   },
   {
@@ -89,16 +89,16 @@ export const SEASONINGS: readonly Seasoning[] = [
     course: "sweet",
     drinks: ["milk_shake", "chocolate_quente", "frape_de_cafe"],
     unlockLevel: 27,
-    bonusPerServing: 3,
+    bonusPerServing: 36,
     servings: 80,
     pairsWith: ["petit_gateau", "bolo_de_festa", "torta_holandesa"],
-    price: { currency: "coins", amount: 120 },
+    price: { currency: "coins", amount: 1_440 },
     visual: { sprite: sprite("baunilha") },
   },
 ];
 
-/** Coins more on each serving of a dish the seasoning goes best with. */
-const PAIR_BONUS = 1;
+/** How much bigger the bonus is on the dishes the seasoning goes best with. A share, so it stays worth it in the dearer jars. */
+export const PAIR_EXTRA = 0.5;
 
 /** What a seasoning adds to the price of each serving of this dish; 0 when it does not go on it. */
 export function seasoningBonus(
@@ -106,7 +106,7 @@ export function seasoningBonus(
   dish: { key: RecipeKey; course: Course },
 ): number {
   if (dish.course !== course && !drinks.includes(dish.key)) return 0;
-  return bonusPerServing + (pairsWith.includes(dish.key) ? PAIR_BONUS : 0);
+  return pairsWith.includes(dish.key) ? Math.round(bonusPerServing * (1 + PAIR_EXTRA)) : bonusPerServing;
 }
 
 /** The most a potion takes off a dish: without it, a quick dish would be ready at once, over and over. */
@@ -120,7 +120,7 @@ export const POTIONS: readonly Potion[] = [
     name: "Poção ligeira",
     unlockLevel: 13,
     savesMs: 1 * HOUR,
-    price: { currency: "coins", amount: 100 },
+    price: { currency: "coins", amount: 1_000 },
     visual: { sprite: sprite("pocao_ligeira") },
   },
   {
@@ -129,7 +129,7 @@ export const POTIONS: readonly Potion[] = [
     name: "Poção apressada",
     unlockLevel: 19,
     savesMs: 2 * HOUR,
-    price: { currency: "coins", amount: 350 },
+    price: { currency: "coins", amount: 3_500 },
     visual: { sprite: sprite("pocao_apressada") },
   },
   {
@@ -138,7 +138,7 @@ export const POTIONS: readonly Potion[] = [
     name: "Poção relâmpago",
     unlockLevel: 26,
     savesMs: 3 * HOUR,
-    price: { currency: "coins", amount: 800 },
+    price: { currency: "coins", amount: 8_000 },
     visual: { sprite: sprite("pocao_relampago") },
   },
 ];

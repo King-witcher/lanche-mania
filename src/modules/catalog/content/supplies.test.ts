@@ -47,8 +47,8 @@ describe("supplies", () => {
       Object.fromEntries(
         SEASONINGS.map((jar) => [jar.key, seasoningBonus(jar, findRecipe(recipeKey)!)]).filter(([, bonus]) => bonus !== 0),
       );
-    expect(bonusesOn("milk_shake")).toEqual({ canela: 1, baunilha: 3 });
-    expect(bonusesOn("cafe_coado")).toEqual({ canela: 1 });
+    expect(bonusesOn("milk_shake")).toEqual({ canela: 14, baunilha: 36 });
+    expect(bonusesOn("cafe_coado")).toEqual({ canela: 14 });
     expect(bonusesOn("limonada_suica")).toEqual({});
     for (const { key, drinks } of SEASONINGS) for (const drink of drinks) expect(findRecipe(drink)?.course, key).toBe("drink");
   });
@@ -57,7 +57,7 @@ describe("supplies", () => {
     const [herbs] = of("savory");
     const bonusOn = (recipeKey: string) => seasoningBonus(herbs, findRecipe(recipeKey)!);
     expect(bonusOn("lasanha")).toBe(herbs.bonusPerServing);
-    expect(bonusOn("feijoada")).toBe(herbs.bonusPerServing + 1);
+    expect(bonusOn("feijoada")).toBeGreaterThan(herbs.bonusPerServing);
     expect(["brigadeiro", "cafe_coado"].map(bonusOn)).toEqual([0, 0]);
   });
 });

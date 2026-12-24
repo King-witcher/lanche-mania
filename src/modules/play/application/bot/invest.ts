@@ -10,7 +10,7 @@ import {
   type Price,
 } from "@/modules/catalog";
 import { decorScore, type RoomPieces } from "@/modules/cafe/client";
-import { customersPerHour, SEATS_PER_WAITER, type HallCapacity } from "@/modules/dining/client";
+import { customersPerHour, decorFactor, SEATS_PER_WAITER, type HallCapacity } from "@/modules/dining/client";
 import { hallCapacityOf } from "../hall-capacity";
 import type { GameSnapshot } from "../snapshot";
 import type { BotAction } from "./bot-action";
@@ -77,7 +77,7 @@ class Shop {
   constructor(private readonly snapshot: GameSnapshot) {
     const { cafe, dining, progress, serverNow } = snapshot;
     this.level = progress.level;
-    this.hall = { ...hallCapacityOf(cafe, dining, serverNow), movement: 1 };
+    this.hall = { ...hallCapacityOf(cafe, dining, serverNow), movement: 1, crowd: 1 };
     this.stoves = snapshot.kitchen.stoves.length;
     this.plan = floorPlan(cafe.size, plannedSeats(snapshot));
     const { dishes } = this.menu({}, 0);
@@ -142,8 +142,8 @@ class Shop {
 
   private menu(change: Partial<HallCapacity>, extraStoves: number) {
     const recipes = RECIPES.filter(({ unlockLevel }) => unlockLevel <= this.level);
-    const flow = customersPerHour({ ...this.hall, ...change });
-    return bestMenu(recipes, { stoves: this.stoves + extraStoves, flow });
+    const hall = { ...this.hall, ...change };
+    return bestMenu(recipes, { stoves: this.stoves + extraStoves, flow: customersPerHour(hall), decorFactor: decorFactor(hall.decorScore) });
   }
 
   private gain(change: Partial<HallCapacity>, extraStoves = 0): number {

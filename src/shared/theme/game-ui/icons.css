@@ -33,5 +33,8 @@
   .gm-icon-expansion { background-image: url("/ui/icon_expansion.png"); }
   .gm-icon-fullscreen { background-image: url("/ui/icon_fullscreen.png"); }
   .gm-icon-fullscreen-exit { background-image: url("/ui/icon_fullscreen_exit.png"); }
+  .gm-icon-appetite { background-image: url("/ui/icon_appetite.png"); }
+  .gm-icon-help { background-image: url("/ui/icon_help.png"); }
+  .gm-icon-home { background-image: url("/ui/icon_home.png"); }
   .gm-icon-chest { background-image: url("/ui/icon_chest.png"); }
 }

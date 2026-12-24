@@ -22,6 +22,7 @@ src/
     kernel/            # DomainError, ensure, constantes de tempo
     db/                # pool postgres.js, Db, withTransaction
     config/            # nome do jogo etc.
+    format/            # números curtos ("1,25 mi")
     tip/               # tooltip de detalhes dos cards (cardápio e loja): useTip + Tip
     theme/             # game-ui.css + game-ui/<peça>.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
@@ -139,7 +140,9 @@ nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga, e na Vercel 
 - **Em produção, as migrações rodam sozinhas**: na Vercel, depois que o build dá certo e antes de a versão nova entrar no ar. Não há
   passo manual ao publicar. Isso é configurado no projeto da Vercel, não neste repositório. Se o build falha, o banco não muda.
   Por alguns instantes, a versão antiga roda com o banco já migrado: a migração precisa servir às duas. Coluna nova pede default ou
-  aceita null; coluna que saiu de uso só é removida em uma versão seguinte.
+  aceita null; coluna que saiu de uso só é removida em uma versão seguinte. Todas as pendentes entram em **uma transação só**.
+  Quando não dá para servir às duas (como mudar a escala do dinheiro), a versão antiga precisa falhar, nunca gravar errado: veja
+  [Moedas e XP valem 10 vezes mais](decisions/economia.md#2026-12-23--moedas-e-xp-valem-10-vezes-mais).
 - SQL sempre com tagged template (`sql\`... ${valor}\``), nunca concatenação.
 
 ## Autenticação (identity)
@@ -184,7 +187,9 @@ plugar Discord/Google/OIDC depois.
   módulo pode usá-las. Tailwind fica para layout.
 - Música de fundo sintetizada com Web Audio em `play/ui/audio/` (sem
   arquivos): a partitura é dado puro, agendada com antecedência no relógio
-  do `AudioContext`; o contexto é suspenso quando pausada.
+  do `AudioContext`; o contexto é suspenso com a aba escondida ou tudo desligado. A fanfarra de missão e de nível
+  (`success-sound.ts`) também é sintetizada; o som de dinheiro (`cash-sound.ts`) é o único gravado, em `public/sounds/`. Um só `AudioContext` para a página,
+  em `audio-output.ts`.
 
 ## Testes (mínimo)
 

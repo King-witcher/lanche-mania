@@ -15,6 +15,6 @@ const LAST_STAMP_COINS = 4;
 /** What stamp `stamp` (1..STAMPS_PER_CARD) of card `card` (1, 2, 3...) pays. No XP: it sets the pace of the levels. */
 export function loyaltyReward({ card, stamp, level }: { card: number; stamp: number; level: number }): LevelReward {
   const tier = Math.min(card, BEST_LOYALTY_CARD);
-  const coins = (20 + 5 * tier) * level;
+  const coins = (200 + 50 * tier) * level;
   return stamp === STAMPS_PER_CARD ? { coins: LAST_STAMP_COINS * coins, premium: 2 + tier } : { coins, premium: 1 };
 }

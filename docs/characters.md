@@ -263,7 +263,7 @@ fala sobre a vida de quem canta ou logotipo na roupa.
 - **Quem é**: caminhoneira aposentada. Tem um atalho para todo lugar, sempre mais comprido.
 - **Voz**: despachada, cheia de estrada.
 - **Relações**: rixa com o Juninho (pressa). Compara o caminhão com a Filomena do Seu Osvaldo.
-- **Favoritos**: x-salada, feijoada, bobó de camarão.
+- **Favoritos**: x-salada, gib assado (carne no osso, de comer com a mão), bobó de camarão.
 - **Visual**: clara e bronzeada, cabelo grisalho curto e espetado, jaqueta de couro marrom com
   gola de lã, blusa turquesa, jeans, botas de cano alto.
 
@@ -371,6 +371,7 @@ Com uma conversa em `FRIENDS` ou `FAITH`, dois clientes também chegam, sentam e
 | História de dois | `FRIENDS` | as duas chaves em `between` |
 | Rixa | `FEUDS` | com `tone: "feud"` |
 | Cochicho sobre a Renata, que saiu calada | `SILENCE` | sobre o silêncio e a bomba que vem, nunca contra ela |
+| Encantado com a sala | `CHARMED_LINES`, em `charmed-lines.ts` | qualquer cliente pode dizer: fale do lugar, nunca de si, e sem gênero |
 | Bênção ou saudação ao chegar | `BLESSINGS` | personagem + `waiter` |
 | Agradecimento na saída | `FAREWELLS` | quem vai embora fala primeiro |
 | Fé, entre Teresa e Dalva | `FAITH` | com `rare: true` |

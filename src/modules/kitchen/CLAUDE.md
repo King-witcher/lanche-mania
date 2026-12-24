@@ -55,8 +55,8 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`.
   `getPantry`, `stockPantry` (→ `price`, para o `play` debitar), `applyPotion`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth` (quanto o balcão rende ao todo), `SeasoningRow`, `potionSavingAt`,
-  `formatDuration`, `messages`, `RecipePicker` (`wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos desse fogão; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
+  `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth(counter, decorFactor)` (quanto o balcão rende ao todo, com a decoração), `SeasoningRow`, `potionSavingAt`,
+  `formatDuration`, `messages`, `RecipePicker` (`decorFactor`: preço e XP aparecem como a sala do jogador paga; `wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos desse fogão; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
 

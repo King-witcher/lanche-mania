@@ -1,21 +1,21 @@
+import { type CafeView, seating } from "@/modules/cafe/client";
 import {
+  FURNITURE,
+  type FurnitureKind,
   findExpansion,
   findFurniture,
   findRecipe,
-  FURNITURE,
+  type Mission,
+  type MissionGoal,
   POTIONS,
+  type Price,
   SEASONINGS,
+  type Supply,
   seasoningBonus,
   waiterHirePrice,
   xpToReachLevel,
-  type FurnitureKind,
-  type Mission,
-  type MissionGoal,
-  type Price,
-  type Supply,
 } from "@/modules/catalog";
-import type { CafeView } from "@/modules/cafe/client";
-import { quantityOf, stoveStatusAt } from "@/modules/kitchen/client";
+import { quantityOf } from "@/modules/kitchen/client";
 import { missionUnlockLevel } from "@/modules/progression/client";
 import { servingsOnCounters, servingsText } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
@@ -48,12 +48,14 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       return cookStep(snapshot, nowMs, { choose: "Toque no fogão e escolha um prato com o selo Novo." });
     case "serve_customers":
     case "serve_at_five_stars":
-      return serveStep(snapshot, nowMs, remaining);
+      return serveStep(snapshot, nowMs);
     case "reach_level":
       return levelStep(snapshot, nowMs, goal.level);
     case "buy_furniture":
     case "place_decor":
       return furnitureStep(goal, snapshot, nowMs, remaining);
+    case "have_seats":
+      return seatStep(goal, snapshot, nowMs, remaining);
     case "hire_waiter": {
       const price: Price = { currency: "coins", amount: waiterHirePrice(snapshot.dining.waiters.length) };
       const text = "Abra Equipe e contrate mais um garçom.";
@@ -68,6 +70,8 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       return seasonStep(snapshot, nowMs);
     case "use_potions":
       return potionStep(snapshot, nowMs);
+    case "schedule_closing":
+      return scheduleStep(snapshot, nowMs);
   }
 }
 
@@ -75,7 +79,9 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
 export function missionShopSection(goal: MissionGoal, cafe: CafeView): ShopSection | null {
   switch (goal.type) {
     case "buy_furniture":
-      return goal.kind === "chair" && tablesAreFull(cafe) ? "table" : (goal.kind ?? "chair");
+      return goal.kind ?? "chair";
+    case "have_seats":
+      return tablesAreFull(cafe) ? "table" : "chair";
     case "place_decor":
       return "decor";
     case "expand_cafe":
@@ -95,10 +101,24 @@ function furnitureStep(
   nowMs: number,
   remaining: number,
 ): NextStep {
-  const asked: FurnitureKind = goal.type === "place_decor" ? "decor" : (goal.kind ?? "chair");
-  const needsTable = asked === "chair" && missionShopSection(goal, snapshot.cafe) === "table";
-  const kind = needsTable ? "table" : asked;
-  const text = needsTable ? "As mesas estão cheias: compre mais uma mesa na Loja." : `${buyMore(kind, remaining)} na Loja.`;
+  const kind: FurnitureKind = goal.type === "place_decor" ? "decor" : (goal.kind ?? "chair");
+  return buyStep(kind, `${buyMore(kind, remaining)} na Loja.`, snapshot, nowMs);
+}
+
+/** A chair in the wrong place is a seat already paid for: that one comes before buying another. */
+function seatStep(goal: MissionGoal, snapshot: GameSnapshot, nowMs: number, remaining: number): NextStep {
+  const idle = [...seating(snapshot.cafe).chairs.values()].find(({ seat }) => !seat);
+  if (idle)
+    return {
+      text: "Esta cadeira não conta como lugar: encoste em uma mesa, virada para ela.",
+      target: { kind: "chair", itemId: idle.chairId },
+    };
+  if (missionShopSection(goal, snapshot.cafe) === "table")
+    return buyStep("table", "As mesas estão cheias: compre mais uma mesa na Loja.", snapshot, nowMs);
+  return buyStep("chair", `${buyMore("chair", remaining)} na Loja.`, snapshot, nowMs);
+}
+
+function buyStep(kind: FurnitureKind, text: string, snapshot: GameSnapshot, nowMs: number): NextStep {
   return purchaseStep(snapshot, nowMs, {
     price: cheapestPrice(kind, snapshot.progress.level),
     what: oneOf(kind),
@@ -134,7 +154,8 @@ function potionStep(snapshot: GameSnapshot, nowMs: number): NextStep {
 
 const PANTRY: GuideTarget = { kind: "panel", panel: "pantry" };
 
-const hasTarget = (supply: Supply, { kitchen }: GameSnapshot, nowMs: number) => Object.keys(supplyTargets(supply, kitchen, nowMs)).length > 0;
+const hasTarget = (supply: Supply, { kitchen }: GameSnapshot, nowMs: number) =>
+  Object.keys(supplyTargets(supply, kitchen, nowMs)).length > 0;
 
 /** The first one of its kind is also the cheapest. */
 function buySupplyStep(snapshot: GameSnapshot, nowMs: number, [{ name, kind, price }]: readonly Supply[], amount: string): NextStep {
@@ -162,14 +183,23 @@ function keepSelling(snapshot: GameSnapshot, nowMs: number, what: string): NextS
   return { text: `${what}. ${text}`, target };
 }
 
-function serveStep(snapshot: GameSnapshot, nowMs: number, remaining: number): NextStep {
+function serveStep(snapshot: GameSnapshot, nowMs: number): NextStep {
   if (isClosedWithFood(snapshot)) return { text: OPEN_UP, target: { kind: "door" } };
   const servings = servingsOnCounters(snapshot.kitchen);
   if (servings === 0) return cookStep(snapshot, nowMs, { choose: "O balcão está vazio: toque no fogão e escolha um prato." });
+  if (snapshot.dining.customersServedTotal === 0)
+    return { text: "O primeiro cliente já está a caminho: fique de olho na porta!", target: null };
+  return { text: `Os garçons estão servindo: ${servingsText(servings)} no balcão.`, target: null };
+}
 
-  const text = `Os garçons estão servindo: ${servingsText(servings)} no balcão.`;
-  const idleStove = snapshot.kitchen.stoves.some((stove) => stoveStatusAt(stove, nowMs) === "empty");
-  return { text: servings < remaining && idleStove ? `${text} Já deixe outro prato no fogão.` : text, target: null };
+/** The card of the door only offers to schedule while there is something to sell. */
+function scheduleStep(snapshot: GameSnapshot, nowMs: number): NextStep {
+  if (isClosedWithFood(snapshot)) return { text: OPEN_UP, target: { kind: "door" } };
+  if (snapshot.dining.opening.closesWhenEmpty)
+    return { text: "O fechamento já está agendado: toque na porta, cancele e agende de novo.", target: { kind: "door" } };
+  if (servingsOnCounters(snapshot.kitchen) === 0)
+    return cookStep(snapshot, nowMs, { choose: "Primeiro, comida no balcão: toque no fogão e escolha um prato." });
+  return { text: "Toque na porta e escolha “Fechar quando a comida acabar”.", target: { kind: "door" } };
 }
 
 /** With nothing to sell, cooking comes first; opening is the next step. */
@@ -183,7 +213,7 @@ function cheapestPrice(kind: FurnitureKind, level: number): Price | undefined {
 }
 
 /** A table takes one chair per tile of its outline. */
-function tablesAreFull({ items }: CafeView): boolean {
+export function tablesAreFull({ items }: CafeView): boolean {
   const sides = items
     .filter((item) => item.kind === "table")
     .reduce((sum, item) => {

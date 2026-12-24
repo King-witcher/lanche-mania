@@ -14,12 +14,14 @@ type MenuModalProps = {
   nowMs: number;
   /** Dish the current mission asks for. */
   wantedRecipeKey?: RecipeKey;
+  /** The one dish on the menu, in the first step of the tutorial. */
+  onlyRecipeKey?: RecipeKey;
   kitchen: KitchenActions;
   onClose: () => void;
 };
 
 /** The menu opened from the toolbar: a dish goes to the best free stove. With none free, it is only for reading. */
-export function MenuModal({ snapshot, nowMs, wantedRecipeKey, kitchen, onClose }: MenuModalProps) {
+export function MenuModal({ snapshot, nowMs, wantedRecipeKey, onlyRecipeKey, kitchen, onClose }: MenuModalProps) {
   const { stoves } = snapshot.kitchen;
   const free = stoves
     .filter((stove) => stoveStatusAt(stove, nowMs) === "empty")
@@ -36,7 +38,9 @@ export function MenuModal({ snapshot, nowMs, wantedRecipeKey, kitchen, onClose }
         playerLevel={snapshot.progress.level}
         coins={snapshot.wallet.coins}
         customersPerHour={hallFacts(snapshot).usualFlow}
+        decorFactor={hallFacts(snapshot).decorFactor}
         wantedRecipeKey={wantedRecipeKey}
+        onlyRecipeKey={onlyRecipeKey}
         servedRecipeKeys={snapshot.progress.servedRecipeKeys}
         hint={
           free.length > 0

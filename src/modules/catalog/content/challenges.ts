@@ -23,7 +23,7 @@ export const CHALLENGE_EFFORT: Record<ChallengeSize, ChallengeEffort> = {
     differentDishes: 2,
     neighborDays: 1,
     neighborServings: 3,
-    reward: { coinsPerLevel: 10, premium: 0 },
+    reward: { coinsPerLevel: 100, premium: 0 },
   },
   medium: {
     hallHours: 4,
@@ -33,7 +33,7 @@ export const CHALLENGE_EFFORT: Record<ChallengeSize, ChallengeEffort> = {
     differentDishes: 3,
     neighborDays: 1,
     neighborServings: 6,
-    reward: { coinsPerLevel: 20, premium: 0 },
+    reward: { coinsPerLevel: 200, premium: 0 },
   },
   hard: {
     hallHours: 10,
@@ -43,7 +43,7 @@ export const CHALLENGE_EFFORT: Record<ChallengeSize, ChallengeEffort> = {
     differentDishes: 6,
     neighborDays: 1,
     neighborServings: 8,
-    reward: { coinsPerLevel: 30, premium: 0 },
+    reward: { coinsPerLevel: 300, premium: 0 },
   },
   timed: {
     hallHours: 20,
@@ -53,7 +53,7 @@ export const CHALLENGE_EFFORT: Record<ChallengeSize, ChallengeEffort> = {
     differentDishes: 10,
     neighborDays: 4,
     neighborServings: 20,
-    reward: { coinsPerLevel: 100, premium: 5 },
+    reward: { coinsPerLevel: 1_000, premium: 5 },
   },
 };
 
@@ -70,7 +70,7 @@ export function expectedCustomersPerHour(level: number): number {
 }
 
 /** A purchase challenge asks for what costs between these, per level: a treat, not a chair, and within reach. */
-export const LUXURY_COINS_PER_LEVEL = { min: 200, max: 1_500 };
+export const LUXURY_COINS_PER_LEVEL = { min: 2_000, max: 15_000 };
 
 /** Different pieces of one line that make a room, and how many of them the player must still have to buy. */
 export const PIECES_OF_A_LINE = { total: 5, missing: 2 };

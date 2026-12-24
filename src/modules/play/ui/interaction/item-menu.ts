@@ -32,6 +32,8 @@ export function itemMenu(
   item: PlacedItemView,
   { kitchen, pantry, progress }: Pick<GameSnapshot, "kitchen" | "pantry" | "progress">,
   nowMs: number,
+  /** The tutorial keeps the first pieces where they are. */
+  canEdit = true,
 ): ItemMenu | null {
   const furniture = findFurniture(item.furnitureKey);
   if (!furniture) return null;
@@ -58,6 +60,7 @@ export function itemMenu(
     entries.push({ action: "discard", label: "Jogar comida fora" });
   }
 
+  if (!canEdit) return entries.length > 0 ? { title: furniture.name, entries, hasFood: false } : null;
   entries.push(
     { action: "move", label: "Mover" },
     { action: "rotate", label: furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar" },

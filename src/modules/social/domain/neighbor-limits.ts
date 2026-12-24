@@ -4,6 +4,7 @@ import {
   neighborAppetite,
   neighborHelpReward,
   neighborOrderLimit,
+  RATINGS_PER_NEIGHBOR,
   XP_PER_NEIGHBOR_SERVING,
 } from "@/modules/catalog";
 import { ensure } from "@/shared/kernel";
@@ -41,12 +42,17 @@ export function appetiteAllowance(level: number, orders: readonly OrderRecord[],
 
 /** Helps the visitor may still give one host. */
 export function helpAllowance(helpTimes: readonly Date[], now: Date): Allowance {
-  const recent = helpTimes.filter((at) => inWindow(at, now));
-  return {
-    max: HELPS_PER_NEIGHBOR,
-    left: Math.max(0, HELPS_PER_NEIGHBOR - recent.length),
-    refillAt: refillAt(recent),
-  };
+  return timesAllowance(HELPS_PER_NEIGHBOR, helpTimes, now);
+}
+
+/** Five-star ratings the visitor may still give one host. */
+export function ratingAllowance(ratingTimes: readonly Date[], now: Date): Allowance {
+  return timesAllowance(RATINGS_PER_NEIGHBOR, ratingTimes, now);
+}
+
+function timesAllowance(max: number, times: readonly Date[], now: Date): Allowance {
+  const recent = times.filter((at) => inWindow(at, now));
+  return { max, left: Math.max(0, max - recent.length), refillAt: refillAt(recent) };
 }
 
 export type OrderPlan = { servings: number; coins: number; visitorXp: number; hostXp: number };

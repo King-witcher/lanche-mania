@@ -1,12 +1,13 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { SCENE_COLORS } from "../colors";
 import { dishView } from "../dish-art";
+import { drawHeart } from "../heart";
 import { tileToWorld, zIndexAt, type Point } from "../iso";
 import type { ActorArt, ActorPoses } from "../actor-art";
 import { isOnSprite, SPRITE_SCALE, spriteTexture } from "../sprites";
 
 /** `order`: the dish the customer is waiting for. */
-export type Bubble = { kind: "sad" } | { kind: "order"; recipeKey: string | null } | { kind: "happy" } | null;
+export type Bubble = { kind: "sad" } | { kind: "order"; recipeKey: string | null } | { kind: "happy" } | { kind: "charmed" } | null;
 
 /** `art` when its sprites loaded; otherwise a placeholder person in these colors. */
 export type ActorLook = { art: ActorArt; bodyColor: number; headColor?: number; apron?: boolean };
@@ -100,9 +101,11 @@ export class ActorSprite {
       .fill(0xffffff)
       .stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.4 });
     if (bubble.kind === "sad") g.rect(-1.5, y - 6, 3, 7).fill(SCENE_COLORS.ghostBad).circle(0, y + 4, 1.5).fill(SCENE_COLORS.ghostBad);
-    if (bubble.kind === "happy") {
-      g.circle(-2.5, y - 2, 2.5).circle(2.5, y - 2, 2.5).fill(SCENE_COLORS.terracotta);
-      g.poly([-5, y - 1, 5, y - 1, 0, y + 5]).fill(SCENE_COLORS.terracotta);
+    if (bubble.kind === "happy") drawHeart(g, { x: 0, y }, 1);
+    if (bubble.kind === "charmed") {
+      drawHeart(g, { x: 0, y }, 1.5);
+      drawHeart(g, { x: -13, y: y - 11 }, 0.9);
+      drawHeart(g, { x: 13, y: y - 13 }, 1.1);
     }
     this.bubble.addChild(g);
     if (bubble.kind === "order") {

@@ -37,11 +37,11 @@ Ajuste `pattern` e os caminhos absolutos para o repo.
 
 ```ts
 // <scratchpad>/balance.ts — rodar da raiz do repo: npx tsx <scratchpad>/balance.ts
-import { RECIPES, xpPerServing, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/catalog/index.ts";
+import { RECIPES, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/catalog/index.ts";
 import { customersPerHour } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/dining/domain/rules.ts";
 
 const H = 3_600_000;
-const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorScore: 2, waiters: 1 } };
+const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorScore: 2, waiters: 1, movement: 1, crowd: 1 } };
 
 // Check-in a cada E h: o prato sai no 1º check-in após cookMs; estraga se esperar mais que freshMs.
 function perHour(r: Recipe) {
@@ -56,7 +56,7 @@ function perHour(r: Recipe) {
     "clientes/h": +customersH.toFixed(1), gargalo: servingsH < customersH ? "fogão" : "salão",
     "moedas/h": Math.round(Math.min(servingsH, customersH) * r.pricePerServing - dishesH * r.cost),
     // XP comes from customers who eat (GDD §7), so the hall caps it too.
-    "xp/h": +(Math.min(servingsH, customersH) * xpPerServing(r)).toFixed(1),
+    "xp/h": +(Math.min(servingsH, customersH) * r.xpPerServing).toFixed(1),
   };
 }
 

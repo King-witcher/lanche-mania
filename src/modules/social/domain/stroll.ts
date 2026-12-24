@@ -16,6 +16,10 @@ export const isPresent = (seenAt: Date, now: Date): boolean => seenAt > presentS
 /** How old the last news may get before it is worth writing again. */
 export const RENEW_AFTER_MS = 4_000;
 
+/** For this long after an order, everybody there hears of it: enough for each screen to see the dish served. */
+const MEAL_NEWS_MS = 30_000;
+export const mealsSince = (now: Date): Date => new Date(now.getTime() - MEAL_NEWS_MS);
+
 export const destinationOf = ({ path }: Pick<Stroll, "path">): Tile => path[path.length - 1];
 
 export const arrivesAt = ({ path, startedAt }: Stroll): number => startedAt + ((path.length - 1) / TILES_PER_SECOND) * 1000;

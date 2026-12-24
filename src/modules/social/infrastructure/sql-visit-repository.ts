@@ -1,5 +1,5 @@
 import type { Db } from "@/shared/db";
-import type { VisitRecord, VisitRepository } from "../application/ports";
+import type { MealRecord, VisitRecord, VisitRepository } from "../application/ports";
 
 export class SqlVisitRepository implements VisitRepository {
   constructor(private readonly db: Db) {}
@@ -12,12 +12,22 @@ export class SqlVisitRepository implements VisitRepository {
     return visit ?? null;
   }
 
-  async listByHost(hostId: string, since: Date): Promise<VisitRecord[]> {
-    return this.db<VisitRecord[]>`
-      select visitor_id, host_id, path, started_at, seen_at from social.visits
-       where host_id = ${hostId} and seen_at > ${since}
-       order by visitor_id
+  async listByHost(hostId: string, seenSince: Date, mealsSince: Date): Promise<(VisitRecord & { meal: MealRecord | null })[]> {
+    const rows = await this.db<(VisitRecord & { recipeKey: string | null; orderedAt: Date | null })[]>`
+      select v.visitor_id, v.host_id, v.path, v.started_at, v.seen_at, meal.recipe_key, meal.created_at as ordered_at
+        from social.visits v
+        left join lateral (
+          -- Whoever walked somewhere after ordering left the table.
+          select a.recipe_key, a.created_at from social.neighbor_actions a
+           where a.visitor_id = v.visitor_id and a.host_id = v.host_id and a.kind = 'order'
+             and a.created_at > ${mealsSince} and a.created_at >= v.started_at
+           order by a.created_at desc
+           limit 1
+        ) meal on true
+       where v.host_id = ${hostId} and v.seen_at > ${seenSince}
+       order by v.visitor_id
     `;
+    return rows.map(({ recipeKey, orderedAt, ...visit }) => ({ ...visit, meal: recipeKey && orderedAt ? { recipeKey, orderedAt } : null }));
   }
 
   async save({ visitorId, hostId, path, startedAt, seenAt }: VisitRecord): Promise<void> {

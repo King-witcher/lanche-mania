@@ -57,10 +57,7 @@ export function MissionCard({ guide: { mission, view, step, others, claimable },
       {expanded ? (
         <>
           <span className="gm-bar mt-1 h-3!">
-            <span
-              className="gm-bar-fill gm-bar-fill-mint"
-              style={{ width: `${Math.min(1, view.progress / view.target) * 100}%` }}
-            />
+            <span className="gm-bar-fill gm-bar-fill-mint" style={{ width: `${Math.min(1, view.progress / view.target) * 100}%` }} />
           </span>
           <p className="mt-1.5 text-sm leading-snug font-semibold tabular-nums">{step.text}</p>
           <p className={cx(ui.muted, "mt-1 hidden text-xs leading-snug sm:block")}>{mission.tip}</p>

@@ -1,5 +1,5 @@
 /** Client-safe API of the progression module: view types, pure rules, texts, components. */
-export type { ChallengeView, LoyaltyView, MissionView, ProgressView, XpBoostView } from "./application/views";
+export type { ChallengeView, LevelProgressView, LoyaltyView, MissionView, ProgressView, XpBoostView } from "./application/views";
 export type { LevelGained, XpGain } from "./domain/levels";
 export type { ProgressEvent, WorldFacts } from "./domain/missions";
 export type { ProgressionErrorCode } from "./domain/errors";

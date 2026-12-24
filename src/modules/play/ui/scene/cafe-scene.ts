@@ -6,7 +6,7 @@
 import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
 import { MAX_CAFE_SIZE } from "@/modules/catalog";
-import { reputationStars } from "@/modules/dining/client";
+import { decorFactor, reputationStars } from "@/modules/dining/client";
 import { ActorLayer } from "./actors/actor-layer";
 import { hallLayout, type HallLayout } from "./actors/hall-layout";
 import { Backdrop } from "./backdrop/backdrop";
@@ -30,7 +30,15 @@ import { RoomArt } from "./room-art";
 import { RoomLights } from "./room-lights";
 import { SceneInput } from "./scene-input";
 import { loadSprites } from "./sprites";
-import { DOOR_ID, type FloatTone, type ItemScreenBox, type SceneCallbacks, type SceneHandle, type SceneSnapshot, type SceneView } from "./types";
+import {
+  DOOR_ID,
+  type FloatTone,
+  type ItemScreenBox,
+  type SceneCallbacks,
+  type SceneHandle,
+  type SceneSnapshot,
+  type SceneView,
+} from "./types";
 
 const TONE_COLORS: Record<FloatTone, number> = {
   good: SCENE_COLORS.ready,
@@ -74,13 +82,16 @@ export class CafeScene implements SceneHandle {
   /** `missedShown`: the `missed` total an earlier scene of this screen already acted out. */
   static async create(host: HTMLElement, callbacks: SceneCallbacks, missedShown: number): Promise<CafeScene> {
     const app = new Application();
-    await Promise.all([loadSprites(), app.init({
-      resizeTo: host,
-      background: BACKDROP_COLORS.road,
-      antialias: true,
-      autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
-    })]);
+    await Promise.all([
+      loadSprites(),
+      app.init({
+        resizeTo: host,
+        background: BACKDROP_COLORS.road,
+        antialias: true,
+        autoDensity: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+      }),
+    ]);
     app.canvas.style.display = "block";
     host.appendChild(app.canvas);
     return new CafeScene(app, callbacks, missedShown);
@@ -94,13 +105,33 @@ export class CafeScene implements SceneHandle {
     this.objects.addChild(this.ghost.container);
     this.backdrop.marks.addChild(this.expansionLot.container);
     this.overlay.addChild(this.doorSign.container);
-    this.world.addChild(this.backdrop.container, this.room, this.roomArt.container, this.doorView.frame, this.highlight, this.objects, this.overlay, this.speech.container, this.floaters.container);
+    this.world.addChild(
+      this.backdrop.container,
+      this.room,
+      this.roomArt.container,
+      this.doorView.frame,
+      this.highlight,
+      this.objects,
+      this.overlay,
+      this.speech.container,
+      this.floaters.container,
+    );
     app.stage.addChild(this.world);
-    this.actors = new ActorLayer(this.objects, this.backdrop, this.door, this.speech, {
-      onPaid: (reward, at) => this.floaters.spawnReward(at, reward),
-      onNoFood: (at) => this.floaters.spawn(at, "Sem comida!", TONE_COLORS.bad),
-      onSettled: (guestId) => callbacks.onGuestSettled?.(guestId),
-    }, missedShown);
+    this.actors = new ActorLayer(
+      this.objects,
+      this.backdrop,
+      this.door,
+      this.speech,
+      {
+        onPaid: (reward, at) => {
+          this.floaters.spawnReward(at, reward);
+          callbacks.onGuestPaid?.();
+        },
+        onNoFood: (at) => this.floaters.spawn(at, "Sem comida!", TONE_COLORS.bad),
+        onSettled: (guestId) => callbacks.onGuestSettled?.(guestId),
+      },
+      missedShown,
+    );
     this.input = new SceneInput(
       {
         view: () => this.view,
@@ -155,6 +186,13 @@ export class CafeScene implements SceneHandle {
     const bounds = view.hitArea.getBounds();
     return { x, top: y, bottom: this.camera.toScreen({ x: 0, y: bounds.y + bounds.height }).y };
   };
+
+  freeSeatNear = (itemId: string): string | null => {
+    const item = this.items.find(itemId)?.item;
+    return item && !this.destroyed ? this.actors.freeSeatNear(item) : null;
+  };
+
+  isDining = (personId: string): boolean => !this.destroyed && this.actors.isDining(personId);
 
   private doorScreenBox(): ItemScreenBox | null {
     if (this.destroyed || this.size === 0) return null;
@@ -227,6 +265,7 @@ export class CafeScene implements SceneHandle {
       door: doorCell(cafe.size),
       isOpen: dining.opening.isOpen,
       stars: reputationStars(dining.reputation),
+      charm: decorFactor(cafe.decorScore) - 1,
       waiters: dining.waiters,
       dishKeys: filled.flatMap((c) => (c.recipeKey ? [c.recipeKey] : [])),
     });

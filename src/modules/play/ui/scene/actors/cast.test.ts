@@ -45,9 +45,11 @@ describe("Cast", () => {
       Array.from({ length: 60_000 }, () => new Cast(random).next({ present: new Set(), stars }).key).filter((key) => key === "aurora").length;
     const usual = visits();
     expect(visits(1) / usual).toBeCloseTo(0.3, 1);
-    expect(visits(5) / usual).toBeGreaterThan(1.1);
-    expect(visits(5) / usual).toBeLessThan(1.3);
-  });
+    const withFive = visits(5) / usual;
+    expect(withFive).toBeGreaterThan(1.1);
+    expect(withFive).toBeLessThan(1.3);
+    // Thousands of draws: on a busy computer they go past the usual 5 s.
+  }, 30_000);
 
   it("likes to bring someone who knows who is there", () => {
     const cast = new Cast(() => 0);

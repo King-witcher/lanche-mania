@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { recipeAtStove, RECIPES, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
+import { recipeAtStove, RECIPES, type Recipe, type RecipeKey, type StoveLevel, worthInRoom } from "@/modules/catalog";
 import { useTip } from "@/shared/tip/use-tip";
 import { Coins } from "./coins";
 import { RecipeCard } from "./recipe-card";
@@ -16,8 +16,12 @@ export type RecipePickerProps = {
   coins: number;
   /** Usual flow of the hall: the details of a dish tell how long a batch lasts. */
   customersPerHour: number;
+  /** How many times the dish the customers pay, because of the room. */
+  decorFactor: number;
   /** Dish the current mission asks for: it comes first, with a "Missão" tag. */
   wantedRecipeKey?: RecipeKey;
+  /** The one dish on the board, for who is cooking for the first time: no filters either. */
+  onlyRecipeKey?: RecipeKey;
   /** Dishes served before; the other unlocked ones get a "Novo" tag. */
   servedRecipeKeys: readonly RecipeKey[];
   /** Without it the board is only for reading: a card shows its details instead of being chosen. */
@@ -37,7 +41,9 @@ export function RecipePicker({
   playerLevel,
   coins,
   customersPerHour,
+  decorFactor,
   wantedRecipeKey,
+  onlyRecipeKey,
   servedRecipeKeys,
   onChoose,
   onEditStove,
@@ -48,7 +54,8 @@ export function RecipePicker({
   const [filter, setFilter] = useState<StyleFilter>("all");
   const { tip, peek, unpeek, togglePin, close } = useTip<Recipe>();
   const tipId = useId();
-  const recipes = recipeMenu(RECIPES.map((recipe) => recipeAtStove(recipe, stoveLevel)), { playerLevel, filter, wantedRecipeKey });
+  const here = RECIPES.map((recipe) => worthInRoom(recipeAtStove(recipe, stoveLevel), decorFactor));
+  const recipes = recipeMenu(here, { playerLevel, filter, wantedRecipeKey, onlyRecipeKey });
   const style = STYLE_FILTERS.find((f) => f.key === filter)!;
   const readOnly = !onChoose;
 
@@ -61,7 +68,7 @@ export function RecipePicker({
 
       <div className="shrink-0 px-2 pt-5">
         <div role="tablist" aria-label="Estilo do prato" className="flex flex-wrap sm:gap-1">
-          {STYLE_FILTERS.map(({ key, label }) => (
+          {STYLE_FILTERS.filter(({ key }) => !onlyRecipeKey || key === "all").map(({ key, label }) => (
             <button
               key={key}
               type="button"

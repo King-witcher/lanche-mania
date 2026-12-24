@@ -44,7 +44,7 @@ describe("cards", () => {
       coins: wholeCard(card).reduce((sum, r) => sum + r.coins, 0),
       premium: wholeCard(card).reduce((sum, r) => sum + r.premium, 0),
     }));
-    expect(totals[0]).toEqual({ coins: 2_500, premium: 9 });
+    expect(totals[0]).toEqual({ coins: 25_000, premium: 9 });
     for (let i = 1; i < BEST_LOYALTY_CARD; i++) {
       expect(totals[i].coins).toBeGreaterThan(totals[i - 1].coins);
       expect(totals[i].premium).toBeGreaterThan(totals[i - 1].premium);

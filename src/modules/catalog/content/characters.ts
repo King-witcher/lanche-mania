@@ -302,7 +302,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     name: "Zuleide",
     role: "customer",
     personality: "Caminhoneira aposentada. Conhece um atalho para todo lugar.",
-    favorites: ["x_salada", "feijoada", "bobo_de_camarao"],
+    favorites: ["x_salada", "gib_assado", "bobo_de_camarao"],
     lines: {
       arrive: ["Vim pelo atalho. Só demorou o dobro.", "Estacionei de primeira. Alguém viu?"],
       enjoy: ["Parada boa é a que faz perder a hora.", "Por este prato eu desviava cem quilômetros."],

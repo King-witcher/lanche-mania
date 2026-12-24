@@ -11,6 +11,7 @@ import { favoriteDuringVisit } from "../application/neighbors/favorite-during-vi
 import { readVisit, runNeighborAction, type NeighborWork } from "../application/neighbors/run-neighbor-action";
 import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
 import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
+import { rateNeighbor as rateNeighborUseCase } from "../application/use-cases/rate-neighbor";
 import type { VisitActionResult } from "../application/visit-snapshot";
 import { id, invalidInput } from "./action-input";
 
@@ -35,7 +36,7 @@ export async function syncVisit(hostUsername: string): Promise<VisitActionResult
   return perform(z.object({ hostUsername: username }), { hostUsername });
 }
 
-/** Eats `servings` from one of the neighbor's counters: visitor pays, both get XP. */
+/** Orders `servings` from one of the neighbor's counters, sitting at a table: visitor pays, both get XP. */
 export async function orderAtNeighbor(
   hostUsername: string,
   counterId: string,
@@ -48,11 +49,16 @@ export async function orderAtNeighbor(
   );
 }
 
-/** Cleans a spoiled stove or does one prep step for the neighbor. */
+/** Cleans a spoiled stove for the neighbor. */
 export async function helpNeighbor(hostUsername: string, stoveId: string): Promise<VisitActionResult> {
   return perform(z.object({ hostUsername: username, stoveId: id }), { hostUsername, stoveId }, (args) => (ctx) =>
     helpNeighborUseCase(ctx, args),
   );
+}
+
+/** Gives the neighbor's café five stars, which lift its reputation. */
+export async function rateNeighbor(hostUsername: string): Promise<VisitActionResult> {
+  return perform(z.object({ hostUsername: username }), { hostUsername }, () => rateNeighborUseCase);
 }
 
 /** Stars a neighbor (any of them, not only the host) without leaving the visit. */

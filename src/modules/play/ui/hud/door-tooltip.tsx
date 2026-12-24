@@ -3,9 +3,9 @@
 import { WARM_UP_MS } from "@/modules/dining/client";
 import { formatDuration } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import { hallFacts } from "../state/hall-facts";
+import { foodLastsText, type HallFacts, hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
-import { ExplainText, ExplainTip, ExplainTitle } from "./explain/explain-parts";
+import { ExplainText, ExplainTitle } from "./explain/explain-parts";
 
 type DoorTooltipProps = {
   snapshot: GameSnapshot;
@@ -15,38 +15,20 @@ type DoorTooltipProps = {
   onSchedule: (closesWhenEmpty: boolean) => void;
 };
 
-/** Card next to the clicked door: what closing does and costs (GDD §6), with the buttons that do it, now or when the food runs out. */
+/** Card next to the clicked door (GDD §6): the buttons say what they do, the note only what they do not. */
 export function DoorTooltip({ snapshot, pending, onSetOpen, onSchedule }: DoorTooltipProps) {
-  const { isOpen, warmUpLeftMs, servingsOnCounters, foodLastsMs, closesWhenEmpty } = hallFacts(snapshot);
-  const hasFood = servingsOnCounters > 0;
-  const lasts = hasFood && foodLastsMs !== null ? `cerca de ${formatDuration(foodLastsMs)}` : null;
+  const facts = hallFacts(snapshot);
+  const { isOpen, closesWhenEmpty } = facts;
+  const hasFood = facts.servingsOnCounters > 0;
+  const note = doorNote(
+    facts,
+    snapshot.kitchen.stoves.some(({ recipeKey }) => recipeKey !== null),
+  );
 
   return (
-    <div role="status" className={cx(ui.tip, "pointer-events-auto w-80 max-w-full p-1.5 text-sm")}>
+    <div role="status" className={cx(ui.tip, "pointer-events-auto w-72 max-w-full p-1.5 text-sm")}>
       <ExplainTitle>{isOpen ? "Lanchonete aberta" : "Lanchonete fechada"}</ExplainTitle>
-      <ExplainText>
-        {isOpen
-          ? "Vai sair e a comida não dá até você voltar? Feche: ninguém entra e a reputação não muda. Os fogões continuam cozinhando, e o que está no balcão fica guardado."
-          : "Ninguém entra e a reputação não muda. Os fogões continuam cozinhando: prato pronto ainda pode estragar."}
-      </ExplainText>
-      {closesWhenEmpty && (
-        <ExplainTip>
-          Fechamento agendado: ela fecha sozinha quando a comida do balcão acabar{lasts && `, em ${lasts}`}. Se você servir mais, ela fica aberta até vender tudo.
-        </ExplainTip>
-      )}
-      {warmUpLeftMs > 0 ? (
-        <ExplainTip>O movimento está voltando: fica normal em {formatDuration(warmUpLeftMs)}.</ExplainTip>
-      ) : (
-        <ExplainTip>
-          Ao reabrir, os clientes voltam aos poucos: leva {formatDuration(WARM_UP_MS)} para o movimento ficar normal.
-          {isOpen && hasFood && !closesWhenEmpty && ` Ainda há comida no balcão: aberta, ela continua vendendo${lasts ? ` por ${lasts}` : ""}.`}
-        </ExplainTip>
-      )}
-      {!isOpen && (
-        <ExplainTip>
-          Com comida no balcão, dá para agendar antes de sair: ela vende tudo e fecha sozinha, sem perder nota.
-        </ExplainTip>
-      )}
+      {note && <ExplainText>{note}</ExplainText>}
       {isOpen && (hasFood || closesWhenEmpty) && (
         <button
           type="button"
@@ -67,4 +49,12 @@ export function DoorTooltip({ snapshot, pending, onSetOpen, onSchedule }: DoorTo
       </button>
     </div>
   );
+}
+
+/** One short note: it is read by someone about to leave. */
+function doorNote({ isOpen, closesWhenEmpty, foodLastsMs, warmUpLeftMs }: HallFacts, isCooking: boolean): string | null {
+  if (!isOpen) return isCooking ? "Os fogões continuam ligados: prato pronto pode estragar." : null;
+  if (closesWhenEmpty) return foodLastsMs ? `Fecha sozinha em ${foodLastsText(foodLastsMs)}.` : "Fecha sozinha quando a comida acabar.";
+  if (warmUpLeftMs > 0) return `Movimento normal em ${formatDuration(warmUpLeftMs)}.`;
+  return `Vai sair? Feche para não perder nota. Ao reabrir, o movimento volta em ${formatDuration(WARM_UP_MS)}.`;
 }

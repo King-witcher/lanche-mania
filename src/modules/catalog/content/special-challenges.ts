@@ -14,7 +14,7 @@ import { CHRISTMAS } from "./events/christmas";
  *     ask: { type: "sell_dish", recipeKey: "pastel_de_queijo" },
  *     size: "timed",
  *     effort: 2,
- *     reward: { coinsPerLevel: 150, premium: 10 },
+ *     reward: { coinsPerLevel: 1_500, premium: 10 },
  *     startsAt: "2027-06-24T04:00-03:00",
  *     endsAt: "2027-07-26T04:00-03:00",
  *   },
@@ -28,7 +28,7 @@ export const SPECIAL_CHALLENGES: readonly SpecialChallenge[] = [
     size: "timed",
     effort: 2,
     // The Diamonds pay for the sleigh of the collection.
-    reward: { coinsPerLevel: 150, premium: 8 },
+    reward: { coinsPerLevel: 1_500, premium: 8 },
     startsAt: CHRISTMAS.startsAt,
     endsAt: CHRISTMAS.endsAt,
   },

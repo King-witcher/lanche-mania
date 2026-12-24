@@ -5,6 +5,7 @@ import { claimChallenge, type ClaimChallengeInput } from "./application/claim-ch
 import { claimMission, type ClaimMissionInput } from "./application/claim-mission";
 import { getChallengesView } from "./application/get-challenges-view";
 import { getLevel } from "./application/get-level";
+import { getLevelProgress } from "./application/get-level-progress";
 import { getLoyaltyView } from "./application/get-loyalty-view";
 import { getProgressView } from "./application/get-progress-view";
 import { getXpBoostView } from "./application/get-xp-boost-view";
@@ -31,6 +32,7 @@ export function progression(db: Db) {
     claimChallenge: (input: ClaimChallengeInput) => claimChallenge(deps, input),
     getChallengesView: (playerId: string) => getChallengesView(deps, playerId),
     getLevel: (playerId: string) => getLevel(deps, playerId),
+    getLevelProgress: (playerId: string) => getLevelProgress(deps, playerId),
     getProgressView: (playerId: string) => getProgressView(deps, playerId),
     stampLoyaltyCard: (input: StampLoyaltyCardInput) => stampLoyaltyCard(deps, input),
     getLoyaltyView: (playerId: string, now: Date) => getLoyaltyView(deps, playerId, now),
@@ -51,7 +53,7 @@ export type { OpenChallengesInput } from "./application/open-challenges";
 export type { RecordEventsInput, RecordEventsResult } from "./application/record-events";
 export type { SpendXpBoostInput } from "./application/spend-xp-boost";
 export type { StampLoyaltyCardInput, StampLoyaltyCardResult } from "./application/stamp-loyalty-card";
-export type { ChallengeView, LoyaltyView, MissionView, ProgressView, XpBoostView } from "./application/views";
+export type { ChallengeView, LevelProgressView, LoyaltyView, MissionView, ProgressView, XpBoostView } from "./application/views";
 export type { PlayerLevel } from "./application/ports";
 export type { LevelGained, XpGain } from "./domain/levels";
 export type { ProgressEvent, WorldFacts } from "./domain/missions";

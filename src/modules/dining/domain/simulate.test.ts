@@ -12,6 +12,8 @@ const base: DiningSimulationInput = {
   reputationFloor: null,
   streakMinutes: 0,
   arrivalCarry: 0,
+  customersServedTotal: 1_000,
+  forgivesNoFood: false,
   seats: 2,
   decorScore: 0,
   waiters: 1,
@@ -40,7 +42,7 @@ describe("simulateDining", () => {
     });
 
     const [few, many] = result.consumption;
-    expect(few).toEqual({ counterId: "few", count: 10 });
+    expect(few).toMatchObject({ counterId: "few", count: 10 });
     expect(many.count).toBe(result.customersServed - 10);
     expect(result.customersMissed).toBe(0);
   });
@@ -206,5 +208,30 @@ describe("simulateDining", () => {
     // From 25% to 100%: about 62% of who comes to a hall that was already open.
     const usual = simulateDining({ ...hall, fromMs, toMs: fromMs + WARM_UP_MS });
     expect(whole.customersServed / usual.customersServed).toBeCloseTo(0.62, 1);
+  });
+
+  it("brings a crowd to the grand opening that fades little by little", () => {
+    const counters = [{ counterId: "c", servings: 200 }];
+    const served = (customersServedTotal: number) => simulateDining({ ...base, customersServedTotal, toMs: 50 * MINUTE, counters }).customersServed;
+    // 24 customers/h, then 16, then the usual 8.
+    expect(served(0)).toBe(20);
+    expect(served(20)).toBe(13);
+    expect(served(40)).toBe(6);
+  });
+
+  it("keeps the very first customer waiting for the food instead of leaving", () => {
+    const beginner = { ...base, forgivesNoFood: true, customersServedTotal: 0 };
+    const waiting = simulateDining({ ...beginner, toMs: 10 * MINUTE });
+    expect(waiting.customersForgiven).toBe(0);
+    expect(waiting.arrivalCarry).toBeCloseTo(1);
+    expect(waiting.arrivalCarry, "the database only takes a carry below 1").toBeLessThan(1);
+    const served = simulateDining({ ...beginner, arrivalCarry: waiting.arrivalCarry, toMs: MINUTE, counters: [{ counterId: "c", servings: 10 }] });
+    expect(served.customersServed).toBe(1);
+  });
+
+  it("lets a beginner run out of food without a bad review", () => {
+    const result = simulateDining({ ...base, forgivesNoFood: true, toMs: 10 * HOUR });
+    expect(result).toMatchObject({ customersMissed: 0, reputation: 50, reputationFloor: null, closedBecause: null });
+    expect(result.customersForgiven).toBe(80);
   });
 });

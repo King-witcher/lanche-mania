@@ -20,7 +20,7 @@ export type Seasoning = SupplyBase & {
   bonusPerServing: number;
   /** Servings one jar seasons. */
   servings: number;
-  /** The dishes it goes best with: `PAIR_BONUS` more on each serving. */
+  /** The dishes it goes best with: the bonus is `PAIR_EXTRA` bigger on them. */
   pairsWith: readonly RecipeKey[];
 };
 

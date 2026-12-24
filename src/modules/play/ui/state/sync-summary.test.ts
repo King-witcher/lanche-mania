@@ -5,6 +5,7 @@ import { syncToasts } from "./sync-summary";
 const quiet: SyncSummary = {
   customersServed: 0,
   customersMissed: 0,
+  customersForgiven: 0,
   coinsEarned: 0,
   xpEarned: 0,
   starsChange: 0,
@@ -47,6 +48,13 @@ describe("syncToasts", () => {
     expect(syncToasts({ ...quiet, customersMissed: 196, starsChange: -2, closedBecause: "reputation_limit" }, 0)).toEqual([
       { text: "196 clientes foram embora sem comer, e a lanchonete fechou • reputação −2 ★", tone: "error" },
       reopening,
+    ]);
+  });
+
+  it("tells a beginner what an empty counter will cost later", () => {
+    expect(syncToasts({ ...quiet, customersForgiven: 30 }, 0)).toEqual([
+      { text: "30 clientes não acharam comida. Você está começando, então a sua nota não caiu.", tone: "info" },
+      { text: expect.stringContaining("agende o fechamento"), tone: "info" },
     ]);
   });
 
