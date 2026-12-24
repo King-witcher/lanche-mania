@@ -29,12 +29,18 @@ export function drawFoundation(g: Graphics, size: number): void {
   g.poly([front.x, front.y, right.x, right.y, right.x, right.y + h, front.x, front.y + h]).fill(shade(C.slab, 0.88));
 }
 
+/** Under the neighbors' cafés: the ones on a lawn get paving of their own. */
+export function drawYards(g: Graphics, yards: readonly Rect[]): void {
+  g.clear();
+  for (const yard of yards) fillRect(g, yard, C.sidewalk);
+}
+
 function drawBlock(g: Graphics, { area, kind }: Block, { size, doorY }: City): void {
   fillRect(g, shrink(area, -CURB), C.curb);
   fillRect(g, area, C.sidewalk);
   drawSeams(g, area);
   const lot = shrink(area, SIDEWALK);
-  if (kind === "buildings" || kind === "neighbors") return drawLawn(g, lot);
+  if (kind === "buildings") return drawLawn(g, lot);
   if (kind === "park") return drawPark(g, lot);
   // The garden is an L along the two sides of the room we see from outside: all the ground still to be built on.
   const edge = size + APRON;

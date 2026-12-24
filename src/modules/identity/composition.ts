@@ -1,6 +1,5 @@
 import "server-only";
 import type { Db } from "@/shared/db";
-import { ensureBotUser, type EnsureBotUserInput } from "./application/ensure-bot-user";
 import { findUserByUsername } from "./application/find-user-by-username";
 import { listUsers } from "./application/list-users";
 import { loginWithPassword, type LoginWithPasswordInput } from "./application/login-with-password";
@@ -41,7 +40,6 @@ export function identity(db: Db) {
     listUsers: () => listUsers(deps),
     listUsersByIds: (ids: readonly string[]) => deps.users.listByIds(ids),
     updateProfile: (input: UpdateProfileInput) => updateProfile(deps, input),
-    ensureBotUser: (input: EnsureBotUserInput) => ensureBotUser(deps, input),
   };
 }
 

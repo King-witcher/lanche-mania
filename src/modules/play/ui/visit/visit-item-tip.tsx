@@ -5,6 +5,7 @@ import { decorScoreAt, findFurniture, findRecipe } from "@/modules/catalog";
 import { formatDuration, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { cx, ui } from "../theme";
+import { PieceCard } from "./piece-card";
 import { takesHelpAt } from "./stove-help";
 
 type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string; nowMs: number };
@@ -17,18 +18,25 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
   const counter = snapshot.kitchen.counters.find((c) => c.id === itemId);
 
+  const recipeKey = (stove ?? counter)?.recipeKey;
+
   return (
-    <div
-      role="status"
-      className={cx(ui.tip, "pointer-events-none w-64 p-1.5 text-sm")}
-    >
-      <p className="gm-title text-base">{furniture.name}</p>
-      {stove && <p className={ui.muted}>{stoveLine(stove, nowMs)}</p>}
-      {stove && snapshot.allowance.helpsLeft > 0 && !takesHelpAt(stove, nowMs) && (
-        <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>
+    <div role="status" className={cx(ui.tip, "pointer-events-none w-64 p-1.5 text-sm")}>
+      {snapshot.host.isResident ? (
+        <PieceCard piece={furniture} recipeKey={recipeKey} playerLevel={snapshot.visitor.level} />
+      ) : (
+        <>
+          <p className="gm-title text-base">{furniture.name}</p>
+          {stove && <p className={ui.muted}>{stoveLine(stove, nowMs)}</p>}
+          {stove && snapshot.allowance.helpsLeft > 0 && !takesHelpAt(stove, nowMs) && (
+            <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>
+          )}
+          {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
+          {AVERAGED_KINDS.includes(furniture.kind) || furniture.decorScore === 0 ? null : (
+            <p className={ui.muted}>Decoração: +{decorScoreAt(furniture, nowMs, snapshot.hostProgress.level)} pontos</p>
+          )}
+        </>
       )}
-      {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
-      {AVERAGED_KINDS.includes(furniture.kind) || furniture.decorScore === 0 ? null : <p className={ui.muted}>Decoração: +{decorScoreAt(furniture, nowMs, snapshot.hostProgress.level)} pontos</p>}
     </div>
   );
 }

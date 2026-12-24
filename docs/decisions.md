@@ -25,6 +25,9 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-24 | [Vizinhos do jogo no lugar do Claude](decisions/vizinhos.md#2026-12-24--vizinhos-do-jogo-no-lugar-do-claude) | Vizinhos |
+| 2026-12-24 | [Falar na lanchonete dos outros a partir do nível 5](decisions/vizinhos.md#2026-12-24--falar-na-lanchonete-dos-outros-a-partir-do-nível-5) | Vizinhos |
+| 2026-12-24 | [Cartinhas a partir do nível 5](decisions/vizinhos.md#2026-12-24--cartinhas-a-partir-do-nível-5) | Vizinhos |
 | 2026-12-24 | [O jogador anda e fala na própria lanchonete](decisions/vizinhos.md#2026-12-24--o-jogador-anda-e-fala-na-própria-lanchonete) | Vizinhos |
 | 2026-12-24 | [Conversa é com quem está perto](decisions/personagens.md#2026-12-24--conversa-é-com-quem-está-perto) | Personagens |
 | 2026-12-24 | [A conversa na folha da cartinha](decisions/vizinhos.md#2026-12-24--a-conversa-na-folha-da-cartinha) | Vizinhos |

@@ -22,7 +22,7 @@ export const RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Passeie e fale na sua lanchonete",
-        text: 'Clique no chão para andar e em "Falar" para dizer o que quiser. Quem estiver visitando vê e responde!',
+        text: "Clique no chão para andar e no seu personagem para falar. Quem estiver visitando vê e responde!",
         character: "caique",
       },
       {

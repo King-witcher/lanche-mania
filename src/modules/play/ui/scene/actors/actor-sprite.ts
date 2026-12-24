@@ -15,6 +15,8 @@ export type ActorLook = { art: ActorArt; bodyColor: number; headColor?: number; 
 const BODY_HEIGHT = 64;
 const BUBBLE_Y = -BODY_HEIGHT - 16;
 const TRAY_Y = -26;
+/** Easier to hit than the drawing, for a finger, in world px. */
+const REACH = { x: 16, above: BODY_HEIGHT, below: 4 } as const;
 /** Each step is two pictures (stride, then feet together); two steps cover about one tile. */
 const WALK_FRAME_MS = 115;
 const PEDAL_FRAME_MS = 260;
@@ -147,6 +149,19 @@ export class ActorSprite {
   contains(point: Point): boolean {
     const { x, y, visible, alpha } = this.container;
     return visible && alpha > 0.5 && this.body !== null && isOnSprite(this.body, { x: point.x - x, y: point.y - y });
+  }
+
+  /** Whether a world point is close enough to click on the person. */
+  isWithinReach({ x, y }: Point): boolean {
+    const { x: footX, y: footY, visible, alpha } = this.container;
+    const up = footY - y;
+    return visible && alpha > 0.5 && Math.abs(x - footX) <= REACH.x && up <= REACH.above && up >= -REACH.below;
+  }
+
+  /** From head to feet, in the world. */
+  get box(): { x: number; top: number; bottom: number } {
+    const { x, y } = this.container;
+    return { x, top: y - BODY_HEIGHT, bottom: y };
   }
 
   set alpha(value: number) {

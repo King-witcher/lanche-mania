@@ -34,9 +34,9 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
   linha fica lá (quem sai fica com `seen_at` em 1970), então leia sempre por `getVisit`/`listVisits`. Não precisa do lock da lanchonete: pedidos fora de ordem se
   resolvem pelo `started_at`, e o mais antigo não muda nada. O caminho vem pronto do `play`.
   `listVisits` traz também o prato pedido há pouco (`meal`), lido de `neighbor_actions`; quem andou depois de pedir não tem.
-- **Falas** (`domain/speech.ts`): só a última de cada um, na linha da visita; `listVisits` a traz por 10 s (`words`). Mudar de lanchonete ou sair apaga.
+- **Falas** (`domain/speech.ts`): só a última de cada um, na linha da visita; `listVisits` a traz por 10 s (`words`). Mudar de lanchonete ou sair apaga. Na de um vizinho, `speak` exige `NEIGHBOR_TALK_LEVEL` (`domain/neighbor-talk.ts`), o mesmo nível das cartas; em casa, não.
 
-- **Cartas** (`domain/letter.ts`): `sendLetter` arruma o texto e aplica os dois limites (não lidas por remetente na caixa e `LETTERS_PER_DAY` somando todos os vizinhos); o chamador precisa do lock da
+- **Cartas** (`domain/letter.ts`): `sendLetter` exige o nível de quem envia (`NEIGHBOR_TALK_LEVEL`, no catálogo; ler não exige), arruma o texto e aplica os dois limites (não lidas por remetente na caixa e `LETTERS_PER_DAY` somando todos os vizinhos); o chamador precisa do lock da
   lanchonete de quem **envia**. O id da carta nasce na tela, um por folha: reenviar depois de uma resposta perdida não duplica. `listLetters` devolve as 30 da caixa, não lidas primeiro; as outras ficam no banco. `readLetter` só mexe
   em carta do próprio jogador, e repetir não muda nada. `listCorrespondence` devolve as 30 últimas entre dois jogadores, nos dois sentidos, sem as que ele
   ainda não abriu e sem dizer se o outro leu as dele. Não há "resposta a": a conversa é o par de jogadores.
@@ -59,9 +59,9 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
   `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `listCorrespondence`, `readLetter`, `getVisit`, `listVisits`, `startStroll`,
   `renewVisit`, `endVisit`, `speak`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
-- Client `@/modules/social/client`: views, `messages`, `LETTER_MAX_LENGTH`, `SPEECH_MAX_LENGTH`.
+- Client `@/modules/social/client`: views, `messages`, `canTalkToNeighbors`, `LETTER_MAX_LENGTH`, `SPEECH_MAX_LENGTH`.
 
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`.

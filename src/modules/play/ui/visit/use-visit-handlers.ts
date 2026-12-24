@@ -2,9 +2,11 @@
 
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { isWallPiece } from "@/modules/cafe/client";
+import { canTalkToNeighbors, messages } from "@/modules/social/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { StrollTarget } from "../../application/presence";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
+import { LETTERS_LOCKED_TEXT } from "../letters/letter-text";
 import type { SceneCallbacks } from "../scene/types";
 import { blockText, orderBlock } from "./order-limit";
 import { refillText } from "./refill-text";
@@ -23,6 +25,7 @@ type Deps = {
   table: Table;
   meal: Meal;
   setOverlay: Dispatch<SetStateAction<VisitOverlay>>;
+  speak: () => void;
   onItemHover: (itemId: string | null) => void;
   notify: (text: string) => void;
   goTo: (neighborId: string) => void;
@@ -36,7 +39,7 @@ type Deps = {
  * While the café is closed they stay at the door; while they eat, at the table.
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
-  const { setOverlay, onItemHover, goTo } = deps;
+  const { setOverlay, speak, onItemHover, goTo } = deps;
   /** The café goes on while the visitor walks: what they do on arrival looks at it again. */
   const latest = useRef(deps);
   useEffect(() => {
@@ -80,8 +83,9 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
   };
 
   const sitDown = async (itemId: string) => {
-    // Whatever the player opened on the way stays.
-    if (await latest.current.table.sitAt(itemId)) setOverlay((open) => open ?? { kind: "menu" });
+    const isSeated = await latest.current.table.sitAt(itemId);
+    // A resident serves no visitors. Whatever the player opened on the way stays.
+    if (isSeated && !latest.current.snapshot.host.isResident) setOverlay((open) => open ?? { kind: "menu" });
   };
 
   const lookAt = (itemId: string) => {
@@ -115,7 +119,18 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
       if (!isClosed() && !latest.current.meal.holds()) void latest.current.walkTo({ to: "cell", x, y });
     },
     // It is outside: open or closed, eating or not, the visitor writes from where they are.
-    onMailboxClick: () => setOverlay({ kind: "write-letter", toId: latest.current.snapshot.host.id }),
+    onMailboxClick: () => {
+      const { snapshot, notify } = latest.current;
+      if (canTalkToNeighbors(snapshot.visitor.level)) setOverlay({ kind: "write-letter", toId: snapshot.host.id });
+      else notify(LETTERS_LOCKED_TEXT);
+    },
+    // At the door or eating too.
+    onMeClick: () => {
+      const { snapshot, notify } = latest.current;
+      setOverlay(null);
+      if (canTalkToNeighbors(snapshot.visitor.level)) speak();
+      else notify(messages["social.speech_locked"]);
+    },
     onNeighborClick: goTo,
   };
 }

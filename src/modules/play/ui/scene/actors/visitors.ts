@@ -37,6 +37,11 @@ export class Visitors {
     return this.everyone;
   }
 
+  /** Whoever is playing on this screen, while they are here. */
+  get me(): Visitor | null {
+    return this.everyone.find(({ person, leaving }) => person.isMe && !leaving) ?? null;
+  }
+
   /** The tiles they are on, or going to: a customer cannot have the chair there. */
   get spots(): ReadonlySet<string> {
     return new Set(this.everyone.filter(({ leaving }) => !leaving).map(({ person }) => cellKey(destinationOf(person))));

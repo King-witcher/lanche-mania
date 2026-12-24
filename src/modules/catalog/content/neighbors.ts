@@ -68,5 +68,11 @@ export const MAX_MESSES = 8;
 /** How many of those are dishes left on a table; the others are on the floor. */
 export const TABLE_MESSES = 3;
 
+/**
+ * Writing letters and speaking at neighbors' cafés are earned: over an hour of play, so an
+ * account made only to bother somebody does not pay off. Reading and listening have no level.
+ */
+export const NEIGHBOR_TALK_LEVEL = 5;
+
 /** Neighbors' cafés in the city around the player's own; also how many favorites one may have. */
 export const CITY_LOTS = 8;

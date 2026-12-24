@@ -17,7 +17,7 @@ export function LevelDetails({ level, progress, xpBoost, has }: LevelDetailsProp
   const locked = level > progress.level;
   // A level already reached did bring what the player has now; the next one does not bring it again.
   const unlocks = unlocksBetween(level - 1, level, locked ? has : undefined);
-  const { recipes, waiterSlots, stoveLevels, xpBoosts } = unlocks;
+  const { recipes, waiterSlots, stoveLevels, xpBoosts, neighborTalk } = unlocks;
   const reward = levelRewardFor(level);
 
   return (
@@ -69,6 +69,7 @@ export function LevelDetails({ level, progress, xpBoost, has }: LevelDetailsProp
       {xpBoosts.map(({ key, name }) => (
         <OtherUnlock key={key} icon="gm-icon-xp-boost" text={`${name} de boost de XP à venda na Loja`} locked={locked} />
       ))}
+      {neighborTalk && <OtherUnlock icon="gm-icon-letter" text="Escrever cartinhas e falar na lanchonete dos vizinhos" locked={locked} />}
     </>
   );
 }

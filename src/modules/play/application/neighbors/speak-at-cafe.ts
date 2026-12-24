@@ -1,0 +1,8 @@
+import type { PlayContext } from "../context";
+import { playerLevel } from "../player-level";
+
+/** Says something at a café, the player's own or a neighbor's (GDD §12). */
+export async function speakAtCafe(ctx: PlayContext, { hostId, text }: { hostId: string; text: string }): Promise<void> {
+  const speakerLevel = await playerLevel(ctx);
+  await ctx.social.speak({ speakerId: ctx.playerId, speakerLevel, hostId, text, now: ctx.now });
+}

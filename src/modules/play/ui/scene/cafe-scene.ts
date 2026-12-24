@@ -35,6 +35,7 @@ import { loadSprites } from "./sprites";
 import {
   DOOR_ID,
   MAILBOX_ID,
+  ME_ID,
   type FloatTone,
   type ItemScreenBox,
   type SceneCallbacks,
@@ -146,6 +147,10 @@ export class CafeScene implements SceneHandle {
         isOnGhost: (point) => this.ghost.contains(point),
         neighborAt: this.backdrop.neighborAt,
         messAt: (point) => this.messes.floorMessAt(point),
+        meAt: (point) => {
+          const sprite = this.actors.me?.sprite;
+          return sprite?.isWithinReach(point) ? sprite.container : null;
+        },
         isOnDoor: (point) => isOnDoor(point, doorCell(this.size)) || this.doorSign.contains(point),
         isOnMailbox: (point) => this.mailbox.contains(point),
         isOnExpansion: (point) => this.expansionLot.contains(point),
@@ -193,6 +198,7 @@ export class CafeScene implements SceneHandle {
   itemScreenBox = (itemId: string): ItemScreenBox | null => {
     if (itemId === DOOR_ID) return this.doorScreenBox();
     if (itemId === MAILBOX_ID) return this.mailboxScreenBox();
+    if (itemId === ME_ID) return this.myScreenBox();
     const view = this.items.find(itemId);
     if (!view || this.destroyed) return this.messScreenBox(itemId);
     const { x, y } = this.camera.toScreen(view.anchor);
@@ -220,6 +226,13 @@ export class CafeScene implements SceneHandle {
     const { x, top, bottom } = this.mailbox.box;
     const at = this.camera.toScreen({ x, y: top });
     return { x: at.x, top: at.y, bottom: this.camera.toScreen({ x, y: bottom }).y };
+  }
+
+  private myScreenBox(): ItemScreenBox | null {
+    const box = this.destroyed ? null : this.actors.me?.sprite.box;
+    if (!box) return null;
+    const at = this.camera.toScreen({ x: box.x, y: box.top });
+    return { x: at.x, top: at.y, bottom: this.camera.toScreen({ x: box.x, y: box.bottom }).y };
   }
 
   private doorScreenBox(): ItemScreenBox | null {
@@ -311,6 +324,8 @@ export class CafeScene implements SceneHandle {
     this.floaters.tick(delta);
     this.backdrop.tick(delta, this.world.scale.x);
     this.actors.tick(delta);
+    // The character may walk under the mouse, or away from it.
+    if (this.actors.me?.walker.arrived === false) this.input.refresh();
     // Editing needs to show the real colors.
     if (this.view) this.lights.step(this.view.mode !== "play" || this.actors.needsLight, delta);
     this.speech.tick(this.world.scale.x, delta);

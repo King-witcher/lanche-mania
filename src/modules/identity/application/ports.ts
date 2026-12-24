@@ -12,10 +12,6 @@ export interface UserRepository {
   /** Throws DomainError("identity.username_taken") on a unique violation. */
   insert(user: NewUser): Promise<CurrentUser>;
   updateProfile(id: string, profile: Profile): Promise<void>;
-  /** A bot account only: never a person who happens to use that name. */
-  findBotByUsername(username: string): Promise<CurrentUser | null>;
-  /** Same error as `insert` when the name is taken. */
-  insertBot(user: NewUser): Promise<CurrentUser>;
 }
 
 export interface PasswordCredentialRepository {

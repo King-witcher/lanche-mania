@@ -7,9 +7,12 @@ const LAST_WITH_CONTENT = Math.max(...RECIPES.map(({ unlockLevel }) => unlockLev
 const LEVELS = Array.from({ length: LAST_WITH_CONTENT - 1 }, (_, i) => i + 2);
 
 function noveltiesOf(level: number): number {
-  const { recipes, lines, items, expansions, comforts, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(level - 1, level);
+  const { recipes, lines, items, expansions, comforts, waiterSlots, stoveLevels, supplies, xpBoosts, neighborTalk } = unlocksBetween(
+    level - 1,
+    level,
+  );
   const lists = [recipes, lines, items, comforts, stoveLevels, supplies, xpBoosts];
-  return lists.reduce((sum, list) => sum + list.length, 0) + Math.min(1, expansions.length) + Math.min(1, waiterSlots);
+  return lists.reduce((sum, list) => sum + list.length, 0) + Math.min(1, expansions.length) + Math.min(1, waiterSlots) + Number(neighborTalk);
 }
 
 describe("unlocks by level", () => {

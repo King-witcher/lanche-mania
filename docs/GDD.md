@@ -411,7 +411,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   móveis, superfícies, garçons, ampliações e conforto da casa. Um nível que ainda não tem novidade dá só a recompensa; o que for
   criado para ele depois fica liberado na hora para quem já passou.
 - **Poucas novidades por nível**: cerca de 4 em média, somando pratos, loja (temperos e poções também), vaga de
-  garçom, ampliação, conforto da casa, nível de fogão e boost de XP. Um nível pode ter mais quando fizer sentido, se os vizinhos
+  garçom, ampliação, conforto da casa, nível de fogão, boost de XP e a conversa com os vizinhos. Um nível pode ter mais quando fizer sentido, se os vizinhos
   compensarem: o teste de `level-unlocks` olha a média de 5 níveis seguidos (até 4,8). Duas ou mais peças da
   mesma coleção (§8) que liberam juntas contam como uma novidade só nessa conta, mas aparecem uma a uma na tela.
 - **Parabéns**: ao subir de nível, uma janela mostra o nível novo, a recompensa
@@ -429,7 +429,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | 2 | terceiro balcão (três pratos à venda); decoração; pratos que esperam o jogador voltar; agendar o fechamento |
   | 3 | segundo garçom; boost de XP na Loja; balcão vazio passa a derrubar a nota (§6) |
   | 4 | terceiro fogão |
-  | 5 | pratos para a noite |
+  | 5 | pratos para a noite; escrever cartinhas e falar na lanchonete dos vizinhos (§12) |
   | 6 | primeira ampliação |
   | 7 | terceiro garçom |
   | 10 | temperos, e a Despensa na barra (§4) |
@@ -661,7 +661,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     venda devolve metade do preço de até o nível 15.
   - **Peça de repetir** (pisca-pisca): barata, vale pouco, e **todas as iguais contam** enquanto o evento dura, para dar
     para enfeitar a lanchonete inteira. Quem limita é a parede. Depois, volta a regra das 2 iguais.
-  - Não entram nos parabéns de nível, nos desafios sorteados nem nas compras do vizinho Claude (§12).
+  - Não entram nos parabéns de nível nem nos desafios sorteados.
   - Podem voltar: basta mudar as datas.
 
   **Natal** (até 6 de janeiro de 2027), com uma missão especial (§7) que paga os Diamantes do trenó:
@@ -722,14 +722,15 @@ jogo, não no cadastro.
 - **Andar pela própria lanchonete**: o personagem do jogador (o avatar do perfil) entra pela porta quando o jogo abre. Clicar no chão
   leva até lá, e clicar em uma cadeira livre senta nela; os outros cliques seguem iguais e nada espera por ele. O dono entra e anda
   mesmo com ela fechada, no escuro. Quando o jogador visita alguém, ele sai da própria sala. É só presença: não atende, não limpa nem muda vendas.
-- **Falar**: o botão "Falar" (ou Enter) abre um campo de até **120 letras**, e a frase aparece em um balão sobre a cabeça do personagem,
+- **Falar**: clicar no próprio personagem (ou Enter) abre um campo de até **120 letras**, e a frase aparece em um balão sobre a cabeça dele,
   na própria lanchonete e nas visitas, até na porta de uma fechada. Todos os jogadores que estão ali leem. Só a última frase de cada um
-  aparece, por alguns segundos, e nada vira histórico: para deixar recado há as cartinhas. O iniciante (§7) fala a partir do nível 2.
+  aparece, por alguns segundos, e nada vira histórico: para deixar recado há as cartinhas. O iniciante (§7) fala a partir do nível 2
+  **na própria lanchonete**, e **na dos outros a partir do nível 5**, junto com as cartinhas. Antes disso ele lê os balões, e o jogo diz em que nível libera.
 - **Quem é jogador**: tem sempre o nome em uma plaquinha escura e discreta **sob os pés**; o do próprio jogador, em dourado. Balão branco sobre
   a cabeça é só de quem está falando (ou o nome de um cliente ou garçom sob o mouse).
 - **Todo jogador é vizinho de todos** (jogo caseiro, sem convites). O painel
   "Vizinhos" lista quem já abriu a lanchonete, com avatar, nome da lanchonete, nome do jogador e nível.
-- **Na cidade**: os cafés de até **8 vizinhos** aparecem do outro lado da rua,
+- **Na cidade**: os cafés de até **8 vizinhos** aparecem espalhados em volta da lanchonete, entre os prédios e nos gramados (menos na praça em frente),
   com placa (nome da lanchonete ou, sem ele, do dono) e nível; clicar em um leva à visita. O jogo não tem limite
   de vizinhos: quem não coube continua no painel. Durante a visita, o seu
   café aparece no lote do vizinho, como caminho de volta.
@@ -778,6 +779,8 @@ jogo, não no cadastro.
 - **Cartinhas**: todo café tem uma **caixa de correio** na calçada, perto da porta. Na visita, clicar nela abre uma folha de papel para
   escrever ao dono; pelo painel "Vizinhos" dá para escrever a qualquer um, de qualquer lugar. A carta vai pelo correio: não exige
   andar até lá nem lanchonete aberta.
+  - **Escrever libera no nível 5** (pouco mais de 1 h de jogo), e os parabéns do nível avisam. Antes disso, dá para receber e ler, mas não
+    para responder: no lugar dos botões, o jogo diz em que nível libera.
   - **Só o dono lê.** Com carta nova, a caixa dele fica aberta, com os envelopes para fora e a bandeirinha levantada, e o jogo avisa quem
     escreveu. Clicar nela mostra as cartas: as novas primeiro, até 30. Dali dá para responder.
   - **Conversa.** A folha mostra as outras cartas trocadas com aquele vizinho, dos dois lados e a mais recente primeiro (até 30). Ao ler, ficam
@@ -791,11 +794,17 @@ jogo, não no cadastro.
   Se o pedido fizer o dono subir de nível, a recompensa é paga e os parabéns
   aparecem nessa hora; já o resumo de clientes do intervalo sincronizado pela
   ação do vizinho não aparece.
-- **Claude, o vizinho que joga sozinho**: uma lanchonete administrada por um algoritmo
-  determinístico (sem IA generativa), com as mesmas regras, preços e estado inicial de todos. Ele
-  joga enquanto o servidor está no ar, e aparece na cidade e no painel como qualquer vizinho: dá
-  para visitar, pedir comida e ajudar. Ele não visita ninguém, lê as cartinhas mas não responde, não usa temperos nem poções, e não dá para entrar na conta dele.
-- Números em `catalog/content/neighbors.ts`; motivo do balanceamento em
+- **Vizinhos do jogo**: lanchonetes prontas e caprichadas, para dar vontade de montar uma igual. Parecem as de um jogador, com nome de
+  gente, avatar e nível, e vêm depois dos jogadores na lista.
+  - **Só para olhar**: dá para andar, sentar e falar, mas não pedir, limpar, avaliar, favoritar nem escrever. Passar o mouse (ou tocar) em
+    uma peça mostra nome, cor, coleção, preço e, se o jogador ainda não chegou lá, o nível; piso, parede e porta ficam no card de decoração.
+  - **Sempre no auge**: balcões cheios, fogões cozinhando, 5 estrelas e clientes entrando. Nada acaba, estraga, fecha nem muda de nota.
+  - **Tudo ao alcance**: a sala só tem o que um jogador daquele nível pode ter.
+  - **Na cidade**: cada um tem endereço fixo, nas pontas da cidade, e não ocupa o lote de ninguém. Aparecem até **3 de cada vez**: os
+    próximos que o jogador vai alcançar em nível e, faltando, os últimos que já passou. Os outros ficam só na lista.
+  - São três: **Bistrô Entrelinhas**, de Luiza Prado (nível 26, 16×16); **Quintal dos Ipês**, de Camila Tavares
+    (nível 33, 18×18); e **Casa Antunes**, de Eduardo Antunes (nível 46, 20×20).
+- Números em `catalog/content/neighbors.ts`, salas do jogo em `catalog/content/residents/`; motivo do balanceamento em
   [decisions.md](decisions.md).
 
 ## 13. Fora da v1 (preparado para depois)
@@ -814,4 +823,4 @@ jogo, não no cadastro.
     rendem mais e basta uma visita por dia.
   - **Riscos a resolver antes**: virar tarefa em dobro a cada visita; o recomeço ser curto, porque tudo já está liberado (de 10×10 a
     20×20 são 5,2 milhões de moedas); e o XP das duas casas acelerar os níveis. Pede preços próprios e simulação.
-  - **Em aberto**: qual casa os vizinhos visitam (§12), e se o Claude também abre a segunda.
+  - **Em aberto**: qual casa os vizinhos visitam (§12).

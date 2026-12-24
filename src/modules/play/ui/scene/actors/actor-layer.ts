@@ -8,6 +8,7 @@ import type { Cell, Point } from "../iso";
 import type { ScenePerson } from "../types";
 import { Customers } from "./customers";
 import type { HallEvents, HallMood } from "./hall-mood";
+import type { Visitor } from "./visitor";
 import { Visitors } from "./visitors";
 import { WaiterCrew } from "./waiter-crew";
 
@@ -84,6 +85,11 @@ export class ActorLayer {
   /** The chair on this tile or, when somebody has it, the closest free one. */
   freeSeatNear(cell: Cell): string | null {
     return this.customers.freeSeatNear(cell)?.id ?? null;
+  }
+
+  /** The character of whoever is playing on this screen, while it is in sight. */
+  get me(): Visitor | null {
+    return this.hidden ? null : this.visitors.me;
   }
 
   /** This player ordered and has not finished eating. */

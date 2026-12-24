@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { cx, ui } from "../theme";
 
 type PanelProps = { title: string; onClose: () => void; children: ReactNode };
@@ -32,13 +32,19 @@ export function ShopFront({ title, onClose, children }: PanelProps) {
 
 /** Backdrop that centers a dialog (bottom aligned on phones). */
 export function Modal({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
+  // A drag that starts inside (selecting text) and ends outside also clicks the backdrop: only a press that began there closes.
+  const pressedBackdrop = useRef(false);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
       className="fixed inset-0 z-40 flex items-end justify-center bg-[#3b2414]/45 p-3 sm:items-center"
-      onClick={(event) => event.target === event.currentTarget && onClose()}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => event.target === event.currentTarget && pressedBackdrop.current && onClose()}
     >
       {children}
     </div>

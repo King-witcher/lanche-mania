@@ -12,11 +12,13 @@ import { MISSIONS } from "./content/missions";
 import { COLORED_PAINTS, PAINTS } from "./content/paints";
 import { EXPANSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
+import { RESIDENTS } from "./content/residents";
 import { SPECIAL_CHALLENGES } from "./content/special-challenges";
 import { STYLE_LINES } from "./content/style-lines";
 import { SUPPLIES } from "./content/supplies";
 import { XP_BOOST_PACKS } from "./content/xp-boost";
 import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
+import type { Resident } from "./resident-types";
 import type { Supply } from "./supply-types";
 import type {
   Character,
@@ -35,6 +37,7 @@ import type {
 
 export type * from "./challenge-types";
 export type * from "./release-types";
+export type * from "./resident-types";
 export type * from "./supply-types";
 export type * from "./types";
 export { RECIPES } from "./content/recipes";
@@ -69,6 +72,7 @@ export {
 } from "./content/progression";
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
 export { PATCH_NOTE_KINDS, RELEASES } from "./content/releases";
+export { RESIDENTS, RESIDENTS_IN_CITY } from "./content/residents";
 export { STAR_VISIT } from "./content/star-visit";
 export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
@@ -87,6 +91,7 @@ export {
   MESS_EVERY_MS,
   messHelpReward,
   NEIGHBOR_RATING_WORTH,
+  NEIGHBOR_TALK_LEVEL,
   NEIGHBOR_WINDOW_MS,
   neighborAppetite,
   neighborOrderLimit,
@@ -114,6 +119,7 @@ const suppliesByKey = indexBy(SUPPLIES);
 const missionsByKey = indexBy(MISSIONS);
 const challengesByKey = indexBy<ChallengeTemplate | SpecialChallenge>([...CHALLENGES, ...SPECIAL_CHALLENGES]);
 const customersByKey = indexBy(CUSTOMERS);
+const residentsByKey = indexBy(RESIDENTS);
 
 const linesByKey = Object.fromEntries(STYLE_LINES.map((line) => [line.key, line])) as Record<StyleLineKey, StyleLine>;
 export const styleLine = (key: StyleLineKey): StyleLine => linesByKey[key];
@@ -187,6 +193,7 @@ export const findSupply = (key: string): Supply | undefined => suppliesByKey.get
 export const findMission = (key: string): Mission | undefined => missionsByKey.get(key);
 /** What a drawn or a launched challenge says. */
 export const findChallenge = (key: string): ChallengeTemplate | SpecialChallenge | undefined => challengesByKey.get(key);
+export const findResident = (key: string): Resident | undefined => residentsByKey.get(key);
 export const findCustomer = (key: string): Character | undefined => customersByKey.get(key);
 export const findExpansion = (tier: number): Expansion | undefined => EXPANSIONS.find((e) => e.tier === tier);
 export const findXpBoostPack = (key: string): XpBoostPack | undefined => XP_BOOST_PACKS.find((pack) => pack.key === key);

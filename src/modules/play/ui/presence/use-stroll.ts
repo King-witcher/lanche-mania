@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PresenceResult, PresenceView, StrollTarget } from "../../application/presence";
 import type { ScenePerson } from "../scene/types";
-import { type PlayerNews, sayGoodbye, sendNews } from "./presence-client";
+import type { PlayerNews, PresenceLink } from "./presence-client";
 import { isAtDoor, scenePeople } from "./scene-people";
 
 /** With somebody else there: often enough to follow their steps. */
@@ -13,7 +13,8 @@ const OFFLINE_MESSAGE = "Sem conexão com o servidor. Tentando de novo em instan
 const NOBODY: readonly ScenePerson[] = [];
 
 type StrollOptions = {
-  hostId: string;
+  /** To the café where they are. Always the same object: a new one starts over. */
+  link: PresenceLink;
   playerId: string;
   /** Between the news of somebody alone there. */
   aloneMs?: number;
@@ -28,7 +29,7 @@ type StrollOptions = {
  * §12), and everybody else's. The server decides every walk; here it is asked
  * for, waited for and renewed regularly, which is also what keeps them there.
  */
-export function useStroll({ hostId, playerId, aloneMs = NEWS_EVERY_MS, nextStep, onPresence, notify }: StrollOptions) {
+export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, onPresence, notify }: StrollOptions) {
   const [people, setPeople] = useState(NOBODY);
   const latest = useRef({ nextStep, onPresence, notify });
   const inFlight = useRef<Promise<unknown> | null>(null);
@@ -46,7 +47,7 @@ export function useStroll({ hostId, playerId, aloneMs = NEWS_EVERY_MS, nextStep,
   const send = useCallback(
     async (news: PlayerNews): Promise<PresenceResult | null> => {
       const seq = ++sent.current;
-      const request = sendNews(hostId, news);
+      const request = link.send(news);
       inFlight.current = request;
       const result = await request;
       if (result?.ok && seq > adopted.current) {
@@ -58,7 +59,7 @@ export function useStroll({ hostId, playerId, aloneMs = NEWS_EVERY_MS, nextStep,
       }
       return result;
     },
-    [hostId, playerId],
+    [link, playerId],
   );
 
   /** Something the player asked for: meanwhile no regular news go out, or an older answer could undo it. */
@@ -73,7 +74,7 @@ export function useStroll({ hostId, playerId, aloneMs = NEWS_EVERY_MS, nextStep,
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
-    const goodbye = () => sayGoodbye(hostId);
+    const goodbye = () => link.leave();
     const renew = async () => {
       if (document.visibilityState === "visible" && asking.current === 0) {
         await send({ target: latest.current.nextStep(adopted.current === 0) });
@@ -91,7 +92,7 @@ export function useStroll({ hostId, playerId, aloneMs = NEWS_EVERY_MS, nextStep,
       // After the last walk asked for, or that one would bring them back.
       void inFlight.current?.finally(goodbye);
     };
-  }, [hostId, aloneMs, send]);
+  }, [link, aloneMs, send]);
 
   /** Walks there. True once arrived; false when there is no way, they were left at the door or another walk came first. */
   const walkTo = useCallback(

@@ -12,6 +12,7 @@ import { GuideBalloon } from "./guide/guide-balloon";
 import { guideItemId, guideOverlay, guidePanel } from "./guide/guide-target";
 import { MissionCard } from "./guide/mission-card";
 import { tutorialStage } from "./guide/tutorial";
+import { ClickHoverTip } from "./hud/click-hover-tip";
 import { CounterHoverTip } from "./hud/counter-hover-tip";
 import { EventButton } from "./hud/event-button";
 import { HandBar } from "./hud/hand-bar";
@@ -21,6 +22,7 @@ import { StoveHoverTip } from "./hud/stove-hover-tip";
 import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
+import { useSpeechBar } from "./hud/use-speech-bar";
 import { isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
@@ -31,7 +33,6 @@ import { useSceneHandlers } from "./interaction/use-scene-handlers";
 import { useScreenMode } from "./interaction/use-screen-mode";
 import { useSupplyInHand } from "./interaction/use-supply-in-hand";
 import { unreadLetters } from "./letters/letter-text";
-import { MailboxHoverTip } from "./letters/mailbox-hover-tip";
 import { useLetterNews } from "./letters/use-letter-news";
 import { alreadyHasIn } from "../application/level-unlocks";
 import { LevelUpDialog } from "./level-up/level-up-dialog";
@@ -41,7 +42,7 @@ import { LoyaltyDialog } from "./panels/loyalty-dialog";
 import { eventGroup } from "./panels/shop/sections";
 import { useOwnStroll } from "./presence/use-own-stroll";
 import { SceneCanvas } from "./scene/scene-canvas";
-import { MAILBOX_ID, type SceneHandle } from "./scene/types";
+import { MAILBOX_ID, ME_ID, type SceneHandle } from "./scene/types";
 import { cityNeighbors } from "./state/city-neighbors";
 import { expansionOffer } from "./state/expansion-offer";
 import { customersSeen } from "./state/hall-guests";
@@ -82,6 +83,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   }, []);
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
   const { people, walkTo, say } = useOwnStroll({ playerId: snapshot.player.id, cafe: snapshot.cafe, isPlaying: mode.kind === "play", notify });
+  const speech = useSpeechBar(mode.kind === "play");
   const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
   const unread = unreadLetters(snapshot.letters).length;
   const celebrate = useCallback((text: string) => pushToast(text, "celebrate"), [pushToast]);
@@ -102,9 +104,12 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, playerLevel: snapshot.progress.level, modeApi, notify: pushToast });
   const inHand = useSupplyInHand({ snapshot, nowMs, pending, modeApi, kitchen });
   const offers = inHand?.targets;
-  // A beginner has no neighbors yet: the mailbox is only scenery.
-  const mailboxIsButton = mode.kind === "play" && tutorial === "free";
-  const sceneView = useMemo(() => ({ ...modeApi.sceneView, offers, mailboxIsButton }), [modeApi.sceneView, offers, mailboxIsButton]);
+  // A beginner has no neighbors yet: nobody to write to, or to speak to.
+  const isSociable = mode.kind === "play" && tutorial === "free";
+  const sceneView = useMemo(
+    () => ({ ...modeApi.sceneView, offers, mailboxIsButton: isSociable, meIsButton: isSociable }),
+    [modeApi.sceneView, offers, isSociable],
+  );
   const handlers = useSceneHandlers({
     snapshot,
     nowMs,
@@ -116,6 +121,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     scene: sceneRef,
     walkTo,
     setOverlay,
+    speak: speech.open,
     visit,
     onItemHover: setHoveredId,
   });
@@ -168,7 +174,8 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       {guide && balloonAt && !tipAt && <GuideBalloon scene={sceneRef} itemId={balloonAt} text={guide.step.text} />}
       {tipAt && hoversStove && <StoveHoverTip snapshot={snapshot} itemId={tipAt} nowMs={nowMs} scene={sceneRef} />}
       {tipAt && hoversCounter && <CounterHoverTip snapshot={snapshot} itemId={tipAt} scene={sceneRef} />}
-      {idle && hoveredId === MAILBOX_ID && <MailboxHoverTip scene={sceneRef} text={unread > 0 ? "Ler as cartinhas novas" : "Abrir a caixa de correio"} />}
+      {idle && hoveredId === MAILBOX_ID && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={unread > 0 ? "Ler as cartinhas novas" : "Abrir a caixa de correio"} />}
+      {idle && hoveredId === ME_ID && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text="Falar" />}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <TopBar
           snapshot={snapshot}
@@ -203,7 +210,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
             <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
           )}
           <div className="relative flex max-w-full min-w-0 justify-center">
-            {tutorial === "free" && <SpeechBar onSay={say} shortcut={idle && !celebrating && !telling && !stamping} />}
+            {tutorial === "free" && <SpeechBar bar={speech} onSay={say} shortcut={idle && !celebrating && !telling && !stamping} />}
             <Toolbar
               openPanel={openPanel}
               missionsBadge={rewards.waiting.today + rewards.waiting.more}

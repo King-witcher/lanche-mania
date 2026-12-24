@@ -20,12 +20,16 @@ const TREE_REACH = { sideways: 1.5, up: 8 };
 /** Along the curb by the café's door: free of trees, so arrivals and the line for a ride are always visible. */
 const DOOR_CLEARING = { before: 3, after: 8.5 };
 
-/** Everything standing in the city, except on `taken` lots. Same input, same city. */
+/** Half of what the front and the side of a building take along x − y, in tiles. */
+const BUILDING_REACH = (BUILDING_SIZE.width + BUILDING_SIZE.depth) / 2;
+
+/** Everything standing in the city, except on the `taken` lots and what would hide the cafés there. Same input, same city. */
 export function cityProps(city: City, taken: readonly Prop[] = []): Prop[] {
-  const isTaken = (prop: Prop) => prop.kind === "building" && taken.some((lot) => lot.x === prop.x && lot.y === prop.y);
+  const givesWay = (prop: Prop) =>
+    taken.some((lot) => (prop.kind === "building" ? lot.x === prop.x && lot.y === prop.y : isNear(prop, lot) || (prop.kind === "tree" && hides(prop, lot))));
   return city.blocks
     .flatMap((block) => [...curbProps(block, city), ...insideProps(block, city)])
-    .filter((prop) => isPointInView(prop, city.view) && !isTaken(prop));
+    .filter((prop) => isPointInView(prop, city.view) && !givesWay(prop));
 }
 
 function insideProps(block: Block, { size }: City): Prop[] {
@@ -67,18 +71,17 @@ function curbProps({ area, kind }: Block, { doorY }: City): Prop[] {
   const { x, y } = shrink(area, CURB_INSET);
   const along = (span: Span) => steps(span.from + SLAB, span.to - SLAB, 2 * SLAB);
   const byDoor = (at: number) => kind === "cafe" && at > doorY - DOOR_CLEARING.before && at < doorY + DOOR_CLEARING.after;
-  // Trees would hide the neighbors' cafés: their fronts get only lamps.
-  const open = (edge: number) => kind === "neighbors" && edge < 0;
-  const spots: (Cell & { bare?: boolean })[] = [
+  const spots: Cell[] = [
     ...along(y).filter((at) => !byDoor(at)).map((at) => ({ x: x.from, y: at })),
     ...along(x).map((at) => ({ x: at, y: y.from })),
-    ...along(y).map((at) => ({ x: x.to, y: at, bare: open(x.to) })),
-    ...along(x).map((at) => ({ x: at, y: y.to, bare: open(y.to) })),
+    ...along(y).map((at) => ({ x: x.to, y: at })),
+    ...along(x).map((at) => ({ x: at, y: y.to })),
   ];
-  return spots.flatMap(({ bare, ...at }, i): Prop[] => {
-    if (i % 2 === 1) return [{ ...at, kind: "lamp", variant: 0 }];
-    return bare ? [] : [{ ...at, kind: "tree", variant: Math.floor(noise(at.x, at.y, 5) * 100), planted: true }];
-  });
+  return spots.map((at, i): Prop =>
+    i % 2 === 1
+      ? { ...at, kind: "lamp", variant: 0 }
+      : { ...at, kind: "tree", variant: Math.floor(noise(at.x, at.y, 5) * 100), planted: true },
+  );
 }
 
 /** Whatever the room does not use yet. Plants never move: a bigger room only takes the place of some. */
@@ -131,6 +134,14 @@ function scatter({ x, y }: Rect, step: number, seed: number, density: number): (
         variant: Math.floor(noise(cx, cy, seed + 30) * 1000),
       })),
   );
+}
+
+/** In front of the building, and close enough to cover part of it. */
+function hides({ x, y }: Cell, building: Prop): boolean {
+  const { width, depth } = footprintOf(building);
+  const center = { x: building.x + width / 2, y: building.y + depth / 2 };
+  const ahead = x + y - (center.x + center.y);
+  return ahead > 0 && ahead < BUILDING_REACH + TREE_REACH.up && Math.abs(x - y - (center.x - center.y)) < BUILDING_REACH + TREE_REACH.sideways;
 }
 
 function isNear(p: Cell, building: Prop): boolean {

@@ -17,6 +17,8 @@ export const SocialError = {
   speechEmpty: "social.speech_empty",
   speechTooLong: "social.speech_too_long",
   favoriteLimit: "social.favorite_limit",
+  speechLocked: "social.speech_locked",
+  lettersLocked: "social.letters_locked",
   letterEmpty: "social.letter_empty",
   letterTooLong: "social.letter_too_long",
   letterLimit: "social.letter_limit",

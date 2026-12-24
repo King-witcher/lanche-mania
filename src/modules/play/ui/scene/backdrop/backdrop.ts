@@ -3,13 +3,13 @@ import type { WorldBounds } from "../camera";
 import type { Point } from "../iso";
 import type { SceneNeighbor } from "../types";
 import { type CarModel, MINIBUS_MODELS, RIDE_MODELS } from "./backdrop-art";
+import { cafeLots, yardOf } from "./cafe-lots";
 import { CarLayer } from "./car-layer";
 import { planCity, type City } from "./city-plan";
 import { cityProps } from "./city-props";
-import { drawFoundation, drawGround } from "./draw-ground";
+import { drawFoundation, drawGround, drawYards } from "./draw-ground";
 import { cityLanes, doorStop, type Lane } from "./lanes";
 import { hasCafeArt, NeighborCafes } from "./neighbor-cafes";
-import { neighborLots } from "./neighbor-lots";
 import { placeProps } from "./place-props";
 import { Traffic, type Ride } from "./traffic";
 
@@ -39,6 +39,7 @@ export class Backdrop implements Street {
   /** Marks on the café's own ground: over the paving, under whatever stands on it. */
   readonly marks = new Container();
   private readonly ground = new Graphics();
+  private readonly yards = new Graphics();
   private readonly shadows = new Graphics();
   private readonly flat = new Container();
   private readonly foundation = new Graphics();
@@ -53,7 +54,7 @@ export class Backdrop implements Street {
   private stop: { lane: Lane; stopAt: number } | null = null;
 
   constructor() {
-    this.container.addChild(this.ground, this.shadows, this.flat, this.marks, this.layer, this.foundation, this.plates);
+    this.container.addChild(this.ground, this.yards, this.shadows, this.flat, this.marks, this.layer, this.foundation, this.plates);
   }
 
   /** Who lives across the street. Cheap to repeat: it redraws only when somebody changed. */
@@ -98,8 +99,9 @@ export class Backdrop implements Street {
 
   private placeScenery(): void {
     if (!this.city) return;
-    const lots = neighborLots(this.city);
+    const lots = cafeLots(this.city);
     const taken = this.neighbors.filter(hasCafeArt).flatMap(({ lot }) => lots[lot] ?? []);
+    drawYards(this.yards, taken.map(yardOf));
     for (const sprite of this.props) sprite.destroy();
     this.props = placeProps({ flat: this.flat, standing: this.layer, shadows: this.shadows }, cityProps(this.city, taken));
     this.cafes.draw(this.neighbors, lots);

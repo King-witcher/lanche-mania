@@ -1,22 +1,8 @@
-import type { RoomView } from "@/modules/cafe";
-import {
-  blockedCells,
-  type Cell,
-  cellsAround,
-  doorCell,
-  doorstepCell,
-  entranceCells,
-  isOnStreet,
-  seatSpots,
-  sitPath,
-  streetCell,
-  walkPath,
-  type WalkableRoom,
-} from "@/modules/cafe/client";
-import { destinationOf, SocialError, tileAt, type VisitView } from "@/modules/social";
-import { DomainError, ensure } from "@/shared/kernel";
+import { isOnStreet } from "@/modules/cafe/client";
+import { destinationOf } from "@/modules/social";
 import type { PlayContext } from "../context";
 import type { StrollTarget } from "../presence";
+import { findWay, isTheirSeat } from "./find-way";
 
 export type WalkAtCafeArgs = { hostId: string; target?: StrollTarget };
 
@@ -47,58 +33,3 @@ export async function walkAtCafe(ctx: PlayContext, { hostId, target }: WalkAtCaf
   const path = findWay(cafe, visit, goal, others, ctx.now.getTime());
   await ctx.social.startStroll({ visitorId: ctx.playerId, hostId, now: ctx.now, path });
 }
-
-function findWay(cafe: RoomView, visit: VisitView | null, target: StrollTarget, others: readonly VisitView[], nowMs: number): Cell[] {
-  const room = { size: cafe.size, blocked: blockedCells(cafe.items) };
-  if (target.to === "seat") return findSeat(cafe, room, visit, target, others, nowMs);
-  const goals = goalsOf(cafe, room, target);
-  // Two people do not stop on the same tile when there is another one.
-  const free = goals.filter((cell) => !others.some((other) => isSame(destinationOf(other), cell)));
-  const wayFrom = (from: Cell) => walkPath(room, from, free) ?? walkPath(room, from, goals);
-
-  const street = streetCell(cafe.size);
-  // Furniture put around them must not trap a visitor: they come in again.
-  const path = (visit && wayFrom(tileAt(visit, nowMs))) ?? wayFrom(street);
-  if (path) return path;
-  // Not a free tile past the door: at least on it.
-  const doorway = target.to === "inside" && walkPath(room, street, [doorCell(cafe.size)]);
-  ensure(doorway, "cafe.unreachable");
-  return doorway;
-}
-
-type SeatTarget = Extract<StrollTarget, { to: "seat" }>;
-
-/** To the chair they asked for or, when it is taken or out of reach, to the closest free one. */
-function findSeat(cafe: RoomView, room: WalkableRoom, visit: VisitView | null, { chairId }: SeatTarget, others: readonly VisitView[], nowMs: number): Cell[] {
-  const free = seatSpots(cafe).filter(({ cell }) => !others.some((other) => isSame(destinationOf(other), cell)));
-  const wanted = free.filter((seat) => seat.chairId === chairId);
-  const starts = [...(visit ? [tileAt(visit, nowMs)] : []), streetCell(cafe.size)];
-  for (const seats of [wanted, free]) {
-    for (const from of starts) {
-      const path = sitPath(room, from, seats.map(({ cell }) => cell));
-      if (path) return path;
-    }
-  }
-  throw new DomainError(SocialError.noSeat);
-}
-
-const isTheirSeat = (cafe: RoomView, { chairId }: SeatTarget, cell: Cell) =>
-  seatSpots(cafe).some((seat) => isSame(seat.cell, cell) && (!chairId || seat.chairId === chairId));
-
-function goalsOf(cafe: RoomView, room: WalkableRoom, target: Exclude<StrollTarget, SeatTarget>): Cell[] {
-  switch (target.to) {
-    case "door":
-      return [doorstepCell(cafe.size)];
-    case "inside":
-      return entranceCells(room);
-    case "cell":
-      return [{ x: target.x, y: target.y }];
-    case "item": {
-      const item = cafe.items.find(({ id }) => id === target.itemId);
-      ensure(item, "cafe.item_not_found");
-      return cellsAround(cafe, item);
-    }
-  }
-}
-
-const isSame = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y;

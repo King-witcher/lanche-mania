@@ -81,6 +81,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
       return (
         <NeighborsPanel
           neighbors={snapshot.neighbors}
+          playerLevel={snapshot.progress.level}
           pending={pending}
           onFavorite={(id, favorite) => void run(() => setFavoriteNeighbor(id, favorite))}
           onWrite={(toId) => setOverlay({ kind: "write-letter", toId })}

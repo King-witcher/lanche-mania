@@ -14,10 +14,9 @@ import { noise } from "./noise";
  */
 export type Span = { from: number; to: number };
 export type Rect = { x: Span; y: Span };
-/** `neighbors`: buildings too, some of which give place to neighbors' cafés. */
-export type BlockKind = "cafe" | "neighbors" | "buildings" | "park";
-/** `area` goes from curb to curb, sidewalks included. */
-export type Block = { area: Rect; kind: BlockKind };
+export type BlockKind = "cafe" | "buildings" | "park";
+/** `area` goes from curb to curb, sidewalks included. `column` and `row` count from the café's block. */
+export type Block = { area: Rect; kind: BlockKind; column: number; row: number };
 
 export type City = {
   size: number;
@@ -67,8 +66,8 @@ export function planCity(size: number, doorY: number): City {
   for (let i = 0; i < lines.length - 1; i++) {
     for (let j = 0; j < lines.length - 1; j++) {
       const area = { x: { from: lines[i].to, to: lines[i + 1].from }, y: { from: lines[j].to, to: lines[j + 1].from } };
-      const kind = blockKind(i - (ROADS_EACH_SIDE - 1), j - (ROADS_EACH_SIDE - 1));
-      if (isRectInView(area, view)) blocks.push({ area, kind });
+      const [column, row] = [i - (ROADS_EACH_SIDE - 1), j - (ROADS_EACH_SIDE - 1)];
+      if (isRectInView(area, view)) blocks.push({ area, kind: blockKind(column, row), column, row });
     }
   }
   return { size, doorY, roads: { x: lines, y: lines }, blocks, view };
@@ -82,11 +81,10 @@ function roadLines(): Span[] {
   return [...before, ...after].map((from) => ({ from, to: from + ROAD_WIDTH }));
 }
 
-/** Column and row counted from the café's block. */
 function blockKind(column: number, row: number): BlockKind {
   if (column === 0 && row === 0) return "cafe";
   // Across the street from the café, on the sides whose fronts look at it.
-  if ((column === -1 && row === 0) || (column === 0 && row === -1)) return "neighbors";
+  if ((column === -1 && row === 0) || (column === 0 && row === -1)) return "buildings";
   // A square right in front of the café keeps the view open.
   if (column === 0 && row === 1) return "park";
   return noise(column, row, 7) < 0.16 ? "park" : "buildings";

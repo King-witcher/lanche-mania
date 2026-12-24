@@ -6,7 +6,7 @@ import { isOnItem, itemAt, itemDrawnAt, type ItemView } from "./item-views";
 import { WALL_HEIGHT } from "./draw-room";
 import { footprintCenter, isNearGrid, snapToGrid } from "./snap";
 import { alongWall, isOnWalls, snapToWall } from "./snap-wall";
-import { MAILBOX_ID, type SceneCallbacks, type SceneGhost, type SceneView } from "./types";
+import { MAILBOX_ID, ME_ID, type SceneCallbacks, type SceneGhost, type SceneView } from "./types";
 
 /** What the input needs to know about the scene at the moment of an event. */
 export type InputTarget = {
@@ -18,6 +18,8 @@ export type InputTarget = {
   neighborAt: (point: Point) => string | null;
   /** The mess on the floor under a world point, by its scene id. */
   messAt: (point: Point) => string | null;
+  /** The player's own character, when it is under a world point. */
+  meAt: (point: Point) => { zIndex: number } | null;
   isOnDoor: (point: Point) => boolean;
   isOnMailbox: (point: Point) => boolean;
   /** The ground of the expansion on offer; false when there is none. */
@@ -37,7 +39,7 @@ type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
 
 /**
  * Turns pointer gestures into scene events, by mode:
- * - play: click an item, a mess, the door, the mailbox, the floor, the ground of the next expansion
+ * - play: click an item, a mess, the player's own character, the door, the mailbox, the floor, the ground of the next expansion
  *   or a neighbor's café in the city;
  *   right click opens the menu of an item;
  * - edit: click selects, right click turns, drag carries an item. With a finger
@@ -61,6 +63,7 @@ export class SceneInput implements CameraHandlers {
 
   onTap = (screen: Point, world: Point, kind: PointerKind): void => {
     if (this.mode === "place") return this.tapWhilePlacing(world, kind);
+    if (this.isMeUnder(world)) return this.callbacks.onMeClick?.();
     const messId = this.messUnder(world);
     if (messId) return this.callbacks.onItemClick(messId, screen);
     const item = this.itemUnder(world);
@@ -128,9 +131,11 @@ export class SceneInput implements CameraHandlers {
   /** Outline and cursor for what is under the mouse now; also called when the scene changes under it. */
   refresh = (): void => {
     if (this.grabbed) return;
-    const messId = this.lastHover && this.messUnder(this.lastHover);
+    const isOnMe = this.lastHover !== null && this.isMeUnder(this.lastHover);
+    const messId = this.lastHover && !isOnMe ? this.messUnder(this.lastHover) : null;
     this.target.setHoveredMess(messId);
-    if (messId) return this.hoverMess(messId);
+    if (isOnMe) return this.hoverOnly(ME_ID);
+    if (messId) return this.hoverOnly(messId);
     const item = this.lastHover && this.mode !== "place" ? this.itemUnder(this.lastHover) : null;
     const door = this.lastHover !== null && !item && this.isDoorUnder(this.lastHover);
     const mailbox = this.lastHover !== null && !item && !door && this.isMailboxUnder(this.lastHover);
@@ -147,9 +152,10 @@ export class SceneInput implements CameraHandlers {
     else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
   };
 
-  private hoverMess(messId: string): void {
+  /** What is not furniture and comes before everything around it. */
+  private hoverOnly(sceneId: string): void {
     this.target.setHovered(null);
-    this.tellHovered(messId);
+    this.tellHovered(sceneId);
     this.target.setHoveredNeighbor(null);
     this.target.setDoorHovered(false);
     this.target.setMailboxHovered(false);
@@ -207,6 +213,15 @@ export class SceneInput implements CameraHandlers {
   private messUnder(world: Point): string | null {
     const messId = this.mode === "play" ? this.target.messAt(world) : null;
     return messId && !itemDrawnAt(this.target.items(), world, this.hitOptions) ? messId : null;
+  }
+
+  /** Not behind furniture; and what cooks or serves never waits for the character to step aside. */
+  private isMeUnder(world: Point): boolean {
+    const view = this.target.view();
+    const me = view?.mode === "play" && view.meIsButton ? this.target.meAt(world) : null;
+    if (!me) return false;
+    const drawn = itemDrawnAt(this.target.items(), world, this.hitOptions);
+    return !drawn || (drawn.item.kind !== "stove" && drawn.item.kind !== "counter" && drawn.display.zIndex < me.zIndex);
   }
 
   private get hitOptions() {

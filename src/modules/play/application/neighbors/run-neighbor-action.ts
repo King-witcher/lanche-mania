@@ -1,3 +1,4 @@
+import { findResident } from "@/modules/catalog";
 import type { CurrentUser } from "@/modules/identity";
 import { SocialError } from "@/modules/social";
 import { withRollback, withTransaction, type Db } from "@/shared/db";
@@ -5,6 +6,7 @@ import { ensure } from "@/shared/kernel";
 import { createPlayContext } from "../context";
 import { ensurePlayerInitialized } from "../ensure-player-initialized";
 import { failure } from "../failure";
+import { buildResidentVisit } from "../residents/build-resident-visit";
 import { syncWorld } from "../sync-world";
 import type { VisitActionResult, VisitSnapshot } from "../visit-snapshot";
 import { buildVisitSnapshot } from "./build-visit-snapshot";
@@ -40,6 +42,12 @@ export async function visitInTransaction(
   work?: NeighborWork,
 ): Promise<VisitSnapshot> {
   const visitor = createPlayContext(tx, user.id, now);
+  const resident = findResident(hostUsername);
+  // Looking is all there is to do there: with `work`, no such player is found.
+  if (resident && !work) {
+    await ensurePlayerInitialized(visitor);
+    return buildResidentVisit(visitor, user, resident);
+  }
   const hostUser = await visitor.identity.findUserByUsername(hostUsername);
   ensure(hostUser, SocialError.neighborNotFound);
   ensure(hostUser.id !== user.id, SocialError.ownCafe);

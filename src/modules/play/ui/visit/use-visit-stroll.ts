@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import type { VisitSnapshot } from "../../application/visit-snapshot";
+import { serverPresence } from "../presence/presence-client";
+import { residentPresence } from "../presence/resident-presence";
 import { useStroll } from "../presence/use-stroll";
 
 type VisitStrollOptions = {
-  hostId: string;
-  visitorId: string;
-  /** What the visit's snapshot says: it knows first when the café closes by itself. */
-  isOpen: boolean;
+  /** Knows first when the café closes by itself. */
+  snapshot: VisitSnapshot;
   notify: (text: string) => void;
   /** The host opened or closed since that snapshot. */
   onOpeningChange: () => void;
@@ -18,12 +19,20 @@ type VisitStrollOptions = {
  * closed one there, and brings them in when the owner opens. It does not know
  * yet of a café that closed by itself, so the screen goes to the door.
  */
-export function useVisitStroll({ hostId, visitorId, isOpen, notify, onOpeningChange }: VisitStrollOptions) {
+export function useVisitStroll({ snapshot, notify, onOpeningChange }: VisitStrollOptions) {
+  const { isOpen } = snapshot.dining.opening;
+  const { player } = snapshot.visitor;
+  // Each visit has a screen of its own: the host never changes.
+  const [link] = useState(() =>
+    snapshot.host.isResident
+      ? residentPresence(snapshot.cafe, { id: player.id, name: player.displayName, avatarKey: player.avatarKey })
+      : serverPresence(snapshot.host.id),
+  );
   /** As in the last answer. A café that closed by itself stays open there until its owner is back, so only a change counts. */
   const savedOpen = useRef<boolean | null>(null);
   return useStroll({
-    hostId,
-    playerId: visitorId,
+    link,
+    playerId: player.id,
     notify,
     nextStep: (isArrival) => {
       if (!isOpen) return { to: "door" };

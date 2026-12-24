@@ -36,9 +36,8 @@ application/
   run-presence.ts           # pipeline leve da presença: notícia do jogador (está ali, anda, fala) → quem está lá (sem transação, lock nem simulação)
   presence.ts               # CONTRATO de /play/presence: quem está na lanchonete e para onde anda
   cafe-title.ts             # como chamar uma lanchonete (com ou sem nome)
-  bot/                      # o vizinho Claude: next-action (o que fazer agora, puro), cook-next + menu (fogões),
-                            # invest (compras), floor-plan + arrange (sala), bot-action (ação → caso de uso), play-turn
-bot-player.ts               # borda do bot: relógio e timer, ligado por src/instrumentation.ts
+  residents/                # vizinhos do jogo: resident-views (vizinho e sala), resident-day (cozinha e salão pelo relógio, puro),
+                            # residents-in-city (quem aparece na cidade), build-resident-visit (o `VisitSnapshot`)
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
@@ -135,9 +134,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Andar em casa** (`useOwnStroll`): nenhuma ação da própria lanchonete espera o personagem nem olha onde ele está. `ScenePerson.isMe` é quem joga nesta tela; `isHost`, o
   dono, que não segura a luz acesa. Móvel posto em cima dele na edição: `stepAside` o tira de lá ao voltar a jogar.
 - **Conversas da cena**: par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo. Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
-- **Bot** (`application/bot/`): só age por `runPlayerAction` com os casos de uso de todos; nada de
-  atalho no banco. A decisão é pura (snapshot → uma ação). Ação recusada não se repete no turno: ele tenta a próxima. Ação
-  ou móvel novo no jogo não muda o bot sozinho: ele só usa o que está em `BotAction`.
+- **Vizinhos do jogo** (`NeighborView.isResident`): o `id` não é uuid e não existe no banco, então nenhuma ação os aceita: esconda o que
+  depende do dono (`host.isResident`). Só a leitura (`visitInTransaction` sem `work`) os conhece. `cityLot` deles começa em `CITY_LOTS`
+  (`cafe-lots.ts`). Andar e falar usam o mesmo `useStroll`, com `residentPresence` no lugar do servidor; o caminho é o mesmo `findWay`.
 - **Menu do botão direito** (`ui/interaction/item-menu.ts`, puro): só no modo jogar (`onItemMenu`); na edição o botão direito gira.
   É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. Ações de `useLayoutActions`
   podem rodar nos dois modos: só mexem na seleção quando o modo é a edição.
@@ -181,6 +180,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Caixa de correio** (`ui/scene/mailbox.ts`): não é móvel, atende por `MAILBOX_ID` e só recebe cliques com `SceneView.mailboxIsButton`.
   `letters` vai no `GameSnapshot`, nunca no `VisitSnapshot`: são do dono. O aviso de carta nova é do navegador (`useLetterNews`), não de `ctx.notices`.
   As outras cartas da conversa não vão no snapshot: a folha as pede ao abrir (`useCorrespondence` → `application/read-correspondence.ts`), em casa e na visita.
+  Escrever, e falar na lanchonete de um vizinho (`speak-at-cafe.ts`), só do `NEIGHBOR_TALK_LEVEL` em diante (`canTalkToNeighbors`; `LettersLocked` fica no lugar dos botões); ler, sempre.
   Carta não passa por `ensureOpen` nem pelo lugar do visitante: vai pelo correio.
 - **Ampliação à vista** (`ui/state/expansion-offer.ts`, pura; `ui/scene/expansion-lot.ts`): a cena só marca o terreno e avisa o
   clique (`onExpansionClick`), que abre a confirmação com o preço. Tudo fica em `Backdrop.marks`, atrás das árvores e das pessoas. `SceneSnapshot.expansion` não existe na visita.

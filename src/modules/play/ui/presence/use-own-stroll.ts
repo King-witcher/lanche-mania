@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { CafeView } from "@/modules/cafe/client";
 import type { ScenePerson } from "../scene/types";
+import { serverPresence } from "./presence-client";
 import { isAtDoor } from "./scene-people";
 import { stepAside } from "./step-aside";
 import { useStroll } from "./use-stroll";
@@ -31,8 +32,9 @@ export function useOwnStroll({ playerId, cafe, isPlaying, notify }: OwnStrollOpt
     [notify],
   );
 
+  const link = useMemo(() => serverPresence(playerId), [playerId]);
   const stroll = useStroll({
-    hostId: playerId,
+    link,
     playerId,
     aloneMs: ALONE_MS,
     nextStep: (isArrival) => (isArrival ? { to: "inside" } : undefined),

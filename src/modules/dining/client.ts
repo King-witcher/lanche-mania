@@ -14,9 +14,9 @@ export {
   type HallBreakdown,
   type HallCapacity,
 } from "./domain/rules";
-export { FIRST_MOVEMENT, movementAt, WARM_UP_MS, type Opening } from "./domain/opening";
+export { ALWAYS_OPEN, FIRST_MOVEMENT, movementAt, WARM_UP_MS, type Opening } from "./domain/opening";
 export { NO_STAR_VISIT, visitDueAtMs, type StarVisit } from "./domain/star-visit";
-export { reputationFactor, reputationStars } from "./domain/reputation";
+export { MAX_REPUTATION, reputationFactor, reputationStars } from "./domain/reputation";
 export { formatStars } from "./ui/format-stars";
 export { messages } from "./ui/messages";
 export { ReputationBadge } from "./ui/reputation-badge";

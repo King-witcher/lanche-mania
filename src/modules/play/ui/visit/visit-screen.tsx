@@ -2,20 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { canTalkToNeighbors, messages } from "@/modules/social/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { useSoundEffects } from "../audio/use-sound-effects";
+import { ClickHoverTip } from "../hud/click-hover-tip";
 import { SpeechBar } from "../hud/speech-bar";
 import { ToastStack } from "../hud/toast-stack";
+import { useSpeechBar } from "../hud/use-speech-bar";
 import { useOverlayDismiss } from "../interaction/use-overlay-dismiss";
+import { LETTERS_LOCKED_TEXT } from "../letters/letter-text";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
 import { useLevelUp } from "../level-up/use-level-up";
 import { LetterWriter } from "../letters/letter-writer";
-import { MailboxHoverTip } from "../letters/mailbox-hover-tip";
 import { NeighborsPanel } from "../panels/neighbors-panel";
 import { FollowItem } from "../scene/follow-item";
 import { SceneCanvas } from "../scene/scene-canvas";
-import { MAILBOX_ID, type SceneHandle, type SceneView } from "../scene/types";
+import { MAILBOX_ID, ME_ID, type SceneHandle, type SceneView } from "../scene/types";
 import { cx } from "../theme";
 import { visitHref } from "../visit-href";
 import { MenuDialog } from "./menu-dialog";
@@ -35,7 +38,10 @@ import { VisitTopBar } from "./visit-top-bar";
 const TOOLTIP_MS = 4_000;
 
 /** Read-only: no editing, no ghost, nothing selected. Module-level so its identity never changes. */
-const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [], mailboxIsButton: true };
+const VISIT_VIEW: SceneView = { mode: "play", ghost: null, selectedItemId: null, hiddenItemId: null, seatMarks: [], mailboxIsButton: true, meIsButton: true };
+
+/** A resident takes no letters. */
+const RESIDENT_VIEW: SceneView = { ...VISIT_VIEW, mailboxIsButton: false };
 
 /** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table, cleans up and helps at stoves. */
 export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapshot }) {
@@ -50,9 +56,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   const actions = useVisitActions(run, snapshot.host.username, snapshot.visitor.level, sceneRef);
   const { isOpen } = snapshot.dining.opening;
   const { people, walkTo, say } = useVisitStroll({
-    hostId: snapshot.host.id,
-    visitorId: snapshot.visitor.player.id,
-    isOpen,
+    snapshot,
     notify,
     onOpeningChange: refresh,
   });
@@ -73,7 +77,8 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
     // What a click left open must not sit next to the tooltip of another piece.
     if (itemId) setOverlay((open) => (open?.kind === "item-tip" && open.itemId !== itemId ? null : open));
   };
-  const handlers = useVisitHandlers({ snapshot, nowMs, actions, walkTo, table, meal, setOverlay, onItemHover, notify, goTo });
+  const speech = useSpeechBar();
+  const handlers = useVisitHandlers({ snapshot, nowMs, actions, walkTo, table, meal, setOverlay, speak: speech.open, onItemHover, notify, goTo });
   const onSceneReady = useCallback((handle: SceneHandle | null) => {
     sceneRef.current = handle;
   }, []);
@@ -82,9 +87,13 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
 
   const writingTo = overlay?.kind === "write-letter" ? snapshot.neighbors.find(({ id }) => id === overlay.toId) : undefined;
 
+  const canTalk = canTalkToNeighbors(snapshot.visitor.level);
+  const mailboxTip = canTalk ? `Escrever para ${snapshot.host.displayName}` : LETTERS_LOCKED_TEXT;
+
   // Without helps left, or at the door of a closed café, the stoves show their plain status: a call would only lead to a refusal.
   const canHelp = snapshot.allowance.helpsLeft > 0 && isOpen;
-  const view: SceneView = canHelp ? { ...VISIT_VIEW, stoveCalls: stoveCallsAt(snapshot.kitchen.stoves, nowMs) } : VISIT_VIEW;
+  const quietView = snapshot.host.isResident ? RESIDENT_VIEW : VISIT_VIEW;
+  const view: SceneView = canHelp ? { ...VISIT_VIEW, stoveCalls: stoveCallsAt(snapshot.kitchen.stoves, nowMs) } : quietView;
 
   return (
     <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && "cursor-progress")}>
@@ -94,7 +103,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
         <div className="relative flex justify-center">
-          <SpeechBar onSay={say} shortcut={overlay === null && !levelUp} />
+          <SpeechBar bar={speech} onSay={say} shortcut={canTalk && overlay === null && !levelUp} />
           <VisitBottomBar
             neighborsOpen={overlay?.kind === "neighbors"}
             onHome={() => goTo(snapshot.visitor.player.id)}
@@ -107,6 +116,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
       {overlay?.kind === "neighbors" && (
         <NeighborsPanel
           neighbors={snapshot.neighbors}
+          playerLevel={snapshot.visitor.level}
           currentUsername={snapshot.host.username}
           pending={pending}
           onFavorite={(id, favorite) => void actions.setFavorite(id, favorite)}
@@ -115,7 +125,8 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
         />
       )}
       {writingTo && <LetterWriter to={writingTo} nowMs={nowMs} pending={pending} onSend={actions.sendLetter} notify={notify} onClose={closeOverlay} />}
-      {hoveredId === MAILBOX_ID && !overlay && <MailboxHoverTip scene={sceneRef} text={`Escrever para ${snapshot.host.displayName}`} />}
+      {hoveredId === MAILBOX_ID && !overlay && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={mailboxTip} />}
+      {hoveredId === ME_ID && !overlay && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text={canTalk ? "Falar" : messages["social.speech_locked"]} />}
       {overlay?.kind === "menu" && (
         <MenuDialog
           snapshot={snapshot}

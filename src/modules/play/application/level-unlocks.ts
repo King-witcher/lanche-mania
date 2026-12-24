@@ -4,6 +4,7 @@ import {
   EXPANSIONS,
   FURNITURE,
   maxWaitersForLevel,
+  NEIGHBOR_TALK_LEVEL,
   RECIPES,
   STOVE_LEVELS,
   STYLE_LINES,
@@ -41,6 +42,8 @@ export type LevelUnlocks = {
   supplies: Supply[];
   /** Packs of double XP now for sale. */
   xpBoosts: XpBoostPack[];
+  /** Writing letters to the neighbors, and speaking at their cafés. */
+  neighborTalk: boolean;
 };
 
 /** From this many pieces of a line at the same level on, they are a set. */
@@ -76,5 +79,6 @@ export function unlocksBetween(from: number, to: number, has: AlreadyHas = { tie
     ),
     waiterSlots: Math.max(0, maxWaitersForLevel(to) - Math.max(maxWaitersForLevel(from), has.waiters)),
     xpBoosts: unlocked(XP_BOOST_PACKS),
+    neighborTalk: NEIGHBOR_TALK_LEVEL > from && NEIGHBOR_TALK_LEVEL <= to,
   };
 }

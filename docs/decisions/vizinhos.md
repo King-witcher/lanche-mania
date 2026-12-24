@@ -2,6 +2,50 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Vizinhos do jogo no lugar do Claude
+
+**Pedido do usuário:** apagar o bot Claude, que não é mais necessário, e ter lanchonetes elegantes e de nível alto para o jogador se
+inspirar, sem que a comida acabe e a nota caia. Devem parecer jogadores de verdade, com nome de gente, em pontos distantes e
+espalhados da cidade, e nem todas no mapa. Os vizinhos reais também se espalham, para não tomar todos os prédios de uma rua.
+**Substitui** "Claude, o vizinho que joga sozinho", de 2026-12-22.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Onde vivem | No catálogo, sem conta nem linhas no banco | Comida e nota deixam de ser problema: nada é simulado. Contas falsas com comida infinita descartadas: salão, cartas, avaliações e lista precisariam de exceções |
+| Como aparecem | Como um jogador: nome de gente e avatar, sem selo de "modelo" | Pedido do usuário: ver a casa de alguém dá mais vontade de montar a sua. Personagens do elenco como donos descartados pelo mesmo motivo |
+| O que se faz lá | Andar, sentar, falar e ver o que é cada peça | Sujeira e avaliação têm limite por vizinho: cada casa nova seria moedas e XP de graça. Pedir comida, que divide o apetite, pode entrar depois |
+| Endereço | Fixo, nas pontas da cidade, fora dos 8 lotes dos jogadores | Uma casa nunca muda de lugar nem tira o de alguém |
+| Lotes dos jogadores | Os 8 em volta da lanchonete, nunca lado a lado: 6 no lugar de prédios, 2 em gramados. **Substitui**, só nisso, os dois quarteirões de "Vizinhos na cidade, com favoritos e terreno reservado" | Todos na mesma rua tomavam os prédios dela. A praça em frente fica livre, a pedido do usuário |
+| Árvores | Somem as que cobririam um café | A fachada é o que se clica |
+| Quem aparece no mapa | 3 de cada vez: os próximos em nível e, faltando, os últimos já passados | O alvo é sempre o próximo passo. Todas fixas descartado: a cidade ficaria cheia de metas distantes |
+| O que a sala tem | Só o que se libera até o nível do dono; um teste confere | Inspiração que não dá para copiar frustra |
+| Andar na sala | Só na tela do visitante, com as mesmas regras de caminho | Não há dono para ver, e o servidor não tem onde guardar |
+| `users.is_bot` | A coluna fica, sem uso | Tirá-la quebraria o cadastro na versão ainda no ar durante o deploy |
+
+## 2026-12-24 — Falar na lanchonete dos outros a partir do nível 5
+
+**Pedido do usuário:** o mesmo nível das cartinhas para falar na lanchonete dos outros. Sem isso, uma conta recém-criada ainda podia
+visitar alguém e perturbar pelo balão. Muda "O jogador anda e fala na própria lanchonete" só no nível para falar nas visitas.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Nível | O mesmo número das cartinhas, uma constante só (`NEIGHBOR_TALK_LEVEL`) | São a mesma conquista: conversar com os vizinhos. Conta como uma novidade só do nível 5 |
+| Na própria lanchonete | Continua a partir do nível 2, até com visita | Quem ouve escolheu estar ali |
+| Vizinhos do jogo | Também esperam o nível 5, embora ninguém ouça | Uma regra diferente revelaria que ali não mora um jogador |
+| Antes do nível | O clique no personagem diz em que nível libera; o Enter não abre o campo | Um campo que sempre recusa a frase frustra |
+
+## 2026-12-24 — Cartinhas a partir do nível 5
+
+**Pedido do usuário:** liberar as cartinhas só a partir de certo nível, não muito alto: afasta bots e contas criadas para perturbar alguém, e dá
+gosto de conquistar.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Nível | 5 | A simulação chega lá em uns 71 min: pouco para quem joga, muito para quem só quer incomodar. É também um dos níveis com menos novidades (3). O 3 (16 min) descartado: barato demais para uma conta descartável |
+| O que trava | Só escrever e responder. Receber e ler segue como antes | O abuso vem de quem manda. Trancar a caixa esconderia cartas já recebidas, e ganhar uma dá vontade de chegar ao nível |
+| Onde vale | No servidor, nas duas formas de enviar; a tela só mostra o cadeado e o nível | Esconder o botão não segura um bot |
+| Quem já escrevia abaixo do 5 | Espera chegar lá; as cartas enviadas continuam entregues | Uma regra só para todos |
+
 ## 2026-12-24 — A conversa na folha da cartinha
 
 **Pedido do usuário:** ao responder, ver a conversa ou pelo menos a carta que está sendo respondida. A forma ficou em aberto.
@@ -27,6 +71,7 @@ quem é jogador, para não confundir com cliente; e pode haver um jogador e um c
 | Lanchonete fechada | O dono entra e anda, e a luz continua apagada | A casa é dele. Acender por causa dele acabaria com o visual de fechada |
 | Cadeira | Clicar em uma livre senta, e o cartão do móvel abre como antes | Dá para sentar com a visita. Em uma ocupada, só o cartão: o dono não tira o lugar de cliente |
 | Cozinhar | Não exige andar até o fogão | O clique rápido é o ritmo do jogo |
+| Como falar | Clicar no próprio personagem, ou Enter; com o mouse em cima, aparece "Falar" | Pedido do usuário. Um botão "Falar" fixo descartado: poluía a tela. Fogão, balcão e o que estiver na frente do personagem ganham o clique, para não atrapalhar quem cozinha |
 | Fala | Só a última frase, guardada na linha da visita e contada por 10 s | É conversa, não registro. Histórico descartado: para recado há as cartinhas |
 | Tamanho | 120 letras | Cabe em um balão que se lê de relance |
 | Nome do jogador | Plaquinha escura sob os pés, sem bico; dourada para o próprio jogador | O nome em papel branco sobre a cabeça parecia um balão de fala |

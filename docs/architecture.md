@@ -117,10 +117,8 @@ O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
 
-**O vizinho Claude** (GDD §12) é a única coisa que roda sem um pedido do navegador:
-`src/instrumentation.ts` → `play/bot-player.ts` (relógio, um turno a cada 30 s) →
-`application/bot/play-turn.ts`, que chama `runPlayerAction` até `nextAction(snapshot)` não ter mais
-nada a fazer. Não corre no `next build`; `BOT_PLAYER=off` desliga, e na Vercel ele nunca joga.
+**Os vizinhos do jogo** (GDD §12) não existem no banco: a sala vem do catálogo (`content/residents/`) e o movimento sai do relógio
+(`play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita.
 
 ## Banco de dados
 
@@ -166,7 +164,7 @@ plugar Discord/Google/OIDC depois.
 - O fundo (`play/ui/scene/backdrop/`) é uma cidade finita e determinística:
   `city-plan` (ruas e quarteirões), `city-props` (prédios, árvores), `lanes` +
   `traffic` (carros; lógica pura e testada) e os arquivos que desenham.
-  `neighbor-lots` + `neighbor-cafes` põem os cafés dos vizinhos (`snapshot.city`,
+  `cafe-lots` + `neighbor-cafes` põem os cafés dos vizinhos (`snapshot.city`,
   montado em `ui/state/city-neighbors.ts`), a única parte clicável.
   As pessoas ficam em `scene/actors/`: `actor-layer.ts` coordena `customers.ts` (a visita de cada
   cliente, com quem entra e quando em `arrivals.ts`) e `waiter-crew.ts` (pedidos dos garçons).

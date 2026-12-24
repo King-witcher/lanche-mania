@@ -1,5 +1,6 @@
 "use client";
 
+import { canTalkToNeighbors } from "@/modules/social/client";
 import { readLetter, sendLetter } from "../actions";
 import type { Overlay } from "../interaction/overlay";
 import type { OverlayContext } from "../overlays/overlay-context";
@@ -32,6 +33,7 @@ export function LetterOverlay({ overlay, snapshot, nowMs, pending, run, notify, 
           neighbors={snapshot.neighbors}
           nowMs={nowMs}
           pending={pending}
+          canReply={canTalkToNeighbors(snapshot.progress.level)}
           onRead={() => void run(() => readLetter(letter.id))}
           onReply={() => setOverlay({ kind: "write-letter", toId: letter.senderId, replyTo: letter })}
           onBack={() => setOverlay({ kind: "mailbox" })}

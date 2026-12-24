@@ -20,13 +20,15 @@ export type PlayerView = {
   cafeName: string | null;
 };
 
-/** Another player, as listed in the neighbors panel (GDD §12). Only players whose café exists. */
+/** Another player or a resident, as listed in the neighbors panel (GDD §12). Only players whose café exists. */
 export type NeighborView = PlayerView & {
   level: number;
   /** Starred by the player looking at the list. */
   favorite: boolean;
-  /** Lot of their café in the city around the player's (0 is the closest); null when they did not get one. */
+  /** Lot of their café in the city around the player's (0 is the closest); null when they did not get one. Residents have lots of their own, after the ones of the players. */
   cityLot: number | null;
+  /** Nobody plays there: the café is part of the game, only for looking at. Their id is no uuid. */
+  isResident: boolean;
 };
 
 /** Servings of one dish sold to the hall's customers. A dish that a seasoning or the double XP covered only in part, or that charmed only some customers, comes as more than one. */
@@ -76,7 +78,7 @@ export type GameSnapshot = {
    * neighbors did here since the player last looked, for celebration toasts.
    */
   notices: string[];
-  /** Every other player with a café, for the neighbors panel. */
+  /** Every other player with a café and, after them, the residents, for the neighbors panel. */
   neighbors: NeighborView[];
   /** The player's mailbox: unread letters first, then the newest. */
   letters: LetterView[];

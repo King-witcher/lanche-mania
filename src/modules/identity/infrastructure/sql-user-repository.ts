@@ -46,14 +46,6 @@ export class SqlUserRepository implements UserRepository {
     return users.map(toUser);
   }
 
-  async findBotByUsername(username: string): Promise<CurrentUser | null> {
-    const [user] = await this.db<UserRow[]>`
-      select id, username, display_name, avatar_key from identity.users
-      where lower(username) = lower(${username}) and is_bot
-    `;
-    return user ? toUser(user) : null;
-  }
-
   async updateProfile(id: string, { displayName, avatarKey }: Profile): Promise<void> {
     await this.db`
       update identity.users set display_name = ${displayName}, avatar_key = ${avatarKey}
@@ -61,19 +53,11 @@ export class SqlUserRepository implements UserRepository {
     `;
   }
 
-  async insert(user: NewUser): Promise<CurrentUser> {
-    return this.insertUser(user, false);
-  }
-
-  async insertBot(user: NewUser): Promise<CurrentUser> {
-    return this.insertUser(user, true);
-  }
-
-  private async insertUser({ username, displayName }: NewUser, isBot: boolean): Promise<CurrentUser> {
+  async insert({ username, displayName }: NewUser): Promise<CurrentUser> {
     try {
       const [user] = await this.db<UserRow[]>`
-        insert into identity.users (username, display_name, is_bot)
-        values (${username}, ${displayName}, ${isBot})
+        insert into identity.users (username, display_name)
+        values (${username}, ${displayName})
         returning id, username, display_name, avatar_key
       `;
       return toUser(user);

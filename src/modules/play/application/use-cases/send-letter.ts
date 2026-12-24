@@ -1,6 +1,7 @@
 import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
+import { playerLevel } from "../player-level";
 
 export type SendLetterArgs = { letterId: string; neighborId: string; text: string };
 
@@ -9,5 +10,6 @@ export async function sendLetter(ctx: PlayContext, { letterId, neighborId, text 
   // Without progress the player never opened the game: there is no mailbox yet.
   const [progress] = await ctx.progression.listLevels([neighborId]);
   ensure(progress, SocialError.neighborNotFound);
-  await ctx.social.sendLetter({ letterId, senderId: ctx.playerId, recipientId: neighborId, text, now: ctx.now });
+  const senderLevel = await playerLevel(ctx);
+  await ctx.social.sendLetter({ letterId, senderId: ctx.playerId, senderLevel, recipientId: neighborId, text, now: ctx.now });
 }

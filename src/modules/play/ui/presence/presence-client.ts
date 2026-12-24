@@ -7,15 +7,19 @@ const TIMEOUT_MS = 5_000;
 /** Nothing new: they are still there. */
 export type PlayerNews = { target?: StrollTarget } | { say: string };
 
-/** Answers with who is at that café; null without an answer. */
-export async function sendNews(hostId: string, news: PlayerNews): Promise<PresenceResult | null> {
-  return request({ method: "POST", body: JSON.stringify({ hostId, ...news }) });
-}
+/** Who keeps track of the people at a café. */
+export type PresenceLink = {
+  /** Answers with who is at that café; null without an answer. */
+  send: (news: PlayerNews) => Promise<PresenceResult | null>;
+  /** Works also while the page is being closed. */
+  leave: () => void;
+};
 
-/** Works also while the page is being closed. */
-export function sayGoodbye(hostId: string): void {
-  void fetch(URL, { method: "POST", body: JSON.stringify({ hostId, leaving: true }), keepalive: true }).catch(() => null);
-}
+/** The server, at the café of a player. */
+export const serverPresence = (hostId: string): PresenceLink => ({
+  send: (news) => request({ method: "POST", body: JSON.stringify({ hostId, ...news }) }),
+  leave: () => void fetch(URL, { method: "POST", body: JSON.stringify({ hostId, leaving: true }), keepalive: true }).catch(() => null),
+});
 
 async function request(init: RequestInit): Promise<PresenceResult | null> {
   try {

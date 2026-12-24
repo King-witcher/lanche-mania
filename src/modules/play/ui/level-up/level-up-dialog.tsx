@@ -28,7 +28,7 @@ export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: L
   const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
   const unlocks = unlocksBetween(from, to, has);
-  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, expansions, xpBoosts } = unlocks;
+  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, expansions, xpBoosts, neighborTalk } = unlocks;
   const reward = rewardBetween(from, to);
   const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? supplies[0]?.kind ?? (expansions.length > 0 ? "expansion" : "comfort"));
 
@@ -89,6 +89,13 @@ export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: L
           {name} de boost de XP: agora à venda na Loja, em Diamantes.
         </p>
       ))}
+
+      {neighborTalk && (
+        <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">
+          <span aria-hidden className="gm-icon gm-icon-letter size-7" />
+          Você já pode escrever cartinhas e falar na lanchonete dos vizinhos!
+        </p>
+      )}
 
       <div className="sticky bottom-0 bg-[#fdf3e0] pt-4 pb-1">
         <button ref={continueButton} type="button" onClick={close} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>

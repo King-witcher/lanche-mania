@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { getCurrentUser, type CurrentUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
+import { speakAtCafe } from "../../application/neighbors/speak-at-cafe";
 import { walkAtCafe } from "../../application/neighbors/walk-at-cafe";
 import { leaveCafe, runPresence } from "../../application/run-presence";
 import { id, invalidInput, tile } from "../action-input";
@@ -39,7 +40,7 @@ export async function postPresence(request: Request): Promise<Response> {
     }
     const { hostId } = data;
     if ("say" in data) {
-      return Response.json(await runPresence(visit, (ctx) => ctx.social.speak({ speakerId: user.id, hostId, text: data.say, now: ctx.now })));
+      return Response.json(await runPresence(visit, (ctx) => speakAtCafe(ctx, { hostId, text: data.say })));
     }
     return Response.json(await runPresence(visit, (ctx) => walkAtCafe(ctx, { hostId, target: data.target })));
   });

@@ -1,4 +1,4 @@
-import { CITY_LOTS } from "@/modules/catalog";
+import { CITY_LOTS, NEIGHBOR_TALK_LEVEL } from "@/modules/catalog";
 import type { SocialErrorCode } from "../domain/errors";
 import { LETTER_MAX_LENGTH, LETTERS_PER_DAY, MAX_UNREAD_PER_SENDER } from "../domain/letter";
 import { SPEECH_MAX_LENGTH } from "../domain/speech";
@@ -22,6 +22,8 @@ export const messages = {
   "social.speech_empty": "Escreva alguma coisa para falar.",
   "social.speech_too_long": `Fale em até ${SPEECH_MAX_LENGTH} letras por vez.`,
   "social.favorite_limit": `Só cabem ${CITY_LOTS} favoritos na vizinhança. Tire a estrela de alguém antes.`,
+  "social.speech_locked": `Você vai poder falar na lanchonete dos vizinhos a partir do nível ${NEIGHBOR_TALK_LEVEL}.`,
+  "social.letters_locked": `Você vai poder escrever cartinhas a partir do nível ${NEIGHBOR_TALK_LEVEL}.`,
   "social.letter_empty": "Escreva alguma coisa na cartinha antes de enviar.",
   "social.letter_too_long": `A cartinha não coube no papel: use até ${LETTER_MAX_LENGTH} letras.`,
   "social.letter_limit": `Você já mandou ${LETTERS_PER_DAY} cartinhas em 24 horas. Deixe o carteiro descansar e tente mais tarde.`,

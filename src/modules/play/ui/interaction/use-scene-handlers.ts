@@ -24,6 +24,7 @@ type Deps = {
   scene: RefObject<SceneHandle | null>;
   walkTo: WalkTo;
   setOverlay: (overlay: Overlay) => void;
+  speak: () => void;
   visit: (neighborId: string) => void;
   onItemHover: (itemId: string | null) => void;
 };
@@ -34,7 +35,7 @@ type Deps = {
  * The player's character walks to the floor they click, or sits on a chair; nothing else waits for it.
  */
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
-  const { snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, scene, walkTo, setOverlay, visit, onItemHover } = deps;
+  const { snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, scene, walkTo, setOverlay, speak, visit, onItemHover } = deps;
 
   const playClick = (itemId: string) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
@@ -104,6 +105,10 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
     },
     onDoorClick: () => setOverlay({ kind: "door" }),
     onMailboxClick: () => setOverlay({ kind: "mailbox" }),
+    onMeClick: () => {
+      setOverlay(null);
+      speak();
+    },
     onExpansionClick: () => {
       const offer = expansionOffer(snapshot);
       if (offer && modeApi.current().kind === "play") setOverlay({ kind: "expansion", toTier: offer.tier });

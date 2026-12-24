@@ -1,6 +1,8 @@
-import type { LetterView } from "@/modules/social/client";
+import { type LetterView, messages } from "@/modules/social/client";
 import { DAY, HOUR, MINUTE } from "@/shared/kernel/time";
 import type { NeighborView } from "../../application/snapshot";
+
+export const LETTERS_LOCKED_TEXT = messages["social.letters_locked"];
 
 export const unreadLetters = (letters: readonly LetterView[]): LetterView[] => letters.filter(({ isRead }) => !isRead);
 
