@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./cafe-name";
+export * from "./comfort";
 export * from "./walking";
 export * from "./furniture";
 export * from "./last-appliance";
@@ -10,6 +11,5 @@ export * from "./decor";
 export * from "./decor-sets";
 export * from "./event-sale";
 export * from "./expansion";
-export * from "./stations";
 export * from "./surfaces";
 export * from "./wall";

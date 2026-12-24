@@ -64,7 +64,7 @@ export function ProfileDialog({ player, pending, onSave, onNews, onClose }: Prof
 
         <fieldset>
           <legend className="text-sm font-bold">Seu avatar</legend>
-          <p className={cx("text-xs", ui.muted)}>É quem anda pela lanchonete dos vizinhos quando você faz uma visita.</p>
+          <p className={cx("text-xs", ui.muted)}>É quem anda pela sua lanchonete e pela dos vizinhos.</p>
           <div className="mt-2 grid max-h-[28dvh] grid-cols-4 gap-1.5 overflow-y-auto p-1 sm:grid-cols-6">
             {CUSTOMERS.map((character) => (
               <label

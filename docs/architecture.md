@@ -109,9 +109,9 @@ clique no navegador
 **Quem está andando na lanchonete** (`src/app/play/presence/route.ts` → `play/ui/presence/presence-edge.ts` →
 `application/run-presence.ts`):
 a única rota HTTP do jogo, fora das server actions porque o Next as roda uma por vez e ela é chamada a cada
-segundo. O visitante manda para onde quer ir (`walk-at-neighbor.ts`); o servidor calcula o caminho e o
+segundo. O jogador, na própria lanchonete ou em visita, manda para onde quer ir (`walk-at-cafe.ts`) ou o que fala; o servidor calcula o caminho e o
 guarda em `social.visits` com a hora de início, e a posição sai dessa conta em qualquer lado. Sem transação
-nem lock: cada um só escreve a própria linha. O dono pergunta pela mesma rota quem está lá.
+nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o dono inclusive.
 
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
@@ -170,7 +170,7 @@ plugar Discord/Google/OIDC depois.
   montado em `ui/state/city-neighbors.ts`), a única parte clicável.
   As pessoas ficam em `scene/actors/`: `actor-layer.ts` coordena `customers.ts` (a visita de cada
   cliente, com quem entra e quando em `arrivals.ts`) e `waiter-crew.ts` (pedidos dos garçons).
-  `visitors.ts` desenha os jogadores em visita, os únicos que são reais. O caminho entre os móveis é regra do
+  `visitors.ts` desenha os jogadores (o dono e as visitas), os únicos que são reais. O caminho entre os móveis é regra do
   `cafe` (`domain/walking.ts`), a mesma no servidor e na cena.
   `actors/shift.ts` leva os garçons para casa quando a lanchonete fecha, e `room-lights.ts` apaga a sala.
   `actors/trip.ts` leva os clientes entre o carro e a porta, e `actors/taxi-stand.ts` cuida da fila para ir embora (`scene/door/`:
@@ -178,8 +178,8 @@ plugar Discord/Google/OIDC depois.
   camada da rua, atrás da parede, e só aparece pelo vão. Sprites já
   clareados em `public/sprites/backdrop/`, para não competir com a sala.
 - Conversas (`play/ui/scene/chat/`): `pick-dialogue.ts` escolhe quem fala o
-  quê (puro), `chat.ts` cuida dos turnos e dos descansos (puro, relógio por
-  `tick`) e `speech-layer.ts` desenha o balão. As falas são conteúdo, em
+  quê (puro; `earshot.ts` diz quem está perto), `chat.ts` cuida dos turnos e dos descansos (puro, relógio por
+  `tick`) e `speech-layer.ts` desenha os balões, inclusive os dos jogadores, e as plaquinhas com o nome deles. As falas são conteúdo, em
   `catalog/content/{characters,dialogues}.ts`. `actors/cast.ts` decide qual
   personagem é o próximo cliente; `actors/bike-trip.ts` é a ida e volta de bicicleta.
 - HUD, lojas e painéis em React por cima do canvas. O visual vem das classes

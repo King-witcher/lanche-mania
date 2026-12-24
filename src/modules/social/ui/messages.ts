@@ -1,6 +1,7 @@
 import { CITY_LOTS } from "@/modules/catalog";
 import type { SocialErrorCode } from "../domain/errors";
 import { LETTER_MAX_LENGTH, LETTERS_PER_DAY, MAX_UNREAD_PER_SENDER } from "../domain/letter";
+import { SPEECH_MAX_LENGTH } from "../domain/speech";
 
 /** pt-BR texts for the social error codes, used by the delivery layer. */
 export const messages = {
@@ -17,6 +18,9 @@ export const messages = {
   "social.no_seat": "Não há lugar livre para sentar agora.",
   "social.not_seated": "Sente-se a uma mesa para pedir.",
   "social.too_far": "Chegue mais perto para fazer isso.",
+  "social.not_there": "Você não está nesta lanchonete agora. Ande por ela antes de falar.",
+  "social.speech_empty": "Escreva alguma coisa para falar.",
+  "social.speech_too_long": `Fale em até ${SPEECH_MAX_LENGTH} letras por vez.`,
   "social.favorite_limit": `Só cabem ${CITY_LOTS} favoritos na vizinhança. Tire a estrela de alguém antes.`,
   "social.letter_empty": "Escreva alguma coisa na cartinha antes de enviar.",
   "social.letter_too_long": `A cartinha não coube no papel: use até ${LETTER_MAX_LENGTH} letras.`,

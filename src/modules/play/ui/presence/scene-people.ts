@@ -6,15 +6,18 @@ import type { ScenePerson } from "../scene/types";
 const FRESH_MS = 4_000;
 
 /** The people of a café, with the server's times turned into the page's own clock (`performance.now()`). */
-export function scenePeople({ people, serverNow }: PresenceView, pageNow: number): ScenePerson[] {
+export function scenePeople({ people, serverNow }: PresenceView, playerId: string, pageNow: number): ScenePerson[] {
   return people.map((person) => ({
     id: person.id,
     name: person.name,
     avatarKey: person.avatarKey,
+    isMe: person.id === playerId,
+    isHost: person.isHost,
     path: person.path,
     arrivesAt: pageNow + arrivesAt(person) - serverNow,
     isFresh: serverNow - person.startedAt < FRESH_MS,
     meal: person.meal,
+    words: person.words,
   }));
 }
 

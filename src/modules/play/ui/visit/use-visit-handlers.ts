@@ -9,7 +9,7 @@ import type { SceneCallbacks } from "../scene/types";
 import { blockText, orderBlock } from "./order-limit";
 import { refillText } from "./refill-text";
 import type { Meal } from "./use-meal";
-import type { WalkTo } from "./use-stroll";
+import type { WalkTo } from "../presence/use-stroll";
 import type { Table } from "./use-table";
 import type { VisitActions } from "./use-visit-actions";
 import { messOf, visitClick } from "./visit-click";

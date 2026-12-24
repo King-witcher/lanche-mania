@@ -1,8 +1,10 @@
 "use client";
 
+import type { RefObject } from "react";
 import { hasCounterFor, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import type { SceneCallbacks, SceneEditEvent } from "../scene/types";
+import type { WalkTo } from "../presence/use-stroll";
+import type { SceneCallbacks, SceneEditEvent, SceneHandle } from "../scene/types";
 import { expansionOffer } from "../state/expansion-offer";
 import { isUnsaved } from "./layout-ops";
 import type { Overlay } from "./overlay";
@@ -19,6 +21,8 @@ type Deps = {
   kitchen: KitchenActions;
   layout: LayoutActions;
   inHand: SupplyInHand | null;
+  scene: RefObject<SceneHandle | null>;
+  walkTo: WalkTo;
   setOverlay: (overlay: Overlay) => void;
   visit: (neighborId: string) => void;
   onItemHover: (itemId: string | null) => void;
@@ -27,14 +31,17 @@ type Deps = {
 /**
  * What a click on the scene means in each mode. In play mode the stove itself
  * is the button (fast clicking, like the genre): its status decides the action.
+ * The player's character walks to the floor they click, or sits on a chair; nothing else waits for it.
  */
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
-  const { snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, setOverlay, visit, onItemHover } = deps;
+  const { snapshot, nowMs, pending, modeApi, kitchen, layout, inHand, scene, walkTo, setOverlay, visit, onItemHover } = deps;
 
   const playClick = (itemId: string) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
     if (!item) return;
     if (item.kind !== "stove") {
+      // Nobody loses their chair to the owner.
+      if (item.kind === "chair" && scene.current?.freeSeatNear(itemId) === itemId) void walkTo({ to: "seat", chairId: itemId });
       setOverlay({ kind: "item-tip", itemId });
       return;
     }
@@ -83,10 +90,12 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
     onItemMenu: (itemId) => {
       if (modeApi.current().kind === "play" && !isUnsaved(itemId)) setOverlay({ kind: "item-menu", itemId });
     },
-    onTileClick: () => {
+    onTileClick: ({ x, y }) => {
       const mode = modeApi.current();
-      if (mode.kind === "play") setOverlay(null);
-      else if (mode.kind === "edit") modeApi.select(null);
+      if (mode.kind === "play") {
+        setOverlay(null);
+        void walkTo({ to: "cell", x, y });
+      } else if (mode.kind === "edit") modeApi.select(null);
     },
     onItemHover,
     onNeighborClick: (neighborId) => {

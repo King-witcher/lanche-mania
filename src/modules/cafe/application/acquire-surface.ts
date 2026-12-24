@@ -1,4 +1,4 @@
-import { shopKeyOf, type Price } from "@/modules/catalog";
+import { priceAt, shopKeyOf, type Price } from "@/modules/catalog";
 import { ensureCanAcquireSurface, ensureEventOpen, requireSurface } from "../domain";
 import { requireCafe } from "./load-cafe";
 import type { CafeDeps } from "./ports";
@@ -24,5 +24,5 @@ export async function acquireSurface(
   ensureCanAcquireSurface(surface, await deps.surfaces.listKeys(playerId), playerLevel);
 
   await deps.surfaces.add(playerId, [shopKeyOf(surface.key)], now);
-  return { price: surface.price };
+  return { price: priceAt(surface, playerLevel) };
 }

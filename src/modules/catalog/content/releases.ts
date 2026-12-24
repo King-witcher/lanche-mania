@@ -15,6 +15,43 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 10,
+    date: "2026-12-24",
+    title: "Um Natal do seu tamanho",
+    notes: [
+      {
+        kind: "new",
+        title: "Passeie e fale na sua lanchonete",
+        text: 'Clique no chão para andar e em "Falar" para dizer o que quiser. Quem estiver visitando vê e responde!',
+        character: "caique",
+      },
+      {
+        kind: "new",
+        title: "Conforto da casa",
+        text: "A partir do nível 28, melhore todas as cadeiras e ganhe mais. O aparador dos balcões saiu, e as moedas dele voltaram!",
+        items: ["cadeira_estofada", "cadeira_gala", "cadeira_classica"],
+      },
+      {
+        kind: "new",
+        title: "Novas cores para o palácio",
+        text: "O mármore xadrez agora vem em cinco cores, e a parede de palácio, em duas. Quem já comprou ganha todas!",
+        items: ["piso_marmore_xadrez", "piso_marmore_xadrez_azul", "parede_palacio_verde"],
+      },
+      {
+        kind: "balance",
+        title: "O Natal cresce com você",
+        text: "Do nível 15 em diante, as peças de Natal decoram mais a cada nível. O preço em moedas também sobe.",
+        items: ["arvore_natal", "treno_papai_noel", "poltrona_papai_noel"],
+      },
+      {
+        kind: "balance",
+        title: "Começo com mais movimento",
+        text: "Terceiro balcão já no nível 2, terceiro fogão no 4, e pão na chapa e brigadeiro prontos em até 20 minutos.",
+        items: ["balcao_madeira", "pao_na_chapa", "brigadeiro"],
+      },
+    ],
+  },
+  {
     version: 9,
     date: "2026-12-24",
     title: "Cartas, temaki e gente nova",

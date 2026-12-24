@@ -103,8 +103,6 @@ export type Furniture = {
   size: { width: number; depth: number };
   /** Only on stoves. `modelKey` is the piece the shop sells, the same however improved it is. */
   stove?: { level: StoveLevel; modelKey: FurnitureKey };
-  /** Only on counters with a station ("aparador"): how many more seats the waiter who uses it looks after (GDD §6). */
-  stationSeats?: number;
   color?: PieceColor;
   /**
    * Points of looks (GDD §6). Decor and wall pieces add up. Of stoves, counters,
@@ -183,7 +181,8 @@ export type SurfaceKind = Surface["kind"];
 /**
  * Pieces on sale only while an event lasts, from `startsAt` to `endsAt` (GDD
  * §8): a date everybody knows, or anything we come up with. What the player
- * bought stays forever. To bring one back, change the dates.
+ * bought stays forever. To bring one back, change the dates. Prices in coins and
+ * scores are the ones up to `EVENT_BASE_LEVEL`: from there on they follow the player's level.
  */
 export type EventCollection = {
   key: string;
@@ -222,6 +221,18 @@ export type Expansion = {
   tier: number;
   /** Square café: size x size tiles. */
   size: number;
+  unlockLevel: number;
+  /** All of them are paid, at most one in each currency. */
+  prices: readonly Price[];
+};
+
+/** How comfortable the whole house is (GDD §6): bought once, and it holds for every chair, of any style. */
+export type ComfortLevel = {
+  /** 1 is the first one to buy; a new café has none (0). */
+  level: number;
+  name: string;
+  /** All it adds, with the levels before it: 0.3 is 30% more. */
+  bonus: number;
   unlockLevel: number;
   price: Price;
 };
@@ -272,6 +283,8 @@ export type Character = {
   role: "customer" | "waiter";
   /** One sentence shown to the player; it also sets the voice of their lines. */
   personality: string;
+  /** Now and then starts a conversation with somebody across the room; the others only talk to who is close. */
+  loud?: true;
   /** Customers come by car or on foot, unless they have their own way. */
   travels?: "bike";
   lines: Partial<Record<CharacterMoment, readonly string[]>>;
@@ -301,6 +314,8 @@ export type Dialogue = {
   about?: CharacterKey;
   /** Only when the one who starts has finished eating and is about to go. */
   farewell?: boolean;
+  /** Only outside, between people waiting for a ride; without it, only inside. */
+  at?: "curb";
   /** Special between these two: seldom happens, so it never wears out. */
   rare?: boolean;
 };

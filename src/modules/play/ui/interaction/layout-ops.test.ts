@@ -7,6 +7,7 @@ const cafe = (...items: PlacedItemView[]): CafeView => ({
   name: null,
   tier: 0,
   size: 10,
+  comfortLevel: 0,
   floorKey: "",
   wallKey: "",
   doorKey: "",
@@ -57,7 +58,7 @@ describe("the chest", () => {
   });
 
   it("costs nothing to take out", () => {
-    expect(unsavedCost([takeOut], "coins")).toBe(0);
+    expect(unsavedCost([takeOut], "coins", 1)).toBe(0);
   });
 });
 
@@ -74,8 +75,8 @@ describe("enqueueOp", () => {
 });
 
 it("unsavedCost adds up purchases of that currency", () => {
-  expect(unsavedCost([buy(1, 1), move(2, "a", 1), buy(3, 2)], "coins")).toBe(500);
-  expect(unsavedCost([buy(1, 1)], "premium")).toBe(0);
+  expect(unsavedCost([buy(1, 1), move(2, "a", 1), buy(3, 2)], "coins", 1)).toBe(500);
+  expect(unsavedCost([buy(1, 1)], "premium", 1)).toBe(0);
 });
 
 describe("undoStep", () => {

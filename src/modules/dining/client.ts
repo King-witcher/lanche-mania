@@ -9,8 +9,8 @@ export {
   GRAND_OPENING,
   hallBreakdown,
   SEATS_PER_WAITER,
+  roomFactor,
   seatsForWaiters,
-  stationsInUse,
   type HallBreakdown,
   type HallCapacity,
 } from "./domain/rules";

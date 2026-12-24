@@ -3,6 +3,8 @@ import type { AppliedSurfaces, PlacedItem, PlacementCandidate, StoredFurniture }
 export type CafeRecord = {
   playerId: string;
   expansionTier: number;
+  /** 0: none bought yet. */
+  comfortLevel: number;
   floorKey: string;
   wallKey: string;
   doorKey: string;
@@ -10,13 +12,17 @@ export type CafeRecord = {
   name: string | null;
 };
 
+/** The rest starts empty. */
+export type NewCafe = Omit<CafeRecord, "name" | "comfortLevel">;
+
 export interface CafeRepository {
   /** Returns false when the player already has a café (keeps createCafe idempotent). */
-  insertIfMissing(cafe: Omit<CafeRecord, "name">, now: Date): Promise<boolean>;
+  insertIfMissing(cafe: NewCafe, now: Date): Promise<boolean>;
   find(playerId: string): Promise<CafeRecord | null>;
   /** `select ... for update`: serializes every action of one player. */
   lock(playerId: string): Promise<CafeRecord | null>;
   updateTier(playerId: string, tier: number, now: Date): Promise<void>;
+  updateComfort(playerId: string, level: number, now: Date): Promise<void>;
   updateSurfaces(playerId: string, surfaces: AppliedSurfaces, now: Date): Promise<void>;
   updateName(playerId: string, name: string | null, now: Date): Promise<void>;
   /** Only the cafés that have one. */

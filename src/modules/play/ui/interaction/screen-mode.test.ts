@@ -16,6 +16,7 @@ const cafe = (items: PlacedItemView[]): CafeView => ({
   name: null,
   tier: 0,
   size: 10,
+  comfortLevel: 0,
   floorKey: "",
   wallKey: "",
   doorKey: "",

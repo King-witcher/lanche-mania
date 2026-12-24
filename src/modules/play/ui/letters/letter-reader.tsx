@@ -6,6 +6,8 @@ import type { NeighborView } from "../../application/snapshot";
 import { cx, ui } from "../theme";
 import { LetterSheet } from "./letter-sheet";
 import { senderName, senderOf, sentAgoText } from "./letter-text";
+import { PastLetters } from "./past-letters";
+import { useCorrespondence } from "./use-correspondence";
 
 type LetterReaderProps = {
   letter: LetterView;
@@ -19,9 +21,11 @@ type LetterReaderProps = {
   onClose: () => void;
 };
 
-/** A letter from the mailbox, unfolded. Opening it is what marks it read. */
+/** A letter from the mailbox, unfolded, with the others exchanged with its sender under it. Opening it is what marks it read. */
 export function LetterReader({ letter, neighbors, nowMs, pending, onRead, onReply, onBack, onClose }: LetterReaderProps) {
   const sender = senderOf(letter, neighbors);
+  const name = senderName(letter, neighbors);
+  const others = useCorrespondence(letter.senderId).filter(({ id }) => id !== letter.id);
   const asked = useRef(letter.isRead);
   useEffect(() => {
     // Once: refused or offline, it stays unread until it is opened again.
@@ -32,7 +36,7 @@ export function LetterReader({ letter, neighbors, nowMs, pending, onRead, onRepl
 
   return (
     <LetterSheet
-      title={`De ${senderName(letter, neighbors)}`}
+      title={`De ${name}`}
       avatarKey={sender?.avatarKey}
       detail={sentAgoText(letter.sentAt, nowMs)}
       onClose={onClose}
@@ -49,7 +53,15 @@ export function LetterReader({ letter, neighbors, nowMs, pending, onRead, onRepl
         </>
       }
     >
-      <p className="gm-letter-lines gm-scroll whitespace-pre-wrap wrap-anywhere">{letter.text}</p>
+      <div className="gm-letter-body gm-scroll">
+        <p className="gm-letter-lines whitespace-pre-wrap wrap-anywhere">{letter.text}</p>
+        {others.length > 0 && (
+          <section className="shrink-0">
+            <h3 className="mb-1 text-sm font-bold">Outras cartinhas entre vocês</h3>
+            <PastLetters letters={others} neighborId={letter.senderId} neighborName={name} nowMs={nowMs} />
+          </section>
+        )}
+      </div>
     </LetterSheet>
   );
 }

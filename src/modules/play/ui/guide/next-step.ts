@@ -1,6 +1,5 @@
 import { type CafeView, seating } from "@/modules/cafe/client";
 import {
-  FURNITURE,
   type FurnitureKind,
   findExpansion,
   findFurniture,
@@ -21,6 +20,7 @@ import { servingsOnCounters, servingsText } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ShopSection } from "../interaction/overlay";
 import { supplyTargets } from "../interaction/supply-targets";
+import { cheapestPrice } from "./cheapest-price";
 import { cookStep } from "./cook-step";
 import { buyMore, coinsShort, oneOf, xpShort } from "./guide-text";
 import type { GuideTarget, NextStep } from "./guide-types";
@@ -62,7 +62,7 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       return purchaseStep(snapshot, nowMs, { price, what: "mais um garçom", text, target: { kind: "panel", panel: "staff" } });
     }
     case "expand_cafe": {
-      const price = findExpansion(snapshot.cafe.tier + 1)?.price;
+      const price = findExpansion(snapshot.cafe.tier + 1)?.prices.find(({ currency }) => currency === "coins");
       const text = "Abra a Loja em Ampliação e amplie a sala.";
       return purchaseStep(snapshot, nowMs, { price, what: "ampliar", text, target: { kind: "shop", section: "expansion" } });
     }
@@ -205,12 +205,6 @@ function scheduleStep(snapshot: GameSnapshot, nowMs: number): NextStep {
 /** With nothing to sell, cooking comes first; opening is the next step. */
 const isClosedWithFood = (snapshot: GameSnapshot) => !snapshot.dining.opening.isOpen && servingsOnCounters(snapshot.kitchen) > 0;
 const OPEN_UP = "A lanchonete está fechada: toque na porta para abrir.";
-
-function cheapestPrice(kind: FurnitureKind, level: number): Price | undefined {
-  return FURNITURE.filter((f) => f.kind === kind && f.unlockLevel <= level && f.price.currency === "coins")
-    .map((f) => f.price)
-    .sort((a, b) => a.amount - b.amount)[0];
-}
 
 /** A table takes one chair per tile of its outline. */
 export function tablesAreFull({ items }: CafeView): boolean {

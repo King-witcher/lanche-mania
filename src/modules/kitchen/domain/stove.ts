@@ -1,8 +1,8 @@
 import { recipeAtStove, type Potion, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
-import { addMs, ensure } from "@/shared/kernel";
+import { addMs, ensure, HOUR } from "@/shared/kernel";
 import type { Dish } from "./dish";
 import { requireRecipe } from "./recipe";
-import { isDiscardable, potionSavingFor, rushCostFor, statusFromTimeline, type StoveStatus } from "./stove-status";
+import { isDiscardable, potionSavingFor, rushCostFor, statusFromTimeline, type RushAmount, type StoveStatus } from "./stove-status";
 
 export type Stove = {
   id: string;
@@ -69,12 +69,27 @@ export function rushCost(stove: Stove, now: Date): number {
   return rushCostFor(stove.readyAt?.getTime() ?? now.getTime(), now.getTime());
 }
 
-export function rush(stove: Stove, level: StoveLevel, now: Date): { stove: Stove; premiumCost: number } {
+type Rush = { amount: RushAmount; level: StoveLevel };
+
+export function rush(stove: Stove, { amount, level }: Rush, now: Date): { stove: Stove; premiumCost: number } {
   const premiumCost = rushCost(stove, now);
+  // In the last hour, taking one off is the same as finishing, for the same price.
+  if (amount === "hour" && premiumCost > 1) return { stove: anHourLater(stove), premiumCost: 1 };
   const recipe = recipeAtStove(recipeOn(stove), level);
   return {
     stove: { ...stove, readyAt: now, spoilsAt: addMs(now, recipe.freshMs) },
     premiumCost,
+  };
+}
+
+/** As if the dish had been on the fire for one more hour: it stays fresh for as long as always once ready. */
+function anHourLater(stove: Stove): Stove {
+  const earlier = (date: Date | null) => date && addMs(date, -HOUR);
+  return {
+    ...stove,
+    cookingStartedAt: earlier(stove.cookingStartedAt),
+    readyAt: earlier(stove.readyAt),
+    spoilsAt: earlier(stove.spoilsAt),
   };
 }
 

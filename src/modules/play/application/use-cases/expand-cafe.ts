@@ -6,14 +6,9 @@ import { recordProgress } from "../record-progress";
 export async function expandCafe(ctx: PlayContext): Promise<void> {
   const { playerId, now } = ctx;
   const level = await playerLevel(ctx);
-  const { newTier, price } = await ctx.cafe.expand({ playerId, playerLevel: level, now });
-  await ctx.economy.debit({
-    playerId,
-    currency: price.currency,
-    amount: price.amount,
-    reason: "expansion",
-    ref: `tier_${newTier}`,
-    now,
-  });
+  const { newTier, prices } = await ctx.cafe.expand({ playerId, playerLevel: level, now });
+  for (const { currency, amount } of prices) {
+    await ctx.economy.debit({ playerId, currency, amount, reason: "expansion", ref: `tier_${newTier}`, now });
+  }
   await recordProgress(ctx);
 }

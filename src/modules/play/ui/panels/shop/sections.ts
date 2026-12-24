@@ -10,7 +10,7 @@ export type Section =
   | { type: "surface"; key: SurfaceKind; label: string; hint?: string }
   | { type: "supply"; key: SupplyKind; label: string; hint?: string }
   | { type: "event"; key: `event:${string}`; label: string; hint?: string; event: EventCollection }
-  | { type: "lines" | "expansion" | "xp_boost" | "chest"; key: ShopSection; label: string; hint?: string };
+  | { type: "lines" | "expansion" | "comfort" | "xp_boost" | "chest"; key: ShopSection; label: string; hint?: string };
 
 /** An entry of the side menu: its sections are tabs, unless there is only one. */
 export type SectionGroup = { key: string; label: string; icon: string; note?: string; sections: readonly [Section, ...Section[]] };
@@ -25,7 +25,7 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     icon: "gm-icon-kitchen",
     sections: [
       { type: "furniture", key: "stove", label: "Fogões", hint: "A decoração vale a média de todos os fogões." },
-      { type: "furniture", key: "counter", label: "Balcões", hint: "A decoração vale a média de todos os balcões. Com aparador, um garçom cuida de mais lugares: conta um balcão por garçom." },
+      { type: "furniture", key: "counter", label: "Balcões", hint: "A decoração vale a média de todos os balcões." },
     ],
   },
   {
@@ -38,8 +38,9 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
         type: "furniture",
         key: "chair",
         label: "Cadeiras",
-        hint: `A decoração vale a média de todas as cadeiras. Cada garçom cuida de ${SEATS_PER_WAITER} lugares, ou mais com um balcão com aparador.`,
+        hint: `A decoração vale a média de todas as cadeiras. Cada garçom cuida de ${SEATS_PER_WAITER} lugares.`,
       },
+      { type: "comfort", key: "comfort", label: "Conforto", hint: "Cada nível melhora de uma vez todas as cadeiras, de qualquer estilo, até as que você comprar depois." },
     ],
   },
   {

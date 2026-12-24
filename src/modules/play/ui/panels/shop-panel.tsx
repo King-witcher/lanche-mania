@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import type { StoredFurniture } from "@/modules/cafe/client";
-import { EXPANSIONS, FURNITURE, SUPPLIES, SURFACES, XP_BOOST_PACKS, type StyleLineKey } from "@/modules/catalog";
+import { COMFORT_LEVELS, EXPANSIONS, FURNITURE, SUPPLIES, SURFACES, XP_BOOST_PACKS, type StyleLineKey } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { CurrencyIcon } from "../hud/currency";
 import type { ShopSection } from "../interaction/overlay";
 import { ShopFront } from "./panel-shell";
 import { ChestTab } from "./shop/chest-tab";
+import { ComfortTab } from "./shop/comfort-tab";
 import { EventTab } from "./shop/event-tab";
 import { ExpansionTab } from "./shop/expansion-tab";
 import { FurnitureTab } from "./shop/furniture-tab";
@@ -39,6 +40,7 @@ type ShopPanelProps = {
   onBuyFurniture: (furnitureKey: string) => void;
   onUseSurface: (surfaceKey: string) => void;
   onExpand: () => void;
+  onImproveComfort: (toLevel: number) => void;
   onBuySupply: (supplyKey: string, count: number) => void;
   onBuyXpBoost: (packKey: string) => void;
   onPlaceStored: (furnitureKey: string) => void;
@@ -58,6 +60,7 @@ export function ShopPanel({
   onBuyFurniture,
   onUseSurface,
   onExpand,
+  onImproveComfort,
   onBuySupply,
   onBuyXpBoost,
   onPlaceStored,
@@ -127,8 +130,17 @@ export function ShopPanel({
                 onUseSurface={onUseSurface}
               />
             )}
-            {section.type === "chest" && <ChestTab stored={stored} room={snapshot.cafe} nowMs={snapshot.serverNow} onPlace={onPlaceStored} />}
+            {section.type === "chest" && (
+              <ChestTab
+                stored={stored}
+                room={snapshot.cafe}
+                nowMs={snapshot.serverNow}
+                ownerLevel={snapshot.progress.level}
+                onPlace={onPlaceStored}
+              />
+            )}
             {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
+            {section.type === "comfort" && <ComfortTab snapshot={snapshot} pending={pending} onImprove={onImproveComfort} />}
             {section.type === "expansion" && (
               <ExpansionTab snapshot={snapshot} pending={pending} wanted={wanted} onExpand={onExpand} />
             )}
@@ -147,6 +159,7 @@ function sectionsWithNews({ progress: { level }, cafe }: GameSnapshot): Readonly
   for (const supply of SUPPLIES) if (isNewAt(level, supply.unlockLevel)) news.add(supply.kind);
   if (hasLineNewsAt(level)) news.add("lines");
   if (EXPANSIONS.some((e) => e.tier === cafe.tier + 1 && isNewAt(level, e.unlockLevel))) news.add("expansion");
+  if (COMFORT_LEVELS.some((c) => c.level === cafe.comfortLevel + 1 && isNewAt(level, c.unlockLevel))) news.add("comfort");
   if (XP_BOOST_PACKS.some((pack) => isNewAt(level, pack.unlockLevel))) news.add("xp_boost");
   return news;
 }

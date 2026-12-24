@@ -2,6 +2,26 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Conversa é com quem está perto
+
+**Problema** (levantado pelo usuário): os personagens conversavam com gente muito distante. O par era sorteado no salão inteiro.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Com quem | Mesma mesa em 80% das vezes, se houver par nela; senão, até 2,5 quadrados, ou 4,5 entre quem tem história em comum | Pedido do usuário. Só a mesma mesa descartado: com pouco movimento, o salão ficaria mudo |
+| De longe | 12% das vezes, e só quem começa e fala alto (`loud`): Caíque, Dudu, Renata e Zuleide | O usuário quer a exceção para quem faria isso. Os quatro já são assim em characters.md |
+| Despedida | Ao garçom mais próximo, sem limite de distância | Quem vai embora agradece de longe mesmo |
+| Garçom | Só puxa assunto parado, e termina a conversa antes de voltar ao posto se ninguém espera um prato | Andando, acabava a frase do outro lado da sala |
+| Fila do carro | Conversa entre quem espera, com 4 diálogos só de lá (`at: "curb"`) | O usuário citou a espera pelo carro. Os papos de mesa não fazem sentido na calçada |
+
+**Simulado** (modelo simplificado do salão, 15 h por caso): conversas à distância por hora, contando as despedidas.
+
+| Clientes/h | De longe | Na mesma mesa | Tempo com balão na tela |
+|---|---|---|---|
+| 120 | 42 → 16 | 55 → 60 | 25% → 24% |
+| 240 | 53 → 23 | 110 → 118 | 40% → 39% |
+| 400 | 66 → 26 | 159 → 176 | 51% → 50% |
+
 ## 2026-12-24 — Mais 6 clientes: Dona Amarela, Célia, Gustavo, Ulisses, Helena e Davi
 
 | Tema | Decisão | Motivo / alternativa descartada |

@@ -13,7 +13,7 @@ const WAITING_STEP_MS = 250;
 
 type Meal = { dishKey: string; phase: "ordered" | "eating" | "happy"; timerMs: number };
 
-/** One player on a visit: their body, the chair they are in and the dish they ordered. `Visitors` decides where they go. */
+/** One player in the café, its owner or a visitor: their body, the chair they are in and the dish they ordered. `Visitors` decides where they go. */
 export class Visitor implements Diner {
   readonly sprite: ActorSprite;
   /** No longer at the café: on the way out, then fading. */
@@ -24,6 +24,8 @@ export class Visitor implements Diner {
   private plate: Container | null = null;
   /** The presence repeats an order for a while: it is served once. */
   private lastOrderedAt = 0;
+  /** The same goes for what they said. */
+  private lastSaidAt = 0;
   /** How much of `WAITING_STEP` they took, 0 to 1. */
   private stepBack = 0;
 
@@ -48,8 +50,12 @@ export class Visitor implements Diner {
     return this.meal !== null && this.meal.phase !== "happy" && this.seat !== null;
   }
 
-  get isAtClosedDoor(): boolean {
-    return this.stepBack > 0;
+  /** What they just said, once. */
+  takeWords(): string | null {
+    const { words } = this.person;
+    if (!words || words.saidAt <= this.lastSaidAt) return null;
+    this.lastSaidAt = words.saidAt;
+    return words.text;
   }
 
   order({ recipeKey, orderedAt }: NonNullable<ScenePerson["meal"]>): void {

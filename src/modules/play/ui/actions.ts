@@ -27,7 +27,7 @@ import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/
 import { paintFurniture as paintFurnitureUseCase } from "../application/use-cases/paint-furniture";
 import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
 import { readLetter as readLetterUseCase } from "../application/use-cases/read-letter";
-import { rushCooking as rushCookingUseCase } from "../application/use-cases/rush-cooking";
+import { rushCooking as rushCookingUseCase, type RushArgs } from "../application/use-cases/rush-cooking";
 import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { sendLetter as sendLetterUseCase } from "../application/use-cases/send-letter";
@@ -39,6 +39,7 @@ import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../applicatio
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
 import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
 import { swapAppliance as swapApplianceUseCase } from "../application/use-cases/swap-appliance";
+import { improveComfort as improveComfortUseCase } from "../application/use-cases/improve-comfort";
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
@@ -79,8 +80,9 @@ export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<
   );
 }
 
-export async function rushCooking(stoveId: string): Promise<ActionResult> {
-  return perform(stoveArgs, { stoveId }, (args) => (ctx) => rushCookingUseCase(ctx, args));
+/** Diamonds on a dish that is cooking: one hour less, or ready now. */
+export async function rushCooking(stoveId: string, amount: RushArgs["amount"]): Promise<ActionResult> {
+  return perform(stoveArgs.extend({ amount: z.enum(["hour", "all"]) }), { stoveId, amount }, (args) => (ctx) => rushCookingUseCase(ctx, args));
 }
 
 /** One of the player's potions, on a dish that is cooking. */
@@ -182,6 +184,11 @@ export async function placeStoredFurniture(
 
 export async function expandCafe(): Promise<ActionResult> {
   return perform(noArgs, {}, () => (ctx) => expandCafeUseCase(ctx));
+}
+
+/** `toLevel` is the comfort level the player saw and confirmed. */
+export async function improveComfort(toLevel: number): Promise<ActionResult> {
+  return perform(z.object({ toLevel: z.int().min(1).max(100) }), { toLevel }, (args) => (ctx) => improveComfortUseCase(ctx, args));
 }
 
 /** Seasoning jars or potions, several at once. */

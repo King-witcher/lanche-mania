@@ -1,6 +1,6 @@
 "use client";
 
-import type { EventCollection } from "@/modules/catalog";
+import { EVENT_BASE_LEVEL, type EventCollection } from "@/modules/catalog";
 import { timeLeft } from "@/modules/progression/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { FurnitureCard } from "./furniture-tab";
@@ -27,7 +27,7 @@ export function EventTab({ snapshot, event, nowMs, pending, onBuyFurniture, onUs
           <strong className="gm-title block text-base">
             Por tempo limitado: até {lastDayOf(event)} · {timeLeft(Date.parse(event.endsAt) - nowMs)}
           </strong>
-          Depois, as peças continuam suas, mas quase não decoram.
+          Do nível {EVENT_BASE_LEVEL} em diante, a decoração e o preço em moedas crescem com você. Depois do evento, as peças continuam suas, mas quase não decoram.
         </p>
       </div>
       <ShopGrid>

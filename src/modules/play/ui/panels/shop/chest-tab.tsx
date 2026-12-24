@@ -11,10 +11,10 @@ import { FurnitureArt } from "./item-art";
 import { PieceBenefit } from "./piece-benefit";
 import { ShopGrid } from "./shop-card";
 
-type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; nowMs: number; onPlace: (furnitureKey: string) => void };
+type ChestTabProps = { stored: readonly StoredFurniture[]; room: RoomPieces; nowMs: number; ownerLevel: number; onPlace: (furnitureKey: string) => void };
 
 /** What the player put away: one card per kind of piece, free to put back in the room. */
-export function ChestTab({ stored, room, nowMs, onPlace }: ChestTabProps) {
+export function ChestTab({ stored, room, nowMs, ownerLevel, onPlace }: ChestTabProps) {
   if (stored.length === 0) {
     return (
       <p className="py-10 text-center text-[#4a2e1b]/80">
@@ -28,13 +28,13 @@ export function ChestTab({ stored, room, nowMs, onPlace }: ChestTabProps) {
         const furniture = findFurniture(furnitureKey);
         if (!furniture) return null;
         return (
-          <BoardCard key={furnitureKey} name={furniture.name} details={<FurnitureDetails furniture={furniture} room={room} nowMs={nowMs} />}>
+          <BoardCard key={furnitureKey} name={furniture.name} details={<FurnitureDetails furniture={furniture} room={room} nowMs={nowMs} ownerLevel={ownerLevel} />}>
             <span className="gm-title absolute top-2 left-3 text-lg">×{quantity}</span>
             <div className="grid h-24 place-items-center">
               <FurnitureArt furniture={furniture} />
             </div>
             <p className="gm-title mt-2 leading-tight">{furniture.name}</p>
-            <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={decorPoints(furniture, room, nowMs)} /></p>
+            <p className="mt-0.5 mb-2 min-h-6"><DecorValue points={decorPoints(furniture, room, nowMs, ownerLevel)} /></p>
             <PieceBenefit furniture={furniture} className="mb-2 justify-center" />
             <button
               type="button"

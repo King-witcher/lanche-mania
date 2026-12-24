@@ -21,6 +21,16 @@ const GENERAL: readonly Dialogue[] = [
   { key: "cheirinho", between: ["customer", "customer"], turns: ["Está sentindo esse cheirinho?", "Meu estômago sentiu primeiro."] },
 ];
 
+/** Between two people waiting for a ride outside the door. */
+const CURB: readonly Dialogue[] = (
+  [
+    { key: "carona_minuto", between: ["customer", "customer"], turns: ["O meu carro chega em um minuto.", "O meu também. Faz dez minutos."] },
+    { key: "carona_lado", between: ["customer", "customer"], turns: ["Vai para que lado, {outro}?", "Para casa. E devagar, que comi demais."] },
+    { key: "carona_dividir", between: ["customer", "customer"], turns: ["Vamos dividir o carro, {outro}?", "Só se você for no banco do meio."] },
+    { key: "carona_sobremesa", between: ["customer", "customer"], turns: ["Será que dá tempo de voltar e pedir mais um?", "Se você entrar, eu entro."] },
+  ] satisfies Dialogue[]
+).map((dialogue) => ({ ...dialogue, at: "curb" }));
+
 const FEUDS: readonly Dialogue[] = [
   {
     key: "domino_revanche",
@@ -308,4 +318,4 @@ const SILENCE: readonly Dialogue[] = (
   ] satisfies Dialogue[]
 ).map((dialogue) => ({ ...dialogue, about: "renata", tone: "whisper" }));
 
-export const DIALOGUES: readonly Dialogue[] = [...GENERAL, ...FEUDS, ...FRIENDS, ...SILENCE, ...FAREWELLS, ...BLESSINGS, ...FAITH];
+export const DIALOGUES: readonly Dialogue[] = [...GENERAL, ...CURB, ...FEUDS, ...FRIENDS, ...SILENCE, ...FAREWELLS, ...BLESSINGS, ...FAITH];

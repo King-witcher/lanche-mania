@@ -7,6 +7,7 @@ import { claimAllMissions } from "../use-cases/claim-all-missions";
 import { cleanStove } from "../use-cases/clean-stove";
 import { expandCafe } from "../use-cases/expand-cafe";
 import { hireWaiter } from "../use-cases/hire-waiter";
+import { improveComfort } from "../use-cases/improve-comfort";
 import { moveFurniture } from "../use-cases/move-furniture";
 import { readLetter } from "../use-cases/read-letter";
 import { rushCooking } from "../use-cases/rush-cooking";
@@ -28,7 +29,8 @@ export type BotAction =
   | { type: "buy"; furnitureKey: string; x: number; y: number; rotation: Rotation }
   | { type: "use_surface"; surfaceKey: string }
   | { type: "hire" }
-  | { type: "expand" };
+  | { type: "expand" }
+  | { type: "improve_comfort"; toLevel: number };
 
 /** The use case behind each action, with the same rules and prices as everyone's. */
 export function workFor(action: BotAction): PlayWork {
@@ -48,7 +50,7 @@ export function workFor(action: BotAction): PlayWork {
     case "cook":
       return (ctx) => chooseRecipe(ctx, action);
     case "rush":
-      return (ctx) => rushCooking(ctx, action);
+      return (ctx) => rushCooking(ctx, { stoveId: action.stoveId, amount: "all" });
     case "move":
       return (ctx) => moveFurniture(ctx, action);
     case "buy":
@@ -59,5 +61,7 @@ export function workFor(action: BotAction): PlayWork {
       return hireWaiter;
     case "expand":
       return expandCafe;
+    case "improve_comfort":
+      return (ctx) => improveComfort(ctx, action);
   }
 }

@@ -2,6 +2,18 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Mesa industrial apoiada no centro
+
+**Problema** (levantado pelo usuário): a mesa industrial parecia simples para o preço e o nível dela.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Apoio | Uma coluna de ferro no centro, sobre uma base em cruz. Tampo, preço, nível e pontos não mudam | Ideia do usuário. Os quatro pés nos cantos, iguais aos da mesa de madeira do começo, descartados |
+| Cadeira industrial | Fica a de sempre: não refazer | O usuário viu três versões (arco de ferro curvado, couro caramelo e oficina, com coluna de rosca e base em cruz) e não gostou de nenhuma |
+| Foto da coleção | Refeita com a mesa nova (`art/line-photos.mjs`) | A loja tem que mostrar a peça que vende |
+
+**Como:** em `asset-drafts/_ferramentas/`, `jobs-mesa-industrial.mjs` e `process-mesa-industrial.mjs`; imagens em `v51-mesa-industrial`.
+
 ## 2026-12-23 — Piso de padrão simples em SVG; cor nova por script
 
 | Tema | Decisão | Motivo / alternativa descartada |

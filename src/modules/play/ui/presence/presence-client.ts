@@ -4,13 +4,12 @@ const URL = "/play/presence";
 /** A request lost in a network change must not stop the next ones. */
 const TIMEOUT_MS = 5_000;
 
-/** Who is at the player's own café; null without an answer. */
-export async function askPresence(): Promise<PresenceResult | null> {
-  return request({ cache: "no-store" });
-}
+/** Nothing new: they are still there. */
+export type PlayerNews = { target?: StrollTarget } | { say: string };
 
-export async function sendNews(hostId: string, target?: StrollTarget): Promise<PresenceResult | null> {
-  return request({ method: "POST", body: JSON.stringify({ hostId, target }) });
+/** Answers with who is at that café; null without an answer. */
+export async function sendNews(hostId: string, news: PlayerNews): Promise<PresenceResult | null> {
+  return request({ method: "POST", body: JSON.stringify({ hostId, ...news }) });
 }
 
 /** Works also while the page is being closed. */

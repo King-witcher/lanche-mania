@@ -4,9 +4,9 @@ import type { GameSnapshot } from "../../application/snapshot";
 export type GoalSection = "today" | "more";
 export const GOAL_SECTIONS: readonly GoalSection[] = ["today", "more"];
 
-type Goals = Pick<GameSnapshot, "challenges" | "loyalty" | "progress">;
+type Goals = Pick<GameSnapshot, "challenges" | "progress">;
 
-export function goalsOf(section: GoalSection, { challenges, progress }: Omit<Goals, "loyalty">) {
+export function goalsOf(section: GoalSection, { challenges, progress }: Goals) {
   const daily = challenges.filter(({ track }) => track === "daily");
   if (section === "today") return { challenges: daily, missions: [] };
   // The ones launched by hand first: they are the news of the moment.
@@ -15,17 +15,17 @@ export function goalsOf(section: GoalSection, { challenges, progress }: Omit<Goa
   return { challenges: [...special, ...timed], missions: progress.missions };
 }
 
-/** How many things are waiting to be collected in each section; the loyalty card is in the first. */
+/** How many things are waiting to be collected in each section. */
 export function waitingRewards(goals: Goals): Record<GoalSection, number> {
   const completed = (section: GoalSection) => {
     const { challenges, missions } = goalsOf(section, goals);
     return [...challenges, ...missions].filter((goal) => goal.completed).length;
   };
-  return { today: completed("today") + (goals.loyalty.canStamp ? 1 : 0), more: completed("more") };
+  return { today: completed("today"), more: completed("more") };
 }
 
 /** Names each goal for good: a challenge drawn again another day is a new one. */
-export function goalIds(section: GoalSection, goals: Omit<Goals, "loyalty">): string[] {
+export function goalIds(section: GoalSection, goals: Goals): string[] {
   const { challenges, missions } = goalsOf(section, goals);
   return [...challenges.map(({ id }) => id), ...missions.map(({ key }) => key)];
 }

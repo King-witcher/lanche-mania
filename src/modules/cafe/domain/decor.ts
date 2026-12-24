@@ -12,12 +12,12 @@ import { requireSurface } from "./surfaces";
  *
  * Swapping furniture, floor, wall or door for one with a higher score never takes
  * points: that is what lets the shop show the score alone. Taking decor away may
- * undo a set, and the pieces of an event are worth almost nothing once it is over.
+ * undo a set, and the pieces of an event follow the owner's level while it lasts and are worth almost nothing after it.
  */
-export function decorScore(room: RoomPieces, nowMs: number): number {
+export function decorScore(room: RoomPieces, nowMs: number, ownerLevel: number): number {
   const pieces = room.items.map(({ furnitureKey }) => requireFurniture(furnitureKey));
   const averages = AVERAGED_KINDS.map((kind) => {
-    const scores = pieces.filter((piece) => piece.kind === kind).map((piece) => decorScoreAt(piece, nowMs));
+    const scores = pieces.filter((piece) => piece.kind === kind).map((piece) => decorScoreAt(piece, nowMs, ownerLevel));
     return scores.length > 0 ? sum(scores) / scores.length : 0;
   });
   const copies = new Map<string, number>();
@@ -25,9 +25,9 @@ export function decorScore(room: RoomPieces, nowMs: number): number {
     if (AVERAGED_KINDS.includes(piece.kind)) return [];
     const count = (copies.get(piece.key) ?? 0) + 1;
     copies.set(piece.key, count);
-    return count <= equalLimitAt(piece, nowMs) ? [decorScoreAt(piece, nowMs)] : [];
+    return count <= equalLimitAt(piece, nowMs) ? [decorScoreAt(piece, nowMs, ownerLevel)] : [];
   });
-  const surfaces = [room.floorKey, room.wallKey, room.doorKey].map((key) => decorScoreAt(requireSurface(key), nowMs));
+  const surfaces = [room.floorKey, room.wallKey, room.doorKey].map((key) => decorScoreAt(requireSurface(key), nowMs, ownerLevel));
   const sets = completeSets(room).map(({ points }) => points);
   return Math.round(sum(averages)) + sum(decor) + sum(surfaces) + sum(sets);
 }

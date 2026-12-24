@@ -3,6 +3,7 @@ import type { Db } from "@/shared/db";
 import { endVisit } from "./application/end-visit";
 import { getAllowance, type GetAllowanceInput } from "./application/get-allowance";
 import { getVisit, type GetVisitInput } from "./application/get-visit";
+import { listCorrespondence, type ListCorrespondenceInput } from "./application/list-correspondence";
 import { listLetters } from "./application/list-letters";
 import { listMesses, type ListMessesInput } from "./application/list-messes";
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
@@ -13,6 +14,7 @@ import { recordRating, type RecordRatingInput } from "./application/record-ratin
 import { renewVisit, type RenewVisitInput } from "./application/renew-visit";
 import { sendLetter, type SendLetterInput } from "./application/send-letter";
 import { setFavorite, type SetFavoriteInput } from "./application/set-favorite";
+import { speak, type SpeakInput } from "./application/speak";
 import { startStroll, type StartStrollInput, type VisitInput } from "./application/start-stroll";
 import { takeUnseenForHost, type TakeUnseenInput } from "./application/take-unseen-for-host";
 import { SqlFavoriteRepository } from "./infrastructure/sql-favorite-repository";
@@ -38,10 +40,12 @@ export function social(db: Db) {
     setFavorite: (input: SetFavoriteInput) => setFavorite(deps, input),
     sendLetter: (input: SendLetterInput) => sendLetter(deps, input),
     listLetters: (recipientId: string) => listLetters(deps, recipientId),
+    listCorrespondence: (input: ListCorrespondenceInput) => listCorrespondence(deps, input),
     readLetter: (input: ReadLetterInput) => readLetter(deps, input),
     getVisit: (input: GetVisitInput) => getVisit(deps, input),
     listVisits: (input: ListVisitsInput) => listVisits(deps, input),
     startStroll: (input: StartStrollInput) => startStroll(deps, input),
+    speak: (input: SpeakInput) => speak(deps, input),
     renewVisit: (input: RenewVisitInput) => renewVisit(deps, input),
     endVisit: (input: VisitInput) => endVisit(deps, input),
     takeUnseenForHost: (input: TakeUnseenInput) => takeUnseenForHost(deps, input),
@@ -50,7 +54,16 @@ export function social(db: Db) {
 
 export type SocialApi = ReturnType<typeof social>;
 export type { GetAllowanceInput, HelpDone, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
-export type { AllowanceView, GuestView, LetterView, MealView, NeighborActionView, VisitView } from "./application/views";
+export type {
+  AllowanceView,
+  CorrespondenceLetterView,
+  GuestView,
+  LetterView,
+  MealView,
+  NeighborActionView,
+  VisitView,
+  WordsView,
+} from "./application/views";
 export type { NeighborActionKind } from "./domain/neighbor-action";
 export type { Mess, MessSpots } from "./domain/messes";
 export { assignCityLots, type LotCandidate } from "./domain/city-lots";

@@ -1,9 +1,17 @@
 import { CHARMED_LINES, DIALOGUES, type Character, type CharacterKey, type CharacterMoment, type Dialogue } from "@/modules/catalog";
 import type { ActorSprite } from "../actors/actor-sprite";
 import { areFriends } from "../actors/friends";
+import { FRIENDS_REACH, type TalkSpot, tilesApart } from "./earshot";
 import { pickDialogue } from "./pick-dialogue";
 
-export type ChatPerson = { character: Character; sprite: ActorSprite };
+export type ChatPerson = {
+  character: Character;
+  sprite: ActorSprite;
+  /** Where they are now: people mostly talk to who is close. */
+  readonly spot: TalkSpot;
+  /** Outside, waiting for a ride. */
+  readonly isAtCurb: boolean;
+};
 
 export type Balloon = { who: ChatPerson; text: string; tone?: Dialogue["tone"] };
 
@@ -51,6 +59,7 @@ export class Chat {
   private readonly spoke = new WeakSet<ChatPerson>();
   /** Who left without a word, and when. */
   private silentExit: { key: CharacterKey; atMs: number } | null = null;
+  private wereInside: readonly ChatPerson[] = [];
   private audience: Audience = { around: [], chatty: [] };
 
   constructor(
@@ -139,11 +148,13 @@ export class Chat {
   }
 
   private noticeSilentExit({ around }: Audience): void {
-    const gone = this.audience.around.find(
-      (person) => MISSED_IN_SILENCE.has(person.character.key) && !around.includes(person) && !this.spoke.has(person),
+    const inside = around.filter(({ isAtCurb }) => !isAtCurb);
+    const gone = this.wereInside.find(
+      (person) => MISSED_IN_SILENCE.has(person.character.key) && !inside.includes(person) && !this.spoke.has(person),
     );
+    this.wereInside = inside;
     if (gone) this.silentExit = { key: gone.character.key, atMs: this.clockMs };
-    else if (this.silentExit && around.some(({ character }) => character.key === this.silentExit?.key)) this.silentExit = null;
+    else if (this.silentExit && inside.some(({ character }) => character.key === this.silentExit?.key)) this.silentExit = null;
   }
 
   private whisper(): boolean {
@@ -156,11 +167,11 @@ export class Chat {
     return hasWhispered;
   }
 
-  /** Two friends among the customers talk to each other, once per visit. */
+  /** Two friends among the customers, at tables close by, talk to each other, once per visit. */
   private catchUp(people: readonly ChatPerson[]): boolean {
-    const waiting = people.filter((person) => person.character.role === "customer" && !this.caughtUp.has(person));
+    const waiting = people.filter((person) => person.character.role === "customer" && !person.isAtCurb && !this.caughtUp.has(person));
     for (const [i, person] of waiting.entries()) {
-      const friend = waiting.slice(i + 1).find((other) => areFriends(person.character.key, other.character.key));
+      const friend = waiting.slice(i + 1).find((other) => areFriends(person.character.key, other.character.key) && tilesApart(person.spot, other.spot) <= FRIENDS_REACH);
       if (!friend) continue;
       this.caughtUp.add(person).add(friend);
       if (this.converse([person, friend])) return true;

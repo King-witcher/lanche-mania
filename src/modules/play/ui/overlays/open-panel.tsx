@@ -1,7 +1,7 @@
 "use client";
 
 import { PantryTray } from "../hud/pantry-tray";
-import { buySupply, buyXpBoost, hireWaiter, setFavoriteNeighbor } from "../actions";
+import { buySupply, buyXpBoost, hireWaiter, improveComfort, setFavoriteNeighbor } from "../actions";
 import type { Overlay } from "../interaction/overlay";
 import { tablesAreFull } from "../guide/next-step";
 import { onlyDishAt, shopSectionsAt } from "../guide/tutorial";
@@ -13,14 +13,10 @@ import { ShopPanel } from "../panels/shop-panel";
 import { StaffPanel } from "../panels/staff-panel";
 import type { OverlayContext } from "./overlay-context";
 
-type OpenPanelProps = OverlayContext & {
-  open: Extract<Overlay, { kind: "panel" }>;
-  /** Stamping from the missions panel: the card no longer has to open by itself. */
-  onStampedHere: () => void;
-};
+type OpenPanelProps = OverlayContext & { open: Extract<Overlay, { kind: "panel" }> };
 
 /** The panel of the toolbar button the player pressed. */
-export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
+export function OpenPanel({ open, ...context }: OpenPanelProps) {
   const { snapshot, cafe, nowMs, pending, guide, tutorial, run, modeApi, kitchen, layout, rewards, seenGoals, setOverlay, close } = context;
 
   switch (open.panel) {
@@ -67,6 +63,7 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
           onBuyFurniture={(furnitureKey) => place(furnitureKey)}
           onUseSurface={layout.chooseSurface}
           onExpand={layout.expand}
+          onImproveComfort={(toLevel) => void run(() => improveComfort(toLevel))}
           onBuySupply={(supplyKey, count) => void run(() => buySupply(supplyKey, count))}
           onBuyXpBoost={(packKey) => void run(() => buyXpBoost(packKey))}
           onPlaceStored={(furnitureKey) => place(furnitureKey, { fromChest: true })}
@@ -77,21 +74,8 @@ export function OpenPanel({ open, onStampedHere, ...context }: OpenPanelProps) {
     case "staff":
       return <StaffPanel snapshot={snapshot} pending={pending} onClose={close} onHire={() => void run(hireWaiter)} />;
 
-    case "missions": {
-      const stamp = () => {
-        onStampedHere();
-        rewards.loyaltyCard.onStamp();
-      };
-      return (
-        <MissionsSheet
-          snapshot={snapshot}
-          nowMs={nowMs}
-          rewards={{ ...rewards, loyaltyCard: { ...rewards.loyaltyCard, onStamp: stamp } }}
-          seenGoals={seenGoals}
-          onClose={close}
-        />
-      );
-    }
+    case "missions":
+      return <MissionsSheet snapshot={snapshot} nowMs={nowMs} rewards={rewards} seenGoals={seenGoals} onClose={close} />;
 
     case "neighbors":
       return (

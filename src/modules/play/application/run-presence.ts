@@ -22,6 +22,6 @@ export async function runPresence({ playerId, hostId, now }: PresenceInput, news
   }
 }
 
-export async function leaveNeighbor({ playerId, hostId, now }: PresenceInput): Promise<void> {
+export async function leaveCafe({ playerId, hostId, now }: PresenceInput): Promise<void> {
   await createPlayContext(sql, playerId, now).social.endVisit({ visitorId: playerId, hostId, now });
 }

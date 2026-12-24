@@ -72,7 +72,7 @@ describe("nextStep: serving and leveling up", () => {
   });
 
   it("asks for XP when the level does not allow the purchase yet", () => {
-    expect(step("segundo_balcao", { level: 3, counters: food }).text).toMatch(/XP para o nível 4/);
+    expect(step("terceiro_fogao", { level: 3, counters: food }).text).toMatch(/XP para o nível 4/);
   });
 });
 

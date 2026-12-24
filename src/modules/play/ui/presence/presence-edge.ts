@@ -2,8 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { getCurrentUser, type CurrentUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
-import { walkAtNeighbor } from "../../application/neighbors/walk-at-neighbor";
-import { leaveNeighbor, runPresence } from "../../application/run-presence";
+import { walkAtCafe } from "../../application/neighbors/walk-at-cafe";
+import { leaveCafe, runPresence } from "../../application/run-presence";
 import { id, invalidInput, tile } from "../action-input";
 
 /**
@@ -19,14 +19,14 @@ const target = z.discriminatedUnion("to", [
   z.object({ to: z.literal("item"), itemId: id }),
   z.object({ to: z.literal("seat"), chairId: id.optional() }),
 ]);
-const news = z.union([z.object({ hostId: id, leaving: z.literal(true) }), z.object({ hostId: id, target: target.optional() })]);
+/** The length of `say` is only a sanity limit: the social module owns the real one. */
+const news = z.union([
+  z.object({ hostId: id, leaving: z.literal(true) }),
+  z.object({ hostId: id, say: z.string().max(1_000) }),
+  z.object({ hostId: id, target: target.optional() }),
+]);
 
-/** Who is at the player's own café. */
-export async function getPresence(): Promise<Response> {
-  return asUser(async ({ id }) => Response.json(await runPresence({ playerId: id, hostId: id, now: systemNow() })));
-}
-
-/** A visitor's news: still there, walking somewhere or leaving. Answers with everybody who is there. */
+/** News of a player at a café, their own or a neighbor's: still there, walking somewhere, saying something or leaving. Answers with everybody who is there. */
 export async function postPresence(request: Request): Promise<Response> {
   const input = news.safeParse(await request.json().catch(() => null));
   return asUser(async (user) => {
@@ -34,10 +34,14 @@ export async function postPresence(request: Request): Promise<Response> {
     const { data } = input;
     const visit = { playerId: user.id, hostId: data.hostId, now: systemNow() };
     if ("leaving" in data) {
-      await leaveNeighbor(visit);
+      await leaveCafe(visit);
       return new Response(null, { status: 204 });
     }
-    return Response.json(await runPresence(visit, (ctx) => walkAtNeighbor(ctx, { hostId: data.hostId, target: data.target })));
+    const { hostId } = data;
+    if ("say" in data) {
+      return Response.json(await runPresence(visit, (ctx) => ctx.social.speak({ speakerId: user.id, hostId, text: data.say, now: ctx.now })));
+    }
+    return Response.json(await runPresence(visit, (ctx) => walkAtCafe(ctx, { hostId, target: data.target })));
   });
 }
 

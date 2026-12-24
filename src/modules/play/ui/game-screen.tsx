@@ -15,6 +15,8 @@ import { tutorialStage } from "./guide/tutorial";
 import { CounterHoverTip } from "./hud/counter-hover-tip";
 import { EventButton } from "./hud/event-button";
 import { HandBar } from "./hud/hand-bar";
+import { ScratchCardButton } from "./hud/scratch-card-button";
+import { SpeechBar } from "./hud/speech-bar";
 import { StoveHoverTip } from "./hud/stove-hover-tip";
 import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
@@ -31,12 +33,13 @@ import { useSupplyInHand } from "./interaction/use-supply-in-hand";
 import { unreadLetters } from "./letters/letter-text";
 import { MailboxHoverTip } from "./letters/mailbox-hover-tip";
 import { useLetterNews } from "./letters/use-letter-news";
+import { alreadyHasIn } from "../application/level-unlocks";
 import { LevelUpDialog } from "./level-up/level-up-dialog";
 import { useLevelUp } from "./level-up/use-level-up";
 import { OpenOverlay } from "./overlays/open-overlay";
 import { LoyaltyDialog } from "./panels/loyalty-dialog";
 import { eventGroup } from "./panels/shop/sections";
-import { useVisitors } from "./presence/use-visitors";
+import { useOwnStroll } from "./presence/use-own-stroll";
 import { SceneCanvas } from "./scene/scene-canvas";
 import { MAILBOX_ID, type SceneHandle } from "./scene/types";
 import { cityNeighbors } from "./state/city-neighbors";
@@ -78,7 +81,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     sceneRef.current = scene;
   }, []);
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
-  const people = useVisitors(notify);
+  const { people, walkTo, say } = useOwnStroll({ playerId: snapshot.player.id, cafe: snapshot.cafe, isPlaying: mode.kind === "play", notify });
   const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
   const unread = unreadLetters(snapshot.letters).length;
   const celebrate = useCallback((text: string) => pushToast(text, "celebrate"), [pushToast]);
@@ -96,7 +99,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   };
 
   const kitchen = useKitchenActions(run, sceneRef);
-  const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, modeApi, notify: pushToast });
+  const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, playerLevel: snapshot.progress.level, modeApi, notify: pushToast });
   const inHand = useSupplyInHand({ snapshot, nowMs, pending, modeApi, kitchen });
   const offers = inHand?.targets;
   // A beginner has no neighbors yet: the mailbox is only scenery.
@@ -110,6 +113,8 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     kitchen,
     layout,
     inHand,
+    scene: sceneRef,
+    walkTo,
     setOverlay,
     visit,
     onItemHover: setHoveredId,
@@ -134,6 +139,10 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const tipAt = idle && (hoversStove || hoversCounter) && hoveredId !== balloonAt ? hoveredId : null;
 
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
+  const openScratchCard = () => {
+    closeOverlay();
+    dailyCard.show();
+  };
   const togglePanel = (panel: PanelKind) => {
     // The blinking shop button opens where the mission points.
     const shopSection = pointedAt?.kind === "shop" ? pointedAt.section : undefined;
@@ -189,24 +198,29 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       )}
       {mode.kind === "play" ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
+          {dailyCard.available && <ScratchCardButton waiting={snapshot.loyalty.canStamp} onOpen={openScratchCard} />}
           {events && (
             <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
           )}
-          <Toolbar
-            openPanel={openPanel}
-            missionsBadge={rewards.waiting.today + rewards.waiting.more}
-            missionsNews={seenGoals.news.today || seenGoals.news.more}
-            unreadLetters={unread}
-            tutorial={tutorial}
-            hasPantry={SUPPLIES.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level)}
-            highlight={guidePanel(pointedAt)}
-            onToggle={togglePanel}
-          />
+          <div className="relative flex max-w-full min-w-0 justify-center">
+            {tutorial === "free" && <SpeechBar onSay={say} shortcut={idle && !celebrating && !telling && !stamping} />}
+            <Toolbar
+              openPanel={openPanel}
+              missionsBadge={rewards.waiting.today + rewards.waiting.more}
+              missionsNews={seenGoals.news.today || seenGoals.news.more}
+              unreadLetters={unread}
+              tutorial={tutorial}
+              hasPantry={SUPPLIES.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level)}
+              highlight={guidePanel(pointedAt)}
+              onToggle={togglePanel}
+            />
+          </div>
         </div>
       ) : (
         <EditHud
           cafe={cafe}
           waiters={snapshot.dining.waiters.length}
+          playerLevel={snapshot.progress.level}
           modeApi={modeApi}
           layout={layout}
           onShop={() => togglePanel("shop")}
@@ -233,9 +247,15 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         notify={notify}
         setOverlay={setOverlay}
         close={closeOverlay}
-        onStampedHere={dailyCard.close}
       />
-      {celebrating && <LevelUpDialog levelUp={celebrating} onClose={dismissLevelUp} onShow={setOverlay} />}
+      {celebrating && (
+        <LevelUpDialog
+          levelUp={celebrating}
+          has={alreadyHasIn(snapshot)}
+          onClose={dismissLevelUp}
+          onShow={setOverlay}
+        />
+      )}
       {telling && <WhatsNewDialog releases={whatsNew.releases} playerLevel={snapshot.progress.level} onClose={whatsNew.dismiss} />}
       {stamping && <LoyaltyDialog {...rewards.loyaltyCard} onClose={dailyCard.close} />}
     </div>

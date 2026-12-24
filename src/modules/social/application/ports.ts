@@ -25,22 +25,32 @@ export type VisitRecord = { visitorId: string; hostId: string; path: readonly Ti
 
 export type MealRecord = { recipeKey: string; orderedAt: Date };
 
+/** The last thing somebody said out loud. */
+export type WordsRecord = { text: string; saidAt: Date };
+
+export type GuestRecord = VisitRecord & { meal: MealRecord | null; words: WordsRecord | null };
+
 export interface VisitRepository {
   find(visitorId: string): Promise<VisitRecord | null>;
-  /** Those seen after `seenSince`, each with the last dish ordered from where they are now, if after `mealsSince`. */
-  listByHost(hostId: string, seenSince: Date, mealsSince: Date): Promise<(VisitRecord & { meal: MealRecord | null })[]>;
+  /** Those seen after `seenSince`, each with the last dish ordered from where they are now, if after `mealsSince`, and the last thing they said there. */
+  listByHost(hostId: string, seenSince: Date, mealsSince: Date): Promise<GuestRecord[]>;
   /*
-   * Requests of the same visitor may arrive out of order: in all three, one
+   * Requests of the same visitor may arrive out of order: in all of these, one
    * older than the last walk (or than the leaving) changes nothing.
    */
   save(visit: VisitRecord): Promise<void>;
   /** Marks the visitor as seen now. */
   renew(visitorId: string, hostId: string, now: Date): Promise<void>;
   end(visitorId: string, hostId: string, now: Date): Promise<void>;
+  /** Also marks them as seen. False when they were not seen at this host's café after `seenSince`. */
+  say(visitorId: string, hostId: string, words: WordsRecord, seenSince: Date): Promise<boolean>;
 }
 
 export type NewLetter = { id: string; senderId: string; recipientId: string; body: string; sentAt: Date };
 export type LetterRecord = { id: string; senderId: string; body: string; sentAt: Date; readAt: Date | null };
+
+/** A letter as both sides may see it: whether it was read is only for whoever received it. */
+export type CorrespondenceLetterRecord = Omit<LetterRecord, "readAt">;
 
 export interface LetterRepository {
   insert(letter: NewLetter): Promise<void>;
@@ -50,6 +60,8 @@ export interface LetterRepository {
   countUnread(senderId: string, recipientId: string): Promise<number>;
   /** Unread first, then the newest. */
   listByRecipient(recipientId: string, limit: number): Promise<LetterRecord[]>;
+  /** What the player sent to the neighbor, and what they got from them and already read. Newest first. */
+  listBetween(playerId: string, neighborId: string, limit: number): Promise<CorrespondenceLetterRecord[]>;
   /** Changes nothing when it was already read, or is not in this player's mailbox. */
   markRead(id: string, recipientId: string, now: Date): Promise<void>;
 }

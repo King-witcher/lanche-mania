@@ -2,6 +2,90 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Apressar de hora em hora
+
+**Problema** (levantado pelo usuário): o custo de apressar arredonda para cima, e o último Diamante quase sempre pagava só alguns minutos.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quanto gastar | Dois botões: "−1 h", por 1 Diamante, e "Pronto agora", pelo preço de antes | Com 3 h 20, dá para gastar 3 e esperar 20 min. Um controle de quantidade (− 3 +) descartado: pede conta e um toque a mais para gastar só 1 |
+| Última hora | Só "Pronto agora" | Os dois custariam 1 e fariam o mesmo |
+| Prato pronto | Dura o mesmo de sempre | Igual ao "Pronto agora": o Diamante compra tempo de fogão, não validade |
+
+## 2026-12-24 — A última ampliação pede também 30 Diamantes
+
+**Problema** (levantado pelo usuário): o Diamante deve ser escasso, e sobra porque quase não há em que gastar. A preocupação era surpreender quem não guardou.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Preço da 20×20 | 4 milhões → 4 milhões **e** 30 Diamantes | Trocar as moedas por Diamantes descartado: tiraria do jogo o maior gasto em moedas |
+| Outras salas | Só moedas | A 18×18 libera no nível da porta de gala (20 Diamantes), e as duas disputariam o mesmo saldo |
+| Aviso | A loja mostra o preço da próxima sala desde a compra da anterior, com o nível que falta | São uns 10 níveis para guardar. Saber antes deixa de ser vantagem |
+| Falta de saldo | O botão diz quanto falta de cada um | "Saldo insuficiente" não contaria qual dos dois |
+| Vizinho Claude | Guarda os 30 a partir da 18×18 | Senão gastaria tudo apressando pratos e nunca ampliaria |
+
+**Simulado** (12 jogos por caso, com faltas e erros comuns; o boost é aproximado e gasta todo Diamante que não está sendo guardado), dias de espera **a mais** por causa dos
+Diamantes, na mediana:
+
+| Ritmo | Guarda desde a 18×18 | Só no nível 32 | Só quando já tem as moedas |
+|---|---|---|---|
+| De hora em hora | 0 | 0 | 1 |
+| 2× por dia | 0 | 0 | 3,5 |
+| 1× por dia | 0 | 1 | 13 |
+| Fim de semana | 0 | 7 | 24,5 |
+
+**Custo aceito:** quem joga pouco e só repara no preço no fim espera bastante. Por isso o preço aparece cedo.
+
+## 2026-12-24 — A raspadinha dá sempre 9 Diamantes
+
+**Problema** (levantado pelo usuário): o Diamante deve ser escasso, e o cartão dava de 9 a 13, crescendo. **Substitui** o crescimento dos Diamantes nas
+três decisões sobre o cartão, abaixo; o das moedas continua.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Diamantes por cartão | Sempre 9: 0, 0, 1, 0, 1, 2 e 5 | O preço das coisas em Diamantes é fixo, então dar cada vez mais os desvaloriza. Quando as missões acabam, a raspadinha é a maior fonte: 13 de uns 19 por semana, sem contar os níveis; agora, 9 de uns 15 |
+| Moedas | Seguem crescendo até o 5º cartão | É o que faz valer a pena não parar |
+
+**A observar:** ainda sobram Diamantes. Em uma estimativa de 40 dias, 2 visitas por dia, entram uns 220, e o que se compra uma vez só custa 48.
+
+## 2026-12-24 — Pular um dia recomeça a raspadinha
+
+**Pedido do usuário:** a raspadinha existe para fazer entrar todos os dias. Substitui "Faltar um dia" de
+[Cartão fidelidade](#2026-12-22--cartão-fidelidade-o-bônus-diário-melhora-a-cada-cartão-e-estabiliza) e o cartão que espera, de
+[A raspadinha do dia](#2026-12-24--a-raspadinha-do-dia-no-lugar-do-cartão-fidelidade).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| O que se perde | O cartão em andamento volta ao dia 1 | O prêmio grande passa a pedir 7 dias seguidos |
+| O que fica | O que já foi pago e o valor do cartão: quem estava no 4º recomeça o 4º | Voltar ao 1º descartado: um dia ruim custaria mais de um mês, e quem perde tudo costuma desistir em vez de voltar |
+| Diamantes | 1 passa do 7º para o 3º dia: 0, 0, 1, 0, 1, 2 e 5 a 9. O total não muda. Substitui "Diamantes" da decisão abaixo | Quem recomeça tem um prêmio por perto, e o 7º segue pagando um boost grande de XP |
+| Aviso | Uma linha no cartão diz a regra; depois de pular, a mesma linha conta que ele recomeçou | Perder sem saber por quê pareceria erro |
+
+**Custo aceito:** quem pula um dia por semana não chega ao 7º dia, que tem mais da metade dos Diamantes. E quem já tinha pulado dias com a
+regra antiga recomeça o cartão quando esta versão sair.
+
+## 2026-12-24 — A raspadinha do dia no lugar do cartão fidelidade
+
+**Pedido do usuário**, que achou o cartão sem graça. Substitui "Forma" e os 1 Diamante por dia de
+[Cartão fidelidade](#2026-12-22--cartão-fidelidade-o-bônus-diário-melhora-a-cada-cartão-e-estabiliza). O crescimento até o 5º
+cartão, o dia que vira às 4 h e o cartão que espera quem falta continuam.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Moedas | Dias 1 a 6: de 0,75 a 1,25 da base, em vez de 6 iguais. O 7º segue em 4 | Com os valores à vista, seis dias iguais não davam motivo para voltar amanhã |
+| Diamantes | Nenhum até o 4º dia, 1 no 5º, 2 no 6º e 6 a 10 no 7º | Ideia do usuário. O último dia sozinho já paga um boost grande de XP. Faltar não zera o cartão, então esperar não pune ninguém |
+| Total por cartão | O mesmo: de 9 a 13 Diamantes e 10 vezes a base em moedas, fora o arredondamento | Muda quando se ganha, não quanto. Em uma conta aproximada, o 5º cartão vale de 3% a 6% do lucro do dia para quem entra 3 vezes, do nível 10 ao 42, e de 6% a 10% para quem entra uma |
+| Sorte | Não há: o prêmio é fixo | O total por cartão continua previsível, e ninguém sai frustrado |
+| Casa fechada | Mostra o símbolo do Diamante ou da moeda, sem o valor | Dá vontade de chegar ao fim e guarda a surpresa do quanto |
+| Casa raspada | Mostra o que pagou naquele dia, guardado em `loyalty_cards.card_rewards` | O prêmio segue o nível do dia; refazer a conta depois mostraria outro número |
+| Película | Prateada nos dias 1 a 6 e dourada no 7º; raspada, sobra um resto nas bordas. Arte do Codex; os restos são a própria película recortada em zigue-zague | O dourado avisa qual é o prêmio grande. Restos gerados pelo Codex descartados: finos demais para aparecer em uma casa de 80 px |
+| Lugar | Botão no canto inferior esquerdo, no mesmo formato do botão de evento, fora do painel de Missões | Pedido do usuário. É um prêmio do dia, não uma missão |
+
+**Custo aceito:** quem estava no meio de um cartão já recebeu 1 Diamante por dia e ainda pega os do fim: até 4 a mais, uma vez só.
+
+**Como:** no código e no banco continua `loyalty` e `stamp`: chaves persistidas não mudam de nome. A película é
+`progression/ui/scratch-foil.tsx`; quanto falta raspar, `scratch-area.ts`.
+
 ## 2026-12-24 — Shoyu, o tempero dos pratos japoneses
 
 **Ideia do usuário:** um tempero (shoyu, teriyaki ou wasabi) que combine com a comida japonesa.

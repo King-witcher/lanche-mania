@@ -34,7 +34,6 @@ export {
   seating,
   seatSpots,
   shortestPath,
-  stationsIn,
   sitPath,
   streetCell,
   walkPath,
@@ -42,5 +41,5 @@ export {
 export type { WalkableRoom } from "./domain";
 export type { ChairSeat, RoomPieces, Seating, SeatProblem, SeatSpot } from "./domain";
 export type { Cell, Footprint, Layout, PlacedItem, PlacementCandidate, PlacementCheck, StoredFurniture } from "./domain";
-export type { CafeView, PlacedItemView } from "./application/views";
+export type { CafeView, PlacedItemView, RoomView } from "./application/views";
 export { messages } from "./ui/messages";

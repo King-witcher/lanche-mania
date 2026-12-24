@@ -8,7 +8,7 @@ import type { PlayContext } from "./context";
  */
 export async function releaseItem(ctx: PlayContext, itemId: string): Promise<PlacedItemView> {
   const { playerId } = ctx;
-  const { items } = await ctx.cafe.getCafeView(playerId, ctx.now);
+  const { items } = await ctx.cafe.getRoomView(playerId);
   const item = items.find((i) => i.id === itemId);
   ensure(item, "cafe.item_not_found", { itemId });
 

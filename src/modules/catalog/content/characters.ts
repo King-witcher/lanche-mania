@@ -60,6 +60,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     key: "caique",
     name: "Caíque",
     role: "customer",
+    loud: true,
     personality: "Contador que treina para a maratona e puxa conversa com todo mundo.",
     favorites: ["acai_na_tigela", "panqueca", "limonada_suica", "yakisoba"],
     lines: {
@@ -109,6 +110,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     key: "dudu",
     name: "Dudu",
     role: "customer",
+    loud: true,
     personality: "Neto da Dona Lourdes. Faz mil perguntas por minuto.",
     favorites: ["brigadeiro", "milk_shake", "bolo_de_festa"],
     lines: {
@@ -257,6 +259,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     key: "renata",
     name: "Renata",
     role: "customer",
+    loud: true,
     personality: "Arquiteta, grávida, e sabe de tudo o que acontece no bairro. Tudo.",
     favorites: ["acai_na_tigela", "bolinho_de_bacalhau", "cuscuz_paulista"],
     lines: {
@@ -301,6 +304,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     key: "zuleide",
     name: "Zuleide",
     role: "customer",
+    loud: true,
     personality: "Caminhoneira aposentada. Conhece um atalho para todo lugar.",
     favorites: ["x_salada", "gib_assado", "leitao_a_pururuca"],
     lines: {

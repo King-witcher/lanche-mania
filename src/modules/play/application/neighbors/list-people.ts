@@ -1,13 +1,13 @@
 import type { PlayContext } from "../context";
 import type { PersonView } from "../presence";
 
-/** Everybody visiting a café right now, with their names and avatars. */
+/** Everybody walking around a café right now, its owner included, with their names and avatars. */
 export async function listPeople(ctx: PlayContext, hostId: string): Promise<PersonView[]> {
   const visits = await ctx.social.listVisits({ hostId, now: ctx.now });
   if (visits.length === 0) return [];
   const users = new Map((await ctx.identity.listUsersByIds(visits.map(({ visitorId }) => visitorId))).map((user) => [user.id, user]));
-  return visits.flatMap(({ visitorId, path, startedAt, meal }) => {
+  return visits.flatMap(({ visitorId, path, startedAt, meal, words }) => {
     const user = users.get(visitorId);
-    return user ? [{ id: user.id, name: user.displayName, avatarKey: user.avatarKey, path, startedAt, meal }] : [];
+    return user ? [{ id: user.id, name: user.displayName, avatarKey: user.avatarKey, isHost: user.id === hostId, path, startedAt, meal, words }] : [];
   });
 }

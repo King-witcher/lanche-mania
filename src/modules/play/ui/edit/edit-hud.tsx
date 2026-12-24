@@ -1,6 +1,6 @@
 "use client";
 
-import { countSeats, stationsIn, type CafeView } from "@/modules/cafe/client";
+import { countSeats, type CafeView } from "@/modules/cafe/client";
 import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
 import type { LayoutActions } from "../interaction/use-layout-actions";
@@ -11,6 +11,7 @@ import { PlacementBar } from "./placement-bar";
 type EditHudProps = {
   cafe: CafeView;
   waiters: number;
+  playerLevel: number;
   modeApi: ScreenModeApi;
   layout: LayoutActions;
   onShop: () => void;
@@ -19,7 +20,7 @@ type EditHudProps = {
 };
 
 /** Controls of the layout editor: one bar at the bottom, for what is in hand or for the room. */
-export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSell }: EditHudProps) {
+export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, onChest, onSell }: EditHudProps) {
   const { mode } = modeApi;
   if (mode.kind === "play" || mode.kind === "use") return null;
 
@@ -28,6 +29,7 @@ export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSel
       <BottomBar>
         <PlacementBar
           placement={mode.placement}
+          playerLevel={playerLevel}
           held={mode.held}
           valid={modeApi.placementValid}
           inChest={storedCount(cafe.stored, mode.placement.furnitureKey)}
@@ -48,7 +50,7 @@ export function EditHud({ cafe, waiters, modeApi, layout, onShop, onChest, onSel
         canUndo={layout.canUndo}
         onUndo={layout.undo}
         // `cafe.seats` is the server's; this one follows what was just moved.
-        idleSeats={Math.max(0, countSeats(cafe) - seatsForWaiters(waiters, stationsIn(cafe)))}
+        idleSeats={Math.max(0, countSeats(cafe) - seatsForWaiters(waiters))}
         onRotate={() => selected && layout.rotateItem(selected.id)}
         onStore={() => selected && layout.storeItem(selected.id)}
         onPaint={(furnitureKey) => selected && layout.paintItem(selected.id, furnitureKey)}

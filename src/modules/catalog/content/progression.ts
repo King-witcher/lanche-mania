@@ -24,30 +24,38 @@ export function levelRewardFor(level: number): LevelReward {
   return { coins: Math.max(500 * level, 50 * level ** 2), premium: level % LANDMARK_EVERY === 0 ? 3 : 1 };
 }
 
+/** Each size comes before the waiters who fill it (`WAITER_LEVELS`), so there is always floor to spare. */
 export const EXPANSIONS: readonly Expansion[] = [
-  { tier: 0, size: 10, unlockLevel: 1, price: { currency: "coins", amount: 0 } },
-  { tier: 1, size: 12, unlockLevel: 6, price: { currency: "coins", amount: 10_000 } },
-  { tier: 2, size: 14, unlockLevel: 9, price: { currency: "coins", amount: 40_000 } },
-  { tier: 3, size: 16, unlockLevel: 12, price: { currency: "coins", amount: 120_000 } },
-  { tier: 4, size: 18, unlockLevel: 15, price: { currency: "coins", amount: 300_000 } },
-  { tier: 5, size: 20, unlockLevel: 20, price: { currency: "coins", amount: 800_000 } },
+  { tier: 0, size: 10, unlockLevel: 1, prices: [{ currency: "coins", amount: 0 }] },
+  { tier: 1, size: 12, unlockLevel: 6, prices: [{ currency: "coins", amount: 10_000 }] },
+  { tier: 2, size: 14, unlockLevel: 10, prices: [{ currency: "coins", amount: 50_000 }] },
+  { tier: 3, size: 16, unlockLevel: 15, prices: [{ currency: "coins", amount: 250_000 }] },
+  { tier: 4, size: 18, unlockLevel: 22, prices: [{ currency: "coins", amount: 900_000 }] },
+  {
+    tier: 5,
+    size: 20,
+    unlockLevel: 32,
+    // The coins take some four more levels to save: time enough for the Diamonds too (docs/decisions/economia.md, 2026-12-24).
+    prices: [
+      { currency: "coins", amount: 4_000_000 },
+      { currency: "premium", amount: 30 },
+    ],
+  },
 ];
 
 /** The size the café may reach: its lot in the city is reserved from the start. */
 export const MAX_CAFE_SIZE = Math.max(...EXPANSIONS.map((e) => e.size));
 
-const MAX_WAITERS = 8;
-const LEVELS_PER_WAITER = 3;
+/** Level that allows each waiter, from the first one, who comes with the café. */
+const WAITER_LEVELS: readonly number[] = [1, 3, 7, 12, 17, 25, 30, 39];
 
-/** Waiters: start with 1; one more slot every 3 levels, up to 8 (level 21). */
 export function maxWaitersForLevel(level: number): number {
-  return Math.min(MAX_WAITERS, 1 + Math.floor(level / LEVELS_PER_WAITER));
+  return WAITER_LEVELS.filter((unlockLevel) => unlockLevel <= level).length;
 }
 
 /** First level that allows `waiters`; null when no level does. */
 export function levelForWaiters(waiters: number): number | null {
-  if (waiters > MAX_WAITERS) return null;
-  return Math.max(1, (waiters - 1) * LEVELS_PER_WAITER);
+  return WAITER_LEVELS[waiters - 1] ?? null;
 }
 
 /** Price of hiring the next waiter, given how many are already hired. */

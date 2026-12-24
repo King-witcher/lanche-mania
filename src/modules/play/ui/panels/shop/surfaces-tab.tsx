@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ALL_SURFACES, colorsOf, eventCollectionOf, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { ALL_SURFACES, colorsOf, eventCollectionOf, priceAt, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
 import { ownsSurface } from "@/modules/cafe/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { ColorSwatches } from "../../color-swatches";
@@ -40,7 +40,8 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, s
   const [surface, setSurface] = useState(() => colors.find(({ key }) => applied.includes(key)) ?? piece);
   const isOwned = ownsSurface(surface.key, cafe.ownedSurfaceKeys);
   const inUse = applied.includes(surface.key);
-  const points = decorPoints(surface, cafe, serverNow);
+  const points = decorPoints(surface, cafe, serverNow, progress.level);
+  const price = priceAt(surface, progress.level);
   const event = eventCollectionOf(surface.key);
   return (
     <ShopCard
@@ -56,10 +57,10 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, s
       }
       art={<SurfaceArt surface={surface} />}
       colors={colors.length > 0 && <ColorSwatches pieces={colors} current={surface.key} label={surface.name} onChoose={setSurface} />}
-      price={surface.price}
+      price={price}
       unlockLevel={surface.unlockLevel}
       playerLevel={progress.level}
-      affordable={isOwned || canAfford(wallet, surface.price)}
+      affordable={isOwned || canAfford(wallet, price)}
       actionLabel={isOwned ? "Aplicar" : "Comprar"}
       owned={isOwned}
       inUse={inUse}

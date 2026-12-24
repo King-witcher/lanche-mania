@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NOW, snapshotWith } from "../../ui/guide/snapshot-fixture";
 import { actionId, nextAction } from "./next-action";
 
-const withoutCard = (snapshot: ReturnType<typeof snapshotWith>) => ({ ...snapshot, loyalty: { stamps: 1, canStamp: false } });
+const withoutCard = (snapshot: ReturnType<typeof snapshotWith>) => ({ ...snapshot, loyalty: { stamps: 1, canStamp: false, restarted: false, cardRewards: [] } });
 
 describe("nextAction", () => {
   it("serves before starting another dish", () => {

@@ -1,4 +1,4 @@
-import type { Currency } from "@/modules/catalog";
+import type { Currency, Price } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { cx } from "../theme";
 
@@ -18,6 +18,17 @@ export function PriceTag({ currency, amount }: { currency: Currency; amount: num
       <CurrencyIcon currency={currency} />
       {formatCoins(amount)}
       <span className="sr-only">{currencyName(currency, amount)}</span>
+    </span>
+  );
+}
+
+/** For what is paid in more than one currency. */
+export function PriceTags({ prices }: { prices: readonly Price[] }) {
+  return (
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-2 align-bottom">
+      {prices.map((price) => (
+        <PriceTag key={price.currency} {...price} />
+      ))}
     </span>
   );
 }

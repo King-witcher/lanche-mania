@@ -5,7 +5,8 @@ const art = (file: string) => `/sprites/surfaces/${file}.png`;
 
 /**
  * Floors and walls. Their decorScore follows the price; the ones everybody starts with are free and worth nothing.
- * Until level 20 they are cheap, because the coins go to stoves and expansions. After that, each costs up to what
+ * Until level 20 a floor and a wall of the same price are worth the same, and they are cheap, because the coins go to
+ * stoves and expansions. After that, each costs up to what
  * its level earns (docs/decisions/decoracao.md, 2026-12-23).
  */
 export const PAINTS: readonly PaintSurface[] = [
@@ -48,7 +49,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "caseira",
     unlockLevel: 5,
     price: { currency: "coins", amount: 5_000 },
-    decorScore: 4,
+    decorScore: 5,
     color: { modelKey: "piso_piquenique", name: "Vermelho", swatch: 0xcf5548 },
     visual: { color: 0xcf5548, accent: 0xfbf1df, texture: art("piso_piquenique_vermelho") },
   },
@@ -59,7 +60,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "bistro",
     unlockLevel: 8,
     price: { currency: "coins", amount: 7_000 },
-    decorScore: 5,
+    decorScore: 8,
     color: { modelKey: "piso_octogono", name: "Grafite", swatch: 0x3e4654 },
     visual: { color: 0xf5efe2, accent: 0x3e4654, texture: art("piso_octogono_grafite") },
   },
@@ -70,7 +71,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "bistro",
     unlockLevel: 11,
     price: { currency: "coins", amount: 15_000 },
-    decorScore: 8,
+    decorScore: 13,
     visual: { color: 0x95452b, accent: 0x883c26, texture: "/sprites/surfaces/piso_assoalho.png" },
   },
   {
@@ -80,7 +81,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "caseira",
     unlockLevel: 14,
     price: { currency: "coins", amount: 8_000 },
-    decorScore: 6,
+    decorScore: 9,
     visual: { color: 0x88b3a6, accent: 0xd6d8c3, texture: "/sprites/surfaces/piso_ladrilho.png" },
   },
   {
@@ -90,7 +91,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "industrial",
     unlockLevel: 16,
     price: { currency: "coins", amount: 12_000 },
-    decorScore: 7,
+    decorScore: 11,
     visual: { color: 0xa9a6a4, accent: 0x9e9b98, texture: "/sprites/surfaces/piso_cimento.png" },
   },
   {
@@ -100,7 +101,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "retro",
     unlockLevel: 17,
     price: { currency: "coins", amount: 20_000 },
-    decorScore: 9,
+    decorScore: 16,
     color: { modelKey: "piso_xadrez_miudo", name: "Turquesa", swatch: 0x5fbab0 },
     visual: { color: 0x5fbab0, accent: 0xf8f0dc, texture: art("piso_xadrez_miudo_turquesa") },
   },
@@ -111,7 +112,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "indiana",
     unlockLevel: 19,
     price: { currency: "coins", amount: 25_000 },
-    decorScore: 10,
+    decorScore: 20,
     visual: { color: 0xd5a986, accent: 0xc3825c, texture: "/sprites/surfaces/piso_indiano.png" },
   },
   {
@@ -205,7 +206,8 @@ export const PAINTS: readonly PaintSurface[] = [
     unlockLevel: 36,
     price: { currency: "coins", amount: 850_000 },
     decorScore: 109,
-    visual: { color: 0xf4f1ec, accent: 0x7d2433, texture: art("piso_marmore_xadrez") },
+    color: { modelKey: "piso_marmore_xadrez", name: "Siena", swatch: 0xc8a070 },
+    visual: { color: 0xf4f1ec, accent: 0xc8a070, texture: art("piso_marmore_xadrez_siena") },
   },
   {
     key: "parede_creme",
@@ -233,7 +235,7 @@ export const PAINTS: readonly PaintSurface[] = [
     name: "Papel de bolinhas",
     kind: "wall",
     line: "caseira",
-    unlockLevel: 4,
+    unlockLevel: 2,
     price: { currency: "coins", amount: 2_500 },
     decorScore: 3,
     color: { modelKey: "parede_poa", name: "Verde", swatch: 0x9db58a },
@@ -257,7 +259,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "caseira",
     unlockLevel: 11,
     price: { currency: "coins", amount: 7_000 },
-    decorScore: 6,
+    decorScore: 8,
     color: { modelKey: "parede_raminhos", name: "Com madeira", swatch: 0xd9a867 },
     visual: { color: 0xf7efdc, accent: 0xd9a867, texture: art("parede_raminhos_madeira") },
   },
@@ -268,7 +270,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "bistro",
     unlockLevel: 13,
     price: { currency: "coins", amount: 20_000 },
-    decorScore: 9,
+    decorScore: 16,
     color: { modelKey: "parede_boiserie", name: "Sálvia", swatch: 0xa9bda4 },
     visual: { color: 0xa9bda4, accent: 0xf1ead8, texture: art("parede_boiserie_salvia") },
   },
@@ -279,7 +281,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "bistro",
     unlockLevel: 14,
     price: { currency: "coins", amount: 15_000 },
-    decorScore: 8,
+    decorScore: 13,
     color: { modelKey: "parede_lambri", name: "Vinho", swatch: 0x91424a },
     visual: { color: 0x91424a, accent: 0xf5ddb9, texture: "/sprites/surfaces/parede_lambri.png" },
   },
@@ -290,7 +292,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "industrial",
     unlockLevel: 16,
     price: { currency: "coins", amount: 9_000 },
-    decorScore: 7,
+    decorScore: 9,
     visual: { color: 0xae523a, accent: 0xc8876e, texture: "/sprites/surfaces/parede_tijolo.png" },
   },
   {
@@ -300,7 +302,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "indiana",
     unlockLevel: 19,
     price: { currency: "coins", amount: 25_000 },
-    decorScore: 10,
+    decorScore: 20,
     visual: { color: 0xf8e6c1, accent: 0xefaa64, texture: "/sprites/surfaces/parede_indiana.png" },
   },
   {
@@ -310,7 +312,7 @@ export const PAINTS: readonly PaintSurface[] = [
     line: "industrial",
     unlockLevel: 20,
     price: { currency: "coins", amount: 50_000 },
-    decorScore: 12,
+    decorScore: 24,
     color: { modelKey: "parede_metro", name: "Branco", swatch: 0xf2f0e9 },
     visual: { color: 0xf2f0e9, accent: 0x454a57, texture: art("parede_metro_branco") },
   },
@@ -375,7 +377,8 @@ export const PAINTS: readonly PaintSurface[] = [
     unlockLevel: 40,
     price: { currency: "coins", amount: 900_000 },
     decorScore: 154,
-    visual: { color: 0xf3e7cf, accent: 0xe0ae3e, texture: art("parede_palacio") },
+    color: { modelKey: "parede_palacio", name: "Champanhe", swatch: 0xccac7c },
+    visual: { color: 0xf3e7cf, accent: 0xccac7c, texture: art("parede_palacio_champanhe") },
   },
 ];
 
@@ -386,7 +389,7 @@ const paint = (texture: string, key: string, name: string, swatch: number, color
   visual: { color, accent, texture: art(`${texture}_${key}`) },
 });
 
-/** Drawn by art/draw/{floors,wallpapers}.mjs, except the striped wall and the wainscot, by art/recolor.mjs. */
+/** Drawn by art/draw/{floors,wallpapers}.mjs, except the striped wall, the wainscot, the palace wall and the checkered marble, by art/recolor.mjs. */
 const PAINT_COLORS: Readonly<Record<string, ReturnType<typeof paint>[]>> = {
   piso_porcelanato: [
     paint("piso_porcelanato", "cinza", "Cinza", 0xc9c8c4, 0xc9c8c4, 0xaaa8a3),
@@ -427,6 +430,13 @@ const PAINT_COLORS: Readonly<Record<string, ReturnType<typeof paint>[]>> = {
   piso_colmeia: [
     paint("piso_colmeia", "azul", "Azul", 0x5b93b8, 0xeef0ea, 0x5b93b8),
     paint("piso_colmeia", "rosa", "Rosa", 0xc9788a, 0xf6e6df, 0xc9788a),
+  ],
+  parede_palacio: [paint("parede_palacio", "verde", "Verde-escuro", 0x305c48, 0xf3e7cf, 0x305c48)],
+  piso_marmore_xadrez: [
+    paint("piso_marmore_xadrez", "vinho", "Vinho", 0x7d2433, 0xf4f1ec, 0x7d2433),
+    paint("piso_marmore_xadrez", "preto", "Preto", 0x3c3834, 0xf4f1ec, 0x3c3834),
+    paint("piso_marmore_xadrez", "verde", "Verde imperial", 0x285c48, 0xf4f1ec, 0x285c48),
+    paint("piso_marmore_xadrez", "azul", "Azul", 0x304870, 0xf4f1ec, 0x304870),
   ],
   parede_listrada: [
     paint("parede_listrada", "azul", "Azul", 0xbdd8f8, 0xbdd8f8, 0xfff9f4),

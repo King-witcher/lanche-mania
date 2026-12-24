@@ -5,9 +5,9 @@ import { orthogonalNeighbors } from "./pathfinding";
 
 /**
  * A seat (a chair facing a reachable table), and the free cell a waiter stands on to serve it.
- * `tableHeight` (px) is where a plate rests on the table.
+ * `table` is the tile of the table it faces; `tableHeight` (px) is where a plate rests on the table.
  */
-export type Seat = { id: string; chair: Cell; table: Cell; tableHeight: number; serviceCell: Cell };
+export type Seat = { id: string; chair: Cell; tableId: string; table: Cell; tableHeight: number; serviceCell: Cell };
 
 export type HallLayout = {
   size: number;
@@ -52,6 +52,7 @@ export function hallLayout(size: number, items: readonly PlacedItemView[]): Hall
     seats.push({
       id: status.chairId,
       chair: occupiedCells(chair)[0],
+      tableId: status.tableId,
       table: status.tableCell,
       tableHeight: tableHeight(status.tableId),
       serviceCell: status.serviceCell,

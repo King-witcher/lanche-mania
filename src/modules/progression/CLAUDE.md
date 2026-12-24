@@ -1,7 +1,7 @@
-# Módulo `progression`: XP, níveis, missões, desafios, cartão fidelidade e boost de XP
+# Módulo `progression`: XP, níveis, missões, desafios, raspadinha e boost de XP
 
 Dono do **XP/nível** do jogador e do **progresso das missões** (caminho guiado do
-catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desafios** (do dia, com prazo e especiais). Regras do jogo: GDD seção 7.
+catálogo `MISSIONS`) e da **raspadinha** do dia (`loyalty` no código: já foi um cartão fidelidade) e dos **desafios** (do dia, com prazo e especiais). Regras do jogo: GDD seção 7.
 
 ## Invariantes
 
@@ -18,7 +18,7 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
   o nível não permite, mas nunca fica vazia antes do fim. Missão inserida no
   meio do catálogo chega também a quem já passou dali, quando houver vaga. Só
   tem linha em `progression.mission_progress` a missão que já abriu.
-- **Missão `guided`** (ensina uma mecânica nova depois das lições) abre assim que o nível permite e não ocupa vaga.
+- **Missão `guided`** (ensina algo depois das lições) abre assim que o nível permite e não ocupa vaga.
 - **Só `recordEvents` abre missões**, em laço: a que abre já concluída abre
   outra. Roda depois do lock da lanchonete.
 - `missionUnlockLevel(goal)` diz o nível que libera a meta. O teste do caminho
@@ -39,11 +39,12 @@ catálogo `MISSIONS`) e do **cartão fidelidade** (carimbo do dia) e dos **desaf
 - `initProgress` é idempotente e roda antes dos locks: só insere linhas que
   faltam, nunca trava nem atualiza. Por isso não abre missão: o `play` chama
   `recordEvents` em toda ação, depois do lock e da sync.
-- **Cartão fidelidade**: `progression.loyalty_cards` guarda só o total de
-  carimbos e o instante do último; cartão, posição e prêmio saem do total
-  (`stampPlace`, `loyaltyReward` do catálogo). Sem linha = nenhum carimbo. Um
-  por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); faltar nunca tira
-  carimbo. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
+- **Raspadinha**: `progression.loyalty_cards` guarda as casas que contam
+  (`stamps`), o instante da última e o que as do último cartão pagaram (`card_rewards`, porque
+  o prêmio segue o nível do dia); cartão, posição e prêmio da próxima saem do total
+  (`stampPlace`, `loyaltyReward` do catálogo). Sem linha = nada raspado. Um
+  por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); pular um dia volta o
+  cartão em andamento à casa 1 (`stampsKept`), sem mexer nos completos. A linha só muda na próxima raspada: leia sempre por `stampsKept`. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
   lanchonete.
 - **Boost de XP** (`domain/xp-boost.ts`, tabela `progression.xp_boosts`): conta **porções**, não tempo, então a sync
   não precisa saber quando ele acaba. `spendXpBoost` recebe as vendas da sync e as devolve com o XP que valem; a que só foi

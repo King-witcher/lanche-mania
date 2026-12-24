@@ -41,7 +41,7 @@ import { RECIPES, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/g
 import { customersPerHour } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/dining/domain/rules.ts";
 
 const H = 3_600_000;
-const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorScore: 2, waiters: 1, movement: 1, crowd: 1 } };
+const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorScore: 2, comfortLevel: 0, waiters: 1, movement: 1, crowd: 1 } };
 
 // Check-in a cada E h: o prato sai no 1º check-in após cookMs; estraga se esperar mais que freshMs.
 function perHour(r: Recipe) {

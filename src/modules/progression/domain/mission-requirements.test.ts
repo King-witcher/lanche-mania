@@ -7,11 +7,12 @@ describe("missionUnlockLevel", () => {
   it("is the level that unlocks what the goal asks for", () => {
     expect(missionUnlockLevel({ type: "serve_customers", count: 500 })).toBe(1);
     expect(missionUnlockLevel({ type: "buy_furniture", kind: "chair", count: 2 })).toBe(1);
-    expect(missionUnlockLevel({ type: "buy_furniture", kind: "counter", count: 1 })).toBe(4);
+    expect(missionUnlockLevel({ type: "buy_furniture", kind: "counter", count: 1 })).toBe(2);
+    expect(missionUnlockLevel({ type: "buy_furniture", kind: "stove", count: 1 })).toBe(4);
     expect(missionUnlockLevel({ type: "cook_recipe", recipeKey: "feijoada", count: 1 })).toBe(10);
-    expect(missionUnlockLevel({ type: "expand_cafe", tier: 2 })).toBe(9);
+    expect(missionUnlockLevel({ type: "expand_cafe", tier: 2 })).toBe(10);
     // One waiter comes with the café: hiring two needs three slots.
-    expect(missionUnlockLevel({ type: "hire_waiter", count: 2 })).toBe(6);
+    expect(missionUnlockLevel({ type: "hire_waiter", count: 2 })).toBe(7);
   });
 
   it("asks variety for a level with enough recipes", () => {

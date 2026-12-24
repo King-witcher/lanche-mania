@@ -1,4 +1,4 @@
-import { findFurniture, shopKeyOf, type Rotation } from "@/modules/catalog";
+import { findFurniture, priceAt, shopKeyOf, type Rotation } from "@/modules/catalog";
 import type { ProgressEvent } from "@/modules/progression";
 import { ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
@@ -17,8 +17,7 @@ export async function buyFurniture(ctx: PlayContext, args: BuyFurnitureArgs): Pr
 
   await ctx.economy.debit({
     playerId,
-    currency: furniture.price.currency,
-    amount: furniture.price.amount,
+    ...priceAt(furniture, level),
     reason: "furniture_purchase",
     ref: furniture.key,
     now,

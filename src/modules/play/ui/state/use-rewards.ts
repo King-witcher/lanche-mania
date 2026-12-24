@@ -8,7 +8,7 @@ import { claimAllMissions, claimChallenge, claimMission, stampLoyaltyCard } from
 import { waitingRewards } from "./goal-sections";
 import type { RunAction } from "./use-game";
 
-/** What the player collects by clicking: missions, challenges and the stamp of the loyalty card. */
+/** What the player collects by clicking: missions, challenges and the scratch card of the day. */
 export function useRewards(run: RunAction, { challenges, loyalty, progress }: GameSnapshot, pending: boolean) {
   const [claiming, setClaiming] = useState(false);
 
@@ -20,17 +20,19 @@ export function useRewards(run: RunAction, { challenges, loyalty, progress }: Ga
   };
 
   const claimGoal = async (action: () => Promise<ActionResult>) => {
-    if (await claim(action)) playSuccess();
+    const claimed = await claim(action);
+    if (claimed) playSuccess();
+    return claimed;
   };
 
   const loyaltyCard: LoyaltyCardProps = {
     loyalty,
     level: progress.level,
-    stamping: claiming || pending,
-    onStamp: () => void claim(stampLoyaltyCard),
+    disabled: claiming || pending,
+    onStamp: () => claimGoal(stampLoyaltyCard),
   };
 
-  const waiting = waitingRewards({ challenges, loyalty, progress });
+  const waiting = waitingRewards({ challenges, progress });
 
   return {
     claiming,
@@ -38,10 +40,9 @@ export function useRewards(run: RunAction, { challenges, loyalty, progress }: Ga
     claimChallenge: (challengeId: string) => void claimGoal(() => claimChallenge(challengeId)),
     claimAll: () => void claimGoal(claimAllMissions),
     loyaltyCard,
-    /** Rewards to collect by section of the missions panel, the stamp included. */
+    /** Rewards to collect by section of the missions panel. */
     waiting,
-    /** The ones "claim all" collects: the stamp has its own button. */
-    claimable: waiting.today + waiting.more - (loyalty.canStamp ? 1 : 0),
+    claimable: waiting.today + waiting.more,
   };
 }
 

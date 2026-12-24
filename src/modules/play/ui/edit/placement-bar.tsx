@@ -1,12 +1,13 @@
 "use client";
 
-import { findFurniture } from "@/modules/catalog";
+import { findFurniture, priceAt } from "@/modules/catalog";
 import { PriceTag } from "../hud/currency";
 import type { Placement } from "../interaction/screen-mode";
 import { cx, ui } from "../theme";
 
 type PlacementBarProps = {
   placement: Placement;
+  playerLevel: number;
   /** Being dragged: releasing the pointer places it, so there is nothing to click. */
   held: boolean;
   valid: boolean;
@@ -18,7 +19,7 @@ type PlacementBarProps = {
 };
 
 /** Nothing here depends on the tile: the ghost and the floor already show whether it fits and counts as a seat. */
-export function PlacementBar({ placement, held, valid, inChest, onRotate, onConfirm, onCancel }: PlacementBarProps) {
+export function PlacementBar({ placement, playerLevel, held, valid, inChest, onRotate, onConfirm, onCancel }: PlacementBarProps) {
   const furniture = findFurniture(placement.furnitureKey);
   const { fromChest } = placement;
   const buying = placement.movingItemId === null && !fromChest;
@@ -31,7 +32,7 @@ export function PlacementBar({ placement, held, valid, inChest, onRotate, onConf
         {buying && furniture && (
           <>
             {" "}
-            · <PriceTag {...furniture.price} />
+            · <PriceTag {...priceAt(furniture, playerLevel)} />
           </>
         )}
       </span>

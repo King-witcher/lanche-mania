@@ -64,9 +64,9 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
   );
 
   const rush = useCallback(
-    async (stoveId: string) => {
-      const result = await run(() => rushCooking(stoveId));
-      if (result?.ok) float(stoveId, "Pronto!");
+    async (stoveId: string, amount: "hour" | "all") => {
+      const result = await run(() => rushCooking(stoveId, amount));
+      if (result?.ok) float(stoveId, amount === "hour" ? "−1 h" : "Pronto!");
       return result?.ok ?? false;
     },
     [run, float],

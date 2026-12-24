@@ -11,7 +11,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | Arquivo | Sobre |
 |---|---|
 | [Salão, cozinha e reputação](decisions/salao.md) | clientes, garçons, lugares, balcões, fechar |
-| [Economia e balanceamento](decisions/economia.md) | preços, moedas, Diamantes, cartão fidelidade |
+| [Economia e balanceamento](decisions/economia.md) | preços, moedas, Diamantes, raspadinha do dia |
 | [Progressão](decisions/progressao.md) | XP, níveis, desbloqueios, missões, desafios |
 | [Móveis, decoração e editor](decisions/decoracao.md) | loja, coleções, conjuntos, portas, montar o salão |
 | [Personagens](decisions/personagens.md) | elenco, garçons, conversas |
@@ -25,6 +25,22 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-24 | [O jogador anda e fala na própria lanchonete](decisions/vizinhos.md#2026-12-24--o-jogador-anda-e-fala-na-própria-lanchonete) | Vizinhos |
+| 2026-12-24 | [Conversa é com quem está perto](decisions/personagens.md#2026-12-24--conversa-é-com-quem-está-perto) | Personagens |
+| 2026-12-24 | [A conversa na folha da cartinha](decisions/vizinhos.md#2026-12-24--a-conversa-na-folha-da-cartinha) | Vizinhos |
+| 2026-12-24 | [Apressar de hora em hora](decisions/economia.md#2026-12-24--apressar-de-hora-em-hora) | Economia e balanceamento |
+| 2026-12-24 | [A última ampliação pede também 30 Diamantes](decisions/economia.md#2026-12-24--a-última-ampliação-pede-também-30-diamantes) | Economia e balanceamento |
+| 2026-12-24 | [A raspadinha dá sempre 9 Diamantes](decisions/economia.md#2026-12-24--a-raspadinha-dá-sempre-9-diamantes) | Economia e balanceamento |
+| 2026-12-24 | [Pular um dia recomeça a raspadinha](decisions/economia.md#2026-12-24--pular-um-dia-recomeça-a-raspadinha) | Economia e balanceamento |
+| 2026-12-24 | [A raspadinha do dia no lugar do cartão fidelidade](decisions/economia.md#2026-12-24--a-raspadinha-do-dia-no-lugar-do-cartão-fidelidade) | Economia e balanceamento |
+| 2026-12-24 | [O aparador sai, e entra o conforto da casa](decisions/salao.md#2026-12-24--o-aparador-sai-e-entra-o-conforto-da-casa) | Salão, cozinha e reputação |
+| 2026-12-24 | [Salas e garçons mais espaçados](decisions/progressao.md#2026-12-24--salas-e-garçons-mais-espaçados) | Progressão |
+| 2026-12-24 | [A parede de palácio deixa o vinho: champanhe e verde-escuro](decisions/decoracao.md#2026-12-24--a-parede-de-palácio-deixa-o-vinho-champanhe-e-verde-escuro) | Móveis, decoração e editor |
+| 2026-12-24 | [O mármore xadrez vem em 5 cores, e a de fábrica é a Siena](decisions/decoracao.md#2026-12-24--o-mármore-xadrez-vem-em-5-cores-e-a-de-fábrica-é-a-siena) | Móveis, decoração e editor |
+| 2026-12-24 | [O terceiro prato não trava, e a primeira hora tem o que fazer](decisions/progressao.md#2026-12-24--o-terceiro-prato-não-trava-e-a-primeira-hora-tem-o-que-fazer) | Progressão |
+| 2026-12-24 | [Peça de evento cresce com o nível](decisions/decoracao.md#2026-12-24--peça-de-evento-cresce-com-o-nível) | Móveis, decoração e editor |
+| 2026-12-24 | [Piso e parede do 5 ao 20 na mesma régua de preço](decisions/decoracao.md#2026-12-24--piso-e-parede-do-5-ao-20-na-mesma-régua-de-preço) | Móveis, decoração e editor |
+| 2026-12-24 | [Mesa industrial apoiada no centro](decisions/arte.md#2026-12-24--mesa-industrial-apoiada-no-centro) | Arte |
 | 2026-12-24 | [Cartinhas na caixa de correio](decisions/vizinhos.md#2026-12-24--cartinhas-na-caixa-de-correio) | Vizinhos |
 | 2026-12-24 | [Shoyu, o tempero dos pratos japoneses](decisions/economia.md#2026-12-24--shoyu-o-tempero-dos-pratos-japoneses) | Economia e balanceamento |
 | 2026-12-24 | [Comida japonesa, a fase gourmet e o 4º favorito](decisions/economia.md#2026-12-24--comida-japonesa-a-fase-gourmet-e-o-4º-favorito) | Economia e balanceamento |

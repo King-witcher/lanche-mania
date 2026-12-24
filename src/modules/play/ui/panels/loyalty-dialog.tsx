@@ -5,12 +5,12 @@ import { cx, ui } from "../theme";
 import { PanelShell } from "./panel-shell";
 import { useSelfOpenedDialog } from "./use-self-opened-dialog";
 
-/** Opens by itself while today's stamp is waiting; the card is also in the missions panel. */
+/** Opens by itself while today's place is waiting to be scratched, and from its button in the corner. */
 export function LoyaltyDialog({ onClose, ...card }: LoyaltyCardProps & { onClose: () => void }) {
   const { ready, close } = useSelfOpenedDialog(onClose);
   return (
-    <PanelShell title="Cartão fidelidade" onClose={close}>
-      <LoyaltyCard {...card} onStamp={() => ready && card.onStamp()} />
+    <PanelShell title="Raspadinha" onClose={close}>
+      <LoyaltyCard {...card} disabled={card.disabled || !ready} />
       {!card.loyalty.canStamp && (
         <button type="button" onClick={close} className={cx(ui.button, ui.primary, "mt-3 w-full py-2 text-base")}>
           Continuar

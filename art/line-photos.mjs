@@ -83,7 +83,7 @@ const PHOTOS = {
     right: [["espelho_arco", 1, 1]],
   },
   classica: {
-    paint: ["piso_marmore_xadrez", "parede_palacio"],
+    paint: ["piso_marmore_xadrez_siena", "parede_palacio_champanhe"],
     table: "mesa_classica",
     chair: ["cadeira_classica", ""],
     counter: "balcao_classico",

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { levelRewardFor } from "@/modules/catalog";
 import { playSuccess } from "../audio/use-sound-effects";
-import { unlocksBetween } from "../../application/level-unlocks";
+import { unlocksBetween, type AlreadyHas } from "../../application/level-unlocks";
 import { PriceTag } from "../hud/currency";
 import type { Overlay } from "../interaction/overlay";
 import { PanelShell } from "../panels/panel-shell";
@@ -16,19 +16,21 @@ import type { LevelUp } from "./use-level-up";
 
 type LevelUpDialogProps = {
   levelUp: LevelUp;
+  /** Of the player's own café. Missing at a neighbor's, whose screen does not know it. */
+  has?: AlreadyHas;
   onClose: () => void;
   /** Opens the menu or the shop from it. Without it (at a neighbor's café) there are no shortcuts. */
   onShow?: (overlay: Overlay) => void;
 };
 
 /** Congratulations: the new level, what it pays and what it unlocks. Several levels at once share one dialog. */
-export function LevelUpDialog({ levelUp: { from, to }, onClose, onShow }: LevelUpDialogProps) {
+export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: LevelUpDialogProps) {
   const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
-  const unlocks = unlocksBetween(from, to);
-  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocks;
+  const unlocks = unlocksBetween(from, to, has);
+  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, expansions, xpBoosts } = unlocks;
   const reward = rewardBetween(from, to);
-  const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? supplies[0]?.kind ?? "expansion");
+  const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? supplies[0]?.kind ?? (expansions.length > 0 ? "expansion" : "comfort"));
 
   useEffect(() => {
     // Not autoFocus: on a short screen it would scroll the badge away.

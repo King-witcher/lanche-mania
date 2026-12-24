@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { useSoundEffects } from "../audio/use-sound-effects";
+import { SpeechBar } from "../hud/speech-bar";
 import { ToastStack } from "../hud/toast-stack";
 import { useOverlayDismiss } from "../interaction/use-overlay-dismiss";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
@@ -20,11 +21,11 @@ import { visitHref } from "../visit-href";
 import { MenuDialog } from "./menu-dialog";
 import { stoveCallsAt } from "./stove-help";
 import { useMeal } from "./use-meal";
-import { useStroll } from "./use-stroll";
 import { useTable } from "./use-table";
 import { useVisit } from "./use-visit";
 import { useVisitActions } from "./use-visit-actions";
 import { useVisitHandlers } from "./use-visit-handlers";
+import { useVisitStroll } from "./use-visit-stroll";
 import { VisitBottomBar } from "./visit-bottom-bar";
 import { VisitHoverTip } from "./visit-hover-tip";
 import { VisitItemTip } from "./visit-item-tip";
@@ -48,7 +49,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
   const actions = useVisitActions(run, snapshot.host.username, snapshot.visitor.level, sceneRef);
   const { isOpen } = snapshot.dining.opening;
-  const { people, walkTo } = useStroll({
+  const { people, walkTo, say } = useVisitStroll({
     hostId: snapshot.host.id,
     visitorId: snapshot.visitor.player.id,
     isOpen,
@@ -92,11 +93,14 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
-        <VisitBottomBar
-          neighborsOpen={overlay?.kind === "neighbors"}
-          onHome={() => goTo(snapshot.visitor.player.id)}
-          onToggleNeighbors={() => !meal.holds() && setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
-        />
+        <div className="relative flex justify-center">
+          <SpeechBar onSay={say} shortcut={overlay === null && !levelUp} />
+          <VisitBottomBar
+            neighborsOpen={overlay?.kind === "neighbors"}
+            onHome={() => goTo(snapshot.visitor.player.id)}
+            onToggleNeighbors={() => !meal.holds() && setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
+          />
+        </div>
       </div>
 
       {levelUp && overlay === null && <LevelUpDialog levelUp={levelUp} onClose={dismissLevelUp} />}
@@ -110,7 +114,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           onClose={closeOverlay}
         />
       )}
-      {writingTo && <LetterWriter to={writingTo} pending={pending} onSend={actions.sendLetter} notify={notify} onClose={closeOverlay} />}
+      {writingTo && <LetterWriter to={writingTo} nowMs={nowMs} pending={pending} onSend={actions.sendLetter} notify={notify} onClose={closeOverlay} />}
       {hoveredId === MAILBOX_ID && !overlay && <MailboxHoverTip scene={sceneRef} text={`Escrever para ${snapshot.host.displayName}`} />}
       {overlay?.kind === "menu" && (
         <MenuDialog

@@ -1,4 +1,4 @@
-import type { CafeView } from "@/modules/cafe";
+import type { RoomView } from "@/modules/cafe";
 import type { Cell } from "@/modules/cafe/client";
 import { arrivesAt, destinationOf, type SocialErrorCode } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
@@ -8,10 +8,10 @@ import type { NeighborContext } from "./neighbor-context";
 const CLOCK_SLACK_MS = 1_000;
 
 /** Where the visitor stands in the host's café. Still walking, or not even there: refused with `code`. */
-export async function standingCell({ visitor, host }: NeighborContext, code: SocialErrorCode): Promise<{ cell: Cell; cafe: CafeView }> {
+export async function standingCell({ visitor, host }: NeighborContext, code: SocialErrorCode): Promise<{ cell: Cell; cafe: RoomView }> {
   const [visit, cafe] = await Promise.all([
     visitor.social.getVisit({ visitorId: visitor.playerId, now: visitor.now }),
-    host.cafe.getCafeView(host.playerId, host.now),
+    host.cafe.getRoomView(host.playerId),
   ]);
   ensure(visit?.hostId === host.playerId, code);
   ensure(arrivesAt(visit) <= visitor.now.getTime() + CLOCK_SLACK_MS, code);

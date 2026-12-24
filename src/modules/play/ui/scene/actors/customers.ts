@@ -64,9 +64,7 @@ export class Customers {
     private readonly chat: Chat,
     private readonly events: HallEvents,
     missedShown: number,
-    /** Characters who are here as somebody's avatar. */
-    private readonly avatars: () => readonly CharacterKey[],
-    /** Chairs the players visiting sit on, by tile. */
+    /** Chairs the players sit on, by tile. */
     private readonly playersChairs: () => ReadonlySet<string>,
   ) {
     this.arrivals = new Arrivals(events.onSettled, missedShown);
@@ -185,7 +183,7 @@ export class Customers {
   }
 
   private present(): Set<CharacterKey> {
-    return new Set([...this.everyone.map((c) => c.character.key), ...this.avatars()]);
+    return new Set(this.everyone.map((c) => c.character.key));
   }
 
   /** Nobody else can be them: they are here, or about to come. */

@@ -8,7 +8,7 @@ export type SimulateDiningInput = {
   seats: number;
   decorScore: number;
   /** See `HallCapacity`. */
-  stations: readonly number[];
+  comfortLevel: number;
   counters: readonly CounterSupply[];
   /** See `DiningSimulationInput`. */
   forgivesNoFood: boolean;
@@ -22,7 +22,7 @@ export type SimulateDiningInput = {
  */
 export async function simulateDiningUntil(
   deps: DiningDeps,
-  { playerId, seats, decorScore, stations, counters, forgivesNoFood, now }: SimulateDiningInput,
+  { playerId, seats, decorScore, comfortLevel, counters, forgivesNoFood, now }: SimulateDiningInput,
 ): Promise<DiningSimulationResult> {
   const [state, waiters] = await Promise.all([
     loadDiningState(deps.states, playerId),
@@ -40,8 +40,8 @@ export async function simulateDiningUntil(
     forgivesNoFood,
     seats,
     decorScore,
+    comfortLevel,
     waiters,
-    stations,
     opening: state.opening,
     counters,
   });

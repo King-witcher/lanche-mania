@@ -9,6 +9,8 @@
  * - furniture_refund   furniture sold back, 50% of the price (credit)
  * - stove_upgrade      stove improved to its next level (debit)
  * - expansion          café expansion (debit)
+ * - comfort            comfort of the whole house improved (debit)
+ * - station_refund     what a counter cost above the plain one, given back once when stations left the game (credit)
  * - surface_purchase   floor, wall or door bought (debit)
  * - waiter_hire        waiter hired (debit)
  * - rush               premium spent to finish a dish instantly (debit)
@@ -17,7 +19,7 @@
  * - level_reward       reward for reaching a level (credit)
  * - mission_reward     reward for claiming a mission (credit)
  * - challenge_reward   reward for claiming a challenge: daily, with a deadline or special (credit)
- * - daily_stamp        reward for the daily stamp on the loyalty card (credit)
+ * - daily_stamp        reward for the place of the day on the scratch card, once a loyalty card (credit)
  * - star_visit         left by who came because of the 5 stars (credit)
  * - neighbor_order     visitor paying for servings eaten at a neighbor's café (debit)
  * - neighbor_sale      host receiving what a visiting neighbor paid (credit)
@@ -31,6 +33,8 @@ export type LedgerReason =
   | "furniture_refund"
   | "stove_upgrade"
   | "expansion"
+  | "comfort"
+  | "station_refund"
   | "surface_purchase"
   | "waiter_hire"
   | "rush"

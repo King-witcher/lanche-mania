@@ -26,6 +26,9 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 8. **Variedade natural, sem vitrine**: o elenco é diverso como um bairro é. Ninguém entra para
    preencher cota nem ganha uma característica só para representar um grupo. Na dúvida, menos.
 
+**Quem fala alto** (`loud` em `characters.ts`): Caíque, Dudu, Renata e Zuleide às vezes puxam assunto com alguém do outro lado da sala. Os
+outros só conversam com quem está perto.
+
 ## Clientes
 
 ### Téo (`teo`)

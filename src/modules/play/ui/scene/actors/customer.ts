@@ -1,6 +1,7 @@
 import type { Container } from "pixi.js";
 import type { Character } from "@/modules/catalog";
 import type { HallGuest } from "../../state/hall-guests";
+import type { TalkSpot } from "../chat/earshot";
 import type { ActorSprite } from "./actor-sprite";
 import type { Bike } from "./bike";
 import { type Diner, drawSeated, putPlate } from "./diner";
@@ -80,6 +81,15 @@ export class Customer implements Diner {
   /** Where they stay for a while: at their table, or looking around for food. */
   get isSettledIn(): boolean {
     return (AT_TABLE.has(this.state) || this.state === "sad") && this.walker.arrived;
+  }
+
+  /** Outside, in the line for a ride. */
+  get isAtCurb(): boolean {
+    return this.state === "departing" && (this.trip?.isInLine ?? false);
+  }
+
+  get spot(): TalkSpot {
+    return { pos: this.walker.pos, tableId: this.seat?.tableId ?? null };
   }
 
   /** True in the single tick in which their state gets this old. */

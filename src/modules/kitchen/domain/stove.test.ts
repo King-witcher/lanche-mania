@@ -113,15 +113,31 @@ describe("rush", () => {
 
   it("makes the dish ready now and restarts the fresh window", () => {
     const now = addMs(t0, MINUTE);
-    const { stove, premiumCost } = rush(cookingStove(t0), 0, now);
+    const { stove, premiumCost } = rush(cookingStove(t0), { amount: "all", level: 0 }, now);
     expect(premiumCost).toBe(1);
     expect(stoveStatus(stove, now)).toBe("ready");
     expect(stove.spoilsAt).toEqual(addMs(now, recipe.freshMs));
   });
 
+  it("takes one whole hour off for one premium, and the dish stays fresh for as long", () => {
+    const before = chooseRecipe(emptyStove("s2"), "feijoada", { playerLevel: 10, stoveLevel: 0 }, t0);
+    const now = addMs(before.readyAt!, -(3 * HOUR + 20 * MINUTE));
+    const { stove, premiumCost } = rush(before, { amount: "hour", level: 0 }, now);
+    expect(premiumCost).toBe(1);
+    expect(stove.readyAt).toEqual(addMs(now, 2 * HOUR + 20 * MINUTE));
+    expect(stove.spoilsAt!.getTime() - stove.readyAt!.getTime()).toBe(before.spoilsAt!.getTime() - before.readyAt!.getTime());
+  });
+
+  it("finishes the dish when there is no whole hour left to take", () => {
+    const now = addMs(t0, MINUTE);
+    const { stove, premiumCost } = rush(cookingStove(t0), { amount: "hour", level: 0 }, now);
+    expect(premiumCost).toBe(1);
+    expect(stoveStatus(stove, now)).toBe("ready");
+  });
+
   it("only works while cooking", () => {
     const stove = cookingStove(t0);
-    expectCode(() => rush(stove, 0, stove.readyAt!), "kitchen.not_cooking");
+    expectCode(() => rush(stove, { amount: "all", level: 0 }, stove.readyAt!), "kitchen.not_cooking");
   });
 });
 

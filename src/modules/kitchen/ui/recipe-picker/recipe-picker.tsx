@@ -17,7 +17,7 @@ export type RecipePickerProps = {
   /** Usual flow of the hall: the details of a dish tell how long a batch lasts. */
   customersPerHour: number;
   /** How many times the dish the customers pay, because of the room. */
-  decorFactor: number;
+  roomFactor: number;
   /** Dish the current mission asks for: it comes first, with a "Missão" tag. */
   wantedRecipeKey?: RecipeKey;
   /** The one dish on the board, for who is cooking for the first time: no filters either. */
@@ -41,7 +41,7 @@ export function RecipePicker({
   playerLevel,
   coins,
   customersPerHour,
-  decorFactor,
+  roomFactor,
   wantedRecipeKey,
   onlyRecipeKey,
   servedRecipeKeys,
@@ -54,7 +54,7 @@ export function RecipePicker({
   const [filter, setFilter] = useState<StyleFilter>("all");
   const { tip, peek, unpeek, togglePin, close } = useTip<Recipe>();
   const tipId = useId();
-  const here = RECIPES.map((recipe) => worthInRoom(recipeAtStove(recipe, stoveLevel), decorFactor));
+  const here = RECIPES.map((recipe) => worthInRoom(recipeAtStove(recipe, stoveLevel), roomFactor));
   const recipes = recipeMenu(here, { playerLevel, filter, wantedRecipeKey, onlyRecipeKey });
   const style = STYLE_FILTERS.find((f) => f.key === filter)!;
   const readOnly = !onChoose;

@@ -34,7 +34,7 @@ export type DiningSimulationInput = {
   decorScore: number;
   waiters: number;
   /** See `HallCapacity`. */
-  stations: readonly number[];
+  comfortLevel: number;
   /** As the window starts: the player's changes sync the hall first. It may only close midway, never open. */
   opening: Opening;
   counters: readonly CounterSupply[];
@@ -92,10 +92,10 @@ export function simulateDining(input: DiningSimulationInput): DiningSimulationRe
   let closedBecause = closesAsScheduled();
 
   for (let step = 0; step < steps && !closedBecause; step++) {
-    const { seats, decorScore, waiters, stations } = input;
+    const { seats, decorScore, comfortLevel, waiters } = input;
     const movement = movementAt(input.opening, startMs + step * SIMULATION_STEP_MS);
     const crowd = crowdAt(input.customersServedTotal + customersServed);
-    const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, waiters, stations, movement, crowd });
+    const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, comfortLevel, waiters, movement, crowd });
     // Even 1 star keeps the rate above 0 unless it is closed or has no seats or
     // no waiters, which no later step can change: skip the rest of the window.
     if (rate === 0) break;

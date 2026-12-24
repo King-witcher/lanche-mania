@@ -4,9 +4,12 @@ import type { ActorSprite } from "../actors/actor-sprite";
 import { Chat, readingMs, type Balloon, type ChatPerson } from "./chat";
 import { pickDialogue } from "./pick-dialogue";
 
-const person = (key: string): ChatPerson => ({
+/** At the same table, unless told otherwise. */
+const person = (key: string, { tableId = "table", x = 0, isAtCurb = false } = {}): ChatPerson => ({
   character: [...CUSTOMERS, ...WAITERS].find((c) => c.key === key)!,
   sprite: {} as ActorSprite,
+  spot: { pos: { x, y: 0 }, tableId: isAtCurb ? null : tableId },
+  isAtCurb,
 });
 /** Deterministic, but well spread: every branch gets its turn. */
 function seeded(seed = 1) {
@@ -29,7 +32,7 @@ describe("pickDialogue", () => {
   const nobodyRests = () => false;
 
   it("casts each part with someone who fits it, never the same person twice", () => {
-    const present = ["osvaldo", "waldir", "joana", "tiao"].map(person);
+    const present = ["osvaldo", "waldir", "joana", "tiao"].map((key) => person(key));
     const random = seeded();
     for (let i = 0; i < 300; i++) {
       const { dialogue, speakers } = pickDialogue({ present, isResting: nobodyRests, random })!;
@@ -41,7 +44,7 @@ describe("pickDialogue", () => {
   });
 
   it("keeps to who has to be in it", () => {
-    const [dudu, bia, joana] = ["dudu", "bia", "joana"].map(person);
+    const [dudu, bia, joana] = ["dudu", "bia", "joana"].map((key) => person(key));
     const random = seeded();
     for (let i = 0; i < 100; i++) {
       const casting = pickDialogue({ present: [dudu, bia, joana], including: [dudu, joana], isResting: nobodyRests, random })!;
@@ -50,7 +53,7 @@ describe("pickDialogue", () => {
   });
 
   it("keeps thanks and goodbyes for who is leaving", () => {
-    const [dalva, joana] = ["dalva", "joana"].map(person);
+    const [dalva, joana] = ["dalva", "joana"].map((key) => person(key));
     const random = seeded();
     for (let i = 0; i < 100; i++) {
       const request = { present: [dalva, joana], including: [dalva], isResting: nobodyRests, random };
@@ -58,6 +61,41 @@ describe("pickDialogue", () => {
       const goodbye = pickDialogue({ ...request, farewell: true })!;
       expect(goodbye.dialogue.farewell).toBe(true);
       expect(goodbye.speakers).toEqual([dalva, joana]);
+    }
+  });
+
+  it("is mostly between people at the same table, and never across the room unless somebody is loud", () => {
+    const [teo, bia, minji] = [person("teo"), person("bia"), person("minji", { tableId: "next", x: 2 })];
+    const [kenji, caique] = [person("kenji", { tableId: "far", x: 12 }), person("caique", { tableId: "farther", x: 24 })];
+    const random = seeded();
+    const pick = (present: ChatPerson[]) =>
+      Array.from({ length: 1_000 }, () => pickDialogue({ present, isResting: nobodyRests, random })).flatMap((casting) => casting ?? []);
+
+    const quiet = pick([teo, bia, minji, kenji]);
+    expect(quiet.some(({ speakers }) => speakers.includes(kenji))).toBe(false);
+    expect(quiet.filter(({ speakers }) => !speakers.includes(minji)).length / quiet.length).toBeGreaterThan(0.7);
+
+    const called = pick([teo, bia, minji, kenji, caique]).filter(({ speakers }) => speakers.includes(kenji) || speakers.includes(caique));
+    expect(called.length).toBeGreaterThan(0);
+    expect(called.length).toBeLessThan(200);
+    expect(called.every(({ speakers }) => speakers[0] === caique)).toBe(true);
+  });
+
+  it("has its own subjects for the line outside, where nobody talks to the people inside", () => {
+    const present = [person("teo"), person("nina", { isAtCurb: true }), person("rubens", { isAtCurb: true, x: 1 })];
+    const random = seeded();
+    for (let i = 0; i < 100; i++) {
+      const { dialogue, speakers } = pickDialogue({ present, isResting: nobodyRests, random })!;
+      expect(dialogue.at).toBe("curb");
+      expect(speakers).not.toContain(present[0]);
+    }
+  });
+
+  it("sends the thanks to the closest waiter, however far", () => {
+    const [bia, joana, tiao] = [person("bia"), person("joana", { tableId: "a", x: 9 }), person("tiao", { tableId: "b", x: 15 })];
+    const random = seeded();
+    for (let i = 0; i < 50; i++) {
+      expect(pickDialogue({ present: [bia, tiao, joana], including: [bia], farewell: true, isResting: nobodyRests, random })!.speakers).toEqual([bia, joana]);
     }
   });
 
@@ -78,7 +116,7 @@ describe("Chat", () => {
 
   it("lets friends catch up as soon as they are both at the tables", () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const [teresa, dalva] = ["teresa", "dalva"].map(person);
+      const [teresa, dalva] = ["teresa", "dalva"].map((key) => person(key));
       const { said, run } = hall([teresa, dalva, person("joana"), person("tiao")], seeded(seed));
       run(6_000);
       expect([teresa, dalva]).toContain(said[0]?.who);
@@ -89,7 +127,7 @@ describe("Chat", () => {
 
   describe("when Renata leaves", () => {
     const whispers = new Set(DIALOGUES.filter((d) => d.about === "renata").map((d) => d.turns[0]));
-    const others = ["bia", "joana", "tiao"].map(person);
+    const others = ["bia", "joana", "tiao"].map((key) => person(key));
     const visit = (speaks: boolean) => {
       const renata = person("renata");
       const { chat, said, run } = hall([renata, ...others]);
@@ -123,7 +161,7 @@ describe("Chat", () => {
   });
 
   it("ends the conversation when one of them leaves", () => {
-    const [osvaldo, waldir] = ["osvaldo", "waldir"].map(person);
+    const [osvaldo, waldir] = ["osvaldo", "waldir"].map((key) => person(key));
     const { chat, said, run } = hall([osvaldo, waldir]);
     while (said.length === 0) run(1_000);
     expect(chat.isTalking(waldir)).toBe(true);
@@ -146,7 +184,7 @@ describe("Chat", () => {
   });
 
   it("always lets the visitor of the 5 stars say why they came, after whoever is talking", () => {
-    const [aurora, dudu, joana] = ["aurora", "dudu", "joana"].map(person);
+    const [aurora, dudu, joana] = ["aurora", "dudu", "joana"].map((key) => person(key));
     const { chat, said, run } = hall([aurora, dudu, joana], () => 0);
     run(4_000);
     chat.met(dudu, joana);

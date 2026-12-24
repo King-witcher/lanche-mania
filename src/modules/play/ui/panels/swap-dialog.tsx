@@ -7,7 +7,6 @@ import { cx, ui } from "../theme";
 import { DialogCard, Modal } from "./panel-shell";
 import { canAfford } from "./shop/afford";
 import { FurnitureArt } from "./shop/item-art";
-import { PieceBenefit } from "./shop/piece-benefit";
 import { stoveBonus } from "./stove-bonus";
 
 type SwapDialogProps = {
@@ -36,7 +35,7 @@ export function SwapDialog({ snapshot, itemId, pending, onConfirm, onClose }: Sw
       <DialogCard title="Trocar" onClose={onClose}>
         <p className="text-sm">
           {isCounter
-            ? "Balcão com aparador deixa um garçom cuidar de mais lugares. Cada garçom usa um."
+            ? "Todo balcão guarda a mesma comida: os mais caros só deixam a sala mais bonita."
             : `Cada prato: ${stoveBonus(1)} que no fogão simples. Os ingredientes acompanham as porções. Depois, evolui até o nível 3.`}
         </p>
         <ul className="mt-2 max-h-[50dvh] overflow-y-auto">
@@ -74,7 +73,6 @@ function ModelRow({ model, price, affordable, pending, onChoose }: ModelRowProps
         <span className="text-xs">
           Decoração {model.decorScore}, na média dos {isCounter ? "balcões" : "fogões"}
         </span>
-        {isCounter && <PieceBenefit furniture={model} />}
         <button
           type="button"
           onClick={onChoose}

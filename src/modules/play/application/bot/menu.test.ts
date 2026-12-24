@@ -8,6 +8,7 @@ const outlook = (change: Partial<FoodOutlook>): FoodOutlook => ({
   nowMs: 0,
   stoves: 2,
   flow: 60,
+  roomFactor: 1,
   supply: [],
   otherStovesFreeAtMs: [0],
   ...change,
@@ -16,13 +17,13 @@ const outlook = (change: Partial<FoodOutlook>): FoodOutlook => ({
 describe("bestMenu", () => {
   it("always has enough food for the customers when some dish is fast enough", () => {
     for (const flow of [20, 100, 400]) {
-      const { dishes } = bestMenu(upTo(10), { stoves: 3, flow });
+      const { dishes } = bestMenu(upTo(10), { stoves: 3, flow, roomFactor: 1 });
       expect(3 * Math.max(...dishes.map(servingsPerHour))).toBeGreaterThanOrEqual(flow);
     }
   });
 
   it("earns more per hour with more stoves, until the customers are the limit", () => {
-    const worth = (stoves: number) => bestMenu(upTo(10), { stoves, flow: 100 }).valuePerHour;
+    const worth = (stoves: number) => bestMenu(upTo(10), { stoves, flow: 100, roomFactor: 1 }).valuePerHour;
     expect(worth(6)).toBeGreaterThan(worth(3));
     expect(worth(200)).toBeCloseTo(worth(199));
   });

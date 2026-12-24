@@ -2,7 +2,8 @@
 
 import { findExpansion } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
-import { canAfford } from "./afford";
+import { PriceTags } from "../../hud/currency";
+import { canAfford, missingText } from "./afford";
 import { BuyButton } from "./buy-button";
 import { MissionTag } from "./shop-card";
 
@@ -17,7 +18,7 @@ type ExpansionTabProps = {
 export function ExpansionTab({ snapshot, pending, wanted, onExpand }: ExpansionTabProps) {
   const { cafe, progress, wallet } = snapshot;
   const next = findExpansion(cafe.tier + 1);
-  const affordable = next !== undefined && canAfford(wallet, next.price);
+  const affordable = next !== undefined && canAfford(wallet, ...next.prices);
 
   return (
     <div className="gm-board-card flex flex-col items-center p-4 text-center">
@@ -28,13 +29,20 @@ export function ExpansionTab({ snapshot, pending, wanted, onExpand }: ExpansionT
             {cafe.size}×{cafe.size} <span aria-hidden>→</span>
             <span className="sr-only">para</span> {next.size}×{next.size} {wanted && <MissionTag className="align-middle" />}
           </p>
-          <div className="mt-3 flex h-10 w-full items-center justify-center">
+          <div className="mt-3 flex min-h-10 w-full flex-col items-center justify-center gap-1">
             {progress.level < next.unlockLevel ? (
-              <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {next.unlockLevel}</span>
+              <>
+                {/* The price comes long before the level: whoever needs to save knows from the last expansion on. */}
+                <PriceTags prices={next.prices} />
+                <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {next.unlockLevel}</span>
+              </>
             ) : (
-              <BuyButton price={next.price} affordable={affordable} disabled={pending} label="Ampliar" className="max-w-56" onBuy={onExpand}>
-                Ampliar
-              </BuyButton>
+              <>
+                <BuyButton price={next.prices} affordable={affordable} disabled={pending} label="Ampliar" className="max-w-72" onBuy={onExpand}>
+                  Ampliar
+                </BuyButton>
+                {!affordable && <span className="text-sm font-semibold text-[#8a2a24]">{missingText(wallet, next.prices)}</span>}
+              </>
             )}
           </div>
         </>

@@ -38,8 +38,8 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - Regras de nível: o caso de uso recebe `playerLevel` e compara com o
   `unlockLevel` do catálogo (`cafe.locked_by_level`).
 - **Peça de evento** (`domain/event-sale.ts`): comprar exige que o evento esteja aberto em `now` (`cafe.event_over`). Quem já tem a peça a
-  guarda, tira do baú e aplica quando quiser. Depois do evento ela quase não decora (`decorScoreAt`, do catálogo): por isso
-  `decorScore` e `getCafeView` recebem o `now`.
+  guarda, tira do baú e aplica quando quiser. Durante o evento, preço (`priceAt`) e pontos (`decorScoreAt`) crescem com o nível; depois, ela quase
+  não decora. Por isso `decorScore` recebe o `now` e o nível do **dono da sala**, e `getRoomView` não traz os pontos: quem os soma é o `play` (`cafeViewOf`).
 - O último fogão e o último balcão não podem ser removidos
   (`ensureNotLastAppliance`): os extras têm nível mínimo, e sem eles o
   jogador novo ficaria preso.
@@ -48,7 +48,8 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - `swapAppliance` troca, no lugar e com o mesmo id (a comida fica), o fogão simples por outro modelo à venda, ou um balcão por qualquer outro
   (`swapsOf`, do catálogo). O simples não evolui (`stove.level` 0). O pedido leva o `fromKey` que o jogador viu: repetido ou atrasado, é
   recusado. O `price` fica negativo quando o novo custa menos do que o atual devolve.
-- **Aparador** (`stationsIn`, `domain/stations.ts`): os `stationSeats` dos balcões da sala. Quantos valem, o `dining` decide pelos garçons.
+- **Conforto da casa** (`comfortLevel`, `domain/comfort.ts`): 0 até a primeira compra; `improveComfort` recebe o `toLevel` que o jogador confirmou, e um toque
+  repetido não compra o seguinte. Quanto vale, o `dining` decide.
 - **Nome** (`domain/cafe-name.ts`): até `CAFE_NAME_MAX_LENGTH`; vazio vira `null`, e quem mostra decide o texto (`cafeTitle`, no `play`).
 - **Andar** (`domain/walking.ts`): caminhos entre casas livres (`walkPath`), sempre com casas vizinhas. A rua é `x < 0`,
   e só se entra pela casa da porta. Servidor e cena usam a mesma conta: mudar aqui muda onde o visitante pode chegar.
@@ -57,26 +58,26 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `paintItems`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `swapAppliance`, `expand`,
-`acquireSurface`, `applySurface`, `rename`, `listNames`, `getCafeView`. Tipos: `CafeView`,
+`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `paintItems`, `removeItem`, `storeItem`, `placeStoredItem`, `upgradeStove`, `swapAppliance`, `expand`, `improveComfort`,
+`acquireSurface`, `applySurface`, `rename`, `listNames`, `getRoomView`. Tipos: `RoomView`, `CafeView` (com os pontos),
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `stationsIn`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsBeside`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `doorstepCell`, `streetCell`, `isOnStreet`, `CAFE_NAME_MAX_LENGTH`, tipos de
+`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `decorScore`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsBeside`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `doorstepCell`, `streetCell`, `isOnStreet`, `CAFE_NAME_MAX_LENGTH`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
 
 `cafe.not_found`, `cafe.item_not_found`, `cafe.unknown_furniture`,
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
-`cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`,
+`cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`, `cafe.max_comfort`, `cafe.comfort_changed`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
 `cafe.last_counter`, `cafe.not_in_chest`, `cafe.not_for_sale`, `cafe.event_over`, `cafe.not_a_color`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)
 
-- Não cobra nem reembolsa: `expand`, `upgradeStove`, `swapAppliance` e `acquireSurface` devolvem o `price`;
+- Não cobra nem reembolsa: `expand`, `upgradeStove`, `swapAppliance` e `acquireSurface` devolvem o preço;
   `placeItem` não sabe o preço; o reembolso de 50% na venda é do `play`.
 - Não conhece fogões/balcões em uso: antes de `removeItem`/`storeItem`, o `play`
   tira o móvel do `kitchen` (que recusa um com comida), e registra fogões/balcões

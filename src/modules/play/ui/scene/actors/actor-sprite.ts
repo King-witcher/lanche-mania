@@ -138,6 +138,11 @@ export class ActorSprite {
     return { x: this.container.x, y: this.container.y - BODY_HEIGHT - (this.bubbleKey ? 30 : 4) };
   }
 
+  /** Where they stand, in the world. */
+  get feet(): Point {
+    return { x: this.container.x, y: this.container.y };
+  }
+
   /** Whether a world point touches the person's drawing. Still in the car, they cannot be seen. */
   contains(point: Point): boolean {
     const { x, y, visible, alpha } = this.container;

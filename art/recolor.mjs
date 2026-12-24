@@ -14,9 +14,12 @@ const PASTEL = { azul: { hue: 255, chroma: 1, lightness: 0 }, verde: { hue: 155,
 const VELVET = { hue: 18, near: 16, far: 26, gray: 0.04 };
 const WOOD = { hue: 58, near: 30, far: 45, gray: 0.035 };
 const PAINT = { branco: { hue: 85, chroma: 0.16, lightness: 0.09 }, azul: { hue: 240, chroma: 0.55, lightness: -0.02 }, verde: { hue: 150, chroma: 0.55, lightness: -0.02 }, amarelo: { hue: 88, chroma: 1.15, lightness: 0.05 } };
+const MARBLE = { siena: { hue: 72, chroma: 0.62, lightness: 0.33 }, preto: { hue: 60, chroma: 0.08, lightness: -0.06 }, verde: { hue: 165, chroma: 0.5, lightness: 0.03 }, azul: { hue: 262, chroma: 0.6, lightness: 0 } };
+const DAMASK = { champanhe: { hue: 80, chroma: 0.5, lightness: 0.38 }, verde: { hue: 160, chroma: 0.42, lightness: 0.06 } };
 /** What is almost white, instead of a hue. */
 const WHITE = { white: true };
 const PLASTIC = { salvia: { hue: 145, dye: 0.055, lightness: -0.17 }, mostarda: { hue: 83, dye: 0.125, lightness: -0.12 }, terracota: { hue: 42, dye: 0.11, lightness: -0.24 } };
+/** `source`: the file to start from, when it is one of the colors itself, or one the game no longer has. */
 const PICTURES = {
   cadeira_moderna_frente: { folder: "furniture", from: WHITE, to: PLASTIC },
   cadeira_moderna_costas: { folder: "furniture", from: WHITE, to: PLASTIC },
@@ -27,6 +30,8 @@ const PICTURES = {
   cadeira_estofada_costas: { folder: "furniture", from: VELVET, to: DEEP },
   parede_lambri: { folder: "surfaces", from: { ...VELVET, far: 28 }, to: DEEP },
   parede_listrada: { folder: "surfaces", from: { hue: 18, near: 40, far: 60, gray: 0.012 }, to: PASTEL },
+  piso_marmore_xadrez: { folder: "surfaces", from: { hue: 15, near: 30, far: 42, gray: 0.02 }, to: MARBLE, source: path.join(SPRITES, "surfaces/piso_marmore_xadrez_vinho.png") },
+  parede_palacio: { folder: "surfaces", from: { hue: 15, near: 18, far: 26, gray: 0.09 }, to: DAMASK, source: path.join(import.meta.dirname, "source/parede_palacio_vinho.png") },
 };
 
 const toLinear = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
@@ -67,6 +72,6 @@ if (!folder || unknown.length) {
   process.exit(1);
 }
 for (const name of names.length ? names : Object.keys(PICTURES)) {
-  const { folder: source, from, to } = PICTURES[name];
-  for (const [color, tone] of Object.entries(to)) await recolor(path.join(SPRITES, source, `${name}.png`), from, tone, path.join(folder, `${name}_${color}.png`));
+  const { folder: subfolder, from, to, source = path.join(SPRITES, subfolder, `${name}.png`) } = PICTURES[name];
+  for (const [color, tone] of Object.entries(to)) await recolor(source, from, tone, path.join(folder, `${name}_${color}.png`));
 }

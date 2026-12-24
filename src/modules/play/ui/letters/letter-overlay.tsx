@@ -33,7 +33,7 @@ export function LetterOverlay({ overlay, snapshot, nowMs, pending, run, notify, 
           nowMs={nowMs}
           pending={pending}
           onRead={() => void run(() => readLetter(letter.id))}
-          onReply={() => setOverlay({ kind: "write-letter", toId: letter.senderId })}
+          onReply={() => setOverlay({ kind: "write-letter", toId: letter.senderId, replyTo: letter })}
           onBack={() => setOverlay({ kind: "mailbox" })}
           onClose={close}
         />
@@ -46,6 +46,8 @@ export function LetterOverlay({ overlay, snapshot, nowMs, pending, run, notify, 
       return (
         <LetterWriter
           to={to}
+          replyTo={overlay.replyTo}
+          nowMs={nowMs}
           pending={pending}
           onSend={async (letter) => (await run(() => sendLetter(letter)))?.ok ?? false}
           notify={notify}

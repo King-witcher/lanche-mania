@@ -1,6 +1,5 @@
 import type { Container } from "pixi.js";
 import { isOnStreet, sitPath, streetCell, walkPath } from "@/modules/cafe/client";
-import type { CharacterKey } from "@/modules/catalog";
 import { destinationOf, TILES_PER_SECOND } from "@/modules/social/client";
 import type { Street } from "../backdrop/backdrop";
 import type { SpeechLayer } from "../chat/speech-layer";
@@ -17,8 +16,9 @@ const MAX_HURRY = 1.8;
 /** The leaf opens before they reach it, in tiles from the doorway. Who waits at a closed café (`doorstepCell`) is out of its reach. */
 const DOOR_REACH = { outside: -1.4, inside: 1 };
 /**
- * The players walking around the café, each with the avatar they chose. Unlike
- * customers they are real: the server says where each one is going.
+ * The players walking around the café, its owner included, each with the avatar
+ * they chose. Unlike customers they are real: the server says where each one is
+ * going. The same character may be here as a customer too: the name tag tells them apart.
  */
 export class Visitors {
   private everyone: Visitor[] = [];
@@ -32,11 +32,6 @@ export class Visitors {
     private readonly speech: SpeechLayer,
   ) {}
 
-  /** Their characters: nobody is in two places at once, so they do not come as customers meanwhile. */
-  get avatars(): CharacterKey[] {
-    return this.everyone.map(({ person }) => person.avatarKey);
-  }
-
   /** In the order they arrived. */
   get all(): readonly Visitor[] {
     return this.everyone;
@@ -47,12 +42,9 @@ export class Visitors {
     return new Set(this.everyone.filter(({ leaving }) => !leaving).map(({ person }) => cellKey(destinationOf(person))));
   }
 
-  get isAnyoneInside(): boolean {
-    return this.everyone.some(({ walker }) => walker.pos.x >= 0);
-  }
-
-  get isAnyoneWaiting(): boolean {
-    return this.everyone.some(({ isAtClosedDoor }) => isAtClosedDoor);
+  /** The owner does not count: they are home, open or closed. */
+  get isAnyVisitorInside(): boolean {
+    return this.everyone.some(({ person, walker }) => !person.isHost && walker.pos.x >= 0);
   }
 
   setMood(mood: HallMood): void {
@@ -62,7 +54,7 @@ export class Visitors {
   setHidden(hidden: boolean): void {
     this.hidden = hidden;
     for (const visitor of this.everyone) visitor.visible = !hidden;
-    this.speech.setNamesVisible(!hidden);
+    this.speech.setPlayersVisible(!hidden);
   }
 
   /** Call after `setMood`: the way there depends on the furniture. */
@@ -77,7 +69,11 @@ export class Visitors {
         this.welcome(person);
       }
     }
-    for (const visitor of this.everyone) if (visitor.person.meal) visitor.order(visitor.person.meal);
+    for (const visitor of this.everyone) {
+      if (visitor.person.meal) visitor.order(visitor.person.meal);
+      const text = visitor.takeWords();
+      if (text) this.speech.playerSays(visitor.sprite, visitor.person.name, text);
+    }
     const present = new Set(people.map(({ id }) => id));
     for (const visitor of this.everyone) if (!visitor.leaving && !present.has(visitor.person.id)) this.sayGoodbye(visitor, mood);
   }
@@ -96,7 +92,7 @@ export class Visitors {
     const visitor = new Visitor(person, walker);
     visitor.visible = !this.hidden;
     this.everyone.push(visitor);
-    this.speech.pinName(visitor.sprite, person.name);
+    this.speech.addPlayer(visitor.sprite, person);
   }
 
   private follow(visitor: Visitor, person: ScenePerson, mood: HallMood): void {
@@ -145,7 +141,7 @@ export class Visitors {
 
   private remove(visitor: Visitor): void {
     this.door.done(visitor);
-    this.speech.unpinName(visitor.sprite);
+    this.speech.removePlayer(visitor.sprite);
     visitor.destroy();
     this.everyone = this.everyone.filter((other) => other !== visitor);
   }

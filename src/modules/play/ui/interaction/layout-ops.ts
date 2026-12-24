@@ -1,4 +1,4 @@
-import { findFurniture, type Currency, type Rotation } from "@/modules/catalog";
+import { findFurniture, priceAt, type Currency, type Rotation } from "@/modules/catalog";
 import type { CafeView, StoredFurniture } from "@/modules/cafe/client";
 import { movingPlacement, placementFits, type Placement } from "./screen-mode";
 
@@ -84,9 +84,10 @@ export function enqueueOp(ops: readonly LayoutOp[], op: LayoutOp): LayoutOp[] {
 }
 
 /** What the purchases on their way will cost, to not offer money already spent. */
-export function unsavedCost(ops: readonly LayoutOp[], currency: Currency): number {
+export function unsavedCost(ops: readonly LayoutOp[], currency: Currency, playerLevel: number): number {
   return ops.reduce((total, op) => {
-    const price = op.type === "buy" ? findFurniture(op.furnitureKey)?.price : undefined;
+    const furniture = op.type === "buy" ? findFurniture(op.furnitureKey) : undefined;
+    const price = furniture && priceAt(furniture, playerLevel);
     return price?.currency === currency ? total + price.amount : total;
   }, 0);
 }

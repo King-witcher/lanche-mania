@@ -6,7 +6,7 @@ import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
 import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
-import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS } from "./content/event-collections";
+import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS, eventGrowth } from "./content/event-collections";
 import { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
 import { COLORED_PAINTS, PAINTS } from "./content/paints";
@@ -43,7 +43,7 @@ export { CHARMED_LINES } from "./content/charmed-lines";
 export { DIALOGUES } from "./content/dialogues";
 export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
-export { DECOR_AFTER_EVENT, EVENT_COLLECTIONS } from "./content/event-collections";
+export { DECOR_AFTER_EVENT, EVENT_BASE_LEVEL, EVENT_COLLECTIONS } from "./content/event-collections";
 export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 export {
   CHALLENGE_EFFORT,
@@ -74,6 +74,7 @@ export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
 export { STARTING_STATE } from "./content/starting-state";
 export { STYLE_LINES } from "./content/style-lines";
+export { COMFORT_LEVELS, findComfort } from "./content/comfort";
 export { worthInRoom } from "./content/room-worth";
 export { PAIR_EXTRA, POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPPLIES } from "./content/supplies";
 export {
@@ -135,10 +136,24 @@ export const eventCollectionOf = (key: string): EventCollection | undefined =>
 export const isEventOpen = ({ startsAt, endsAt }: EventCollection, nowMs: number): boolean =>
   Date.parse(startsAt) <= nowMs && nowMs < Date.parse(endsAt);
 export const decorAfterEvent = ({ decorAfter }: EventCollection, key: string): number => decorAfter?.[key] ?? DECOR_AFTER_EVENT;
-/** The looks of a piece at a given time: the ones of an event are worth very little once it is over (GDD §8). */
-export function decorScoreAt({ key, decorScore }: Furniture | Surface, nowMs: number): number {
+/**
+ * The looks of a piece at a given time, in the room of a player of this level. Only the ones of an event change: they
+ * follow the level while it lasts, and are worth very little once it is over (GDD §8).
+ */
+export function decorScoreAt({ key, decorScore }: Furniture | Surface, nowMs: number, ownerLevel: number): number {
   const event = eventCollectionOf(key);
-  return event && !isEventOpen(event, nowMs) ? decorAfterEvent(event, key) : decorScore;
+  if (!event) return decorScore;
+  return isEventOpen(event, nowMs) ? Math.round(decorScore * eventGrowth(ownerLevel)) : decorAfterEvent(event, key);
+}
+/** Coins of a price that follows the level are rounded to this. */
+const PRICE_STEP = 100;
+/**
+ * What the shop asks a player of this level. Only the pieces of an event follow the level, and only in coins: Diamonds
+ * are worth the same at any level. Selling gives back half of `price`, never of this: otherwise a piece bought early would sell for more than it cost.
+ */
+export function priceAt({ key, price }: Furniture | Surface, playerLevel: number): Price {
+  if (price.currency !== "coins" || !eventCollectionOf(key)) return price;
+  return { currency: price.currency, amount: Math.round((price.amount * eventGrowth(playerLevel)) / PRICE_STEP) * PRICE_STEP };
 }
 /** Whether every copy counts, and not only the first ones. A piece of an event loses that with it. */
 export function stacksAt({ key, stacks = false }: Furniture, nowMs: number): boolean {

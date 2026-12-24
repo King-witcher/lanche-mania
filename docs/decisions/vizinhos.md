@@ -2,6 +2,38 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — A conversa na folha da cartinha
+
+**Pedido do usuário:** ao responder, ver a conversa ou pelo menos a carta que está sendo respondida. A forma ficou em aberto.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Ao responder | A carta respondida fica em cima do papel em branco; rolando, as outras trocadas com a pessoa | Lê-se em cima e escreve-se embaixo. Duas folhas lado a lado descartadas: não cabem no celular |
+| Ao ler | As outras cartas embaixo da que foi aberta | Mostra se já houve resposta, e do que a pessoa está falando |
+| Ordem | Sempre a carta em questão primeiro e, depois, da mais recente para a mais antiga | Uma regra só, e a que interessa nunca exige rolar |
+| O que é a conversa | Tudo que os dois trocaram, sem ligar cada resposta a uma carta | Dispensa migração e funciona para quem escreve sem clicar em "Responder" |
+| Carta não aberta | Fica fora da conversa | Abrir o envelope é o que revela a carta |
+| Leitura | Quem mandou não vê se foi lida | A mesma razão da caixa sempre fechada na visita: não gerar cobrança |
+| Tela de bate-papo, uma linha por vizinho | Descartada | Perde o envelope e o papel de carta, que são a graça |
+
+## 2026-12-24 — O jogador anda e fala na própria lanchonete
+
+**Pedido do usuário:** andar pelo próprio restaurante; falar com um balão sobre a cabeça, como os personagens; um destaque diferente no nome de
+quem é jogador, para não confundir com cliente; e pode haver um jogador e um cliente com o mesmo corpo.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Presença do dono | A mesma linha de `social.visits`, com ele próprio como anfitrião | Uma regra só de andar, e o visitante passa a ver o dono. Andar só na tela do dono descartado: ninguém mais o veria |
+| Lanchonete fechada | O dono entra e anda, e a luz continua apagada | A casa é dele. Acender por causa dele acabaria com o visual de fechada |
+| Cadeira | Clicar em uma livre senta, e o cartão do móvel abre como antes | Dá para sentar com a visita. Em uma ocupada, só o cartão: o dono não tira o lugar de cliente |
+| Cozinhar | Não exige andar até o fogão | O clique rápido é o ritmo do jogo |
+| Fala | Só a última frase, guardada na linha da visita e contada por 10 s | É conversa, não registro. Histórico descartado: para recado há as cartinhas |
+| Tamanho | 120 letras | Cabe em um balão que se lê de relance |
+| Nome do jogador | Plaquinha escura sob os pés, sem bico; dourada para o próprio jogador | O nome em papel branco sobre a cabeça parecia um balão de fala |
+| Personagem repetido | Permitido. **Substitui** "Personagem repetido" de 2026-12-23 | Pedido do usuário. A plaquinha já diz quem é quem |
+
+**Custo aceito:** com o jogo aberto e ninguém visitando, a tela agora renova a presença a cada poucos segundos, o que grava uma linha.
+
 ## 2026-12-24 — Cartinhas na caixa de correio
 
 **Pedido do usuário:** mandar mensagens a outro jogador, só para o dono ler: uma cartinha em algum lugar da sala ou uma caixa de correio,
@@ -17,7 +49,8 @@ com um papel de carta no fundo do modal. O desenho ficou em aberto.
 | Abuso | 50 cartas por remetente em 24 h móveis, somando todos os vizinhos | Pedido do usuário. Folgado de propósito, para não cortar uma conversa boa |
 | Claude | Lê, mas não responde | Sem ler, a caixa dele encheria com 5 cartas para sempre. Resposta pronta pareceria falsa |
 
-**Fora por enquanto:** jogar carta fora, anexar presente e ver as cartas enviadas.
+**Fora por enquanto:** jogar carta fora e anexar presente. As cartas enviadas passaram a aparecer em
+[A conversa na folha da cartinha](#2026-12-24--a-conversa-na-folha-da-cartinha).
 
 ## 2026-12-24 — Sujeira para limpar, e a visita que vale a pena
 

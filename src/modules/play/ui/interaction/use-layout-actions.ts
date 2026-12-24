@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { findFurniture, shopKeyOf } from "@/modules/catalog";
+import { findFurniture, priceAt, shopKeyOf } from "@/modules/catalog";
 import { isWallPiece } from "@/modules/cafe/client";
 import type { WalletView } from "@/modules/economy/client";
 import { applySurface, expandCafe } from "../actions";
@@ -22,12 +22,13 @@ type Deps = {
   run: RunAction;
   queue: LayoutQueue;
   wallet: WalletView;
+  playerLevel: number;
   modeApi: ScreenModeApi;
   notify: (text: string, tone: ToastTone) => void;
 };
 
 /** Shop and layout-editor actions: shown right away, decided by the server. */
-export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) {
+export function useLayoutActions({ run, queue, wallet, playerLevel, modeApi, notify }: Deps) {
   const { cafe, ops, push } = queue;
   const { current, back, select, startPlacing, startMove } = modeApi;
   const [history, setHistory] = useState<PastSpot[]>([]);
@@ -35,11 +36,12 @@ export function useLayoutActions({ run, queue, wallet, modeApi, notify }: Deps) 
 
   const affordable = useCallback(
     (furnitureKey: string, copies = 1) => {
-      const price = findFurniture(furnitureKey)?.price;
-      if (!price) return false;
-      return wallet[price.currency] - unsavedCost(ops, price.currency) >= price.amount * copies;
+      const furniture = findFurniture(furnitureKey);
+      if (!furniture) return false;
+      const price = priceAt(furniture, playerLevel);
+      return wallet[price.currency] - unsavedCost(ops, price.currency, playerLevel) >= price.amount * copies;
     },
-    [ops, wallet],
+    [ops, playerLevel, wallet],
   );
 
   const moveTo = useCallback(

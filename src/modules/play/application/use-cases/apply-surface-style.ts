@@ -9,7 +9,7 @@ export type ApplySurfaceStyleArgs = { surfaceKey: string };
 /** Applies a floor, wall or door, buying it first when the player does not own it yet. */
 export async function applySurfaceStyle(ctx: PlayContext, { surfaceKey }: ApplySurfaceStyleArgs): Promise<void> {
   const { playerId, now } = ctx;
-  const { ownedSurfaceKeys } = await ctx.cafe.getCafeView(playerId, now);
+  const { ownedSurfaceKeys } = await ctx.cafe.getRoomView(playerId);
 
   if (!ownsSurface(surfaceKey, ownedSurfaceKeys)) {
     const level = await playerLevel(ctx);

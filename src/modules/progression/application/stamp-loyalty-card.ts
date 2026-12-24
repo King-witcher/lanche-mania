@@ -1,6 +1,6 @@
 import { loyaltyReward, type LevelReward } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
-import { canStamp, stampPlace } from "../domain/loyalty";
+import { canStamp, stampPlace, stampsKept, withReward } from "../domain/loyalty";
 import type { ProgressionDeps } from "./ports";
 
 export type StampLoyaltyCardInput = { playerId: string; playerLevel: number; now: Date };
@@ -15,8 +15,13 @@ export async function stampLoyaltyCard(
   const state = await progress.findLoyalty(playerId);
   if (!canStamp(state, now)) throw new DomainError("progression.already_stamped_today");
 
-  const stamps = state.stamps + 1;
-  await progress.saveLoyalty(playerId, { stamps, lastStampedAt: now });
+  const stamps = stampsKept(state, now) + 1;
   const place = stampPlace(stamps);
-  return { ...place, reward: loyaltyReward({ ...place, level: playerLevel }) };
+  const reward = loyaltyReward({ ...place, level: playerLevel });
+  await progress.saveLoyalty(playerId, {
+    stamps,
+    lastStampedAt: now,
+    cardRewards: withReward(state.cardRewards, place.stamp, reward),
+  });
+  return { ...place, reward };
 }

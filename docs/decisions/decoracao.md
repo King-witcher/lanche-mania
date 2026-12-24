@@ -2,6 +2,78 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — A parede de palácio deixa o vinho: champanhe e verde-escuro
+
+**Problema** (levantado pelo usuário): com o piso já claro, os painéis vinho da parede repetiam o veludo das cadeiras, e a sala Clássica ficava monótona.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Cores | Champanhe (a de fábrica, também na foto da loja) e Verde-escuro. Só muda o tecido dos painéis: colunas, ouro, nível, preço e pontos são os mesmos | Escolha do usuário, que viu seis cores na sala. Creme, sálvia e azul-claro descartados |
+| Vinho | Sai do jogo. Quem usa a parede passa para a champanhe, sem migração, porque a chave é a mesma | Pedido do usuário. Diferente do piso, em que o vinho continua como opção |
+
+**Como:** `art/recolor.mjs`, a partir de `art/source/parede_palacio_vinho.png`, que o jogo não carrega.
+
+## 2026-12-24 — O mármore xadrez vem em 5 cores, e a de fábrica é a Siena
+
+**Problema** (levantado pelo usuário): na sala Clássica, o vinho do piso era quase o do veludo da cadeira, e os assentos sumiam no chão.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Cores | Siena, Vinho, Preto, Verde imperial e Azul, com o mesmo nível, preço e pontos | O usuário viu as cinco na sala e gostou de todas. Mudar a cor da cadeira descartado: o veludo vinho é a cara da coleção |
+| Cor de fábrica | Siena, também na foto da loja | Escolha do usuário. É clara: o veludo e o mogno se destacam, e combina com o ouro e o creme da parede |
+| Quem já usa o piso | Continua com o vinho, por migração, e ganha as outras cores | A sala de ninguém muda sozinha |
+
+**Como:** `art/recolor.mjs`, a partir do PNG vinho.
+
+## 2026-12-24 — Peça de evento cresce com o nível
+
+**Problema** (levantado pelo usuário): todo mundo vive o mesmo evento, cada um em um nível, e o jogo não acaba. Com números fixos, a Coleção de
+Natal rendia +4,8% no nível 15, mas só +1% no 30 e +0,6% no 42, e custava de 41% a 5% das moedas do nível.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Regra | Do nível 15 em diante, os pontos e o preço em moedas são multiplicados por `(nível / 15)²`: ×1,8 no 20, ×4 no 30, ×7,8 no 42. Vale para todo evento | As moedas de um nível e os pontos da sala crescem quase nesse ritmo, então uma conta só serve para os dois. Até o 15, o nível de cada peça já segura o excesso |
+| Qual nível conta | O de agora, do dono da sala | Travar no da compra descartado: duas árvores iguais valeriam diferente na mesma sala, compensaria esperar para comprar, e seria preciso guardar o valor de cada peça |
+| Diamantes | O preço não muda (trenó: 8); os pontos, sim | Um Diamante vale o mesmo em qualquer nível |
+| Venda | Devolve metade do preço **do catálogo**, o de até o nível 15 | Com o preço do nível, daria para comprar a poltrona por 15 mil no 15 e vender por 30 mil no 30 |
+| Depois do evento | Nada muda: de 1 a 3 pontos | O valor não se acumula em um jogo sem fim |
+| Quando | Já neste Natal, no segundo dia | Quem comprou ganha os pontos maiores sem pagar a diferença |
+
+**Conta** (aproximada, sem o robô: sala com uma de cada peça permanente já liberada, uma de cada peça de Natal, sem a porta e com um pisca-pisca só):
+
+| Nível | Renda a mais, antes → agora | Custo da coleção, em % das moedas do nível, antes → agora |
+|---|---|---|
+| 15 | +4,8% → +4,8% | 41% → 41% |
+| 20 | +3,3% → +5,5% | 21% → 37% |
+| 30 | +1,0% → +3,7% | 9% → 37% |
+| 42 | +0,6% → +3,9% | 5% → 38% |
+
+Em uma sala com metade dos pontos, o ganho é quase o dobro.
+
+**Custo aceito:** em nível alto, vender uma peça de evento devolve bem menos da metade do que ela custou, e o aviso de venda diz isso. A porta de Natal
+continua abaixo das melhores permanentes (48 pontos contra 65 no nível 30): é escolha de visual. E, se o jogador sobe de nível bem na hora da compra,
+paga o preço do nível novo.
+
+## 2026-12-24 — Piso e parede do 5 ao 20 na mesma régua de preço
+
+**Problema** (revisão pedida pelo usuário): do nível 5 ao 19 o piso só ia de 4 a 10 pontos, e saltava para 30 no 21. Como o novo toma o lugar do
+anterior, cada um somava só de 1 a 3 pontos (o Ladrilho de Jaipur, +0,09% de renda).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Notas até o 20 | Mesmo preço, mesma nota: 5 mil, 5; 7 mil, 8; 8 e 9 mil, 9; 12 mil, 11; 15 mil, 13; 20 mil, 16; 25 mil, 20; 50 mil, 24. Preços iguais | A subida fica contínua até os 30 do taco |
+| Cafeteira de cobre | 20 → 24 | Custa 200 mil e ocupa piso, e valia o mesmo que o relógio de sol, de 120 mil e de parede |
+| Curva | Continua `0,31 × ln(1 + p / 20)` | O bônus cresce bem até o 30 (+50% no 10, +75% no 20, +111% no 30). Mais forte, aceleraria o jogo inteiro |
+| Notas dos pisos do 31 ao 36 | Ficam | Subir não resolve: um continua tomando o lugar do outro. Faltam peças que somam |
+
+**Conta** (melhor peça de cada tipo e um enfeite de cada, em moedas, fogões sem evoluir, salão com comida de sobra): a renda sobe no máximo 1,7%, entre
+os níveis 5 e 21, e 0,2% do 22 ao 30. O ritmo não foi simulado com o robô.
+
+**Custo aceito:** o taco (21) e os arcos (22) passam a somar menos sobre o anterior: +1,5% → +0,7% e +1,3% → +0,5% de renda.
+
+**Para a próxima leva:** cada nível do 31 ao 37 traz no máximo +0,4% de renda, e do 43 em diante não há peça nova, embora haja pratos até o 52. Enfeites
+com nota perto de `42 × 1,09^(nível − 30)` trazem cerca de +1% cada (54 pontos no 33, 153 no 45).
+
 ## 2026-12-23 — A decoração vale dos dois lados
 
 **Problema** (levantado pelo usuário): o cliente encantado era uma regra a mais para explicar. E cliente a mais só ajuda quem tem comida

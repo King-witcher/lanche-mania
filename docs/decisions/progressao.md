@@ -2,6 +2,64 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — Salas e garçons mais espaçados
+
+Pedido do usuário: a lanchonete crescia rápido demais, porque o jogo foi pensado até o nível 30. **Substitui** os preços e níveis de
+[As duas últimas ampliações ficam mais baratas](economia.md#2026-12-23--as-duas-últimas-ampliações-ficam-mais-baratas) e o limite de um garçom a cada 3 níveis.
+
+**Problema:** a sala ficava pronta com 29% a 40% do caminho até o nível 52 andado, e dali em diante sobravam de 12 a 14 milhões de moedas.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| 14×14 | Nível 9 → 10, 40 → 50 mil | Até o nível 10 o ritmo já estava bom e quase não muda |
+| 16×16 | 12 → 15, 120 → 250 mil | |
+| 18×18 | 15 → 22, 300 → 900 mil | 1,2 milhão descartado: deixava só 3% de folga para quem gasta em enfeites; assim são 11% |
+| 20×20 | 20 → 32, 800 mil → 4 milhões | Compra-se por volta do 36. Liberar no 36 ou no 40 descartado: abriria 7 a 10 dias sem nenhum marco |
+| Garçons, do 2º ao 8º | Níveis 3, 6, 9, 12, 15, 18 e 21 → 3, 7, 12, 17, 25, 30 e 39 | A sala vem sempre antes de quem a enche. O preço não muda |
+| Quem já tem | Fica com a sala e os garçons | Ampliação liberada e ainda não comprada volta a pedir nível |
+| Lucro dos pratos | Sem mudança | As compras maiores já absorvem a sobra |
+| Peças de luxo (níveis 21 a 30) | Sem mudança de preço nem de nota | Com menos garçons nesses níveis, um enfeite passa a valer de 2 a 7 clientes por hora (antes, 4 a 13), e piso, parede ou porta, de 1 a 5 (antes, 2 a 7) |
+| Missões | "Equipe afinada" (3º garçom) abre sozinha no nível 7, e "Salão cheio" sai das lições e vem depois dela. "Casarão" vem depois da nova "Chegue ao nível 35", e paga 150 mil em vez de 60 mil | O caminho não pode parar numa compra que o nível não permite. Os desafios agora começam sem esperar o 3º garçom |
+
+**Simulado** (jogador com erros comuns, já com o [conforto da casa](salao.md#2026-12-24--o-aparador-sai-e-entra-o-conforto-da-casa); o modelo aproxima missões e
+decoração e ignora temperos, poções e vizinhos), dias até o nível 52:
+
+| Ritmo | Antes | Depois |
+|---|---|---|
+| De hora em hora | 29 | 33 |
+| 2× por dia | 38,5 | 40 |
+| 1× por dia | 78 | 78 |
+| Só no fim de semana | 126,5 | 133 |
+
+Ninguém ficou sem dinheiro para cozinhar, nem queimando pratos ou comprando por impulso. As moedas voltam a sobrar perto do nível 46: é a hora do
+segundo andar (GDD §13). A observar com gente jogando: do nível 17 ao 22, o trecho mais longo sem marco no começo.
+
+## 2026-12-24 — O terceiro prato não trava, e a primeira hora tem o que fazer
+
+**Problema** (relatado pelo usuário): faltava balcão na terceira receita. O nível 2 libera três pratos, mas o jogador só tinha 2 balcões, com café
+e pão de queijo, e o terceiro só vinha no 4. A simulação mostrou outro furo: quem provava os pratos na ordem do cardápio
+ficava com os dois fogões presos do minuto 12 ao 52, em pratos de 40 min a 1 h. O guia mandava fazer brigadeiro com o misto quente ainda no fogo, e a comida acabava no nível em que isso já derruba a nota.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Terceiro balcão | Nível 4 → 2, e a missão vira a primeira do 2. Substitui o "balcão 2 → 4" de [Progressão roteirizada](economia.md#2026-12-22--progressão-roteirizada-receitas-com-estilo-e-economia-revista) | Chega junto com o prato que precisa dele. Começar com 3 descartado: o jogador não aprenderia que balcão se compra. No 3 descartado: o prato do 2 ainda travava 13 min |
+| Terceiro fogão | Nível 5 → 4 | O 4 perdeu o balcão, e ali os pratos já passam de 1 h |
+| Tempos | Pão na chapa 40 → 15 min; brigadeiro 1 h → 20 min | Até o nível 3, só o misto quente é demorado: um fogão espera, o outro gira. O misto fica em 1 h, porque ensina a sair e voltar |
+| Inauguração | Mais um degrau: 1,5× do 41º ao 100º cliente | O salão é o que limita o começo. Só vale uma vez, então não muda o resto do jogo |
+| Prato pronto sem balcão | O guia manda comprar mais um, até haver 2 a mais que os fogões | Antes dizia só "espera um balcão livre", com o jogador cheio de moedas |
+| Papel de bolinhas | Nível 4 → 2 | Acompanha o balcão, da mesma coleção, como já era no 4: separados, contariam como duas novidades, e a média dos níveis 2 a 6 passaria de 4,8. A parede listrada do 2 tem o mesmo preço e a mesma nota |
+
+**Conta** (2 h seguidas com as regras reais e três jeitos de jogar: seguir só o guia, provar os pratos na ordem do cardápio, provar os mais rápidos primeiro):
+
+| | Antes | Depois |
+|---|---|---|
+| Nível 3 / 4 / 5 | 28 / 57 / 107 a 118 min | 16 / 36 / 71 min |
+| Prato pronto sem balcão | até 23 min | 0 |
+| Clientes sem comida, só seguindo o guia | 11 | 0 |
+| Maior espera com os fogões ocupados | 24 a 30 min | 17 a 22 min |
+
+**Custo aceito:** os níveis 3 a 5 chegam mais cedo a quem fica jogando. Com visitas curtas, o 5 continua por volta de 7 h depois de começar.
+
 ## 2026-12-23 — Os parabéns mostram cada item
 
 **Pedido do usuário:** ver os itens novos, não "Coleção Retrô: 2 peças". Substitui, na tela, o agrupamento por coleção e o "+N" de

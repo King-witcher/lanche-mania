@@ -42,7 +42,7 @@ export interface ProgressRepository {
 
   /** No stamps yet when the player has no card. */
   findLoyalty(playerId: string): Promise<LoyaltyState>;
-  saveLoyalty(playerId: string, state: { stamps: number; lastStampedAt: Date }): Promise<void>;
+  saveLoyalty(playerId: string, state: LoyaltyState & { lastStampedAt: Date }): Promise<void>;
 
   /** Nothing left when the player never bought one. */
   findXpBoost(playerId: string): Promise<XpBoostState>;

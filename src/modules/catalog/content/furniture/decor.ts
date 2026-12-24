@@ -87,7 +87,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 22,
     price: { currency: "coins", amount: 200_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 20,
+    decorScore: 24,
     visual: { color: 0xc46a3a, height: 59, sprite: { front: "/sprites/furniture/cafeteira_cobre.png" } },
   },
   {

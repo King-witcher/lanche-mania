@@ -1,8 +1,7 @@
 import type { Container } from "pixi.js";
-import type { Character } from "@/modules/catalog";
 import { artOf, waiterCharacter } from "../actor-art";
 import type { Street } from "../backdrop/backdrop";
-import type { Chat } from "../chat/chat";
+import type { Chat, ChatPerson } from "../chat/chat";
 import type { Door } from "../door/door";
 import type { Cell } from "../iso";
 import { ActorSprite } from "./actor-sprite";
@@ -19,9 +18,7 @@ const PICKUP_MS = 600;
 
 type WaiterTask = { diner: Diner; phase: "fetching" | "picking" | "delivering"; timerMs: number };
 
-export type Waiter = {
-  character: Character;
-  sprite: ActorSprite;
+export type Waiter = ChatPerson & {
   walker: Walker;
   shift: Shift;
   task: WaiterTask | null;
@@ -74,7 +71,18 @@ export class WaiterCrew {
     const walker = new Walker(mood.isOpen ? { x: home.x + 0.5, y: home.y + 0.5 } : { x: DOORSTEP_X + 0.5, y: mood.door.y + 0.5 });
     const shift = new Shift(sprite, walker, this.door, homeIndex, mood.isOpen);
     this.room.addChild(sprite.container);
-    this.waiters.push({ character, sprite, walker, shift, task: null, homeIndex });
+    this.waiters.push({
+      character,
+      sprite,
+      walker,
+      shift,
+      task: null,
+      homeIndex,
+      isAtCurb: false,
+      get spot() {
+        return { pos: walker.pos, tableId: null };
+      },
+    });
   }
 
   private dismiss({ shift, sprite }: Waiter): void {
@@ -100,7 +108,8 @@ export class WaiterCrew {
     if (task && (!task.diner.isWaiting || !task.diner.seat)) this.dropTask(waiter);
     if (!waiter.task) this.takeNextOrder(waiter, mood);
     if (waiter.task) this.advanceTask(waiter, waiter.task, mood, deltaMs);
-    else this.goHome(waiter, mood);
+    // With nobody to serve, they finish what they were saying.
+    else if (!this.chat.isTalking(waiter)) this.goHome(waiter, mood);
   }
 
   /** The first one waiting whom nobody is serving yet: walk to the counter for their dish. */

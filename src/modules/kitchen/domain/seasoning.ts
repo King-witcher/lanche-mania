@@ -29,9 +29,9 @@ export function seasoningOn(counter: SeasonableCounter): { seasoning: Seasoning;
 }
 
 /** Coins the customers pay for everything on the counter, each serving rounded as in a sale. Also used by the client. */
-export function counterWorth(counter: SeasonableCounter & Pick<Counter, "pricePerServing">, decorFactor: number): number {
+export function counterWorth(counter: SeasonableCounter & Pick<Counter, "pricePerServing">, roomFactor: number): number {
   const { servings, seasonedServings, pricePerServing } = counter;
-  const paid = (price: number) => Math.round(price * decorFactor);
+  const paid = (price: number) => Math.round(price * roomFactor);
   return (servings - seasonedServings) * paid(pricePerServing) + seasonedServings * paid(pricePerServing + (seasoningOn(counter)?.bonus ?? 0));
 }
 

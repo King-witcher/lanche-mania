@@ -6,7 +6,7 @@ import { destinationOf } from "@/modules/social/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import type { SceneHandle, ScenePerson } from "../scene/types";
 import type { Meal } from "./use-meal";
-import type { WalkTo } from "./use-stroll";
+import type { WalkTo } from "../presence/use-stroll";
 import type { VisitActions } from "./use-visit-actions";
 
 type TableOptions = {

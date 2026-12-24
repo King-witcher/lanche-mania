@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChallengeList, LoyaltyCard, MissionsPanel } from "@/modules/progression/client";
+import { ChallengeList, MissionsPanel } from "@/modules/progression/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { GOAL_SECTIONS, goalsOf, type GoalSection } from "../state/goal-sections";
 import type { Rewards } from "../state/use-rewards";
@@ -19,7 +19,7 @@ type MissionsSheetProps = {
 
 const LABELS: Record<GoalSection, string> = { today: "Hoje", more: "Mais" };
 
-/** The loyalty card and the lessons; once those are over, what is for today and what lasts longer. */
+/** The lessons; once those are over, what is for today and what lasts longer. */
 export function MissionsSheet({ snapshot, nowMs, rewards, seenGoals, onClose }: MissionsSheetProps) {
   const { waiting } = rewards;
   const [section, setSection] = useState<GoalSection>(waiting.today === 0 && waiting.more > 0 ? "more" : "today");
@@ -34,8 +34,6 @@ export function MissionsSheet({ snapshot, nowMs, rewards, seenGoals, onClose }: 
   if (learning) {
     return (
       <PanelShell title="Missões" onClose={onClose}>
-        <SectionTitle>Cartão fidelidade</SectionTitle>
-        <LoyaltyCard {...rewards.loyaltyCard} />
         <ClaimAll rewards={rewards} />
         <SectionTitle>Missões em andamento</SectionTitle>
         <MissionsPanel missions={missions} onClaim={rewards.claimOne} claiming={rewards.claiming} />
@@ -78,8 +76,6 @@ function Today({ snapshot, nowMs, rewards }: SectionProps) {
   const { challenges } = goalsOf("today", snapshot);
   return (
     <>
-      <SectionTitle>Cartão fidelidade</SectionTitle>
-      <LoyaltyCard {...rewards.loyaltyCard} />
       <SectionTitle>Desafios do dia</SectionTitle>
       <ChallengeList challenges={challenges} nowMs={nowMs} onClaim={rewards.claimChallenge} claiming={rewards.claiming} />
       <Note>{challenges.length > 0 ? "Amanhã tem outros. " : "Você já fez todos os de hoje. "}O dia vira às 4 h da manhã.</Note>

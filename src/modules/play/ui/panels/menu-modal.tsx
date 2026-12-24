@@ -38,7 +38,7 @@ export function MenuModal({ snapshot, nowMs, wantedRecipeKey, onlyRecipeKey, kit
         playerLevel={snapshot.progress.level}
         coins={snapshot.wallet.coins}
         customersPerHour={hallFacts(snapshot).usualFlow}
-        decorFactor={hallFacts(snapshot).decorFactor}
+        roomFactor={hallFacts(snapshot).roomFactor}
         wantedRecipeKey={wantedRecipeKey}
         onlyRecipeKey={onlyRecipeKey}
         servedRecipeKeys={snapshot.progress.servedRecipeKeys}

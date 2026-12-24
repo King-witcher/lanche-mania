@@ -11,6 +11,7 @@ import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
 import { offerFor } from "../interaction/piece-offer";
 import { LetterOverlay } from "../letters/letter-overlay";
+import { alreadyHasIn } from "../../application/level-unlocks";
 import { LevelsDialog } from "../level-up/levels-dialog";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { ExpansionDialog } from "../panels/expansion-dialog";
@@ -25,10 +26,10 @@ import { ItemMenuOverlay } from "./item-menu-overlay";
 import { OpenPanel } from "./open-panel";
 import type { OverlayContext } from "./overlay-context";
 
-type OpenOverlayProps = OverlayContext & { overlay: Overlay; onStampedHere: () => void };
+type OpenOverlayProps = OverlayContext & { overlay: Overlay };
 
 /** The one dialog, panel or tooltip open on the game screen, if any. */
-export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayProps) {
+export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
   const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, layout, setOverlay, close } = context;
   const playing = modeApi.mode.kind === "play";
 
@@ -52,7 +53,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
       return null;
 
     case "panel":
-      return <OpenPanel {...context} open={overlay} onStampedHere={onStampedHere} />;
+      return <OpenPanel {...context} open={overlay} />;
 
     case "recipes":
     case "stove": {
@@ -157,7 +158,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
       return <WhatsNewDialog releases={RELEASES.slice(0, 1)} playerLevel={snapshot.progress.level} onClose={close} />;
 
     case "levels":
-      return <LevelsDialog progress={snapshot.progress} xpBoost={snapshot.xpBoost} onClose={close} />;
+      return <LevelsDialog progress={snapshot.progress} xpBoost={snapshot.xpBoost} has={alreadyHasIn(snapshot)} onClose={close} />;
 
     case "discard": {
       const { itemId } = overlay;
@@ -206,7 +207,7 @@ export function OpenOverlay({ overlay, onStampedHere, ...context }: OpenOverlayP
         layout.sellItem(item.id);
         close();
       };
-      return <SellDialog item={item} onClose={close} onConfirm={sell} />;
+      return <SellDialog item={item} playerLevel={snapshot.progress.level} onClose={close} onConfirm={sell} />;
     }
   }
 }

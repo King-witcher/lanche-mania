@@ -27,7 +27,7 @@ export function CounterNumbers({ snapshot, counter }: CounterNumbersProps) {
     );
   }
   const seasoned = seasoningOn(counter);
-  const { foodLastsMs, decorFactor } = hallFacts(snapshot);
+  const { foodLastsMs, roomFactor } = hallFacts(snapshot);
   return (
     <>
       <p className="gm-title text-base leading-tight">{dish.name}</p>
@@ -45,19 +45,19 @@ export function CounterNumbers({ snapshot, counter }: CounterNumbersProps) {
           value={<span className="font-bold text-[#1f7a55]">+{seasoned.bonus}</span>}
         />
       )}
-      {formatFactor(decorFactor) !== formatFactor(1) && (
+      {formatFactor(roomFactor) !== formatFactor(1) && (
         <ExplainRow
           icon={<span className="gm-icon gm-icon-beauty size-6" />}
-          name="Quanto a decoração faz cada cliente pagar"
-          amount="Decoração"
-          value={`× ${formatFactor(decorFactor)}`}
+          name="Quanto a sala faz cada cliente pagar"
+          amount={snapshot.cafe.comfortLevel > 0 ? "Decoração e conforto" : "Decoração"}
+          value={`× ${formatFactor(roomFactor)}`}
         />
       )}
       <ExplainRow
         icon={<CurrencyIcon currency="coins" className="size-6" />}
         name="Quanto este balcão rende"
         amount="Rende"
-        value={formatCoins(counterWorth(counter, decorFactor))}
+        value={formatCoins(counterWorth(counter, roomFactor))}
         strong
       />
       {foodLastsMs !== null && (

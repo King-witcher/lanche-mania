@@ -1,4 +1,4 @@
-import type { ChallengeSize, ChallengeTrack, RecipeKey } from "@/modules/catalog";
+import type { ChallengeSize, ChallengeTrack, LevelReward, RecipeKey } from "@/modules/catalog";
 
 export type MissionView = {
   key: string;
@@ -24,12 +24,16 @@ export type ChallengeView = {
   reward: { coins: number; premium: number };
 };
 
-/** The loyalty card (GDD §7). */
+/** The daily scratch card (GDD §7). */
 export type LoyaltyView = {
-  /** All the stamps so far, on every card. */
+  /** The stamps that count: every finished card and the one in progress. */
   stamps: number;
-  /** Today's stamp is still to be put. */
+  /** Today's place is still to be scratched. */
   canStamp: boolean;
+  /** A missed day sent the card back to its first place, and it was not scratched again yet. */
+  restarted: boolean;
+  /** What each place already scratched on the card in sight paid. */
+  cardRewards: LevelReward[];
 };
 
 /** Double XP for the next servings sold (GDD §7). */

@@ -3,7 +3,7 @@
  * purpose: React code imports these types without loading pixi.js.
  */
 import type { Rotation } from "@/modules/catalog";
-import type { MealView, Mess, Tile } from "@/modules/social/client";
+import type { MealView, Mess, Tile, WordsView } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ExpansionOffer } from "../state/expansion-offer";
 import type { HallGuest } from "../state/hall-guests";
@@ -19,7 +19,7 @@ export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & 
   guests: readonly HallGuest[];
   /** Whose cafés stand in the city around this one. */
   city: readonly SceneNeighbor[];
-  /** Players visiting this café right now. */
+  /** Players walking around this café right now, its owner included. */
   people: readonly ScenePerson[];
   /** What a visitor may clean. Absent in the player's own café: only neighbors see it. */
   messes?: readonly Mess[];
@@ -35,6 +35,10 @@ export type ScenePerson = {
   id: string;
   name: string;
   avatarKey: string;
+  /** The one playing on this screen. */
+  isMe: boolean;
+  /** The owner of the café. */
+  isHost: boolean;
   /** Their last walk, one tile at a time. x < 0 is the street, outside the door. */
   path: readonly Tile[];
   /** When it ends, on the page's clock (`performance.now()`). */
@@ -43,6 +47,8 @@ export type ScenePerson = {
   isFresh: boolean;
   /** What they ordered moments ago, for a waiter to bring. */
   meal: MealView | null;
+  /** What they said moments ago. */
+  words: WordsView | null;
 };
 
 export type SceneNeighbor = {

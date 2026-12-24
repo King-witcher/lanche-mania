@@ -1,6 +1,6 @@
 import { levelRewardFor } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
-import { unlocksBetween } from "../../application/level-unlocks";
+import { unlocksBetween, type AlreadyHas } from "../../application/level-unlocks";
 import type { GameSnapshot } from "../../application/snapshot";
 import { PriceTag } from "../hud/currency";
 import { ExplainTip } from "../hud/explain/explain-parts";
@@ -10,12 +10,13 @@ import { UnlockRow } from "./unlock-row";
 import { recipeTile, shopTiles } from "./unlock-tiles";
 import { xpLeftText } from "./xp-left-text";
 
-type LevelDetailsProps = Pick<GameSnapshot, "progress" | "xpBoost"> & { level: number };
+type LevelDetailsProps = Pick<GameSnapshot, "progress" | "xpBoost"> & { level: number; has: AlreadyHas };
 
 /** What one level pays and unlocks. One still to be reached shows as locked, with how much XP is missing. */
-export function LevelDetails({ level, progress, xpBoost }: LevelDetailsProps) {
+export function LevelDetails({ level, progress, xpBoost, has }: LevelDetailsProps) {
   const locked = level > progress.level;
-  const unlocks = unlocksBetween(level - 1, level);
+  // A level already reached did bring what the player has now; the next one does not bring it again.
+  const unlocks = unlocksBetween(level - 1, level, locked ? has : undefined);
   const { recipes, waiterSlots, stoveLevels, xpBoosts } = unlocks;
   const reward = levelRewardFor(level);
 

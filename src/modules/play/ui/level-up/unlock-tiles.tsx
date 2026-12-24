@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import type { Expansion, Furniture, Recipe, Supply, Surface } from "@/modules/catalog";
+import type { ComfortLevel, Expansion, Furniture, Recipe, Supply, Surface } from "@/modules/catalog";
 import type { LevelUnlocks } from "../../application/level-unlocks";
 import { FurnitureArt, SurfaceArt } from "../panels/shop/item-art";
 
@@ -27,11 +27,18 @@ const expansionTile = ({ tier, size }: Expansion): UnlockTile => ({
   art: <span aria-hidden className="gm-icon gm-icon-expansion size-16" />,
 });
 
+const comfortTile = ({ level, name }: ComfortLevel): UnlockTile => ({
+  key: `comfort-${level}`,
+  name: `Conforto: ${name}`,
+  art: <span aria-hidden className="gm-icon gm-icon-seating size-16" />,
+});
+
 /** All that is new in the shop, piece by piece: the ones of a set only come first, side by side. */
-export const shopTiles = ({ lines, items, supplies, expansions }: LevelUnlocks): UnlockTile[] => [
+export const shopTiles = ({ lines, items, supplies, expansions, comforts }: LevelUnlocks): UnlockTile[] => [
   ...[...lines.flatMap((set) => set.items), ...items].map(itemTile),
   ...supplies.map(supplyTile),
   ...expansions.map(expansionTile),
+  ...comforts.map(comfortTile),
 ];
 
 const isSurface = (item: Furniture | Surface): item is Surface =>

@@ -8,10 +8,10 @@ contrata garçons.
 
 - Constantes ajustáveis em `domain/rules.ts` e `domain/reputation.ts` (mudou um número: atualize o GDD
   e `docs/decisions.md`).
-- Fluxo = `min(lugares, seatsForWaiters) × 5 × reputationFactor × decorFactor × movimento × inauguração`.
-  `seatsForWaiters` = garçons × 7 + os melhores aparadores (`stations`, do `cafe`), um por garçom.
-  `decorBonus` é logarítmica, sem teto (`DECOR_CURVE`), e `decorFactor = √(1 + decorBonus)`: a outra metade é o que cada cliente
-  paga e dá de XP a mais, aplicada pelo `play`. Inauguração (`crowdAt`): degraus de `GRAND_OPENING` (3×, 2×, normal), pelo total já servido. O primeiro cliente de todos espera a comida (`arrival_carry` para em 1), porque o tutorial depende dele. Conjuntos já vêm somados em `decorScore` (do `cafe`).
+- Fluxo = `min(lugares, seatsForWaiters) × 5 × reputationFactor × decorFactor × comfortFactor × movimento × inauguração`.
+  `seatsForWaiters` = garçons × 7.
+  `decorBonus` é logarítmica, sem teto (`DECOR_CURVE`), e `decorFactor = √(1 + decorBonus)`; `comfortFactor` faz o mesmo com o bônus do
+  `comfortLevel` (`COMFORT_LEVELS`). A outra metade dos dois é o que cada cliente paga e dá de XP a mais: `roomFactor` (o produto), aplicado pelo `play`. Inauguração (`crowdAt`): degraus de `GRAND_OPENING` (3×, 2×, 1,5×, normal), pelo total já servido. O primeiro cliente de todos espera a comida (`arrival_carry` para em 1), porque o tutorial depende dele. Conjuntos já vêm somados em `decorScore` (do `cafe`).
   O garçom limita lugares, não clientes: nada pode cortar o fluxo depois dos
   multiplicadores, senão reputação e decoração deixam de valer.
 - `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o
@@ -59,7 +59,7 @@ contrata garçons.
 
 `index.ts` (server): `dining(db)` →
 - `initDining({ playerId, now })`: idempotente; reputação e garçons de `STARTING_STATE`.
-- `simulate({ playerId, seats, decorScore, stations, counters, forgivesNoFood, now })` → `DiningSimulationResult`.
+- `simulate({ playerId, seats, decorScore, comfortLevel, counters, forgivesNoFood, now })` → `DiningSimulationResult`.
 - Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
 - `setOpen({ playerId, isOpen, now })`: fecha ou abre a lanchonete.
 - `scheduleClosing({ playerId, closesWhenEmpty, now })`: agenda (ou cancela) fechar quando a comida acabar; fechada, não faz nada. Devolve se ficou agendado.
@@ -71,7 +71,7 @@ contrata garçons.
 - Erros: `dining.waiter_limit`, `dining.not_initialized`, `dining.closed` (lançado pelo `play` quando um vizinho pede comida ou ajuda).
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
-ela), `movementAt`, `decorFactor`, `reputationFactor`, `visitDueAtMs`, `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
+ela), `movementAt`, `decorFactor`, `roomFactor`, `reputationFactor`, `visitDueAtMs`, `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
 
 ## O que este módulo NÃO faz
 

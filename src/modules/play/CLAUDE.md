@@ -13,6 +13,7 @@ application/
   context.ts                # PlayContext (APIs dos módulos ligadas à transação) e PlayWork
   run-player-action.ts      # pipeline: playInTransaction + runPlayerAction (erros → pt-BR)
   ensure-player-initialized.ts  # cria o estado do jogador no 1º acesso (idempotente)
+  cafe-view.ts              # `cafeViewOf`: a sala com os pontos de decoração, que dependem do nível do dono
   load-world.ts             # lê de uma vez o estado que a ação vai usar; os módulos lembram dele até gravar
   sync-world.ts             # salão até `now`: porções, moedas, XP por cliente (em dobro com o boost), missões de clientes
   welcome-star-visitor.ts   # visita pelas 5 estrelas: Diamante, aviso e quem a cena encena
@@ -29,10 +30,10 @@ application/
   visit-snapshot.ts         # CONTRATO server ↔ tela de visita: VisitSnapshot, VisitActionResult
   neighbors/                # visita (GDD §12): run-neighbor-action (pipeline com 2 lanchonetes),
                             # load-visit, build-visit-snapshot, list-neighbors (com lote na cidade),
-                            # act-during-visit (o que não toca no café do dono: favoritar, escrever carta), neighbor-notices; quem anda na sala: walk-at-neighbor, list-people,
+                            # act-during-visit (o que não toca no café do dono: favoritar, escrever carta), neighbor-notices; quem anda na sala, dono ou visita: walk-at-cafe, list-people,
                             # ensure-open (toda ação de visita), ensure-beside e ensure-at (ajudar) e ensure-seated (pedir);
                             # list-messes (onde pode haver sujeira), reward-help (paga qualquer ajuda)
-  run-presence.ts           # pipeline leve da presença: notícia do visitante → quem está lá (sem transação, lock nem simulação)
+  run-presence.ts           # pipeline leve da presença: notícia do jogador (está ali, anda, fala) → quem está lá (sem transação, lock nem simulação)
   presence.ts               # CONTRATO de /play/presence: quem está na lanchonete e para onde anda
   cafe-title.ts             # como chamar uma lanchonete (com ou sem nome)
   bot/                      # o vizinho Claude: next-action (o que fazer agora, puro), cook-next + menu (fogões),
@@ -41,7 +42,7 @@ bot-player.ts               # borda do bot: relógio e timer, ligado por src/ins
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
-ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-visitors (visitas na própria sala)
+ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-stroll (andar e falar), use-own-stroll (na própria sala, com o aviso de visita); o da visita é `visit/use-visit-stroll`
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
 ui/color-swatches.tsx       # bolinhas de cor de uma peça: cards da loja e barra do editor
 ui/game-screen.tsx          # monta a tela: cena, HUD e, por cima, o que estiver aberto
@@ -55,10 +56,10 @@ ui/panels/shop/line-shelf.ts   # galeria de coleções: ordem e quantas peças o
 ui/panels/shop/board-card.tsx  # card da loja e do baú: nome, pontos e botão; o resto vai em `details` (tooltip)
 ui/level-up/                # parabéns ao subir de nível e janela de níveis (`levels-dialog`, clique na barra de XP): o que cada um paga e libera
 ui/whats-new/               # modal "O que mudou": as versões (`RELEASES` do catálogo) que este navegador ainda não mostrou; pelo perfil, a última de novo
-ui/state/use-rewards.ts     # resgatar missões e carimbar o cartão, um clique por vez
-ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # cartão fidelidade: abre sozinho quando há carimbo do dia, depois dos parabéns
+ui/state/use-rewards.ts     # resgatar missões e a raspadinha do dia, um clique por vez
+ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # raspadinha: abre sozinha quando a do dia espera, depois dos parabéns, e pelo `ScratchCardButton` do HUD
 ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo, item-layer.ts desenha os móveis
-ui/scene/actors/            # actor-layer (coordena), customers + customer (visita), arrivals (quem entra), cast + friends + choose-seat (quem é, amigos e onde senta), waiter-crew (pedidos), visitors (jogadores em visita)
+ui/scene/actors/            # actor-layer (coordena), customers + customer (visita), arrivals (quem entra), cast + friends + choose-seat (quem é, amigos e onde senta), waiter-crew (pedidos), visitors (jogadores: o dono e as visitas)
 ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover; com `onOpen`, o clique abre um diálogo em vez de fixar o card); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook;
                             # audio-output.ts: o único `AudioContext` da página; só abre em um clique ou tecla
@@ -100,7 +101,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Sync antes da ação**: o salão é simulado até `now` antes do caso de uso,
   e só uma vez por transação (simular o mesmo intervalo duas vezes duplicaria
   moedas).
-- **Leituras** (ver "Poucas idas ao banco" na arquitetura): chamar de novo `getCafeView`, `getKitchenView` ou
+- **Leituras** (ver "Poucas idas ao banco" na arquitetura): chamar de novo `getRoomView`, `getKitchenView` ou
   `playerLevel` na mesma ação não custa consulta. Nada disso pode ser lido antes do `lockCafe`: ficaria velho.
   Leituras independentes vão em `Promise.all`. Parte nova do estado que toda ação lê → `loadWorld`.
 - **Relógio lido uma vez** na borda (`actions.ts` / `loadGame`). Nada em
@@ -117,8 +118,8 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   o que os vizinhos fizeram. Subida de nível não gera aviso: `useLevelUp`
   compara o nível do snapshot com o último visto naquele navegador
   (`localStorage`), então a que veio com o jogo fechado também é comemorada.
-- **O que abre sozinho** na tela de jogo, um por vez e só com nada aberto: parabéns de nível → "O que mudou" → cartão
-  fidelidade. A última versão vista fica no `localStorage`, como o nível; quem chega no nível 1 começa da atual.
+- **O que abre sozinho** na tela de jogo, um por vez e só com nada aberto: parabéns de nível → "O que mudou" → raspadinha.
+  A última versão vista fica no `localStorage`, como o nível; quem chega no nível 1 começa da atual.
 - `snapshot.ts` e `visit-snapshot.ts` são contrato com a UI: mudanças só retrocompatíveis.
 - **Visita** (`neighbors/run-neighbor-action.ts`): uma ação trava visitante e
   dono em ordem de `player_id`; só olhar trava só o dono e roda em
@@ -131,6 +132,9 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Andar na visita** (GDD §12): a tela pede um destino (`useStroll.walkTo`), espera a resposta e a chegada, e só
   então abre o pedido ou ajuda. Quem garante a regra é o servidor: ação nova de visita começa por `ensureOpen` e,
   se depende do lugar, `ensureBeside`, `ensureAt` ou `ensureSeated`. A sujeira do chão não é móvel: na cena ela atende por `messIdOf` (`mess-layer.ts`), como a porta por `DOOR_ID`; a da mesa é a própria mesa. O garçom que leva o prato é só da cena (`Diner`: cliente ou visitante), e por isso quem segura o visitante à mesa até terminar de comer é a tela (`useMeal`). A presença não usa `runPlayerAction` nem lock: nada nela pode ler ou gravar o jogo de alguém além da linha em `social.visits`.
+- **Andar em casa** (`useOwnStroll`): nenhuma ação da própria lanchonete espera o personagem nem olha onde ele está. `ScenePerson.isMe` é quem joga nesta tela; `isHost`, o
+  dono, que não segura a luz acesa. Móvel posto em cima dele na edição: `stepAside` o tira de lá ao voltar a jogar.
+- **Conversas da cena**: par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo. Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
 - **Bot** (`application/bot/`): só age por `runPlayerAction` com os casos de uso de todos; nada de
   atalho no banco. A decisão é pura (snapshot → uma ação). Ação recusada não se repete no turno: ele tenta a próxima. Ação
   ou móvel novo no jogo não muda o bot sozinho: ele só usa o que está em `BotAction`.
@@ -161,8 +165,8 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Boost de XP**: `syncWorld` passa as vendas por `progression.spendXpBoost`. `lastSync.sales` já traz o XP dobrado por
   porção (a cena e o saldo retido leem dali), e um prato pode vir em mais de uma linha (tempero ou boost em só parte das porções); os desafios somam essas linhas, então
   as moedas do tempero contam nas metas de venda.
-- **O que a decoração soma a cada venda**: `syncWorld` passa preço (já com o tempero) e XP por `worthInRoom` (`catalog`) com o
-  `decorFactor` do `dining`, antes do boost. Cardápio e cartão do balcão usam a mesma conta: número na tela igual ao que cai no saldo.
+- **O que a sala (decoração e conforto) soma a cada venda**: `syncWorld` passa preço (já com o tempero) e XP por `worthInRoom` (`catalog`) com o
+  `roomFactor` do `dining`, antes do boost. Cardápio e cartão do balcão usam a mesma conta: número na tela igual ao que cai no saldo.
   Os corações e as `CHARMED_LINES` da cena são só enfeite, sorteados no navegador.
 - **Visita da Aurora** (`welcome-star-visitor.ts`): só no pipeline do próprio jogador, nunca na visita de um vizinho, porque ele
   precisa estar lá para ver. Ela é o primeiro `HallGuest` da sync (`characterKey`) e segura o Diamante até pagar, como as moedas.
@@ -176,6 +180,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   falso. O fluxo do snapshot já vem com o movimento da reabertura; "a comida dura X" usa o fluxo normal.
 - **Caixa de correio** (`ui/scene/mailbox.ts`): não é móvel, atende por `MAILBOX_ID` e só recebe cliques com `SceneView.mailboxIsButton`.
   `letters` vai no `GameSnapshot`, nunca no `VisitSnapshot`: são do dono. O aviso de carta nova é do navegador (`useLetterNews`), não de `ctx.notices`.
+  As outras cartas da conversa não vão no snapshot: a folha as pede ao abrir (`useCorrespondence` → `application/read-correspondence.ts`), em casa e na visita.
   Carta não passa por `ensureOpen` nem pelo lugar do visitante: vai pelo correio.
 - **Ampliação à vista** (`ui/state/expansion-offer.ts`, pura; `ui/scene/expansion-lot.ts`): a cena só marca o terreno e avisa o
   clique (`onExpansionClick`), que abre a confirmação com o preço. Tudo fica em `Backdrop.marks`, atrás das árvores e das pessoas. `SceneSnapshot.expansion` não existe na visita.
@@ -184,7 +189,8 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Painel de Missões** (`ui/state/goal-sections.ts`): diz o que vai em "Hoje" e em "Mais", o que há para resgatar e o que é
   novidade (vista por navegador, em `use-seen-goals.ts`). Durante as lições (`progress.learning`) não há seções.
 - **Guia da missão** (`ui/guide/`, durante as lições e, depois delas, só nas missões com `guided`): `currentGuide` segue uma missão só, a
-  primeira em andamento cujo passo tem alvo (`schedule_closing` fica por último); se todas esperam, `restock` sugere repor o balcão. O destaque de receita e de seção da
+  primeira em andamento cujo passo tem alvo (`schedule_closing` fica por último); se todas esperam, `restock` sugere repor o balcão. Prato pronto sem
+  balcão livre passa na frente de tudo: `freeCounterStep` manda comprar mais um. O destaque de receita e de seção da
   loja vale para qualquer uma em andamento. `nextStep(mission, snapshot, nowMs)` é pura
   e devolve uma frase e um alvo (fogão, seção da loja, painel); sem alvo, é
   esperar. Tipo de meta novo no catálogo → novo caso em `nextStep`. O balão e

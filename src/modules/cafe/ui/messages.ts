@@ -24,6 +24,8 @@ export const messages: Record<string, string> = {
   "cafe.not_upgradable": "Isso não dá para evoluir mais.",
   "cafe.not_swappable": "Esse móvel já foi trocado. Confira de novo.",
   "cafe.max_size": "Sua lanchonete já está no tamanho máximo.",
+  "cafe.max_comfort": "Sua lanchonete já tem o maior conforto.",
+  "cafe.comfort_changed": "O conforto da casa já mudou. Confira de novo antes de comprar.",
   "cafe.surface_owned": "Você já comprou esse item.",
   "cafe.surface_not_owned": "Compre antes de aplicar.",
 };

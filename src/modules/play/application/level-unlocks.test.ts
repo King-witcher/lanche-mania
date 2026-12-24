@@ -1,4 +1,4 @@
-import { RECIPES } from "@/modules/catalog";
+import { EXPANSIONS, levelForWaiters, RECIPES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { unlocksBetween } from "./level-unlocks";
 
@@ -7,8 +7,8 @@ const LAST_WITH_CONTENT = Math.max(...RECIPES.map(({ unlockLevel }) => unlockLev
 const LEVELS = Array.from({ length: LAST_WITH_CONTENT - 1 }, (_, i) => i + 2);
 
 function noveltiesOf(level: number): number {
-  const { recipes, lines, items, expansions, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(level - 1, level);
-  const lists = [recipes, lines, items, stoveLevels, supplies, xpBoosts];
+  const { recipes, lines, items, expansions, comforts, waiterSlots, stoveLevels, supplies, xpBoosts } = unlocksBetween(level - 1, level);
+  const lists = [recipes, lines, items, comforts, stoveLevels, supplies, xpBoosts];
   return lists.reduce((sum, list) => sum + list.length, 0) + Math.min(1, expansions.length) + Math.min(1, waiterSlots);
 }
 
@@ -37,10 +37,19 @@ describe("unlocks by level", () => {
     expect(items).toEqual([]);
   });
 
+  it("leaves out the room and the waiters the player already has", () => {
+    const { tier, unlockLevel } = EXPANSIONS[2];
+    const slotLevel = levelForWaiters(5)!;
+    expect(unlocksBetween(unlockLevel - 1, unlockLevel, { tier: tier - 1, waiters: 1 }).expansions).toHaveLength(1);
+    expect(unlocksBetween(unlockLevel - 1, unlockLevel, { tier, waiters: 1 }).expansions).toEqual([]);
+    expect(unlocksBetween(slotLevel - 1, slotLevel, { tier, waiters: 4 }).waiterSlots).toBe(1);
+    expect(unlocksBetween(slotLevel - 1, slotLevel, { tier, waiters: 5 }).waiterSlots).toBe(0);
+  });
+
   it("adds up several levels gained at once, newest first", () => {
     const { recipes, waiterSlots } = unlocksBetween(2, 6);
     expect(recipes.map((r) => r.unlockLevel)).toEqual([6, 6, 5, 5, 4, 4, 3, 3]);
-    expect(waiterSlots).toBe(2);
+    expect(waiterSlots).toBe(1);
     expect(unlocksBetween(6, 6).recipes).toEqual([]);
   });
 });

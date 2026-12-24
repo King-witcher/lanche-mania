@@ -62,7 +62,7 @@ const CUSTOMERS_PER_SEAT = 5;
 
 /**
  * Customers per hour of the hall a player of this level can have (GDD §6): every
- * waiter hired, 4 stars, no decor and no counter with a station. By level and not by the real hall, so
+ * waiter hired, 4 stars, no decor and no comfort. By level and not by the real hall, so
  * taking the chairs away does not make a challenge smaller.
  */
 export function expectedCustomersPerHour(level: number): number {

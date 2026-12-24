@@ -1,4 +1,4 @@
-import type { CafeView } from "@/modules/cafe";
+import type { RoomView } from "@/modules/cafe";
 import {
   blockedCells,
   type Cell,
@@ -18,15 +18,15 @@ import { DomainError, ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
 import type { StrollTarget } from "../presence";
 
-export type WalkAtNeighborArgs = { hostId: string; target?: StrollTarget };
+export type WalkAtCafeArgs = { hostId: string; target?: StrollTarget };
 
 /**
- * One piece of news from a visitor (GDD §12): they are still there, or want to
- * walk somewhere. While the café is closed everybody waits at the door,
- * wherever they wanted to go; who waited comes in when it opens. No lock: it
- * writes only the visitor's own place.
+ * One piece of news from a player (GDD §12): they are still there, or want to
+ * walk somewhere. While the café is closed visitors wait at the door,
+ * wherever they wanted to go; who waited comes in when it opens. The owner has
+ * the key. No lock: it writes only the player's own place.
  */
-export async function walkAtNeighbor(ctx: PlayContext, { hostId, target }: WalkAtNeighborArgs): Promise<void> {
+export async function walkAtCafe(ctx: PlayContext, { hostId, target }: WalkAtCafeArgs): Promise<void> {
   const [{ isOpen }, current] = await Promise.all([
     ctx.dining.getOpening(hostId),
     ctx.social.getVisit({ visitorId: ctx.playerId, now: ctx.now }),
@@ -35,11 +35,12 @@ export async function walkAtNeighbor(ctx: PlayContext, { hostId, target }: WalkA
   if (current && current.hostId !== hostId && !target) return;
   const visit = current?.hostId === hostId ? current : null;
   const isWaiting = visit !== null && isOnStreet(destinationOf(visit));
-  const goal: StrollTarget | undefined = isOpen ? (target ?? (visit && !isWaiting ? undefined : { to: "inside" })) : { to: "door" };
+  const mayEnter = isOpen || hostId === ctx.playerId;
+  const goal: StrollTarget | undefined = mayEnter ? (target ?? (visit && !isWaiting ? undefined : { to: "inside" })) : { to: "door" };
 
   if (visit && (!goal || (goal.to === "door" && isWaiting))) return ctx.social.renewVisit({ visit, now: ctx.now });
   if (!goal) return;
-  const cafe = await ctx.cafe.getCafeView(hostId, ctx.now);
+  const cafe = await ctx.cafe.getRoomView(hostId);
   // Already in that chair, or on the way to it: starting over would take the dish off the table.
   if (visit && goal.to === "seat" && isTheirSeat(cafe, goal, destinationOf(visit))) return ctx.social.renewVisit({ visit, now: ctx.now });
   const others = (await ctx.social.listVisits({ hostId, now: ctx.now })).filter(({ visitorId }) => visitorId !== ctx.playerId);
@@ -47,7 +48,7 @@ export async function walkAtNeighbor(ctx: PlayContext, { hostId, target }: WalkA
   await ctx.social.startStroll({ visitorId: ctx.playerId, hostId, now: ctx.now, path });
 }
 
-function findWay(cafe: CafeView, visit: VisitView | null, target: StrollTarget, others: readonly VisitView[], nowMs: number): Cell[] {
+function findWay(cafe: RoomView, visit: VisitView | null, target: StrollTarget, others: readonly VisitView[], nowMs: number): Cell[] {
   const room = { size: cafe.size, blocked: blockedCells(cafe.items) };
   if (target.to === "seat") return findSeat(cafe, room, visit, target, others, nowMs);
   const goals = goalsOf(cafe, room, target);
@@ -68,7 +69,7 @@ function findWay(cafe: CafeView, visit: VisitView | null, target: StrollTarget, 
 type SeatTarget = Extract<StrollTarget, { to: "seat" }>;
 
 /** To the chair they asked for or, when it is taken or out of reach, to the closest free one. */
-function findSeat(cafe: CafeView, room: WalkableRoom, visit: VisitView | null, { chairId }: SeatTarget, others: readonly VisitView[], nowMs: number): Cell[] {
+function findSeat(cafe: RoomView, room: WalkableRoom, visit: VisitView | null, { chairId }: SeatTarget, others: readonly VisitView[], nowMs: number): Cell[] {
   const free = seatSpots(cafe).filter(({ cell }) => !others.some((other) => isSame(destinationOf(other), cell)));
   const wanted = free.filter((seat) => seat.chairId === chairId);
   const starts = [...(visit ? [tileAt(visit, nowMs)] : []), streetCell(cafe.size)];
@@ -81,10 +82,10 @@ function findSeat(cafe: CafeView, room: WalkableRoom, visit: VisitView | null, {
   throw new DomainError(SocialError.noSeat);
 }
 
-const isTheirSeat = (cafe: CafeView, { chairId }: SeatTarget, cell: Cell) =>
+const isTheirSeat = (cafe: RoomView, { chairId }: SeatTarget, cell: Cell) =>
   seatSpots(cafe).some((seat) => isSame(seat.cell, cell) && (!chairId || seat.chairId === chairId));
 
-function goalsOf(cafe: CafeView, room: WalkableRoom, target: Exclude<StrollTarget, SeatTarget>): Cell[] {
+function goalsOf(cafe: RoomView, room: WalkableRoom, target: Exclude<StrollTarget, SeatTarget>): Cell[] {
   switch (target.to) {
     case "door":
       return [doorstepCell(cafe.size)];

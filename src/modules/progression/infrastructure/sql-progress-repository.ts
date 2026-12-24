@@ -134,17 +134,18 @@ export class SqlProgressRepository implements ProgressRepository {
 
   async findLoyalty(playerId: string): Promise<LoyaltyState> {
     const [row] = await this.db<LoyaltyState[]>`
-      select stamps, last_stamped_at from progression.loyalty_cards where player_id = ${playerId}
+      select stamps, last_stamped_at, card_rewards from progression.loyalty_cards where player_id = ${playerId}
     `;
-    return row ?? { stamps: 0, lastStampedAt: null };
+    return row ?? { stamps: 0, lastStampedAt: null, cardRewards: [] };
   }
 
-  async saveLoyalty(playerId: string, { stamps, lastStampedAt }: { stamps: number; lastStampedAt: Date }): Promise<void> {
+  async saveLoyalty(playerId: string, { stamps, lastStampedAt, cardRewards }: LoyaltyState & { lastStampedAt: Date }): Promise<void> {
     await this.db`
-      insert into progression.loyalty_cards (player_id, stamps, last_stamped_at)
-      values (${playerId}, ${stamps}, ${lastStampedAt})
+      insert into progression.loyalty_cards (player_id, stamps, last_stamped_at, card_rewards)
+      values (${playerId}, ${stamps}, ${lastStampedAt}, ${this.db.json(cardRewards)})
       on conflict (player_id) do update
-         set stamps = excluded.stamps, last_stamped_at = excluded.last_stamped_at
+         set stamps = excluded.stamps, last_stamped_at = excluded.last_stamped_at,
+             card_rewards = excluded.card_rewards
     `;
   }
 

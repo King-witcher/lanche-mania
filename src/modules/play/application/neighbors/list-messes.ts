@@ -4,7 +4,7 @@ import type { PlayContext } from "../context";
 
 /** What a visitor can clean at this café now: floor in sight where they can walk to, and tables where people eat (GDD §12). */
 export async function listMesses(host: PlayContext): Promise<Mess[]> {
-  const cafe = await host.cafe.getCafeView(host.playerId, host.now);
+  const cafe = await host.cafe.getRoomView(host.playerId);
   const room = { size: cafe.size, blocked: blockedCells(cafe.items) };
   const door = cellKey(doorCell(cafe.size));
   const floor = reachableCells(room).filter((cell) => cellKey(cell) !== door);

@@ -77,6 +77,29 @@ describe("currentGuide while every mission waits", () => {
   });
 });
 
+describe("currentGuide with a dish that no counter takes", () => {
+  const juice = { recipeKey: "suco_de_laranja", cookingStartedAt: NOW - 9, readyAt: NOW - 1, spoilsAt: NOW + 99 * MINUTE } as const;
+  const full = [COFFEE_ON_SALE, { recipeKey: "pao_de_queijo", servings: 20 }] as const;
+  const setup: Setup = { level: 2, missions: [SEATS], stoves: [juice, {}], counters: [...full] };
+
+  it("sells the way out before any other lesson", () => {
+    const guide = guideWith(setup);
+    expect(guide.step).toEqual({
+      text: "Suco de laranja espera um balcão livre: compre mais um na Loja.",
+      target: { kind: "shop", section: "counter" },
+    });
+    expect(guide.wantedShopSection).toBe("counter");
+  });
+
+  it("stays on the lesson when one cannot be bought, or would not be what is missing", () => {
+    const others = ["misto_quente", "pao_na_chapa"].map((recipeKey) => ({ recipeKey, servings: 9 }));
+    const taken = [...full, ...others];
+    for (const extra of [{ level: 1 }, { coins: 900 }, { counters: taken }]) {
+      expect(guideWith({ ...setup, ...extra }).step.target).toEqual({ kind: "shop", section: "chair" });
+    }
+  });
+});
+
 describe("currentGuide in the tutorial", () => {
   it("does not send anyone to the shop before the first customer has eaten", () => {
     const snapshot = snapshotWith({ missions: [SEATS, CUSTOMERS], counters: [{ ...COFFEE_ON_SALE, servings: 20 }] });

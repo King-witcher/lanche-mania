@@ -3,6 +3,7 @@ import type { LastActive } from "@/modules/dining";
 import { customersPerHour } from "@/modules/dining/client";
 import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
+import { cafeViewOf } from "../cafe-view";
 import { hallCapacityOf } from "../hall-capacity";
 import { playerLevel } from "../player-level";
 import type { SyncSummary } from "../snapshot";
@@ -21,7 +22,7 @@ export async function buildVisitSnapshot(
 ): Promise<VisitSnapshot> {
   const visitorLevel = await playerLevel(visitor);
   const [cafeView, kitchenView, diningView, hostProgress, neighbors, wallet, allowance, messes, [ownName]] = await Promise.all([
-    host.cafe.getCafeView(host.playerId, host.now),
+    cafeViewOf(host),
     host.kitchen.getKitchenView(host.playerId),
     host.dining.getDiningView(host.playerId),
     host.progression.getLevelProgress(host.playerId),

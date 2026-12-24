@@ -6,7 +6,7 @@ import { cx, ui } from "../theme";
 
 type ToolbarProps = {
   openPanel: PanelKind | null;
-  /** Rewards to claim there, plus today's stamp on the loyalty card. */
+  /** Rewards to claim there. */
   missionsBadge: number;
   /** A goal the player has not looked at yet. */
   missionsNews: boolean;

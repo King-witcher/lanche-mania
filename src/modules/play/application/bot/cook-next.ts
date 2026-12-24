@@ -1,11 +1,12 @@
 import { findMission, findRecipe, RECIPES, type Recipe } from "@/modules/catalog";
-import { customersPerHour } from "@/modules/dining/client";
+import { customersPerHour, roomFactor } from "@/modules/dining/client";
 import { hasCounterFor, rushCostAt, stoveStatusAt, type StoveStatus, type StoveView } from "@/modules/kitchen/client";
 import { HOUR, MINUTE } from "@/shared/kernel";
 import { hallCapacityOf } from "../hall-capacity";
 import { servingsOnCounters } from "../servings";
 import type { GameSnapshot } from "../snapshot";
 import type { BotAction } from "./bot-action";
+import { spareDiamonds } from "./diamonds";
 import { chooseDish, type FoodOutlook } from "./menu";
 
 /** Food for less than this on the counters, and none coming in the next few minutes. */
@@ -31,14 +32,15 @@ export function* cookNext(snapshot: GameSnapshot): Generator<BotAction> {
 }
 
 /** The counters are about to run out and nothing is ready: a Diamante brings the next dish now. */
-function rushNext({ serverNow: nowMs, kitchen, wallet, dining }: GameSnapshot): BotAction | null {
+function rushNext(snapshot: GameSnapshot): BotAction | null {
+  const { serverNow: nowMs, kitchen, dining } = snapshot;
   const lasts = (servingsOnCounters(kitchen) / Math.max(1, dining.customersPerHour)) * HOUR;
   const [next] = kitchen.stoves
     .filter((stove) => stoveStatusAt(stove, nowMs) === "cooking")
     .sort((a, b) => (a.readyAt ?? 0) - (b.readyAt ?? 0));
   if (!next?.recipeKey || lasts > RUSH_BELOW_MS || (next.readyAt ?? 0) - nowMs < RUSH_WAIT_MS) return null;
   const cost = rushCostAt(next, nowMs);
-  if (cost === null || cost > wallet.premium || !hasCounterFor(kitchen.counters, next.recipeKey)) return null;
+  if (cost === null || cost > spareDiamonds(snapshot) || !hasCounterFor(kitchen.counters, next.recipeKey)) return null;
   return { type: "rush", stoveId: next.id };
 }
 
@@ -62,6 +64,7 @@ function outlookOf(stove: StoveView, { serverNow: nowMs, cafe, dining, kitchen }
     nowMs,
     stoves: kitchen.stoves.length,
     flow: customersPerHour({ ...hallCapacityOf(cafe, dining, nowMs), movement: 1, crowd: 1 }),
+    roomFactor: roomFactor(cafe),
     supply: [
       ...kitchen.counters.map(({ servings }) => ({ atMs: nowMs, servings })),
       ...others.map((other) => ({ atMs: readyAtMs(other), servings: servingsOn(other) })),

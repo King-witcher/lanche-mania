@@ -2,6 +2,25 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — O aparador sai, e entra o conforto da casa
+
+Pedido do usuário: que as cadeiras de cada nível caibam na sala sem forçar bagunça, sobretudo com a equipe completa. **Substitui** o aparador de
+[Balcão com aparador](#2026-12-24--balcão-com-aparador-mais-lugares-por-garçom-e-troca-no-lugar); a troca de balcão no lugar continua.
+
+**Problema:** com os aparadores, o salão pedia 72 lugares, e na sala 20×20 sobravam só 8% do chão, contando 4 casas por lugar e 20% de cozinha. No nível 9 já
+faltavam 9%. Quem queria todos os clientes tinha que lotar a sala.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Aparador | Sai. Cada garçom cuida de 7 lugares, no máximo 56 | Sobram 24% do chão no fim. Travar em +1 descartado: 64 lugares ainda apertam (16%) e seriam duas regras para o mesmo ganho |
+| O que entra | Conforto da casa: +15% no nível 28 (1,5 milhão) e +30% ao todo no 43 (6 milhões) | Mais ganho sem mais lugares, e um objetivo quando a loja esvazia |
+| Uma compra para todas as cadeiras | Sim | Bônus por modelo de cadeira descartado: só 3 das 9 coleções têm cadeira do nível 24 em diante, então o estilo custaria clientes, e seriam 56 trocas, uma a uma |
+| Como vale | Metade em clientes, metade no que cada um paga e dá de XP, como a decoração | Só com clientes, quem entra 1× por dia não ganhava nada: a ele falta comida, não movimento |
+| Balcões | Ficam com o preço e a decoração | Quem os tem não perde pontos |
+| Devolução | Uma vez: por balcão que tinha aparador, na sala ou no baú, o preço menos os 1.500 do balcão reto | Todos entram, comprados antes ou depois do aparador e acima do número de garçons: simples de explicar. Quem vender o balcão depois ainda recebe a metade de sempre |
+
+O ritmo está em [Salas e garçons mais espaçados](progressao.md#2026-12-24--salas-e-garçons-mais-espaçados).
+
 ## 2026-12-24 — Balcão com aparador: mais lugares por garçom, e troca no lugar
 
 **Problema** (levantado pelo usuário): no nível 13, com 5 garçons, a sala 16×16 parece vazia, e o único jeito de atender mais cadeiras

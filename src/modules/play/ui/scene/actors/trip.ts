@@ -12,6 +12,8 @@ export type Trip = {
   step: (deltaMs: number) => boolean;
   /** Lets go of the car when the person is removed halfway. */
   cancel: () => void;
+  /** Took their place in the line for a ride, and waits there. */
+  readonly isInLine?: boolean;
 };
 
 /** Where somebody showed up on the street, and the way from there to the door. */
@@ -116,9 +118,13 @@ export function startDeparture({ sprite, walker }: Traveler, door: Cell, street:
   let spot: Point | null = null;
   let waitedMs = 0;
   let fadedMs = 0;
+  let hasLinedUp = false;
   if (!ticket) walker.walk(awayPath(door));
 
   return {
+    get isInLine() {
+      return ticket !== null && hasLinedUp;
+    },
     step(deltaMs) {
       if (ticket) {
         const next = stand.spotOf(ticket, door);
@@ -127,6 +133,7 @@ export function startDeparture({ sprite, walker }: Traveler, door: Cell, street:
           walker.walk([toCell(next)]);
         }
         if (!walker.arrived) return false;
+        hasLinedUp = true;
         // The line moves along the curb, which would leave them looking sideways.
         walker.heading = TO_THE_STREET;
         waitedMs += deltaMs;

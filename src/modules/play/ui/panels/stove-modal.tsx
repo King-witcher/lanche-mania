@@ -66,7 +66,7 @@ export function StoveModal({
           playerLevel={snapshot.progress.level}
           coins={snapshot.wallet.coins}
           customersPerHour={hallFacts(snapshot).usualFlow}
-          decorFactor={hallFacts(snapshot).decorFactor}
+          roomFactor={hallFacts(snapshot).roomFactor}
           wantedRecipeKey={wantedRecipeKey}
           onlyRecipeKey={onlyRecipeKey}
           servedRecipeKeys={snapshot.progress.servedRecipeKeys}
@@ -84,7 +84,7 @@ export function StoveModal({
           pending={pending}
           hasCounter={stove.recipeKey !== null && hasCounterFor(snapshot.kitchen.counters, stove.recipeKey)}
           onOpenRecipes={onShowRecipes}
-          onRush={() => void kitchen.rush(stoveId)}
+          onRush={(amount) => void kitchen.rush(stoveId, amount)}
           onPotion={(potionKey) => void kitchen.speedUp(stove, potionKey)}
           onBuyPotions={POTIONS.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level) ? onBuyPotions : undefined}
           onServe={() => void kitchen.serve(stove).then(closeOnSuccess)}

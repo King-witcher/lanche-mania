@@ -43,7 +43,15 @@ export const MISSIONS: readonly Mission[] = [
     goal: { type: "serve_customers", count: 10 },
     reward: { coins: 500, premium: 0, xp: 50 },
   },
-  // level 2: decoration, dishes that hold while the player is away, and only then leaving without losing reputation
+  // level 2: a counter for the third dish, decoration, dishes that hold while the player is away, and only then leaving without losing reputation
+  {
+    key: "segundo_balcao",
+    title: "Três pratos à venda",
+    description: "Compre mais um balcão.",
+    tip: "Cada balcão guarda um tipo de prato. Com três, sempre há lugar para servir o próximo.",
+    goal: { type: "buy_furniture", kind: "counter", count: 1 },
+    reward: { coins: 1_500, premium: 1, xp: 100 },
+  },
   {
     key: "ambiente_agradavel",
     title: "Ambiente agradável",
@@ -125,22 +133,22 @@ export const MISSIONS: readonly Mission[] = [
     goal: { type: "serve_customers", count: 120 },
     reward: { coins: 2_000, premium: 1, xp: 100 },
   },
-  // level 4: a third dish on the counters
+  // level 4: a third stove
   {
     key: "nivel_quatro",
     title: "Casa conhecida",
     description: "Chegue ao nível 4.",
-    tip: "No nível 4 a loja libera mais um balcão: três pratos à venda ao mesmo tempo.",
+    tip: "A comida acaba antes de você voltar? No nível 4 a loja libera mais um fogão.",
     goal: { type: "reach_level", level: 4 },
     reward: { coins: 1_500, premium: 0, xp: 0 },
   },
   {
-    key: "segundo_balcao",
-    title: "Três pratos à venda",
-    description: "Compre mais um balcão.",
-    tip: "Cada balcão guarda um tipo de prato. Com três, sempre há lugar para servir o próximo.",
-    goal: { type: "buy_furniture", kind: "counter", count: 1 },
-    reward: { coins: 1_500, premium: 1, xp: 100 },
+    key: "terceiro_fogao",
+    title: "Mais fogo na cozinha",
+    description: "Compre mais um fogão.",
+    tip: "Com mais um fogão, um prato demorado cozinha enquanto os outros repõem o balcão.",
+    goal: { type: "buy_furniture", kind: "stove", count: 1 },
+    reward: { coins: 2_000, premium: 1, xp: 100 },
   },
   {
     key: "cardapio_variado",
@@ -150,22 +158,14 @@ export const MISSIONS: readonly Mission[] = [
     goal: { type: "cook_variety", count: 6 },
     reward: { coins: 2_000, premium: 0, xp: 100 },
   },
-  // level 5: a third stove, dishes for the night
+  // level 5: dishes for the night
   {
     key: "nivel_cinco",
     title: "Cheirinho bom",
     description: "Chegue ao nível 5.",
-    tip: "A comida acaba antes de você voltar? No nível 5 a loja libera mais um fogão.",
+    tip: "No nível 5 chega o caldo verde, um prato que cozinha enquanto você dorme.",
     goal: { type: "reach_level", level: 5 },
     reward: { coins: 2_000, premium: 1, xp: 0 },
-  },
-  {
-    key: "terceiro_fogao",
-    title: "Mais fogo na cozinha",
-    description: "Compre mais um fogão.",
-    tip: "Com mais um fogão, um prato demorado cozinha enquanto os outros repõem o balcão.",
-    goal: { type: "buy_furniture", kind: "stove", count: 1 },
-    reward: { coins: 2_000, premium: 1, xp: 100 },
   },
   {
     key: "boa_noite",
@@ -193,22 +193,6 @@ export const MISSIONS: readonly Mission[] = [
     reward: { coins: 3_000, premium: 2, xp: 150 },
   },
   {
-    key: "equipe_completa",
-    title: "Equipe afinada",
-    description: "Contrate o terceiro garçom.",
-    tip: "Dois garçons cuidam de 14 lugares, três cuidam de 21. Com mais um, novas cadeiras continuam trazendo clientes.",
-    goal: { type: "hire_waiter", count: 2 },
-    reward: { coins: 3_000, premium: 1, xp: 150 },
-  },
-  {
-    key: "salao_cheio",
-    title: "Salão cheio",
-    description: "Chegue a 18 lugares.",
-    tip: "Três garçons cuidam de até 21 lugares: cadeira além disso não traz ninguém. Balcão com aparador aumenta esse limite.",
-    goal: { type: "have_seats", count: 18 },
-    reward: { coins: 3_000, premium: 1, xp: 150 },
-  },
-  {
     key: "cozinha_abastecida",
     title: "Cozinha abastecida",
     description: "Complete 4 fogões comprados.",
@@ -234,14 +218,6 @@ export const MISSIONS: readonly Mission[] = [
     reward: { coins: 5_000, premium: 2, xp: 300 },
   },
   {
-    key: "cardapio_de_respeito",
-    title: "Cardápio de respeito",
-    description: "Sirva 14 receitas diferentes.",
-    tip: "Experimente os pratos novos de cada nível: um deles combina com o seu ritmo.",
-    goal: { type: "cook_variety", count: 14 },
-    reward: { coins: 6_000, premium: 2, xp: 300 },
-  },
-  {
     key: "dois_mil_clientes",
     title: "Fama na cidade",
     description: "Sirva 1.700 clientes.",
@@ -250,12 +226,38 @@ export const MISSIONS: readonly Mission[] = [
     reward: { coins: 15_000, premium: 3, xp: 800 },
   },
   {
+    key: "cardapio_de_respeito",
+    title: "Cardápio de respeito",
+    description: "Sirva 14 receitas diferentes.",
+    tip: "Experimente os pratos novos de cada nível: um deles combina com o seu ritmo.",
+    goal: { type: "cook_variety", count: 14 },
+    reward: { coins: 6_000, premium: 2, xp: 300 },
+  },
+  {
     key: "nivel_dez",
     title: "Referência no bairro",
     description: "Chegue ao nível 10.",
     tip: "A feijoada chega no nível 10: um prato só abastece a lanchonete por horas.",
     goal: { type: "reach_level", level: 10 },
     reward: { coins: 8_000, premium: 2, xp: 0 },
+  },
+  // Opens by itself at level 7, in the middle of the long goals; here, the path is sure to have the level.
+  {
+    key: "equipe_completa",
+    title: "Equipe afinada",
+    description: "Contrate o terceiro garçom.",
+    tip: "Dois garçons cuidam de 14 lugares, três cuidam de 21. Com mais um, novas cadeiras continuam trazendo clientes.",
+    goal: { type: "hire_waiter", count: 2 },
+    reward: { coins: 3_000, premium: 1, xp: 150 },
+    guided: true,
+  },
+  {
+    key: "salao_cheio",
+    title: "Salão cheio",
+    description: "Chegue a 18 lugares.",
+    tip: "Três garçons cuidam de até 21 lugares: cadeira além disso não traz ninguém.",
+    goal: { type: "have_seats", count: 18 },
+    reward: { coins: 3_000, premium: 1, xp: 150 },
   },
   {
     key: "toque_de_tempero",
@@ -303,23 +305,15 @@ export const MISSIONS: readonly Mission[] = [
     key: "nivel_vinte",
     title: "Lenda da cidade",
     description: "Chegue ao nível 20.",
-    tip: "No nível 20 a lanchonete já pode chegar ao tamanho máximo.",
+    tip: "No nível 22 dá para ampliar até 18×18, antes de chegarem mais garçons para encher a sala.",
     goal: { type: "reach_level", level: 20 },
     reward: { coins: 50_000, premium: 5, xp: 0 },
-  },
-  {
-    key: "casa_no_tamanho_maximo",
-    title: "Casarão",
-    description: "Amplie a lanchonete até o tamanho máximo.",
-    tip: "Com a sala inteira, cabe tudo: cozinha grande, mesas para oito garçons e muita decoração.",
-    goal: { type: "expand_cafe", tier: 5 },
-    reward: { coins: 60_000, premium: 3, xp: 0 },
   },
   {
     key: "vinte_mil_clientes",
     title: "Todo mundo já passou aqui",
     description: "Sirva 15.000 clientes.",
-    tip: "Oito garçons cuidam de 56 lugares, e ainda mais com balcões com aparador. Com tudo cheio, isso passa voando.",
+    tip: "Cada garçom a mais cuida de outros 7 lugares. Com o salão cheio, isso passa voando.",
     goal: { type: "serve_customers", count: 15_000 },
     reward: { coins: 60_000, premium: 3, xp: 0 },
   },
@@ -346,6 +340,22 @@ export const MISSIONS: readonly Mission[] = [
     tip: "O bolo de festa chega no nível 30. E não para aí: depois dele vem a limonada suíça.",
     goal: { type: "reach_level", level: 30 },
     reward: { coins: 80_000, premium: 10, xp: 0 },
+  },
+  {
+    key: "nivel_trinta_e_cinco",
+    title: "Casa de tradição",
+    description: "Chegue ao nível 35.",
+    tip: "No nível 32 a sala chega a 20×20. É uma compra grande: vale juntar moedas com calma.",
+    goal: { type: "reach_level", level: 35 },
+    reward: { coins: 100_000, premium: 5, xp: 0 },
+  },
+  {
+    key: "casa_no_tamanho_maximo",
+    title: "Casarão",
+    description: "Amplie a lanchonete até o tamanho máximo.",
+    tip: "Com a sala inteira, cabe tudo: cozinha grande, muita decoração e as mesas do oitavo garçom, que chega no nível 39.",
+    goal: { type: "expand_cafe", tier: 5 },
+    reward: { coins: 150_000, premium: 3, xp: 0 },
   },
 ];
 

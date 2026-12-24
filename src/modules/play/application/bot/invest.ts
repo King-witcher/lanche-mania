@@ -1,5 +1,6 @@
 import {
   EXPANSIONS,
+  findComfort,
   FURNITURE,
   maxWaitersForLevel,
   RECIPES,
@@ -10,17 +11,18 @@ import {
   type Price,
 } from "@/modules/catalog";
 import { decorScore, type RoomPieces } from "@/modules/cafe/client";
-import { customersPerHour, decorFactor, SEATS_PER_WAITER, type HallCapacity } from "@/modules/dining/client";
+import { customersPerHour, roomFactor, SEATS_PER_WAITER, type HallCapacity } from "@/modules/dining/client";
 import { hallCapacityOf } from "../hall-capacity";
 import type { GameSnapshot } from "../snapshot";
 import type { BotAction } from "./bot-action";
+import { spareDiamonds } from "./diamonds";
 import { floorPlan, MAX_COUNTERS, seatCapacity, type FloorPlan } from "./floor-plan";
 import { bestMenu } from "./menu";
 
 /**
  * What to buy next: the purchase that pays for itself first. Each one is worth
  * what it adds to the hour of the best menu: more customers (seats, waiters,
- * decor) or dishes that pay more (stoves).
+ * decor, comfort) or dishes that pay more (stoves).
  */
 
 type Step = { price: Price; action: BotAction };
@@ -49,8 +51,8 @@ export function investNext(snapshot: GameSnapshot): BotAction[] {
   const hourly = shop.hourlyValue({}, 0);
   const spendable = wallet.coins - shop.reserve;
 
-  const wishes = [...shop.room(), ...shop.counter(), ...shop.seats(), ...shop.decor(), ...shop.stove()]
-    .filter(({ gain, steps: [{ price }] }) => gain > 0 && (price.currency === "coins" || price.amount <= wallet.premium))
+  const wishes = [...shop.room(), ...shop.counter(), ...shop.seats(), ...shop.decor(), ...shop.comfort(), ...shop.stove()]
+    .filter(({ gain, steps: [{ price }] }) => gain > 0 && (price.currency === "coins" || price.amount <= spareDiamonds(snapshot)))
     .sort((a, b) => coinsOf(a) / a.gain - coinsOf(b) / b.gain);
   const [best] = wishes;
   if (!best) return [];
@@ -63,8 +65,6 @@ export function investNext(snapshot: GameSnapshot): BotAction[] {
     return canPay && (wish === best || coinsOf(wish) / wish.gain < hoursToBest) ? [action] : [];
   });
 }
-
-const looksOf = (room: RoomPieces, nowMs: number): Partial<HallCapacity> => ({ decorScore: decorScore(room, nowMs) });
 
 /** The café as a list of possible purchases. */
 class Shop {
@@ -122,17 +122,23 @@ class Shop {
   }
 
   *decor(): Generator<Investment> {
-    const { cafe, serverNow } = this.snapshot;
+    const { cafe } = this.snapshot;
     for (const piece of this.unlocked("decor")) {
       const steps = this.place(piece, this.count("decor"));
-      if (steps) yield { gain: this.gain(looksOf({ ...cafe, items: [...cafe.items, { furnitureKey: piece.key }] }, serverNow)), steps };
+      if (steps) yield { gain: this.gain(this.looksOf({ ...cafe, items: [...cafe.items, { furnitureKey: piece.key }] })), steps };
     }
     for (const surface of SURFACES) {
       if (surface.unlockLevel > this.level) continue;
-      const gain = this.gain(looksOf({ ...cafe, [`${surface.kind}Key`]: surface.key }, serverNow));
+      const gain = this.gain(this.looksOf({ ...cafe, [`${surface.kind}Key`]: surface.key }));
       const price = cafe.ownedSurfaceKeys.includes(surface.key) ? coins(0) : surface.price;
       yield { gain, steps: [{ price, action: { type: "use_surface", surfaceKey: surface.key } }] };
     }
+  }
+
+  *comfort(): Generator<Investment> {
+    const next = findComfort(this.hall.comfortLevel + 1);
+    if (!next || next.unlockLevel > this.level) return;
+    yield { gain: this.gain({ comfortLevel: next.level }), steps: [{ price: next.price, action: { type: "improve_comfort", toLevel: next.level } }] };
   }
 
   *stove(): Generator<Investment> {
@@ -143,7 +149,11 @@ class Shop {
   private menu(change: Partial<HallCapacity>, extraStoves: number) {
     const recipes = RECIPES.filter(({ unlockLevel }) => unlockLevel <= this.level);
     const hall = { ...this.hall, ...change };
-    return bestMenu(recipes, { stoves: this.stoves + extraStoves, flow: customersPerHour(hall), decorFactor: decorFactor(hall.decorScore) });
+    return bestMenu(recipes, { stoves: this.stoves + extraStoves, flow: customersPerHour(hall), roomFactor: roomFactor(hall) });
+  }
+
+  private looksOf(room: RoomPieces): Partial<HallCapacity> {
+    return { decorScore: decorScore(room, this.snapshot.serverNow, this.level) };
   }
 
   private gain(change: Partial<HallCapacity>, extraStoves = 0): number {
@@ -196,6 +206,8 @@ class Shop {
 
   private expansion(): Step[] | null {
     const next = EXPANSIONS.find(({ tier }) => tier === this.snapshot.cafe.tier + 1);
-    return next && next.unlockLevel <= this.level ? [{ price: next.price, action: { type: "expand" } }] : null;
+    const price = next?.prices.find(({ currency }) => currency === "coins");
+    if (!next || !price || next.unlockLevel > this.level || spareDiamonds(this.snapshot) < 0) return null;
+    return [{ price, action: { type: "expand" } }];
   }
 }

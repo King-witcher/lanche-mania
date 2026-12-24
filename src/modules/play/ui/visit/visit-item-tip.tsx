@@ -28,7 +28,7 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
         <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>
       )}
       {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
-      {AVERAGED_KINDS.includes(furniture.kind) || furniture.decorScore === 0 ? null : <p className={ui.muted}>Decoração: +{decorScoreAt(furniture, nowMs)} pontos</p>}
+      {AVERAGED_KINDS.includes(furniture.kind) || furniture.decorScore === 0 ? null : <p className={ui.muted}>Decoração: +{decorScoreAt(furniture, nowMs, snapshot.hostProgress.level)} pontos</p>}
     </div>
   );
 }

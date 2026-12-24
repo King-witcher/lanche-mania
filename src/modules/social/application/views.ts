@@ -1,8 +1,8 @@
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
-import type { LetterRecord, MealRecord, VisitRecord } from "./ports";
+import type { CorrespondenceLetterRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
 
-/** Somebody at a host's café, and their last walk there. */
+/** Somebody at a host's café (or the host), and their last walk there. */
 export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
 
 export const toVisitView = ({ startedAt, seenAt, ...visit }: VisitRecord): VisitView => ({
@@ -13,11 +13,14 @@ export const toVisitView = ({ startedAt, seenAt, ...visit }: VisitRecord): Visit
 
 /** What somebody ordered at their table moments ago. */
 export type MealView = { recipeKey: string; orderedAt: number };
-export type GuestView = VisitView & { meal: MealView | null };
+/** What somebody said out loud moments ago. */
+export type WordsView = { text: string; saidAt: number };
+export type GuestView = VisitView & { meal: MealView | null; words: WordsView | null };
 
-export const toGuestView = ({ meal, ...visit }: VisitRecord & { meal: MealRecord | null }): GuestView => ({
+export const toGuestView = ({ meal, words, ...visit }: GuestRecord): GuestView => ({
   ...toVisitView(visit),
   meal: meal && { recipeKey: meal.recipeKey, orderedAt: meal.orderedAt.getTime() },
+  words: words && { text: words.text, saidAt: words.saidAt.getTime() },
 });
 
 /** What the visitor may still do, over the rolling windows. Timestamps in ms epoch. */
@@ -58,4 +61,14 @@ export const toLetterView = ({ id, senderId, body, sentAt, readAt }: LetterRecor
   text: body,
   sentAt: sentAt.getTime(),
   isRead: readAt !== null,
+});
+
+/** A letter between the player and a neighbor, in either direction. Never says whether the other side read it. */
+export type CorrespondenceLetterView = Omit<LetterView, "isRead">;
+
+export const toCorrespondenceLetterView = ({ id, senderId, body, sentAt }: CorrespondenceLetterRecord): CorrespondenceLetterView => ({
+  id,
+  senderId,
+  text: body,
+  sentAt: sentAt.getTime(),
 });

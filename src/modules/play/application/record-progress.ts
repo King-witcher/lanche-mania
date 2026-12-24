@@ -6,7 +6,7 @@ import { playerLevel } from "./player-level";
 /** Facts goals ("reach level N", "expand to tier T") look at the current world. */
 export async function currentWorldFacts(ctx: PlayContext): Promise<WorldFacts> {
   const level = await playerLevel(ctx);
-  const { tier, seats, items } = await ctx.cafe.getCafeView(ctx.playerId, ctx.now);
+  const { tier, seats, items } = await ctx.cafe.getRoomView(ctx.playerId);
   return { level, expansionTier: tier, seats, furnitureKeys: items.map((item) => shopKeyOf(item.furnitureKey)) };
 }
 

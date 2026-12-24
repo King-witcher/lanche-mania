@@ -42,7 +42,8 @@ describe("missionsToOpen", () => {
 
   it("opens a lesson as soon as the level allows, even with every slot taken", () => {
     const goals = ["cinco_estrelas", "cardapio_de_respeito", "dois_mil_clientes"].map(inProgress);
-    const records = [...claimedBefore("cinco_estrelas").filter((r) => goals.every((g) => g.missionKey !== r.missionKey)), ...goals];
+    const before = claimedBefore("cinco_estrelas").filter((r) => goals.every((g) => g.missionKey !== r.missionKey));
+    const records = [...before, claimed("equipe_completa"), ...goals];
     expect(opened(records, 9)).toEqual([]);
     expect(opened(records, 10)).toEqual(["toque_de_tempero"]);
     // It takes no slot either: the next long goal still opens.

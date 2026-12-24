@@ -6,10 +6,11 @@ import { canOffer, type PieceOffer } from "./piece-offer";
 export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
 
 /**
- * `lines` shows the same pieces by style line instead of by kind; `chest`, what the player put away; `xp_boost`, the
+ * `lines` shows the same pieces by style line instead of by kind; `comfort`, the comfort of the
+ * whole house; `chest`, what the player put away; `xp_boost`, the
  * double XP; `event:<key>`, the collection of an event, while it lasts.
  */
-export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "chest" | "xp_boost" | `event:${string}`;
+export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "comfort" | "chest" | "xp_boost" | `event:${string}`;
 
 /** At most one dialog/panel/tooltip is open at a time. */
 export type Overlay =
@@ -25,7 +26,8 @@ export type Overlay =
   | { kind: "mailbox" }
   /** One of them, unfolded. The letter itself: read, it may leave a full mailbox. */
   | { kind: "letter"; letter: LetterView }
-  | { kind: "write-letter"; toId: string }
+  /** `replyTo`: the letter being answered, if any. */
+  | { kind: "write-letter"; toId: string; replyTo?: LetterView }
   /** Confirms the expansion marked beside the room. */
   | { kind: "expansion"; toTier: number }
   /** The player's names and avatar. */

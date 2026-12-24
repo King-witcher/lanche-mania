@@ -16,6 +16,8 @@ import type { Recipe } from "../types";
  * - each quick dish earns more per minute of stove than the one before it, so a new
  *   one is an upgrade. Coffee and juice are left out: they pay for the first hours
  *   and cost a batch every minute or three (recipes.test.ts);
+ * - up to level 3 only misto quente takes an hour: with two stoves, two long dishes at
+ *   once would leave a beginner with nothing to do and empty counters;
  * - specials make few servings on purpose: with a high price and plenty of
  *   servings, one dish would beat all the others;
  * - freshMs is generous for casual home play: everything survives a ~4 h
@@ -66,7 +68,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 2,
     cost: 150,
     prepSteps: ["Passar a manteiga"],
-    cookMs: 40 * MINUTE,
+    cookMs: 15 * MINUTE,
     freshMs: 6 * HOUR,
     servings: 10,
     pricePerServing: 50,
@@ -131,7 +133,7 @@ export const RECIPES: readonly Recipe[] = [
     unlockLevel: 3,
     cost: 320,
     prepSteps: ["Mexer o chocolate", "Enrolar"],
-    cookMs: 1 * HOUR,
+    cookMs: 20 * MINUTE,
     freshMs: 8 * HOUR,
     servings: 18,
     pricePerServing: 60,

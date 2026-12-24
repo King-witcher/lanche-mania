@@ -1,7 +1,7 @@
 # Arte em SVG
 
 Fonte dos PNGs que foram desenhados em SVG. Dos que estão no jogo, saem daqui a porta industrial, os pisos
-geométricos (`floors.mjs`) e os papéis de parede geométricos (`wallpapers.mjs`). As outras cores da cadeira estofada, da de plástico, da cadeira e da mesa de madeira e de duas paredes saem de `recolor.mjs`, a partir do PNG do Codex.
+geométricos (`floors.mjs`) e os papéis de parede geométricos (`wallpapers.mjs`). As outras cores da cadeira estofada, da de plástico, da cadeira e da mesa de madeira, de três paredes e do mármore xadrez saem de `recolor.mjs`, a partir do PNG do Codex.
 O resto da arte veio do Codex e só existe em PNG.
 
 ```
@@ -10,6 +10,7 @@ draw/   código que desenha: people/<chave>.mjs, doors.mjs, stoves.mjs, stoves-t
 svg/    um SVG por imagem, com o mesmo caminho do PNG em public/sprites/
 ```
 
+`source/` guarda o PNG que serve de ponto de partida para `recolor.mjs` e que o jogo não usa mais.
 `draw/` gera `svg/`, e `svg/` gera `public/sprites/`. O jogo só lê os PNGs.
 
 | Quero | Faça |

@@ -11,12 +11,14 @@ export type PlacedItemView = {
   rotation: Rotation;
 };
 
-export type CafeView = {
+export type RoomView = {
   /** null: never named, so it goes by its owner's name. */
   name: string | null;
   tier: number;
   /** Square grid: size x size tiles. */
   size: number;
+  /** How comfortable the house is (GDD §6); 0 until the first one is bought. */
+  comfortLevel: number;
   floorKey: string;
   wallKey: string;
   doorKey: string;
@@ -25,6 +27,10 @@ export type CafeView = {
   /** The chest: owned pieces that are not in the room (no seats, no decor). */
   stored: StoredFurniture[];
   seats: number;
+};
+
+/** With what `play` adds, because it depends on the owner's level. */
+export type CafeView = RoomView & {
   /** Points of looks at the time of the view. Always a whole number. */
   decorScore: number;
 };

@@ -19,7 +19,7 @@ const hall: DiningSimulationInput = {
   seats: 14,
   decorScore: 0,
   waiters: 2,
-  stations: [],
+  comfortLevel: 0,
   opening: ALWAYS_OPEN,
   counters: [{ counterId: "c", servings: 2_000 }],
 };

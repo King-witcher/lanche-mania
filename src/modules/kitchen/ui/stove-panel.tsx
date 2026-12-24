@@ -4,13 +4,14 @@ import Image from "next/image";
 import { findRecipe } from "@/modules/catalog";
 import type { StoveView } from "../application/views";
 import type { Pantry } from "../domain/pantry";
+import type { RushAmount } from "../domain/stove-status";
 import { formatDuration } from "./format-duration";
 import { PotionRow } from "./potion-row";
+import { RushRow } from "./rush-row";
 import {
   cookProgress,
   msUntilReady,
   msUntilSpoiled,
-  rushCostAt,
   stoveStatusAt,
 } from "./stove-timing";
 
@@ -26,7 +27,7 @@ export type StovePanelProps = {
   /** False when every counter holds another dish, so a ready one is stuck here. */
   hasCounter: boolean;
   onOpenRecipes: () => void;
-  onRush: () => void;
+  onRush: (amount: RushAmount) => void;
   onPotion: (potionKey: string) => void;
   /** Goes to where potions are sold. Without it, the player cannot buy any yet. */
   onBuyPotions?: () => void;
@@ -89,8 +90,7 @@ function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter,
     case "empty":
       return <ActionButton label="Escolher receita" onClick={on.onOpenRecipes} pending={pending} />;
 
-    case "cooking": {
-      const cost = rushCostAt(stove, nowMs) ?? 1;
+    case "cooking":
       return (
         <>
           <ProgressBar value={cookProgress(stove, nowMs) ?? 0} />
@@ -98,18 +98,11 @@ function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter,
             Pronto em {formatDuration(msUntilReady(stove, nowMs) ?? 0)}
             {stove.potionKey !== null && " · com poção"}
           </p>
-          <ActionButton
-            label={`Apressar (${cost} ${cost === 1 ? "Diamante" : "Diamantes"})`}
-            onClick={on.onRush}
-            pending={pending}
-            disabled={premium < cost}
-            tone="gold"
-          />
+          <RushRow stove={stove} nowMs={nowMs} premium={premium} pending={pending} onRush={on.onRush} />
           <PotionRow stove={stove} nowMs={nowMs} pantry={pantry} pending={pending} onPotion={on.onPotion} onBuyPotions={on.onBuyPotions} />
           <DiscardButton onClick={on.onDiscard} pending={pending} />
         </>
       );
-    }
 
     case "ready":
       return (
@@ -161,7 +154,6 @@ function ProgressBar({ value }: { value: number }) {
 
 const TONES = {
   primary: "gm-btn-primary",
-  gold: "gm-btn-gold",
   muted: "",
 } as const;
 

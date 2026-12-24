@@ -1,5 +1,6 @@
 import type { CurrentUser } from "@/modules/identity";
 import { customersPerHour } from "@/modules/dining/client";
+import { cafeViewOf } from "./cafe-view";
 import type { PlayContext } from "./context";
 import { hallCapacityOf } from "./hall-capacity";
 import { listNeighbors } from "./neighbors/list-neighbors";
@@ -20,7 +21,7 @@ export async function buildSnapshot(
       ctx.progression.getChallengesView(playerId),
       ctx.progression.getLoyaltyView(playerId, ctx.now),
       ctx.progression.getXpBoostView(playerId, ctx.now),
-      ctx.cafe.getCafeView(playerId, ctx.now),
+      cafeViewOf(ctx),
       ctx.kitchen.getKitchenView(playerId),
       ctx.kitchen.getPantry(playerId),
       ctx.dining.getDiningView(playerId),

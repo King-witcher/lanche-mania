@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import type { Price } from "@/modules/catalog";
-import { PriceTag } from "../../hud/currency";
+import { PriceTags } from "../../hud/currency";
 import { cx, ui } from "../../theme";
 
 type BuyButtonProps = {
-  price: Price;
+  /** A list when it takes more than one currency. */
+  price: Price | readonly Price[];
   affordable: boolean;
   disabled?: boolean;
   /** For screen readers: what it buys. */
@@ -27,7 +28,7 @@ export function BuyButton({ price, affordable, disabled, label, className = "max
       className={cx(ui.button, affordable ? ui.gold : "gm-btn-short", "w-full", className)}
     >
       {children}
-      <PriceTag {...price} />
+      <PriceTags prices={[price].flat()} />
     </button>
   );
 }

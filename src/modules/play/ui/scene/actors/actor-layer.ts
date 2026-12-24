@@ -12,7 +12,7 @@ import { Visitors } from "./visitors";
 import { WaiterCrew } from "./waiter-crew";
 
 /**
- * The people in the scene. The players visiting are real (`Visitors`); customers
+ * The people in the scene. The players are real (`Visitors`); customers
  * and waiters are COSMETIC. The server simulates the real flow; this
  * replays the customers the last sync reported (served and missed), so what
  * the player sees matches the counters and coins. It never changes game state:
@@ -36,7 +36,7 @@ export class ActorLayer {
     missedShown: number,
   ) {
     this.chat = new Chat(speech.say);
-    this.customers = new Customers(room, street, door, this.chat, events, missedShown, () => this.visitors.avatars, () => this.visitors.spots);
+    this.customers = new Customers(room, street, door, this.chat, events, missedShown, () => this.visitors.spots);
     this.visitors = new Visitors(room, street, door, speech);
     this.crew = new WaiterCrew(room, street, door, this.chat, this.customers, () => [...this.visitors.all, ...this.customers.all]);
   }
@@ -75,7 +75,7 @@ export class ActorLayer {
     this.customers.queueMissed(total);
   }
 
-  /** The players visiting now. Call after `setMood` too. */
+  /** The players there now. Call after `setMood` too. */
   setPeople(people: readonly ScenePerson[]): void {
     this.visitors.setPeople(people);
     this.customers.leaveLostSeats();
@@ -91,15 +91,10 @@ export class ActorLayer {
     return this.visitors.all.some(({ person, isDining }) => person.id === personId && isDining);
   }
 
-  /** A player at the door of the closed café. */
-  get isAnyoneWaiting(): boolean {
-    return this.visitors.isAnyoneWaiting;
-  }
-
   /** The lights stay on until the last person is out of the closed café. */
   get needsLight(): boolean {
     if (!this.mood || this.mood.isOpen) return true;
-    if (this.visitors.isAnyoneInside) return true;
+    if (this.visitors.isAnyVisitorInside) return true;
     return this.customers.all.some((customer) => !customer.isOutside) || this.crew.all.some(({ shift }) => shift.isInside);
   }
 
@@ -120,10 +115,12 @@ export class ActorLayer {
   }
 
   private talk(deltaMs: number): void {
-    const settled = this.customers.all.filter((customer) => customer.isSettledIn);
+    const settled = this.customers.all.filter((customer) => customer.isSettledIn || customer.isAtCurb);
     const chatty = settled.filter(({ state }) => state !== "sad");
     const staff = this.crew.all.filter(({ shift }) => shift.isWorking);
-    this.chat.tick(deltaMs, { around: [...settled, ...staff], chatty: [...chatty, ...staff] });
+    // Whoever is crossing the hall would finish the conversation far from who they started it with.
+    const idleStaff = staff.filter(({ walker }) => walker.arrived);
+    this.chat.tick(deltaMs, { around: [...settled, ...staff], chatty: [...chatty, ...idleStaff] });
     this.speech.showName(this.pointer && this.personAt(this.pointer));
   }
 

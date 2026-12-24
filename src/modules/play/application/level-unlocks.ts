@@ -1,5 +1,6 @@
 /** What levels unlock, read from the catalog. Pure: used by the level-up dialog and the shop. */
 import {
+  COMFORT_LEVELS,
   EXPANSIONS,
   FURNITURE,
   maxWaitersForLevel,
@@ -8,6 +9,7 @@ import {
   STYLE_LINES,
   SUPPLIES,
   SURFACES,
+  type ComfortLevel,
   type Expansion,
   type Furniture,
   type Recipe,
@@ -17,6 +19,7 @@ import {
   XP_BOOST_PACKS,
   type XpBoostPack,
 } from "@/modules/catalog";
+import type { GameSnapshot } from "./snapshot";
 
 export type ShopItem = Furniture | Surface;
 
@@ -30,6 +33,7 @@ export type LevelUnlocks = {
   /** The other pieces of the shop: furniture, floors, walls and doors. */
   items: ShopItem[];
   expansions: Expansion[];
+  comforts: ComfortLevel[];
   waiterSlots: number;
   /** Levels a stove can now be improved to. */
   stoveLevels: number[];
@@ -42,8 +46,16 @@ export type LevelUnlocks = {
 /** From this many pieces of a line at the same level on, they are a set. */
 const MIN_SET = 2;
 
-/** Everything unlocked after level `from`, up to and including `to`. The newest comes first. */
-export function unlocksBetween(from: number, to: number): LevelUnlocks {
+/** What of the café the player may already have ahead of the level that unlocks it now: those levels were lower before. */
+export type AlreadyHas = { tier: number; waiters: number };
+
+export const alreadyHasIn = ({ cafe, dining }: Pick<GameSnapshot, "cafe" | "dining">): AlreadyHas => ({
+  tier: cafe.tier,
+  waiters: dining.waiters.length,
+});
+
+/** Everything unlocked after level `from`, up to and including `to`, except what the player already has. The newest comes first. */
+export function unlocksBetween(from: number, to: number, has: AlreadyHas = { tier: 0, waiters: 0 }): LevelUnlocks {
   const unlocked = <T extends { unlockLevel: number }>(entries: readonly T[]): T[] =>
     entries.filter((e) => e.unlockLevel > from && e.unlockLevel <= to).sort((a, b) => b.unlockLevel - a.unlockLevel);
   const pieces = unlocked<ShopItem>([...FURNITURE, ...SURFACES]);
@@ -56,12 +68,13 @@ export function unlocksBetween(from: number, to: number): LevelUnlocks {
       return items.length > 0 ? [{ line, items }] : [];
     }),
     items: pieces.filter((piece) => !inSets.has(piece)),
-    expansions: unlocked(EXPANSIONS),
+    expansions: unlocked(EXPANSIONS).filter(({ tier }) => tier > has.tier),
+    comforts: unlocked(COMFORT_LEVELS),
     supplies: unlocked(SUPPLIES),
     stoveLevels: Object.entries(STOVE_LEVELS).flatMap(([level, { unlockLevel }]) =>
       unlockLevel > from && unlockLevel <= to ? [Number(level)] : [],
     ),
-    waiterSlots: maxWaitersForLevel(to) - maxWaitersForLevel(from),
+    waiterSlots: Math.max(0, maxWaitersForLevel(to) - Math.max(maxWaitersForLevel(from), has.waiters)),
     xpBoosts: unlocked(XP_BOOST_PACKS),
   };
 }

@@ -22,6 +22,9 @@ export function statusFromTimeline(timeline: StoveTimeline, nowMs: number): Stov
   return "spoiled";
 }
 
+/** How much of the wait the Diamonds take: one whole hour, or all of it. */
+export type RushAmount = "hour" | "all";
+
 /** Premium cost to finish cooking now: one per started hour left, at least 1. */
 export function rushCostFor(readyAtMs: number, nowMs: number): number {
   return Math.max(1, Math.ceil(Math.max(0, readyAtMs - nowMs) / HOUR));

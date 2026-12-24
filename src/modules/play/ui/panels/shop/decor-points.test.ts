@@ -11,8 +11,9 @@ const room = (...keys: string[]): RoomPieces => ({
   doorKey: "porta_simples",
 });
 
-/** Only the pieces of an event depend on the time. */
-const decorPoints = (piece: Parameters<typeof decorPointsAt>[0], pieces: RoomPieces, nowMs = 0) => decorPointsAt(piece, pieces, nowMs);
+/** Only the pieces of an event depend on the time and on the owner's level. */
+const decorPoints = (piece: Parameters<typeof decorPointsAt>[0], pieces: RoomPieces, nowMs = 0, ownerLevel = 1) =>
+  decorPointsAt(piece, pieces, nowMs, ownerLevel);
 
 describe("decorPoints", () => {
   it("shows what the piece is worth, whatever the room has", () => {
@@ -48,6 +49,7 @@ describe("decorPoints", () => {
     const { startsAt, endsAt } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
     const tree = furniture("arvore_natal");
     expect(decorText(decorPoints(tree, room(), Date.parse(startsAt)))).toBe("Decoração: 10 até 6 de janeiro, depois 1.");
+    expect(decorText(decorPoints(tree, room(), Date.parse(startsAt), 30))).toBe("Decoração: 40 até 6 de janeiro, depois 1.");
     expect(decorText(decorPoints(tree, room(), Date.parse(endsAt)))).toBe("Decoração: 1.");
   });
 

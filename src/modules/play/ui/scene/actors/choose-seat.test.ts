@@ -5,6 +5,7 @@ import type { Seat } from "./hall-layout";
 const seat = (id: string, tableX: number): Seat => ({
   id,
   chair: { x: tableX, y: 6 },
+  tableId: `table-${tableX}`,
   table: { x: tableX, y: 5 },
   tableHeight: 30,
   serviceCell: { x: tableX + 1, y: 6 },

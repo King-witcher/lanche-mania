@@ -1,5 +1,5 @@
 import type { Db } from "@/shared/db";
-import type { LetterRecord, LetterRepository, NewLetter } from "../application/ports";
+import type { CorrespondenceLetterRecord, LetterRecord, LetterRepository, NewLetter } from "../application/ports";
 
 export class SqlLetterRepository implements LetterRepository {
   constructor(private readonly db: Db) {}
@@ -37,6 +37,16 @@ export class SqlLetterRepository implements LetterRepository {
       select id, sender_id, body, sent_at, read_at from social.letters
        where recipient_id = ${recipientId}
        order by (read_at is null) desc, sent_at desc
+       limit ${limit}
+    `;
+  }
+
+  async listBetween(playerId: string, neighborId: string, limit: number): Promise<CorrespondenceLetterRecord[]> {
+    return this.db<CorrespondenceLetterRecord[]>`
+      select id, sender_id, body, sent_at from social.letters
+       where (sender_id = ${playerId} and recipient_id = ${neighborId})
+          or (sender_id = ${neighborId} and recipient_id = ${playerId} and read_at is not null)
+       order by sent_at desc
        limit ${limit}
     `;
   }

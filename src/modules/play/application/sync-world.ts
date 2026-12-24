@@ -1,7 +1,6 @@
 import { FORGIVING_LEVELS, findRecipe, worthInRoom } from "@/modules/catalog";
-import { stationsIn } from "@/modules/cafe/client";
 import type { CounterSupply, DiningSimulationResult } from "@/modules/dining";
-import { decorFactor } from "@/modules/dining/client";
+import { roomFactor } from "@/modules/dining/client";
 import type { KitchenView, SoldServings } from "@/modules/kitchen";
 import type { ProgressEvent } from "@/modules/progression";
 import type { PlayContext } from "./context";
@@ -13,29 +12,29 @@ import type { SaleSummary, SyncSummary } from "./snapshot";
 /**
  * Brings the dining hall up to `now` (GDD §6): simulates the customers since
  * the last sync, takes the servings they ate from the counters, credits what
- * they paid, more for the seasoned servings (GDD §4) and in a prettier room
- * (GDD §6), grants the XP of each dish eaten (GDD §7), doubled
+ * they paid, more for the seasoned servings (GDD §4) and in a prettier
+ * or more comfortable room (GDD §6), grants the XP of each dish eaten (GDD §7), doubled
  * while the player's boost lasts, and counts them for missions. Must run once per action,
  * after the café lock, so an interval is never simulated twice.
  */
 export async function syncWorld(ctx: PlayContext): Promise<SyncSummary> {
   const { playerId, now } = ctx;
   const { cafeView, kitchenView } = await loadWorld(ctx);
-  const { seats, decorScore } = cafeView;
+  const { seats, decorScore, comfortLevel } = cafeView;
 
   const result = await ctx.dining.simulate({
     playerId,
     seats,
     decorScore,
-    stations: stationsIn(cafeView),
+    comfortLevel,
     counters: counterSupply(kitchenView),
     forgivesNoFood: (await playerLevel(ctx)) <= FORGIVING_LEVELS,
     now,
   });
 
   const eaten = await ctx.kitchen.consumeServings({ playerId, consumption: result.consumption, now });
-  const roomFactor = decorFactor(decorScore);
-  const sold = eaten.map((sale) => worthInRoom(withXp(sale), roomFactor));
+  const factor = roomFactor(cafeView);
+  const sold = eaten.map((sale) => worthInRoom(withXp(sale), factor));
   const coinsEarned = sold.reduce((sum, { servings, pricePerServing }) => sum + servings * pricePerServing, 0);
   if (coinsEarned > 0) {
     await ctx.economy.credit({ playerId, currency: "coins", amount: coinsEarned, reason: "customers", now });

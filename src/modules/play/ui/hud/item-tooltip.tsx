@@ -9,7 +9,6 @@ import { AVERAGE_TEXT, copiesOf, worthNow } from "../panels/shop/decor-points";
 import { DecorValue } from "../panels/shop/decor-value";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
-import { stationText } from "../panels/shop/piece-benefit";
 import { hallFacts } from "../state/hall-facts";
 
 type ItemTooltipProps = {
@@ -33,7 +32,6 @@ export function ItemTooltip({ snapshot, itemId, onEdit, onSwap }: ItemTooltipPro
     >
       <p className="gm-title text-base">{furniture.name}</p>
       {item.kind === "counter" && <EmptyCounterLines snapshot={snapshot} />}
-      {furniture.stationSeats && <p className="text-[#1f7a55]">{stationText(furniture.stationSeats)} para um garçom.</p>}
       {item.kind === "chair" && <ChairLines snapshot={snapshot} chairId={item.id} />}
       {item.kind === "table" && <TableLines snapshot={snapshot} tableId={item.id} />}
       {furniture.decorScore > 0 && (
@@ -64,8 +62,8 @@ function EmptyCounterLines({ snapshot }: { snapshot: GameSnapshot }) {
   );
 }
 
-function DecorLine({ snapshot: { cafe, serverNow }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
-  const worth = worthNow(furniture, serverNow);
+function DecorLine({ snapshot: { cafe, progress, serverNow }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
+  const worth = worthNow(furniture, serverNow, progress.level);
   const average = AVERAGE_TEXT[furniture.kind];
   const limit = equalLimitAt(furniture, serverNow);
   const tooMany = !average && copiesOf(furniture, cafe) > limit;

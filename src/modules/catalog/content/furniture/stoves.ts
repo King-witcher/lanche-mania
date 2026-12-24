@@ -29,7 +29,7 @@ const PLAIN_STOVE: Furniture = {
   name: "Fogão simples",
   kind: "stove",
   line: null,
-  unlockLevel: 5,
+  unlockLevel: 4,
   price: { currency: "coins", amount: 2_000 },
   size: { width: 1, depth: 1 },
   decorScore: 0,

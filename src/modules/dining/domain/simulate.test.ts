@@ -17,7 +17,7 @@ const base: DiningSimulationInput = {
   seats: 2,
   decorScore: 0,
   waiters: 1,
-  stations: [],
+  comfortLevel: 0,
   opening: ALWAYS_OPEN,
   counters: [],
 };
@@ -155,12 +155,6 @@ describe("simulateDining", () => {
     expect(result.customersServed).toBe(42);
   });
 
-  it("brings more of them when the waiter has a station", () => {
-    // 9 of the 20 seats: 9 × 5 × 1.2 = 54/h.
-    const counters = [{ counterId: "c", servings: 1_000 }];
-    expect(simulateDining({ ...base, seats: 20, stations: [2, 1], reputation: 100, counters }).customersServed).toBe(54);
-  });
-
   it("brings nobody while closed: food, reputation and its limit stay as they were", () => {
     const counters = [{ counterId: "c", servings: 100 }];
     const opening = { isOpen: false, reopenedAtMs: null, closesWhenEmpty: false };
@@ -220,10 +214,11 @@ describe("simulateDining", () => {
   it("brings a crowd to the grand opening that fades little by little", () => {
     const counters = [{ counterId: "c", servings: 200 }];
     const served = (customersServedTotal: number) => simulateDining({ ...base, customersServedTotal, toMs: 50 * MINUTE, counters }).customersServed;
-    // 24 customers/h, then 16, then the usual 8.
+    // 24 customers/h, then 16, then 12, then the usual 8.
     expect(served(0)).toBe(20);
     expect(served(20)).toBe(13);
-    expect(served(40)).toBe(6);
+    expect(served(40)).toBe(10);
+    expect(served(100)).toBe(6);
   });
 
   it("keeps the very first customer waiting for the food instead of leaving", () => {

@@ -14,8 +14,8 @@ const room = (items: RoomPieces["items"], change: Partial<RoomPieces> = {}): Roo
   doorKey: "porta_simples",
   ...change,
 });
-/** Only the pieces of an event depend on the time. */
-const decorScore = (pieces: RoomPieces, nowMs = 0) => decorScoreIn(pieces, nowMs);
+/** Only the pieces of an event depend on the time and on the owner's level. */
+const decorScore = (pieces: RoomPieces, nowMs = 0, ownerLevel = 1) => decorScoreIn(pieces, nowMs, ownerLevel);
 const points = (key: string) => requireFurniture(key).decorScore;
 
 describe("decorScore", () => {
@@ -92,6 +92,15 @@ describe("decorScore", () => {
     expect(decorScore(dressed, Date.parse(startsAt))).toBe(points("arvore_natal") + door.decorScore + vase);
     expect(decorScore(dressed, Date.parse(endsAt))).toBe(DECOR_AFTER_EVENT + 2 + vase);
     expect(decorScore(room(pieces("treno_papai_noel")), Date.parse(endsAt))).toBe(3);
+  });
+
+  it("follows the owner's level with the pieces of an event while it lasts, and with nothing else", () => {
+    const { startsAt, endsAt } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
+    const tree = room(pieces("arvore_natal"));
+    const vase = room(pieces("vaso_planta"));
+    expect(decorScore(tree, Date.parse(startsAt), 30)).toBe(4 * points("arvore_natal"));
+    expect(decorScore(tree, Date.parse(endsAt), 30)).toBe(DECOR_AFTER_EVENT);
+    expect(decorScore(vase, Date.parse(startsAt), 30)).toBe(points("vaso_planta"));
   });
 
   it("counts every copy of a piece that stacks, but only while its event lasts", () => {

@@ -1,5 +1,6 @@
 import type { CafeView } from "@/modules/cafe";
 import type { KitchenView } from "@/modules/kitchen";
+import { cafeViewOf } from "./cafe-view";
 import type { PlayContext } from "./context";
 
 /**
@@ -11,7 +12,7 @@ import type { PlayContext } from "./context";
 export async function loadWorld(ctx: PlayContext): Promise<{ cafeView: CafeView; kitchenView: KitchenView }> {
   const { playerId, now } = ctx;
   const [cafeView, kitchenView] = await Promise.all([
-    ctx.cafe.getCafeView(playerId, now),
+    cafeViewOf(ctx),
     ctx.kitchen.getKitchenView(playerId),
     ctx.kitchen.getPantry(playerId),
     ctx.dining.getDiningView(playerId),

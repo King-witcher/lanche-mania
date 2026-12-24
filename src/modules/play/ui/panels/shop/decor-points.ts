@@ -19,12 +19,12 @@ export const AVERAGE_TEXT: Partial<Record<Furniture["kind"] | Surface["kind"], s
 };
 
 /**
- * What the shop says about the looks of a piece: always its own score, the
- * same for everybody, never compared to what the room has. Sets have their own
- * lines (`setLines`).
+ * What the shop says about the looks of a piece: always its own score, never
+ * compared to what the room has. It is the same for everybody, but for the pieces
+ * of an event, which follow the owner's level. Sets have their own lines (`setLines`).
  */
-export function decorPoints(piece: Furniture | Surface, room: RoomPieces, nowMs: number): DecorPoints {
-  const worth = worthNow(piece, nowMs);
+export function decorPoints(piece: Furniture | Surface, room: RoomPieces, nowMs: number, ownerLevel: number): DecorPoints {
+  const worth = worthNow(piece, nowMs, ownerLevel);
   if (piece.kind === "decor" || piece.kind === "wall_decor") {
     if (stacksAt(piece, nowMs)) return { ...worth, stacks: true };
     const limit = equalLimitAt(piece, nowMs);
@@ -35,8 +35,8 @@ export function decorPoints(piece: Furniture | Surface, room: RoomPieces, nowMs:
 }
 
 /** The score alone, whatever the room has. */
-export function worthNow(piece: Furniture | Surface, nowMs: number): Pick<DecorPoints, "score" | "event"> {
-  const score = decorScoreAt(piece, nowMs);
+export function worthNow(piece: Furniture | Surface, nowMs: number, ownerLevel: number): Pick<DecorPoints, "score" | "event"> {
+  const score = decorScoreAt(piece, nowMs, ownerLevel);
   const collection = eventCollectionOf(piece.key);
   if (!collection || !isEventOpen(collection, nowMs)) return { score };
   return { score, event: { until: lastDayOf(collection), after: decorAfterEvent(collection, piece.key) } };
