@@ -109,8 +109,8 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
     por perto.
   - **Especial**: paga mais e dá mais XP por porção, mas rende pouco e acaba logo. É o que
     dá mais moedas para quem volta sempre.
-  - **Para render**: muitas porções (e, como cada porção vendida dá XP, mais
-    XP). Demora mais e segura o balcão enquanto o jogador está fora.
+  - **Para render**: muitas porções. Demora mais e segura o balcão enquanto o jogador está fora. Dá boas moedas,
+    mas menos XP por porção: quem quer subir de nível fica por perto e cozinha os outros dois.
 - **Cada vez mais gourmet**: do nível 51 em diante, os especiais são pratos finos, os rápidos trazem clássicos da lanchonete em versão
   caprichada (coxinha de pato), e os para render seguem comida de casa. É uma direção, não uma regra.
 - **Moedas ou XP**: dentro de cada estilo, uns pratos pagam mais e outros dão mais XP, para o jogador escolher o que quer agora.
@@ -386,7 +386,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
 - XP vem de **vender**: cada cliente que come uma porção dá o XP do prato
   (`xpPerServing`), vezes o que a decoração e o conforto somam (§6). O XP é escolhido prato a prato: perto de **nível + 5**, com no mínimo 10,
-  mais nos especiais, que rendem poucas porções, e variando para cima ou para baixo conforme o preço (§4). Em cada estilo a subida é gradual, sem
+  mais nos especiais, que rendem poucas porções, uns 25% menos nos para render (do nível 16 em diante; a queda começa aos poucos no 11), e variando para cima ou para baixo conforme o preço (§4). Em cada estilo a subida é gradual, sem
   limite fixo: um prato pode fugir da curva quando isso faz sentido para ele. Vale inclusive com o jogador offline. Missões também
   dão XP. Cozinhar e pôr no balcão não dá XP: prato encalhado não conta.
 - Vizinhos também dão XP, com limites (§12): comer na lanchonete de um

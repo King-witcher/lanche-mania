@@ -2,6 +2,34 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-25 — Pratos para render dão menos XP
+
+**Problema** (levantado pelo usuário, que subiu dois níveis dormindo): ficar o dia todo no jogo rendia quase o mesmo que entrar de vez em quando. O salão
+atende igual com ou sem o jogador, e uma porção de prato para render dava tanto XP quanto a de um rápido.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| XP dos para render | −25% por porção do nível 16 em diante (estrogonofe 21 → 16, baião 22 → 17, leitão 49 → 37); o bolo de chocolate, do 13, 18 → 16 | Entra aos poucos entre o 11 e o 16, para quem está começando não sentir |
+| Moedas, tempo e porções | Sem mudança | Para render é para ganhar dinheiro fora; rápido e especial, para subir de nível |
+| Curva de níveis | Sem mudança | Subir a curva descartado: atrasa todos quase igual, e estar presente continuaria sem valer mais |
+| Limite de fogões ou de comida no balcão | Segue sem limite | Puniria quem entra pouco |
+| Quem já tem comida pronta | Vale na hora, também para o que está no balcão | O XP é do catálogo e só conta na venda |
+
+**Conta** (melhor XP possível só com as vendas; nível 19, 16 fogões no nível 2, 42 lugares; sem missões, boost, moedas nem erros), horas por
+nível e quanto isso é do XP de quem fica o dia todo:
+
+| Ritmo | Antes | Depois |
+|---|---|---|
+| O dia todo | 6,9 | 6,9 |
+| 4× por dia | 7,3 (95%) | 8,3 (84%) |
+| 2× por dia | 7,8 (89%) | 9,9 (70%) |
+| 1× por dia | 12,0 (58%) | 15,8 (44%) |
+
+**Custo aceito:** quem entra 1× por dia leva uns 30% a mais por nível.
+
+**A observar:** do nível 25 em diante, os especiais sozinhos já enchem o salão de quem entra 4× por dia, que volta a ter uns 98% do XP do dia todo. O próximo passo
+seria dar uns 50% mais XP aos rápidos desses níveis; ficou para depois de jogar com esta mudança.
+
 ## 2026-12-24 — Salas e garçons mais espaçados
 
 Pedido do usuário: a lanchonete crescia rápido demais, porque o jogo foi pensado até o nível 30. **Substitui** os preços e níveis de

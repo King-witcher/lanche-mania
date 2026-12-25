@@ -46,7 +46,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       piso ou parede pode ir além dele. Espalhe, em vez de apertar tudo até o nível mais alto de hoje; item ligado a um item de missão
       não pode ser desbloqueado depois da missão que o pede.
 - [ ] Receita: `style` coerente (rápido: minutos; especial: preço alto e poucas
-      porções; para render: muitas porções, aguenta a noite). Preço alto **e**
+      porções; para render: muitas porções, aguenta a noite, uns 25% menos XP por porção que o nível + 5). Preço alto **e**
       muitas porções domina o nível. 1–4 `prepSteps` (só texto, hoje sem uso na tela; verbos curtos no infinitivo), `cookMs` e
       `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
       `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").

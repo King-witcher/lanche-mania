@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-25 | [Pratos para render dão menos XP](decisions/progressao.md#2026-12-25--pratos-para-render-dão-menos-xp) | Progressão |
 | 2026-12-24 | [A parede com molduras fica clássica, e o papel de raminhos muda só o fundo](decisions/decoracao.md#2026-12-24--a-parede-com-molduras-fica-clássica-e-o-papel-de-raminhos-muda-só-o-fundo) | Móveis, decoração e editor |
 | 2026-12-24 | [A cor se escolhe na compra](decisions/decoracao.md#2026-12-24--a-cor-se-escolhe-na-compra) | Móveis, decoração e editor |
 | 2026-12-24 | [Vender direto do baú](decisions/decoracao.md#2026-12-24--vender-direto-do-baú) | Móveis, decoração e editor |

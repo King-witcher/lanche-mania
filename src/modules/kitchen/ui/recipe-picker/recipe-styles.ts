@@ -11,6 +11,6 @@ export const STYLE_BADGE: Record<RecipeStyle, string> = {
 export const STYLE_FILTERS: readonly { key: StyleFilter; label: string; hint: string }[] = [
   { key: "all", label: "Todos", hint: "Escolha o que vai para o fogão." },
   { key: "quick", label: "Rápidos", hint: "Ficam prontos logo: mantêm o balcão cheio enquanto você joga." },
-  { key: "special", label: "Especiais", hint: "Pagam mais por porção, mas acabam logo." },
-  { key: "batch", label: "Para render", hint: "Muitas porções e XP: seguram a casa enquanto você está fora." },
+  { key: "special", label: "Especiais", hint: "Dão mais moedas e XP por porção, mas acabam logo." },
+  { key: "batch", label: "Para render", hint: "Muitas porções, com menos XP cada: seguram a casa enquanto você está fora." },
 ];

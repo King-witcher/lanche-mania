@@ -7,6 +7,8 @@ import type { Recipe } from "../types";
  *   then 2 per level up to 10, then 1 per level (13 also has the gib, a joke dish). Levels never end: those past
  *   the last dish are waiting for a new one;
  * - XP is chosen dish by dish: about the level + 5, more for the specials, which make few servings.
+ *   From level 16 on, a batch gives about 3/4 of that (the cut starts at 11): the hall sells the same with nobody
+ *   around, so with equal XP playing all day was worth no more than a few visits (docs/decisions/progressao.md, 2026-12-25).
  *   In each style, a dish that is generous with XP pays a little less, and the next one the
  *   other way around: which one is best depends on what the player wants (recipes.test.ts);
  * - neighboring levels mix styles (see RecipeStyle), so the best dish depends on
@@ -419,7 +421,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 180,
     pricePerServing: 76,
-    xpPerServing: 18,
+    xpPerServing: 16,
     visual: { color: 0x5b3322, sprite: "/sprites/dishes/bolo_de_chocolate.png" },
   },
   {
@@ -486,7 +488,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 230,
     pricePerServing: 88,
-    xpPerServing: 21,
+    xpPerServing: 16,
     visual: { color: 0xdc8f5b, sprite: "/sprites/dishes/estrogonofe.png" },
   },
   // level 17
@@ -537,7 +539,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 250,
     pricePerServing: 106,
-    xpPerServing: 22,
+    xpPerServing: 17,
     visual: { color: 0xa8643a, sprite: "/sprites/dishes/baiao_de_dois.png" },
   },
   {
@@ -604,7 +606,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 200,
     pricePerServing: 104,
-    xpPerServing: 26,
+    xpPerServing: 20,
     visual: { color: 0xe88a35, sprite: "/sprites/dishes/cuscuz_paulista.png" },
   },
   // level 23
@@ -654,7 +656,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 26 * HOUR,
     servings: 140,
     pricePerServing: 102,
-    xpPerServing: 26,
+    xpPerServing: 20,
     visual: { color: 0xd9983f, sprite: "/sprites/dishes/samosa.png" },
   },
   // level 25
@@ -671,7 +673,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 240,
     pricePerServing: 126,
-    xpPerServing: 27,
+    xpPerServing: 20,
     visual: { color: 0xd8b25c, sprite: "/sprites/dishes/bacalhoada.png" },
   },
   // level 26
@@ -722,7 +724,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 320,
     pricePerServing: 120,
-    xpPerServing: 32,
+    xpPerServing: 24,
     visual: { color: 0x8f3f24, sprite: "/sprites/dishes/costela_assada.png" },
   },
   // level 29
@@ -789,7 +791,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 220,
     pricePerServing: 124,
-    xpPerServing: 31,
+    xpPerServing: 23,
     visual: { color: 0x9a5a2e, sprite: "/sprites/dishes/yakisoba.png" },
   },
   // level 32
@@ -806,7 +808,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 340,
     pricePerServing: 118,
-    xpPerServing: 37,
+    xpPerServing: 28,
     visual: { color: 0xf0c04a, sprite: "/sprites/dishes/escondidinho.png" },
   },
   // level 33
@@ -840,7 +842,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 190,
     pricePerServing: 136,
-    xpPerServing: 36,
+    xpPerServing: 27,
     visual: { color: 0x5a2f1c, sprite: "/sprites/dishes/chocolate_quente.png" },
   },
   // level 35
@@ -891,7 +893,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 360,
     pricePerServing: 138,
-    xpPerServing: 39,
+    xpPerServing: 29,
     visual: { color: 0x7a3524, sprite: "/sprites/dishes/barreado.png" },
   },
   {
@@ -941,7 +943,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 210,
     pricePerServing: 132,
-    xpPerServing: 45,
+    xpPerServing: 34,
     visual: { color: 0xf6ecd4, sprite: "/sprites/dishes/arroz_doce.png" },
   },
   // level 40
@@ -1008,7 +1010,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 380,
     pricePerServing: 152,
-    xpPerServing: 44,
+    xpPerServing: 33,
     visual: { color: 0xf0b83a, sprite: "/sprites/dishes/paella.png" },
   },
   // level 43
@@ -1059,7 +1061,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 340,
     pricePerServing: 142,
-    xpPerServing: 51,
+    xpPerServing: 38,
     visual: { color: 0xe8b53a, sprite: "/sprites/dishes/galinhada.png" },
   },
   // level 46
@@ -1110,7 +1112,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 1 * DAY,
     servings: 240,
     pricePerServing: 154,
-    xpPerServing: 51,
+    xpPerServing: 38,
     visual: { color: 0x8a5535, sprite: "/sprites/dishes/pave.png" },
   },
   // level 49
@@ -1144,7 +1146,7 @@ export const RECIPES: readonly Recipe[] = [
     freshMs: 2 * DAY,
     servings: 410,
     pricePerServing: 170,
-    xpPerServing: 49,
+    xpPerServing: 37,
     visual: { color: 0xc97a35, sprite: "/sprites/dishes/leitao_a_pururuca.png" },
   },
   // level 51

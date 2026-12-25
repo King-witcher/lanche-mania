@@ -18,7 +18,7 @@ export type RecipeKey = string;
  * What a dish is good at. Every level mixes them, so no recipe is the best
  * at everything: "quick" keeps the counter full while playing, "special"
  * pays the most per serving but runs out soon, "batch" makes many servings
- * (so more XP) and holds while the player is away.
+ * (each worth less XP) and holds while the player is away.
  */
 export type RecipeStyle = "quick" | "special" | "batch";
 
