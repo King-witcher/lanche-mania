@@ -5,20 +5,20 @@ import { subjectsOf, totalOf, type EventTally } from "./tallies";
 export type MissionEvent =
   | { type: "recipe_cooked"; recipeKey: RecipeKey; count: number }
   | { type: "customers_served"; count: number }
-  /** Those of them who left the rating at 5 stars. */
-  | { type: "served_at_five_stars"; count: number }
+  /** Those of them who ate while the rating was high. */
+  | { type: "served_with_high_rating"; count: number }
   | { type: "furniture_bought"; kind: FurnitureKind; count: number }
   | { type: "decor_placed"; count: number }
   | { type: "waiter_hired"; count: number }
   /** Servings on a counter that got a seasoning. */
   | { type: "servings_seasoned"; count: number }
-  | { type: "potion_used"; count: number }
-  | { type: "closing_scheduled"; count: number };
+  | { type: "potion_used"; count: number };
 
 /** Something the player did, reported by other modules (via `play`) in the order it happened. */
 export type ProgressEvent =
   | MissionEvent
-  | { type: "customers_missed"; count: number }
+  /** Customers of the hall who had these many different dishes to choose from. */
+  | { type: "served_with_choice"; dishes: number; count: number }
   /** Servings of a dish eaten in the hall. */
   | { type: "dish_sold"; recipeKey: RecipeKey; count: number; coins: number }
   /** Furniture, floor, wall or door. */
@@ -32,16 +32,24 @@ export type WorldFacts = {
   expansionTier: number;
   /** Chairs that count as a seat, not every chair in the room. */
   seats: number;
-  /** What stands in the room; the chest is out. */
+  /** Different dishes on the counters. */
+  dishesOnCounters: number;
+  comfortLevel: number;
+  /** Rating of the café, in whole stars. */
+  stars: number;
+  /** Furniture the player has, in the room or in the chest. */
   furnitureKeys: readonly string[];
 };
 
 export function missionTarget(goal: MissionGoal): number {
   switch (goal.type) {
     case "reach_level":
+    case "improve_comfort":
       return goal.level;
     case "expand_cafe":
       return goal.tier;
+    case "reach_stars":
+      return goal.stars;
     default:
       return goal.count;
   }
@@ -56,8 +64,8 @@ function goalProgress(goal: MissionGoal, tallies: readonly EventTally[], facts: 
       return subjectsOf(tallies, "recipe_cooked").length;
     case "serve_customers":
       return totalOf(tallies, "customers_served");
-    case "serve_at_five_stars":
-      return totalOf(tallies, "served_at_five_stars");
+    case "serve_with_high_rating":
+      return totalOf(tallies, "served_with_high_rating");
     case "buy_furniture":
       return totalOf(tallies, "furniture_bought", goal.kind);
     case "place_decor":
@@ -68,14 +76,18 @@ function goalProgress(goal: MissionGoal, tallies: readonly EventTally[], facts: 
       return totalOf(tallies, "servings_seasoned");
     case "use_potions":
       return totalOf(tallies, "potion_used");
-    case "schedule_closing":
-      return totalOf(tallies, "closing_scheduled");
     case "reach_level":
       return facts.level;
     case "expand_cafe":
       return facts.expansionTier;
     case "have_seats":
       return facts.seats;
+    case "have_menu":
+      return facts.dishesOnCounters;
+    case "improve_comfort":
+      return facts.comfortLevel;
+    case "reach_stars":
+      return facts.stars;
   }
 }
 

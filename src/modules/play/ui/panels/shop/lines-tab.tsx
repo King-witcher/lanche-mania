@@ -19,6 +19,8 @@ type LinesTabProps = {
   initialLine?: StyleLineKey;
   onBuyFurniture: (furnitureKey: string) => void;
   onUseSurface: (surfaceKey: string) => void;
+  /** Shows a floor, a wall or a door in the room before buying it. */
+  onTryOn?: (surfaceKey: string) => void;
 };
 
 /** A gallery of collections; each one opens on all its pieces, from the furniture to the door. */
@@ -75,7 +77,7 @@ type LinePiecesProps = Omit<LinesTabProps, "initialLine" | "stored"> & {
   onBack: () => void;
 };
 
-function LinePieces({ snapshot, pending, line: key, ownedKeys, onBuyFurniture, onUseSurface, onBack }: LinePiecesProps) {
+function LinePieces({ snapshot, pending, line: key, ownedKeys, onBuyFurniture, onUseSurface, onTryOn, onBack }: LinePiecesProps) {
   const line = styleLine(key);
   const { owned, total } = summaryOf(line, ownedKeys);
   const top = useRef<HTMLDivElement>(null);
@@ -101,7 +103,7 @@ function LinePieces({ snapshot, pending, line: key, ownedKeys, onBuyFurniture, o
           <FurnitureCard key={furniture.key} snapshot={snapshot} furniture={furniture} onBuy={onBuyFurniture} />
         ))}
         {surfacesOf(key).map((surface) => (
-          <SurfaceCard key={surface.key} snapshot={snapshot} surface={surface} pending={pending} onUse={onUseSurface} />
+          <SurfaceCard key={surface.key} snapshot={snapshot} surface={surface} pending={pending} onUse={onUseSurface} onTryOn={onTryOn} />
         ))}
       </ShopGrid>
     </div>

@@ -33,19 +33,16 @@ import { sellStoredFurniture as sellStoredFurnitureUseCase } from "../applicatio
 import { sendLetter as sendLetterUseCase } from "../application/use-cases/send-letter";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
-import { scheduleClosing as scheduleClosingUseCase } from "../application/use-cases/schedule-closing";
-import { setCafeOpen as setCafeOpenUseCase } from "../application/use-cases/set-cafe-open";
 import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
 import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
 import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
-import { swapAppliance as swapApplianceUseCase } from "../application/use-cases/swap-appliance";
+import { swapPieces as swapPiecesUseCase } from "../application/use-cases/swap-pieces";
 import { improveComfort as improveComfortUseCase } from "../application/use-cases/improve-comfort";
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
-import { id, invalidInput, letter, type LetterInput, tile } from "./action-input";
+import { id, invalidInput, key, letter, type LetterInput, swap, type SwapInput, tile } from "./action-input";
 
-const key = z.string().min(1).max(64);
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
 const MAX_SUPPLIES_AT_ONCE = 100;
@@ -117,9 +114,9 @@ export async function upgradeStove(stoveId: string, toLevel: number): Promise<Ac
   );
 }
 
-/** Turns a plain stove or a counter into another model, on the spot. `fromKey` is the one the player saw there. */
-export async function swapAppliance(itemId: string, fromKey: string, toKey: string): Promise<ActionResult> {
-  return perform(z.object({ itemId: id, fromKey: key, toKey: key }), { itemId, fromKey, toKey }, (args) => (ctx) => swapApplianceUseCase(ctx, args));
+/** Turns placed pieces into another model, where they stand: that one, or all the equal ones. `fromKey` and `quantity` are what the player saw. */
+export async function swapPieces(input: SwapInput): Promise<ActionResult> {
+  return perform(swap, input, (args) => (ctx) => swapPiecesUseCase(ctx, args));
 }
 
 export async function discardServings(counterId: string): Promise<ActionResult> {
@@ -206,16 +203,6 @@ export async function buyXpBoost(packKey: string): Promise<ActionResult> {
 /** Buys the surface if not owned yet, then applies it. */
 export async function applySurface(surfaceKey: string): Promise<ActionResult> {
   return perform(z.object({ surfaceKey: key }), { surfaceKey }, (args) => (ctx) => applySurfaceStyle(ctx, args));
-}
-
-/** Opens or closes the café: closed, nobody comes in. */
-export async function setCafeOpen(isOpen: boolean): Promise<ActionResult> {
-  return perform(z.object({ isOpen: z.boolean() }), { isOpen }, (args) => (ctx) => setCafeOpenUseCase(ctx, args));
-}
-
-/** Sets the café to close by itself when the food runs out, or cancels it. */
-export async function scheduleClosing(closesWhenEmpty: boolean): Promise<ActionResult> {
-  return perform(z.object({ closesWhenEmpty: z.boolean() }), { closesWhenEmpty }, (args) => (ctx) => scheduleClosingUseCase(ctx, args));
 }
 
 // neighbors

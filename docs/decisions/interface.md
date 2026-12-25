@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-25 — O Cardápio fica aberto para encher a cozinha
+
+**Pedido do usuário:** com vários fogões livres, reabrir o Cardápio a cada prato cansava. Substitui, só para escolher prato, o
+"as ações da cozinha continuam esperando" de [Editor de layout por manipulação direta](decoracao.md#2026-12-22--editor-de-layout-por-manipulação-direta).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Depois de escolher | Continua aberto, e o próximo prato vai para o fogão livre de maior nível | Pedido do usuário |
+| Aberto por um fogão | Ele recebe o primeiro prato; os outros vão para os melhores livres | Quem clicou nele quis aquele. Mandar também o primeiro para o melhor descartado: outro fogão acenderia |
+| Quando fecha | Sozinho, depois do último fogão livre; no tutorial, depois de cada prato | Repor um fogão só continua sendo um clique. Nunca fechar sozinho descartado: sem fogão livre não há o que comprar. No tutorial, há o que ver na sala |
+| Fogões livres | "8/12", com o desenho do fogão, ao lado do saldo | Pedido do usuário. "8 de 12 fogões livres" descartado por ele: comprido demais |
+| Resposta ao clique | O selo "No fogão ×2", os fogões livres e o saldo mudam na hora | O Cardápio cobre a cozinha: não dá para ver o fogão acender |
+| Cliques seguidos | Entram em fila e vão um a um ao servidor, como os móveis | Um clique dado antes da resposta se perdia |
+| Ordem dos cards | Não muda enquanto a aba está aberta, nem em "Para variar" | Se o prato escolhido sumisse, outro cairia debaixo do próximo clique |
+
 ## 2026-12-24 — Todo prato tem uma descrição
 
 **Pedido do usuário**, que gostou do texto do gib nas notas da versão. Substitui o "só linhas de número" da tooltip do prato, de

@@ -2,16 +2,13 @@
 import type { SeatProblem } from "@/modules/cafe/client";
 
 const decimalFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
-const factorFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** 0.5 -> "0,5"; 16.25 -> "16,3" */
 export const formatDecimal = (value: number) => decimalFormat.format(value);
-/** 0.6598 -> "0,66" */
-export const formatFactor = (value: number) => factorFormat.format(value);
+/** 168 -> "+168"; -3 -> "−3" (typographic minus) */
+export const formatSigned = (value: number) => `${value < 0 ? "−" : "+"}${decimalFormat.format(Math.abs(value))}`;
 /** 0.02 -> "2%" */
 export const formatPercent = (ratio: number) => `${decimalFormat.format(ratio * 100)}%`;
-/** 1.2 -> "+1,2"; -0.5 -> "−0,5" (typographic minus) */
-export const formatSigned = (value: number) => `${value < 0 ? "−" : "+"}${decimalFormat.format(Math.abs(value))}`;
 
 /** Why a chair is not a seat: the same sentence wherever it is pointed out. */
 export const SEAT_PROBLEM_TEXT: Record<SeatProblem, string> = {

@@ -28,13 +28,13 @@ export type ChallengeGoal =
   | { type: "cook_dish"; recipeKey: RecipeKey; count: number }
   /** Different dishes put on a counter; quicker ones do not count. */
   | { type: "cook_different"; minCookMs: number; count: number }
-  /** Customers served with nobody leaving hungry in between: who does starts it over. */
-  | { type: "serve_in_a_row"; count: number }
+  /** Customers served while at least `dishes` different ones are on the counters. */
+  | { type: "serve_with_choice"; dishes: number; count: number }
   /** Different days with an order or a help at a neighbor's café. */
   | { type: "visit_neighbors"; count: number }
   /** Servings eaten at neighbors' cafés. */
   | { type: "eat_at_neighbors"; count: number }
-  /** Different pieces of furniture of one line in the room at the same time. */
+  /** Different pieces of furniture of one line, in the room or in the chest: it never asks anybody to redo the room. */
   | { type: "line_pieces"; line: StyleLineKey; count: number }
   /** Furniture, floor, wall or door. */
   | { type: "buy_item"; itemKey: string; count: number };
@@ -50,7 +50,7 @@ export type ChallengeAsk =
   | { type: "buy_item"; itemKey?: string };
 
 /**
- * `title` and `description` may use {customer}, {dish}, {line}, {item}, {count}
+ * `title` and `description` may use {customer}, {dish}, {dishes}, {line}, {item}, {count}
  * and {times} ("1 vez", "2 vezes"), filled in from the goal.
  */
 type ChallengeText = { title: string; description: string };

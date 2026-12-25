@@ -14,11 +14,13 @@ type UpgradeDialogProps = {
   stoveId: string;
   pending: boolean;
   onConfirm: (toLevel: number) => void;
+  /** Missing until the player has the level for another model. */
+  onSwap?: () => void;
   onClose: () => void;
 };
 
 /** The next level of a stove (GDD §4): how it looks, what it brings and what it costs. */
-export function UpgradeDialog({ snapshot, stoveId, pending, onConfirm, onClose }: UpgradeDialogProps) {
+export function UpgradeDialog({ snapshot, stoveId, pending, onConfirm, onSwap, onClose }: UpgradeDialogProps) {
   const item = snapshot.cafe.items.find(({ id }) => id === stoveId);
   const from = item && findFurniture(item.furnitureKey);
   const upgrade = from && stoveUpgradeOf(from);
@@ -39,20 +41,29 @@ export function UpgradeDialog({ snapshot, stoveId, pending, onConfirm, onClose }
           <Stage furniture={to} />
         </div>
         <p className="gm-title mt-2 text-center text-lg">{to.name}</p>
-        <ul className="mt-1 list-disc pl-5 text-sm">
-          <li>Cada prato: {stoveBonus(level)} que no fogão simples. Os ingredientes acompanham as porções.</li>
-          {to.decorScore !== from.decorScore && <li>Decoração: de {from.decorScore} para {to.decorScore}, na média de todos os fogões.</li>}
-          {busy && <li>O prato que está nele continua. Se já está cozinhando, o tempo dele não muda.</li>}
-        </ul>
+        <p className="mt-1 text-sm">Cada prato: {stoveBonus(level)} que no fogão simples. Os ingredientes acompanham as porções.</p>
+        {busy && <p className="mt-1 text-sm">O prato que está nele continua. Se já está cozinhando, o tempo dele não muda.</p>}
         {locked && <p className="mt-2 text-sm font-semibold text-[#8a2a24]">Libera quando você chegar ao nível {to.unlockLevel}.</p>}
         {!locked && !affordable && <p className="mt-2 text-sm font-semibold text-[#8a2a24]">Saldo insuficiente.</p>}
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className={cx(ui.button, ui.wood)}>
-            Agora não
-          </button>
-          <button type="button" onClick={() => onConfirm(level)} disabled={pending || locked || !affordable} className={cx(ui.button, ui.gold)}>
-            Evoluir <PriceTag {...price} />
-          </button>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {onSwap && (
+            <button type="button" onClick={onSwap} className={cx(ui.button, ui.wood)}>
+              Trocar de modelo
+            </button>
+          )}
+          <div className="ml-auto flex gap-2">
+            <button type="button" onClick={onClose} className={cx(ui.button, ui.wood)}>
+              Agora não
+            </button>
+            <button
+              type="button"
+              onClick={() => onConfirm(level)}
+              disabled={pending || locked || !affordable}
+              className={cx(ui.button, ui.gold)}
+            >
+              Evoluir <PriceTag {...price} />
+            </button>
+          </div>
         </div>
       </DialogCard>
     </Modal>

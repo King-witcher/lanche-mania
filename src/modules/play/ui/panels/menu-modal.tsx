@@ -1,55 +1,102 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { RecipeKey } from "@/modules/catalog";
-import { RecipePicker, stoveStatusAt } from "@/modules/kitchen/client";
+import { RecipePicker } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import { stoveLevelIn } from "../../application/stove-level";
-import type { KitchenActions } from "../interaction/use-kitchen-actions";
+import { onlyDishAt, type TutorialStage } from "../guide/tutorial";
+import { type FreeStove, freeStoves, withChosenDishes } from "../interaction/chosen-dishes";
+import type { CookingQueue } from "../interaction/use-cooking-queue";
 import { hallFacts } from "../state/hall-facts";
 import { Modal } from "./panel-shell";
 import { stoveBonus } from "./stove-bonus";
 
+/** Time to see the last dish leave for its stove, and for a double click not to reach the room behind. */
+const LAST_LOOK_MS = 450;
+
 type MenuModalProps = {
   snapshot: GameSnapshot;
   nowMs: number;
+  /** The stove the player clicked, which gets the first dish; missing when the menu comes from the toolbar. */
+  stoveId?: string;
   /** Dish the current mission asks for. */
   wantedRecipeKey?: RecipeKey;
-  /** The one dish on the menu, in the first step of the tutorial. */
-  onlyRecipeKey?: RecipeKey;
-  kitchen: KitchenActions;
+  tutorial: TutorialStage;
+  cooking: CookingQueue;
+  /** Missing while the tutorial keeps the stove where it is. */
+  onEditStove?: () => void;
+  /** How the clicked stove can get better. */
+  improveStove?: { label: string; onClick: () => void };
   onClose: () => void;
 };
 
-/** The menu opened from the toolbar: a dish goes to the best free stove. With none free, it is only for reading. */
-export function MenuModal({ snapshot, nowMs, wantedRecipeKey, onlyRecipeKey, kitchen, onClose }: MenuModalProps) {
-  const { stoves } = snapshot.kitchen;
-  const free = stoves
-    .filter((stove) => stoveStatusAt(stove, nowMs) === "empty")
-    .map(({ id }) => ({ id, level: stoveLevelIn(snapshot.cafe, id) }))
-    .sort((a, b) => b.level - a.level);
-  const stoveLevel = free[0]?.level ?? 0;
-  const bonus = stoveBonus(stoveLevel);
-  const choose = (recipeKey: RecipeKey) => void kitchen.choose(free[0].id, recipeKey).then((ok) => ok && onClose());
+/**
+ * The menu, open while there are stoves to fill: each dish goes to the best
+ * free one. It closes by itself after the last, and after each dish of the
+ * tutorial, which has something to show in the room. With no free stove when
+ * it opens, it is only for reading.
+ */
+export function MenuModal({
+  snapshot,
+  nowMs,
+  stoveId,
+  wantedRecipeKey,
+  tutorial,
+  cooking,
+  onEditStove,
+  improveStove,
+  onClose,
+}: MenuModalProps) {
+  /** Where the last dish went, once the player has chosen one. */
+  const [last, setLast] = useState<FreeStove>();
+  const { cafe, kitchen, wallet } = withChosenDishes(snapshot, cooking.chosen, nowMs);
+  const free = freeStoves({ cafe, kitchen }, nowMs, stoveId);
+  const next = free.at(0);
+  // With every stove taken, the board stays as it was until it closes.
+  const target = next ?? last;
+  const isClicked = target !== undefined && target.id === stoveId;
+  const { usualFlow, tipFactor } = hallFacts(snapshot);
+
+  const oneAtATime = tutorial !== "free";
+  const isDone = last !== undefined && (oneAtATime ? cooking.chosen.length === 0 : !next);
+  useEffect(() => {
+    if (!isDone) return;
+    const timer = setTimeout(onClose, LAST_LOOK_MS);
+    return () => clearTimeout(timer);
+  }, [isDone, onClose]);
+
+  const choose = (recipeKey: RecipeKey) => {
+    if (!next || (oneAtATime && last)) return;
+    cooking.cook({ stoveId: next.id, recipeKey });
+    setLast(next);
+  };
 
   return (
     <Modal title="Cardápio" onClose={onClose}>
       <RecipePicker
-        stoveLevel={stoveLevel}
+        stoveLevel={target?.level ?? 0}
         playerLevel={snapshot.progress.level}
-        coins={snapshot.wallet.coins}
-        customersPerHour={hallFacts(snapshot).usualFlow}
-        roomFactor={hallFacts(snapshot).roomFactor}
+        coins={wallet.coins}
+        customersPerHour={usualFlow}
+        tipFactor={tipFactor}
         wantedRecipeKey={wantedRecipeKey}
-        onlyRecipeKey={onlyRecipeKey}
+        onlyRecipeKey={onlyDishAt(tutorial)}
         servedRecipeKeys={snapshot.progress.servedRecipeKeys}
-        hint={
-          free.length > 0
-            ? `O prato vai para um fogão livre (${free.length} de ${stoves.length})${bonus ? `, o de nível ${stoveLevel}: ${bonus}` : ""}.`
-            : "Nenhum fogão livre agora. Clique num prato para ver os detalhes."
-        }
-        onChoose={free.length > 0 ? choose : undefined}
+        kitchen={kitchen}
+        freeStoves={free.length}
+        hint={whereTo(target, isClicked)}
+        onChoose={target ? choose : undefined}
+        onEditStove={isClicked ? onEditStove : undefined}
+        improveStove={isClicked ? improveStove : undefined}
         onClose={onClose}
       />
     </Modal>
   );
+}
+
+/** Undefined for a plain stove, which has nothing to tell. */
+function whereTo(stove: FreeStove | undefined, isClicked: boolean): string | undefined {
+  if (!stove) return "Nenhum fogão livre agora. Clique num prato para ver os detalhes.";
+  const bonus = stoveBonus(stove.level);
+  return bonus ? `Vai para ${isClicked ? "este fogão" : "o melhor fogão livre"}, de nível ${stove.level}: ${bonus}.` : undefined;
 }

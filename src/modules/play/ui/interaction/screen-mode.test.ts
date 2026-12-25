@@ -1,7 +1,18 @@
 import type { CafeView, PlacedItemView } from "@/modules/cafe/client";
 import type { Rotation } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { chairSeat, initialPlacement, placementAt, rotatedInPlace, rotatePlacement, seatMarks, type Placement } from "./screen-mode";
+import { snapshotWith } from "../guide/snapshot-fixture";
+import {
+  chairSeat,
+  initialPlacement,
+  placementAt,
+  rotatedInPlace,
+  rotatePlacement,
+  seatMarks,
+  stepBack,
+  type Placement,
+  type ScreenMode,
+} from "./screen-mode";
 
 const placed = (id: string, furnitureKey: string, kind: PlacedItemView["kind"], x: number, y: number, rotation: Rotation = 0): PlacedItemView => ({
   id,
@@ -13,18 +24,8 @@ const placed = (id: string, furnitureKey: string, kind: PlacedItemView["kind"], 
 });
 
 const cafe = (items: PlacedItemView[]): CafeView => ({
-  name: null,
-  tier: 0,
-  size: 10,
-  comfortLevel: 0,
-  floorKey: "",
-  wallKey: "",
-  doorKey: "",
-  ownedSurfaceKeys: [],
-  stored: [],
+  ...snapshotWith({}).cafe,
   items: [placed("c", "balcao_madeira", "counter", 0, 0), ...items],
-  seats: 0,
-  decorScore: 0,
 });
 
 const put = (furnitureKey: string, x: number, y: number, rotation: Rotation = 0, movingItemId: string | null = null): Placement => ({
@@ -110,5 +111,23 @@ describe("wall pieces", () => {
   it("change walls to the closest free stretch, away from the door", () => {
     const nearDoor = placed("p", "quadro_paisagem", "wall_decor", 7, 0);
     expect(rotatedInPlace(cafe([nearDoor]), nearDoor)).toMatchObject({ x: 0, y: 6, rotation: 90 });
+  });
+});
+
+describe("stepBack", () => {
+  const tryOn = { kind: "surface", surfaceKey: "piso_xadrez" } as const;
+
+  it("leaves the try-on for what was going on before, with the same piece selected", () => {
+    const editing: ScreenMode = { kind: "edit", selectedId: "a" };
+    expect(stepBack({ kind: "try-on", tryOn, before: editing })).toBe(editing);
+    expect(stepBack({ kind: "try-on", tryOn, before: { kind: "play" } })).toEqual({ kind: "play" });
+  });
+
+  it("goes from the piece in hand to the piece selected, then to the editor, then to playing", () => {
+    const placement = put("cadeira_madeira", 1, 1, 0, "a");
+    const selected = stepBack({ kind: "place", placement, returnTo: "edit", held: false });
+    expect(selected).toEqual({ kind: "edit", selectedId: "a" });
+    expect(stepBack(selected)).toEqual({ kind: "edit", selectedId: null });
+    expect(stepBack(stepBack(selected))).toEqual({ kind: "play" });
   });
 });

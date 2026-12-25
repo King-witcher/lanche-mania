@@ -1,13 +1,13 @@
 import type { Resident } from "@/modules/catalog";
-import { MAX_REPUTATION } from "@/modules/dining/client";
 import { ownerSpot } from "../neighbors/owner-spot";
-import { residentKitchen } from "../residents/resident-day";
+import { residentKitchen, residentReputation } from "../residents/resident-day";
 import { residentRoom } from "../residents/resident-views";
 import { type CafeShowcase, dishesOf } from "./cafe-showcase";
 
 /** A resident's café, shown like any other player's. */
 export function residentShowcase(resident: Resident, now: Date): CafeShowcase {
   const { size, floorKey, wallKey, doorKey, items } = residentRoom(resident);
+  const kitchen = residentKitchen(resident, items, now.getTime());
   return {
     owner: {
       username: resident.key,
@@ -16,9 +16,9 @@ export function residentShowcase(resident: Resident, now: Date): CafeShowcase {
       cafeName: resident.cafeName,
     },
     level: resident.level,
-    reputation: MAX_REPUTATION,
+    reputation: residentReputation(kitchen),
     room: { size, floorKey, wallKey, doorKey, items },
     ownerCell: ownerSpot({ size, items }, resident.key),
-    dishes: dishesOf(residentKitchen(resident, items, now.getTime())),
+    dishes: dishesOf(kitchen),
   };
 }

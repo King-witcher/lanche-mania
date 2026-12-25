@@ -14,6 +14,7 @@ export function challengeText(key: string, goal: ChallengeGoal): { title: string
   const blanks: Record<string, string | undefined> = {
     count: goal.count.toLocaleString("pt-BR"),
     times: goal.count === 1 ? "1 vez" : `${goal.count.toLocaleString("pt-BR")} vezes`,
+    dishes: goal.type === "serve_with_choice" ? String(goal.dishes) : undefined,
     dish: "recipeKey" in goal ? midSentence(findRecipe(goal.recipeKey)?.name) : undefined,
     customer: goal.type === "sell_dish" && goal.customerKey ? findCustomer(goal.customerKey)?.name : undefined,
     line: goal.type === "line_pieces" ? styleLine(goal.line).name : undefined,

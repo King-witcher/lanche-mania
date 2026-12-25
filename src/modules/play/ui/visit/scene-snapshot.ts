@@ -17,7 +17,6 @@ export function visitSceneSnapshot(next: VisitSnapshot, previous: Shown | null):
   const { cafe, kitchen, dining, messes, lastSync, serverNow } = next;
   const before = previous?.snapshot.dining;
   const served = before ? dining.customersServedTotal - before.customersServedTotal : lastSync.customersServed;
-  const missed = before ? dining.customersMissedTotal - before.customersMissedTotal : lastSync.customersMissed + lastSync.customersForgiven;
   const recent = previous?.scene.guests.filter((guest) => serverNow - guest.sinceMs < MAX_HOLD_MS) ?? [];
   return {
     cafe,
@@ -25,7 +24,6 @@ export function visitSceneSnapshot(next: VisitSnapshot, previous: Shown | null):
     dining,
     messes,
     city: cityDuringVisit(next),
-    missed: (previous?.scene.missed ?? 0) + Math.max(0, missed),
     guests: [...recent, ...hostGuests(served, serverNow)],
   };
 }

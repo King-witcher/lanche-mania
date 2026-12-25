@@ -1,5 +1,5 @@
 import { findFurniture, priceAt, type Currency, type Rotation } from "@/modules/catalog";
-import type { CafeView, StoredFurniture } from "@/modules/cafe/client";
+import { type CafeView, roomDecor, type StoredFurniture } from "@/modules/cafe/client";
 import { movingPlacement, placementFits, type Placement } from "./screen-mode";
 
 /**
@@ -27,6 +27,9 @@ export const isUnsaved = (itemId: string) => itemId.startsWith(UNSAVED_PREFIX);
 export function applyLayoutOps(cafe: CafeView, ops: readonly LayoutOp[]): CafeView {
   return ops.reduce(applyOp, cafe);
 }
+
+/** With what its pieces add up to in decoration: the server only knows about the ones it already has. */
+export const withDecor = (cafe: CafeView, nowMs: number): CafeView => ({ ...cafe, decor: roomDecor(cafe, nowMs) });
 
 function applyOp(cafe: CafeView, op: LayoutOp): CafeView {
   const { items } = cafe;

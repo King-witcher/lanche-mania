@@ -1,4 +1,6 @@
 import {
+  dishesForStars,
+  findComfort,
   findExpansion,
   FURNITURE,
   levelForWaiters,
@@ -9,9 +11,6 @@ import {
   type FurnitureKind,
   type MissionGoal,
 } from "@/modules/catalog";
-
-/** The door works from the start, but its lesson waits until there is food for a while on the counters. */
-const CLOSING_LESSON_LEVEL = 2;
 
 /**
  * Lowest player level at which the goal can be worked on; 1 when nothing
@@ -31,16 +30,20 @@ export function missionUnlockLevel(goal: MissionGoal): number {
       return furnitureUnlockLevel("decor");
     case "expand_cafe":
       return findExpansion(goal.tier)?.unlockLevel ?? 1;
+    case "improve_comfort":
+      return findComfort(goal.level)?.unlockLevel ?? 1;
     case "hire_waiter":
       return levelForWaiters(STARTING_STATE.waiters + goal.count) ?? 1;
     case "season_servings":
       return Math.min(...SEASONINGS.map(({ unlockLevel }) => unlockLevel));
     case "use_potions":
       return Math.min(...POTIONS.map(({ unlockLevel }) => unlockLevel));
-    case "schedule_closing":
-      return CLOSING_LESSON_LEVEL;
+    case "have_menu":
+      return levelWithMenu(goal.count);
+    case "reach_stars":
+      return levelWithMenu(dishesForStars(goal.stars));
     case "serve_customers":
-    case "serve_at_five_stars":
+    case "serve_with_high_rating":
     case "reach_level":
       return 1;
   }
@@ -49,6 +52,9 @@ export function missionUnlockLevel(goal: MissionGoal): number {
 function furnitureUnlockLevel(kind?: FurnitureKind): number {
   return Math.min(...FURNITURE.filter((f) => !kind || f.kind === kind).map((f) => f.unlockLevel));
 }
+
+/** Level at which so many different dishes may be for sale. The café starts with fewer counters: the others can be bought from some level on. */
+const levelWithMenu = (dishes: number): number => Math.max(furnitureUnlockLevel("counter"), levelWithRecipes(dishes));
 
 /** Level at which `count` different recipes are unlocked. */
 function levelWithRecipes(count: number): number {

@@ -1,49 +1,40 @@
-# dining — salão: clientes, garçons e reputação
+# dining — salão: clientes, garçons e popularidade
 
 Simula, no servidor, os clientes que chegaram desde a última sincronização,
-quantas porções comeram, quanto pagaram e como a reputação mudou. Também
+quantas porções comeram, quanta gorjeta deixaram e como a nota da casa mudou. Também
 contrata garçons.
 
 ## Regras (fonte: docs/GDD.md §6)
 
-- Constantes ajustáveis em `domain/rules.ts` e `domain/reputation.ts` (mudou um número: atualize o GDD
+- Constantes ajustáveis em `domain/rules.ts`, `domain/reputation.ts` e `domain/popularity.ts` (mudou um número: atualize o GDD
   e `docs/decisions.md`).
-- Fluxo = `min(lugares, seatsForWaiters) × 5 × reputationFactor × decorFactor × comfortFactor × movimento × inauguração`.
-  `seatsForWaiters` = garçons × 7.
-  `decorBonus` é logarítmica, sem teto (`DECOR_CURVE`), e `decorFactor = √(1 + decorBonus)`; `comfortFactor` faz o mesmo com o bônus do
-  `comfortLevel` (`COMFORT_LEVELS`). A outra metade dos dois é o que cada cliente paga e dá de XP a mais: `roomFactor` (o produto), aplicado pelo `play`. Inauguração (`crowdAt`): degraus de `GRAND_OPENING` (3×, 2×, 1,5×, normal), pelo total já servido. O primeiro cliente de todos espera a comida (`arrival_carry` para em 1), porque o tutorial depende dele. Conjuntos já vêm somados em `decorScore` (do `cafe`).
-  O garçom limita lugares, não clientes: nada pode cortar o fluxo depois dos
-  multiplicadores, senão reputação e decoração deixam de valer.
+- Fluxo = `min(lugares, seatsForWaiters) × 5 × tipFactor × inauguração`. `seatsForWaiters` = garçons × 7.
+  O garçom limita lugares, não clientes: nada pode cortar o fluxo depois da popularidade, senão ela deixa de valer.
+- **Popularidade** (`domain/popularity.ts`) = `starFactor × decorFactor × comfortFactor`, e nunca fica abaixo de 1. `tipFactor` é a raiz dela: multiplica o fluxo
+  aqui e, no `play` (`withTip`), as moedas e o XP de cada porção. A decoração chega pronta, em `decorPoints` (do `cafe`): 10 pontos são 1%.
+- **Nota da casa** (`domain/reputation.ts`): guardada em 0..100 (`reputation`, no código), mostrada em 1 a 5 estrelas (`formatStars`). Mede só a variedade: a cada
+  minuto com comida, anda na direção de `menuStars(pratos diferentes no balcão)` (`afterServingMinute`). Quantos pratos cada nota pede, e quanto ela soma, está em `STAR_STEPS` (catálogo). É por tempo, não por cliente: por
+  cliente, um salão grande esqueceria um dia inteiro nos minutos que leva para vender o último prato. A média é de 6 h para subir e de 24 para cair: o último prato sozinho não pode custar mais que o balcão vazio. `MIN_STEP` existe porque uma média nunca chega ao alvo.
+  Estrela sai sempre de `reputationStars`, que trunca em décimos (4,999 → 4,9): conta e tela usam o mesmo número.
+  `hasHighRating` (4, do catálogo) vale para o dourado na tela, a missão "Casa bem falada" e a Aurora.
+- **A lanchonete nunca fecha.** Sem comida ninguém chega: a simulação para ali, e nota, acumulador e contagem da Aurora ficam como estavam.
+  O primeiro cliente de todos espera a comida (`arrival_carry` para em 1), porque o tutorial depende dele.
+- Inauguração (`crowdAt`): degraus de `GRAND_OPENING`, pelo total já servido.
 - `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o
   excesso é ignorado). A taxa é recalculada a cada passo (a reputação muda).
   Chegadas fracionárias ficam em `arrival_carry`; o resto de passo não
   simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`).
 - Cada cliente pega 1 porção de qualquer balcão com comida, todos com a mesma chance
-  (`domain/choose-counter.ts`), paga `pricePerServing` e avalia bem. O "sorteio" sai
-  do minuto da chegada, nunca de `Math.random`. Favoritos não entram aqui: só
+  (`domain/choose-counter.ts`). O "sorteio" sai do minuto da chegada, nunca de `Math.random`. Favoritos não entram aqui: só
   decidem quem a cena mostra (`Cast`, no `play`).
-  Sem comida: vai embora e avalia mal.
-- Reputação: guardada em 0..100, mostrada em 1 a 5 estrelas (`formatStars`). É uma
-  média móvel das avaliações; `reputationFactor` vale ×1 em 4 estrelas (75).
-  Estrela sai sempre de `reputationStars`, que trunca em décimos (4,999 → 4,9): conta e
-  tela usam o mesmo número. `MIN_GAIN` existe porque a média sozinha nunca chegaria a 5.
-- `forgivesNoFood` (vem do `play`, até `FORGIVING_LEVELS`): quem não acha comida não avalia e conta em `customersForgiven`, não em `customersMissed`.
-  O total gravado (`customers_missed_total`) soma os dois: é o que a cena encena.
-- Aberta ou fechada (`domain/opening.ts`): fechada, `movementAt` é 0 (ninguém chega, a nota congela e o
-  relógio do salão anda); reaberta, vai de 25% a 100% em `WARM_UP_MS`. Abrir a que já
-  está aberta não faz nada: senão zeraria a contagem.
-- Fechamento agendado (`closesWhenEmpty`, só com ela aberta): `simulateDining` fecha logo depois da última
-  porção, no meio da janela se for o caso, antes de alguém achar o balcão vazio (`closedBecause: "scheduled"` no resultado).
-  Fechar ou abrir apaga o agendamento.
-- Queda máxima de 2 estrelas por período sem comida: `reputation_floor` guarda o piso
-  entre simulações (o salão roda em janelas curtas) e volta a null quando alguém come. No piso
-  (`isAtFloor`, em estrelas mostradas) ela fecha (`closedBecause: "reputation_limit"`); reaberta sem
-  comida, o piso continua e ela fecha no próximo cliente.
-
+- `consumption` vem na ordem em que aconteceu, com o `tipFactor` da hora: o mesmo balcão aparece de novo quando a gorjeta muda. As
+  porções temperadas saem primeiro, então a ordem importa para quem calcula as moedas.
 - Visita da Aurora (`domain/star-visit.ts`; números em `STAR_VISIT`, do catálogo): `star_streak_minutes` conta os minutos
-  simulados com 5,0 e **para na meta**, onde a visita está garantida e nada a tira. Antes da meta, nota abaixo de 5,0 ou
-  fechamento zera; sem lugares, só para de contar. `receiveStarVisit` zera a conta e grava `last_star_visit_at`.
-  `servedAtFiveStars` (missão "Cinco estrelas") conta quem comeu e deixou a nota em 5,0.
+  atendendo com nota alta e **para na meta**, onde a visita está garantida e nada a tira. Antes da meta, deixar de ser alta zera; sem
+  comida ou sem lugares, só para de contar. `receiveStarVisit` zera a conta e grava `last_star_visit_at`.
+- `servedWithHighRating` (missão "Casa bem falada") e `servedByChoice` (desafios de cardápio variado) contam os mesmos clientes de outros jeitos.
+- `dining_state` ainda tem as colunas de quando a casa fechava (`is_open`, `reopened_at`, `closes_when_empty`, `reputation_floor`, `customers_missed_total`), sem uso
+  desde 2026-12-25: a versão anterior ainda as lia durante a publicação. Podem sair em uma migração da versão seguinte.
 
 ## Invariantes
 
@@ -52,30 +43,28 @@ contrata garçons.
   mesmo resultado (há teste para isso). Animações do cliente são cosméticas: a cena encena os clientes que `lastSync` reportou.
 - A simulação de um intervalo roda uma única vez: `play` a chama dentro da
   transação com o lock da lanchonete e aplica o resultado na mesma transação.
-- `opening` vale para a janela inteira simulada (só os fechamentos automáticos agem no meio dela): simule até `now` antes de
-  `setOpen` e `scheduleClosing` (o pipeline do `play` já faz).
 
 ## API pública
 
 `index.ts` (server): `dining(db)` →
-- `initDining({ playerId, now })`: idempotente; reputação e garçons de `STARTING_STATE`.
-- `simulate({ playerId, seats, decorScore, comfortLevel, counters, forgivesNoFood, now })` → `DiningSimulationResult`.
+- `initDining({ playerId, now })`: idempotente; nota e garçons de `STARTING_STATE`.
+- `simulate({ playerId, seats, decorPoints, comfortLevel, counters, now })` → `DiningSimulationResult`. `counters` leva a receita de cada balcão: a nota conta as diferentes.
 - Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
-- `setOpen({ playerId, isOpen, now })`: fecha ou abre a lanchonete.
-- `scheduleClosing({ playerId, closesWhenEmpty, now })`: agenda (ou cancela) fechar quando a comida acabar; fechada, não faz nada. Devolve se ficou agendado.
-- `receiveStarVisit({ playerId, now })` → `true` uma vez, se a visita está garantida, na data e com a lanchonete aberta. Quem paga e escolhe a hora é o `play`.
-- `receiveRating({ playerId, worth, now })`: 5 estrelas de um vizinho, ou uma sujeira que ele limpou, valem `worth` clientes satisfeitos; não mexe no piso do período sem comida.
+- `receiveStarVisit({ playerId, now })` → `true` uma vez, se a visita está garantida e na data. Quem paga e escolhe a hora é o `play`.
+- `receiveRating({ playerId, worthMinutes, now })`: 5 estrelas de um vizinho, ou uma sujeira que ele limpou, valem esses minutos com o melhor cardápio.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
-- `getDiningView(playerId)` → `DiningView`; `getOpening(playerId)` → só se está aberta (a presença pergunta a cada segundo).
+- `getDiningView(playerId)` → `DiningView`.
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).
-- Erros: `dining.waiter_limit`, `dining.not_initialized`, `dining.closed` (lançado pelo `play` quando um vizinho pede comida ou ajuda).
+- Erros: `dining.waiter_limit`, `dining.not_initialized`.
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com
-ela), `movementAt`, `decorFactor`, `roomFactor`, `reputationFactor`, `visitDueAtMs`, `hallBreakdown` (a tela mostra os mesmos números da conta), `formatStars`, `messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
+ela), `hallBreakdown` (a tela mostra os mesmos números da conta), `crowdAt`, `seatsForWaiters`, `SEATS_PER_WAITER`, `menuStars`, `menuReputation`,
+`reputationStars`, `hasHighRating`, `MAX_STARS`, `visitDueAtMs`, `NO_STAR_VISIT`, `formatStars`,
+`messages` (pt-BR por código de erro), `<ReputationBadge reputation />`.
 
 ## O que este módulo NÃO faz
 
-- Não conta lugares nem decoração (o `play` calcula a partir do `cafe`).
+- Não conta lugares nem mede a decoração (o `play` calcula a partir do `cafe`).
 - Não guarda porções dos balcões: recebe `counters` e devolve `consumption`;
   o `play` desconta no `kitchen`.
 - Não mexe em moedas: devolve `consumption` (o `kitchen` diz por quanto cada porção saiu) e `price`; o `play` credita ou

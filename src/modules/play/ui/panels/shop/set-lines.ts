@@ -3,14 +3,14 @@ import { findFurniture, setsWith, type DecorSet } from "@/modules/catalog";
 
 export type SetLine = { key: string; text: string; complete: boolean };
 
-/** The sets a piece is part of: which other pieces they take and what they add. */
+/** The sets a piece is part of: which other pieces they take, and that a complete one is worth one more piece (GDD §6). */
 export function setLines(furnitureKey: string, room: Pick<RoomPieces, "items">): SetLine[] {
-  const complete = completeSets(room);
-  return setsWith(furnitureKey).map((set) => ({
-    key: set.key,
-    text: complete.includes(set) ? `${set.name}: +${set.points}` : `${set.name}, com ${othersIn(set, furnitureKey)}: +${set.points}`,
-    complete: complete.includes(set),
-  }));
+  const inRoom = completeSets(room);
+  return setsWith(furnitureKey).map((set) => {
+    const complete = inRoom.includes(set);
+    const title = complete ? set.name : `${set.name}, com ${othersIn(set, furnitureKey)}`;
+    return { key: set.key, text: `${title}: vale mais um enfeite`, complete };
+  });
 }
 
 const othersIn = ({ pieces }: DecorSet, furnitureKey: string): string =>

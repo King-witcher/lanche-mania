@@ -10,7 +10,7 @@ export function isDone(goal: ChallengeGoal, { progress }: ChallengeState): boole
   return progress >= goal.count;
 }
 
-/** From zero, except for what is about the room itself: the pieces already there count. */
+/** From zero, except for what is about the player's things: the pieces they already have count. */
 export function startingState(goal: ChallengeGoal, furnitureKeys: readonly string[]): ChallengeState {
   if (goal.type !== "line_pieces") return NOT_STARTED;
   return { ...NOT_STARTED, progress: Math.min(goal.count, piecesOfLine(goal.line, furnitureKeys)) };
@@ -22,7 +22,7 @@ export function startingState(goal: ChallengeGoal, furnitureKeys: readonly strin
  * neighbor after the deadline is something they did too late.
  */
 export function lateEvents(events: readonly ProgressEvent[]): ProgressEvent[] {
-  return events.filter(({ type }) => type === "customers_served" || type === "customers_missed" || type === "dish_sold");
+  return events.filter(({ type }) => type === "customers_served" || type === "served_with_choice" || type === "dish_sold");
 }
 
 /**
@@ -53,9 +53,8 @@ function afterEvent(goal: ChallengeGoal, state: ChallengeState, event: ProgressE
   switch (goal.type) {
     case "serve_customers":
       return event.type === "customers_served" ? plus(state, event.count) : state;
-    case "serve_in_a_row":
-      if (event.type === "customers_missed" && event.count > 0) return NOT_STARTED;
-      return event.type === "customers_served" ? plus(state, event.count) : state;
+    case "serve_with_choice":
+      return event.type === "served_with_choice" && event.dishes >= goal.dishes ? plus(state, event.count) : state;
     case "earn_coins":
       return event.type === "dish_sold" ? plus(state, event.coins) : state;
     case "sell_dish":
@@ -79,7 +78,8 @@ function afterEvent(goal: ChallengeGoal, state: ChallengeState, event: ProgressE
       return event.type === "ate_at_neighbor" ? plus(state, event.servings) : state;
     case "buy_item":
       return event.type === "item_bought" && event.itemKey === goal.itemKey ? plus(state, 1) : state;
-    case "line_pieces":
+    // The pieces of a line are counted from what the player has. A goal saved by another version of the game stays as it is until it expires.
+    default:
       return state;
   }
 }

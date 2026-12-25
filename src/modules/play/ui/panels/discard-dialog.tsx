@@ -1,14 +1,22 @@
 "use client";
 
-import { FORGIVING_LEVELS, findRecipe, recipeAtStove } from "@/modules/catalog";
+import { findRecipe, recipeAtStove } from "@/modules/catalog";
+import { menuStars, reputationStars } from "@/modules/dining/client";
 import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
-import { servingsText } from "../../application/servings";
+import { dishesOnCounters, servingsText } from "../../application/servings";
 import { stoveLevelIn } from "../../application/stove-level";
+import { formatDecimal } from "../format";
 import { cx, ui } from "../theme";
 import { DialogCard, Modal } from "./panel-shell";
 
-type Food = { from: "stove" | "counter"; dish: string; servings: number; costsReputation: boolean };
+type Food = {
+  from: "stove" | "counter";
+  dish: string;
+  servings: number;
+  /** What the café loses besides the servings. */
+  warning: string | null;
+};
 
 type DiscardDialogProps = {
   snapshot: GameSnapshot;
@@ -32,11 +40,7 @@ export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onC
             <p className="mt-1 text-sm">
               Você perde {servingsText(food.servings)} e não recebe nada de volta. Não dá para desfazer.
             </p>
-            {food.costsReputation && (
-              <p className="mt-1 text-sm text-[#8a2a24]">
-                É a única comida nos balcões: sem ela, os clientes vão embora e a reputação cai.
-              </p>
-            )}
+            {food.warning && <p className="mt-1 text-sm text-[#8a2a24]">{food.warning}</p>}
           </>
         ) : (
           // Customers finished it, or it spoiled, while the dialog was open.
@@ -62,19 +66,27 @@ export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onC
   );
 }
 
-function foodOn({ cafe, kitchen, dining, progress }: GameSnapshot, itemId: string, nowMs: number): Food | null {
+function foodOn(snapshot: GameSnapshot, itemId: string, nowMs: number): Food | null {
+  const { cafe, kitchen } = snapshot;
   const stove = kitchen.stoves.find((s) => s.id === itemId);
   if (stove) {
     const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
     if (!recipe || !isDiscardable(stoveStatusAt(stove, nowMs))) return null;
     const { servings } = recipeAtStove(recipe, stoveLevelIn(cafe, itemId));
-    return { from: "stove", dish: recipe.name, servings, costsReputation: false };
+    return { from: "stove", dish: recipe.name, servings, warning: null };
   }
   const counter = kitchen.counters.find((c) => c.id === itemId);
   const recipe = counter?.recipeKey ? findRecipe(counter.recipeKey) : undefined;
   if (!counter || !recipe) return null;
-  const { isOpen, closesWhenEmpty } = dining.opening;
-  const lastOnCounters = kitchen.counters.every((c) => c.id === itemId || c.servings === 0);
-  const costsReputation = lastOnCounters && isOpen && !closesWhenEmpty && progress.level > FORGIVING_LEVELS;
-  return { from: "counter", dish: recipe.name, servings: counter.servings, costsReputation };
+  return { from: "counter", dish: recipe.name, servings: counter.servings, warning: warningFor(snapshot, itemId) };
+}
+
+/** Nobody comes for an empty counter, and the rating follows how many different dishes there are (GDD §6). */
+function warningFor({ kitchen: { counters }, dining }: GameSnapshot, counterId: string): string | null {
+  const dishesLeft = dishesOnCounters({ counters: counters.filter(({ id }) => id !== counterId) });
+  if (dishesLeft === 0) return "É a única comida nos balcões: ninguém vem até você servir outro prato.";
+  const stars = menuStars(dishesLeft);
+  if (dishesLeft === dishesOnCounters({ counters }) || stars >= reputationStars(dining.reputation)) return null;
+  const menu = dishesLeft === 1 ? "Sobra 1 prato" : `Sobram ${dishesLeft} pratos diferentes`;
+  return `${menu} no balcão: a nota da casa cai aos poucos até ${formatDecimal(stars)} ★.`;
 }

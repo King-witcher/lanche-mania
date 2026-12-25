@@ -1,35 +1,99 @@
-import { decorScoreAt } from "@/modules/catalog";
+import { eventCollectionOf, isEventOpen, isStartingPiece, type FurnitureKind, type SurfaceKind } from "@/modules/catalog";
 import { completeSets } from "./decor-sets";
 import { requireFurniture } from "./furniture";
-import { AVERAGED_KINDS, equalLimitAt, type RoomPieces } from "./room-pieces";
+import type { RoomPieces } from "./room-pieces";
 import { requireSurface } from "./surfaces";
 
+/** What decorates a café: the pieces it always has, and the ones that are only for the looks, on the floor or on the wall. */
+export type DecorGroup = Exclude<FurnitureKind, "wall_decor"> | SurfaceKind;
+export const decorGroupOf = (kind: FurnitureKind | SurfaceKind): DecorGroup => (kind === "wall_decor" ? "decor" : kind);
+
 /**
- * Looks of the room in points (GDD §6): the average of each averaged kind, plus
- * the decor and wall pieces, the floor, wall and door in use, and the complete
- * sets. Always a whole number, the same on the screen and in the rules. The
- * dining module turns it into customers.
- *
- * Swapping furniture, floor, wall or door for one with a higher score never takes
- * points: that is what lets the shop show the score alone. Taking decor away may
- * undo a set, and the pieces of an event follow the owner's level while it lasts and are worth almost nothing after it.
+ * What each piece adds to the looks of the room, whatever its price or style;
+ * the plain ones of the start add nothing (GDD §6). 10 points are 1% more
+ * popularity: a scale this fine, so that a single chair is worth something.
  */
-export function decorScore(room: RoomPieces, nowMs: number, ownerLevel: number): number {
-  const pieces = room.items.map(({ furnitureKey }) => requireFurniture(furnitureKey));
-  const averages = AVERAGED_KINDS.map((kind) => {
-    const scores = pieces.filter((piece) => piece.kind === kind).map((piece) => decorScoreAt(piece, nowMs, ownerLevel));
-    return scores.length > 0 ? sum(scores) / scores.length : 0;
-  });
-  const copies = new Map<string, number>();
-  const decor = pieces.flatMap((piece) => {
-    if (AVERAGED_KINDS.includes(piece.kind)) return [];
-    const count = (copies.get(piece.key) ?? 0) + 1;
-    copies.set(piece.key, count);
-    return count <= equalLimitAt(piece, nowMs) ? [decorScoreAt(piece, nowMs, ownerLevel)] : [];
-  });
-  const surfaces = [room.floorKey, room.wallKey, room.doorKey].map((key) => decorScoreAt(requireSurface(key), nowMs, ownerLevel));
-  const sets = completeSets(room).map(({ points }) => points);
-  return Math.round(sum(averages)) + sum(decor) + sum(surfaces) + sum(sets);
+export const DECOR_POINTS: Readonly<Record<DecorGroup, number>> = {
+  chair: 3,
+  table: 10,
+  counter: 10,
+  stove: 10,
+  floor: 50,
+  wall: 50,
+  door: 50,
+  decor: 20,
+};
+export const DECOR_GROUPS = Object.keys(DECOR_POINTS) as DecorGroup[];
+/** Each different piece of an event also adds this while it is on, beyond every limit. */
+export const EVENT_POINTS = DECOR_POINTS.decor;
+
+/** Enough for a kitchen and a hall of any style: few big tables or many small ones, a lot of stoves or just some. */
+const FURNISHED = 5;
+
+/**
+ * How many pieces of each group count. A bigger room takes more to look cared
+ * for: as many chairs as its waiters can serve, 21 in the smallest and 56 in the
+ * biggest. Past that they are only for the looks: nobody has to crowd the room.
+ */
+export function decorLimits(size: number): Record<DecorGroup, number> {
+  const decor = size - 4;
+  return { decor, chair: Math.floor(decor * 3.5), table: FURNISHED, counter: FURNISHED, stove: FURNISHED, floor: 1, wall: 1, door: 1 };
 }
 
-const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+export type DecorCount = {
+  /** Pieces of the group in the room, equal or not, but for the plain ones. A complete set is worth one more piece of decor. */
+  pieces: number;
+  /** How many of those count in a room of this size. */
+  limit: number;
+  /** Plain ones still there. */
+  plain: number;
+};
+
+export type RoomDecor = {
+  groups: Record<DecorGroup, DecorCount>;
+  /** All of it together. Always a whole number. */
+  points: number;
+};
+
+/**
+ * Looks of the room (GDD §6). It asks for a furnished room and never for a
+ * dearer one: every style is worth the same, so nobody has to change theirs to
+ * keep up (docs/decisions/decoracao.md, 2026-12-25). The dining module turns
+ * it into popularity.
+ */
+export function roomDecor(room: RoomPieces, nowMs: number): RoomDecor {
+  const furniture = room.items.map(({ furnitureKey }) => requireFurniture(furnitureKey));
+  const surfaces = [room.floorKey, room.wallKey, room.doorKey].map((key) => requireSurface(key));
+  const all = [...furniture, ...surfaces];
+  const keysOf = (group: DecorGroup) => all.filter(({ kind }) => decorGroupOf(kind) === group).map(({ key }) => key);
+  const limits = decorLimits(room.size);
+
+  const count = (group: Exclude<DecorGroup, "decor">): DecorCount => {
+    const keys = keysOf(group);
+    const plain = keys.filter(isStartingPiece).length;
+    return { pieces: keys.length - plain, limit: limits[group], plain };
+  };
+  const fromEvent = new Set(all.map(({ key }) => key).filter((key) => isInEvent(key, nowMs)));
+  // The first of each decor piece of the event counts there, beyond the limit; its copies are decor like any other.
+  const decor = keysOf("decor");
+  const usualDecor = decor.length - new Set(decor.filter((key) => fromEvent.has(key))).size + completeSets(room).length;
+  const groups: RoomDecor["groups"] = {
+    chair: count("chair"),
+    table: count("table"),
+    counter: count("counter"),
+    stove: count("stove"),
+    floor: count("floor"),
+    wall: count("wall"),
+    door: count("door"),
+    // The plant every café comes with counts too.
+    decor: { pieces: usualDecor, limit: limits.decor, plain: 0 },
+  };
+
+  const usual = DECOR_GROUPS.reduce((sum, group) => sum + Math.min(groups[group].pieces, groups[group].limit) * DECOR_POINTS[group], 0);
+  return { groups, points: usual + fromEvent.size * EVENT_POINTS };
+}
+
+function isInEvent(key: string, nowMs: number): boolean {
+  const event = eventCollectionOf(key);
+  return event !== undefined && isEventOpen(event, nowMs);
+}

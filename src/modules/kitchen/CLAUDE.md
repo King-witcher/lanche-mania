@@ -52,12 +52,12 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`. Tirar 1 
 - Server (`@/modules/kitchen`): `kitchen(db)` com `registerAppliance`,
   `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`), `rushCooking`
   (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, counterId }`),
-  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings` (→ `SoldServings[]`, com o bônus do tempero), `serveNeighbor` (preço do cardápio), `seasonCounter` (`servings`: quantas no máximo, `null` = todas; → `{ servings }` temperadas), `getKitchenView`,
+  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings` (→ uma lista de `SoldServings` por item de `consumption`, na mesma ordem, com o bônus do tempero e sem a gorjeta), `serveNeighbor` (preço do cardápio), `seasonCounter` (`servings`: quantas no máximo, `null` = todas; → `{ servings }` temperadas), `getKitchenView`,
   `getPantry`, `stockPantry` (→ `price`, para o `play` debitar), `applyPotion`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`,
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
-  `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth(counter, roomFactor)` (quanto o balcão rende ao todo, com a decoração e o conforto), `SeasoningRow`, `potionSavingAt`,
-  `formatDuration`, `messages`, `RecipePicker` (`roomFactor`: preço e XP aparecem como a sala do jogador paga; `wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos desse fogão; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
+  `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth(counter, tipFactor)` (quanto o balcão rende ao todo, com a gorjeta), `SeasoningRow`, `potionSavingAt`,
+  `formatDuration`, `messages`, `RecipePicker` (`tipFactor`: preço e XP aparecem já com a gorjeta; `wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; `kitchen`: o que já está em um balcão ou fogão ganha o selo "No balcão" ou "No fogão"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos do fogão que recebe o próximo prato; `freeStoves`: quantos ainda recebem um; quais cards e em que ordem se decide ao abrir cada aba, para um prato escolhido não trocar o que está sob o próximo clique; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
 

@@ -5,11 +5,10 @@ import { type PlacedItemView, seating } from "@/modules/cafe/client";
 import { findFurniture } from "@/modules/catalog";
 import type { GameSnapshot } from "../../application/snapshot";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { worthNow } from "../panels/shop/decor-points";
-import { DecorValue } from "../panels/shop/decor-value";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";
 import { cx, ui } from "../theme";
+import { canLookBetter, decorInRoomText } from "./decor-in-room";
 
 type PieceHoverTipProps = {
   snapshot: GameSnapshot;
@@ -19,18 +18,19 @@ type PieceHoverTipProps = {
   scene: RefObject<SceneHandle | null>;
 };
 
-/** What a piece that neither cooks nor serves is worth, while the mouse is on it: the short version of `ItemTooltip`. */
+/** What a piece that neither cooks nor serves is for, while the mouse is on it: the short version of `ItemTooltip`. Of its looks, only that it could be better. */
 export function PieceHoverTip({ snapshot, itemId, hasMenu, scene }: PieceHoverTipProps) {
   const item = snapshot.cafe.items.find(({ id }) => id === itemId);
   const furniture = item && findFurniture(item.furnitureKey);
   if (!item || !furniture) return null;
+  const { cafe, progress, serverNow } = snapshot;
   return (
     <FollowItem key={itemId} scene={scene} itemId={itemId} avoidHud>
       {/* No `gm-pop`: it would bounce at every piece the mouse goes over. */}
       <div role="tooltip" className="gm-frame-wood gm-frame-thin max-w-60 px-1 text-center text-sm">
         <p className="gm-title text-base leading-tight">{furniture.name}</p>
-        <SeatLine cafe={snapshot.cafe} item={item} />
-        {furniture.decorScore > 0 && <DecorValue points={worthNow(furniture, snapshot.serverNow, snapshot.progress.level)} />}
+        <SeatLine cafe={cafe} item={item} />
+        {canLookBetter(furniture, progress.level) && <p className={ui.muted}>{decorInRoomText(furniture, cafe, serverNow)}</p>}
         {hasMenu && <p className={cx("text-xs", ui.muted)}>Botão direito: mais opções</p>}
       </div>
     </FollowItem>

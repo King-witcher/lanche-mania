@@ -1,5 +1,6 @@
 import type { PlayContext } from "../context";
 import { playerLevel } from "../player-level";
+import { recordProgress } from "../record-progress";
 
 /** Makes the whole house more comfortable (GDD §6). `toLevel` is the comfort level the player saw and confirmed. */
 export async function improveComfort(ctx: PlayContext, { toLevel }: { toLevel: number }): Promise<void> {
@@ -14,4 +15,5 @@ export async function improveComfort(ctx: PlayContext, { toLevel }: { toLevel: n
     ref: `comfort_${newLevel}`,
     now,
   });
+  await recordProgress(ctx);
 }

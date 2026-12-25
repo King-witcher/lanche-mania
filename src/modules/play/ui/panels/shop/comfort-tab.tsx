@@ -1,58 +1,100 @@
 "use client";
 
-import { COMFORT_LEVELS, type ComfortLevel } from "@/modules/catalog";
+import Image from "next/image";
+import { type ReactNode, useRef } from "react";
+import { COMFORT_LEVELS, findComfort, type ComfortLevel } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { formatPercent } from "../../format";
 import { cx } from "../../theme";
 import { canAfford } from "./afford";
 import { BuyButton } from "./buy-button";
-import { isNewAt, NewTag } from "./shop-card";
+import { isNewAt, MissionTag, NewTag, ShopGrid } from "./shop-card";
 
-type ComfortTabProps = { snapshot: GameSnapshot; pending: boolean; onImprove: (toLevel: number) => void };
+/** The next one takes the place of the one just bought: a double tap must not buy both. */
+const DOUBLE_TAP_MS = 400;
+/** How many still to be bought are shown: a row of the shop. The others come little by little. */
+const IN_SIGHT = 4;
 
-/** Comfort of the whole house (GDD §6): its levels, bought in order. */
-export function ComfortTab({ snapshot, pending, onImprove }: ComfortTabProps) {
-  const { cafe, progress } = snapshot;
-  const next = COMFORT_LEVELS.find(({ level, unlockLevel }) => level > cafe.comfortLevel && unlockLevel > progress.level);
-  // Like the rest of the shop: what is unlocked or owned, and only the next one still locked.
-  const shown = COMFORT_LEVELS.filter(({ level }) => !next || level <= next.level);
+type ComfortTabProps = {
+  snapshot: GameSnapshot;
+  pending: boolean;
+  /** The current mission asks for it. */
+  wanted: boolean;
+  onImprove: (toLevel: number) => void;
+};
+
+/** Comfort of the whole house (GDD §6): bought in order, so only the next one has a button. After what comes next, what the house already has. */
+export function ComfortTab({ snapshot, pending, wanted, onImprove }: ComfortTabProps) {
+  const { comfortLevel } = snapshot.cafe;
+  const { level: playerLevel } = snapshot.progress;
+  const boughtAt = useRef(Number.NEGATIVE_INFINITY);
+  const improve = (toLevel: number) => {
+    if (performance.now() - boughtAt.current < DOUBLE_TAP_MS) return;
+    boughtAt.current = performance.now();
+    onImprove(toLevel);
+  };
+  const owned = COMFORT_LEVELS.filter(({ level }) => level <= comfortLevel);
+  const missing = COMFORT_LEVELS.filter(({ level }) => level > comfortLevel);
+  const [next, ...later] = missing.slice(0, IN_SIGHT);
+
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2.5">
-        {shown.map((comfort) => (
-          <ComfortCard key={comfort.level} comfort={comfort} snapshot={snapshot} pending={pending} onImprove={() => onImprove(comfort.level)} />
+      <p className="mb-2.5 text-sm">
+        <strong className="gm-title">Conforto da casa: +{formatPercent(findComfort(comfortLevel)?.bonus ?? 0)}.</strong>
+        {missing.length > IN_SIGHT && " Novos níveis liberam outras melhorias."}
+      </p>
+      <ShopGrid>
+        {next && (
+          <ComfortCard comfort={next} wanted={wanted} isNew={isNewAt(playerLevel, next.unlockLevel)} locked={next.unlockLevel > playerLevel}>
+            {next.unlockLevel > playerLevel ? (
+              <Note>Libera no nível {next.unlockLevel}</Note>
+            ) : (
+              <BuyButton
+                price={next.price}
+                affordable={canAfford(snapshot.wallet, next.price)}
+                disabled={pending}
+                label={`Comprar ${next.name}`}
+                onBuy={() => improve(next.level)}
+              />
+            )}
+          </ComfortCard>
+        )}
+        {later.map((comfort) => (
+          <ComfortCard key={comfort.level} comfort={comfort} locked>
+            <Note>{comfort.unlockLevel > playerLevel ? `Libera no nível ${comfort.unlockLevel}` : "Vem depois das outras"}</Note>
+          </ComfortCard>
         ))}
-      </ul>
-      <p className="mt-2.5 text-sm text-[#4a2e1b]/80">Metade do ganho vem de mais clientes; a outra, de cada um pagar mais e dar mais XP.</p>
+        {owned.map((comfort) => (
+          <ComfortCard key={comfort.level} comfort={comfort}>
+            <span className="gm-title text-[#1f7a55]">Na casa</span>
+          </ComfortCard>
+        ))}
+      </ShopGrid>
     </>
   );
 }
 
-type ComfortCardProps = { comfort: ComfortLevel; snapshot: GameSnapshot; pending: boolean; onImprove: () => void };
+type ComfortCardProps = { comfort: ComfortLevel; wanted?: boolean; isNew?: boolean; locked?: boolean; children: ReactNode };
 
-function ComfortCard({ comfort: { level, name, bonus, unlockLevel, price }, snapshot, pending, onImprove }: ComfortCardProps) {
-  const { cafe, progress, wallet } = snapshot;
-  const locked = unlockLevel > progress.level;
-  const owned = cafe.comfortLevel >= level;
+function ComfortCard({ comfort: { level, name, bonus, sprite }, wanted, isNew, locked, children }: ComfortCardProps) {
+  const gain = bonus - (findComfort(level - 1)?.bonus ?? 0);
   return (
-    <li className="gm-board-card relative flex flex-col items-center p-3 text-center">
-      {!owned && isNewAt(progress.level, unlockLevel) && <NewTag className="absolute top-2 left-2" />}
-      <span aria-hidden className={cx("gm-icon gm-icon-seating size-20", locked && !owned && "opacity-80 grayscale")} />
+    <li data-wanted={wanted || undefined} className="gm-board-card relative flex flex-col items-center p-3 text-center">
+      {wanted && <MissionTag className="absolute top-2 left-2" />}
+      {!wanted && isNew && <NewTag className="absolute top-2 left-2" />}
+      <Image
+        src={sprite}
+        alt=""
+        width={96}
+        height={96}
+        unoptimized
+        className={cx("size-20 object-contain", locked && "opacity-80 grayscale")}
+      />
       <p className="gm-title mt-2 leading-tight">{name}</p>
-      <p className="mt-0.5 mb-2 text-sm">
-        <strong className="gm-title text-[#1f7a55]">+{formatPercent(bonus)}</strong> {level === 1 ? "de ganho do salão" : "no total"}
-      </p>
-      <div className="mt-auto flex h-10 w-full items-center justify-center">
-        {owned ? (
-          <span className="gm-title text-sm text-[#1f7a55]">Comprado</span>
-        ) : locked ? (
-          <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {unlockLevel}</span>
-        ) : cafe.comfortLevel + 1 < level ? (
-          <span className="gm-title text-sm text-[#4a2e1b]/80">Compre o anterior antes</span>
-        ) : (
-          <BuyButton price={price} affordable={canAfford(wallet, price)} disabled={pending} label={`Comprar ${name}`} onBuy={onImprove} />
-        )}
-      </div>
+      <p className="mb-2 text-sm font-bold text-[#1f7a55]">+{formatPercent(gain)}</p>
+      <div className="mt-auto flex min-h-10 w-full items-center justify-center">{children}</div>
     </li>
   );
 }
+
+const Note = ({ children }: { children: ReactNode }) => <span className="gm-title text-sm text-[#4a2e1b]/80">{children}</span>;

@@ -6,14 +6,15 @@ import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
 import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
-import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS, eventGrowth } from "./content/event-collections";
-import { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
+import { EVENT_COLLECTIONS, eventGrowth } from "./content/event-collections";
+import { ALL_FURNITURE, furnitureRefund } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
 import { COLORED_PAINTS, PAINTS } from "./content/paints";
 import { EXPANSIONS } from "./content/progression";
 import { RECIPES } from "./content/recipes";
 import { RESIDENTS } from "./content/residents";
 import { SPECIAL_CHALLENGES } from "./content/special-challenges";
+import { STARTING_STATE } from "./content/starting-state";
 import { STYLE_LINES } from "./content/style-lines";
 import { SUPPLIES } from "./content/supplies";
 import { XP_BOOST_PACKS } from "./content/xp-boost";
@@ -46,7 +47,7 @@ export { CHARMED_LINES } from "./content/charmed-lines";
 export { DIALOGUES } from "./content/dialogues";
 export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
-export { DECOR_AFTER_EVENT, EVENT_BASE_LEVEL, EVENT_COLLECTIONS } from "./content/event-collections";
+export { EVENT_BASE_LEVEL, EVENT_COLLECTIONS } from "./content/event-collections";
 export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 export {
   CHALLENGE_EFFORT,
@@ -62,7 +63,6 @@ export { LESSONS, MISSION_SLOTS, MISSIONS } from "./content/missions";
 export { SPECIAL_CHALLENGES } from "./content/special-challenges";
 export {
   EXPANSIONS,
-  FORGIVING_LEVELS,
   MAX_CAFE_SIZE,
   levelForWaiters,
   levelRewardFor,
@@ -73,24 +73,25 @@ export {
 export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
 export { PATCH_NOTE_KINDS, RELEASES } from "./content/releases";
 export { RESIDENTS, RESIDENTS_AHEAD, RESIDENTS_IN_CITY } from "./content/residents";
-export { STAR_VISIT } from "./content/star-visit";
+export { dishesForStars, STAR_STEPS } from "./content/star-steps";
+export { HIGH_RATING_STARS, STAR_VISIT } from "./content/star-visit";
 export { recipeAtStove, STOVE_LEVELS } from "./content/stove-levels";
 export { XP_BOOST_MULTIPLIER, XP_BOOST_PACKS, xpBoostServings } from "./content/xp-boost";
 export { STARTING_STATE } from "./content/starting-state";
 export { STYLE_LINES } from "./content/style-lines";
 export { COMFORT_LEVELS, findComfort } from "./content/comfort";
-export { worthInRoom } from "./content/room-worth";
+export { withTip } from "./content/tip";
 export { PAIR_EXTRA, POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPPLIES } from "./content/supplies";
 export {
   CITY_LOTS,
-  CLEAN_MESS_WORTH,
+  CLEAN_MESS_MINUTES,
   HELPS_PER_NEIGHBOR,
   type HelpReward,
   hostServingXp,
   MAX_MESSES,
   MESS_EVERY_MS,
   messHelpReward,
-  NEIGHBOR_RATING_WORTH,
+  NEIGHBOR_RATING_MINUTES,
   NEIGHBOR_TALK_LEVEL,
   NEIGHBOR_WINDOW_MS,
   neighborAppetite,
@@ -141,16 +142,14 @@ export const eventCollectionOf = (key: string): EventCollection | undefined =>
   EVENT_COLLECTIONS.find(({ furniture, surfaces }) => [...furniture, ...surfaces].some((piece) => piece.key === key));
 export const isEventOpen = ({ startsAt, endsAt }: EventCollection, nowMs: number): boolean =>
   Date.parse(startsAt) <= nowMs && nowMs < Date.parse(endsAt);
-export const decorAfterEvent = ({ decorAfter }: EventCollection, key: string): number => decorAfter?.[key] ?? DECOR_AFTER_EVENT;
-/**
- * The looks of a piece at a given time, in the room of a player of this level. Only the ones of an event change: they
- * follow the level while it lasts, and are worth very little once it is over (GDD §8).
- */
-export function decorScoreAt({ key, decorScore }: Furniture | Surface, nowMs: number, ownerLevel: number): number {
-  const event = eventCollectionOf(key);
-  if (!event) return decorScore;
-  return isEventOpen(event, nowMs) ? Math.round(decorScore * eventGrowth(ownerLevel)) : decorAfterEvent(event, key);
-}
+const startingKeys: ReadonlySet<string> = new Set([
+  ...STARTING_STATE.furniture.map(({ key }) => key),
+  STARTING_STATE.floorKey,
+  STARTING_STATE.wallKey,
+  STARTING_STATE.doorKey,
+]);
+/** One of the plain pieces every café starts with, in any of its colors: changing them for any other is what decorates the room (GDD §6). */
+export const isStartingPiece = (key: string): boolean => startingKeys.has(shopKeyOf(key));
 /** Coins of a price that follows the level are rounded to this. */
 const PRICE_STEP = 100;
 /**
@@ -164,11 +163,6 @@ export function priceAt({ key, price }: Furniture | Surface, playerLevel: number
 /** Only one floor and one wall show at a time, and they are not resold: whoever has one gets its other colors for a part of the price. */
 const OTHER_COLOR_SHARE = 0.2;
 export const otherColorPrice = ({ currency, amount }: Price): Price => ({ currency, amount: Math.round(amount * OTHER_COLOR_SHARE) });
-/** Whether every copy counts, and not only the first ones. A piece of an event loses that with it. */
-export function stacksAt({ key, stacks = false }: Furniture, nowMs: number): boolean {
-  const event = eventCollectionOf(key);
-  return stacks && (!event || isEventOpen(event, nowMs));
-}
 /** On sale now, the one that ends first in front. */
 export const openEvents = (nowMs: number): EventCollection[] =>
   EVENT_COLLECTIONS.filter((collection) => isEventOpen(collection, nowMs)).sort((a, b) => Date.parse(a.endsAt) - Date.parse(b.endsAt));
@@ -179,17 +173,28 @@ export function stoveUpgradeOf({ stove, price }: Furniture): { to: Furniture; pr
   const to = stove && ALL_FURNITURE.find((f) => f.stove?.modelKey === stove.modelKey && f.stove.level === stove.level + 1);
   return to && { to, price: { currency: price.currency, amount: to.price.amount - price.amount } };
 }
+/** The kinds a room is full of: all the equal ones may be swapped at once, where they stand. */
+const SWAPPABLE_KINDS: readonly Furniture["kind"][] = ["stove", "counter", "table", "chair"];
+/** What the shop asks for the model of a piece: an improved stove also has what was put into it. */
+const modelOf = (piece: Furniture): Furniture => findFurniture(shopKeyOf(piece.key)) ?? piece;
 /**
- * What a piece may be swapped for, on the spot: the plain stove for any model, a counter for any other one. It costs
- * the same as selling it and buying the other, so a much cheaper one gives coins back (`price` below 0).
+ * What a piece may be swapped for, on the spot: a counter, a table or a chair for any other one, and a stove for another
+ * model, which keeps its level (the plain one, which has none, starts at 1). It costs the same as selling the model and
+ * buying the other, so a much cheaper one gives coins back (`price` below 0).
  */
-export function swapsOf({ key, kind, stove, price }: Furniture): { to: Furniture; price: Price }[] {
-  const refund = furnitureRefund(price);
+export function swapsOf(from: Furniture): { to: Furniture; price: Price }[] {
+  if (!SWAPPABLE_KINDS.includes(from.kind)) return [];
+  const refund = furnitureRefund(modelOf(from).price);
   const isOption = (to: Furniture) =>
-    kind === "counter" ? to.kind === "counter" && to.key !== key : stove?.level === 0 && to.stove?.level === 1;
-  return FURNITURE.filter((to) => isOption(to) && to.price.currency === refund.currency).map((to) => ({
+    to.kind === from.kind &&
+    to.key !== from.key &&
+    to.size.width === from.size.width &&
+    to.size.depth === from.size.depth &&
+    !eventCollectionOf(to.key) &&
+    (!from.stove || to.stove?.level === Math.max(1, from.stove.level));
+  return ALL_FURNITURE.filter((to) => isOption(to) && to.price.currency === refund.currency).map((to) => ({
     to,
-    price: { currency: refund.currency, amount: to.price.amount - refund.amount },
+    price: { currency: refund.currency, amount: modelOf(to).price.amount - refund.amount },
   }));
 }
 export const findSupply = (key: string): Supply | undefined => suppliesByKey.get(key);

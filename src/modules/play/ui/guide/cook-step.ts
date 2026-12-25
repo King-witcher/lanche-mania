@@ -12,6 +12,8 @@ type CookGoal = {
   counts?: (recipeKey: RecipeKey) => boolean;
   /** Batches still to be served: enough of them on the stoves means waiting. */
   batches?: number;
+  /** Each of those has to be of another dish. */
+  different?: boolean;
   /** What to do at an empty stove. */
   choose: string;
 };
@@ -20,13 +22,14 @@ type CookGoal = {
 export function cookStep(
   snapshot: GameSnapshot,
   nowMs: number,
-  { wanted, counts = (key) => !wanted || key === wanted.key, batches = Infinity, choose }: CookGoal,
+  { wanted, counts = (key) => !wanted || key === wanted.key, batches = Infinity, different = false, choose }: CookGoal,
 ): NextStep {
   const { counters } = snapshot.kitchen;
   const stoves = snapshot.kitchen.stoves.map((stove) => ({ stove, status: stoveStatusAt(stove, nowMs) }));
   const busy = stoves.filter(({ status }) => status !== "empty" && status !== "spoiled");
   const counting = busy.filter(({ stove }) => stove.recipeKey !== null && counts(stove.recipeKey));
-  const needsMore = counting.length < batches;
+  const started = different ? new Set(counting.map(({ stove }) => stove.recipeKey)).size : counting.length;
+  const needsMore = started < batches;
 
   const tend = (dishes: typeof busy): NextStep | null => {
     const ready = dishes.find(({ stove, status }) => status === "ready" && hasCounterFor(counters, stove.recipeKey!));
@@ -45,7 +48,7 @@ export function cookStep(
   const empty = stoves.find(({ status }) => status === "empty");
   if (needsMore && empty) {
     const level = stoveLevelIn(snapshot.cafe, empty.stove.id);
-    const cost = Math.min(...(wanted ? [wanted] : RECIPES).map((recipe) => recipeAtStove(recipe, level).cost));
+    const cost = Math.min(...RECIPES.filter(({ key }) => counts(key)).map((recipe) => recipeAtStove(recipe, level).cost));
     const missing = cost - snapshot.wallet.coins;
     if (missing > 0) return { text: `${coinsShort(missing, wanted?.name ?? "cozinhar")}.`, target: null };
     return atStove(empty.stove, choose);

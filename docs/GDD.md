@@ -66,21 +66,18 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 
   | Fogão | Libera no nível do jogador | Tempo no fogo | Porções e ingredientes |
   |---|---|---|---|
-  | Simples | início (extra, no 5) | normal | normal |
+  | Simples | início (extra, no 4) | normal | normal |
   | Outro modelo, nível 1 | o do modelo (o primeiro, no 9) | −10% | +15% |
   | Nível 2 | 11 (ou o do modelo) | −20% | +30% |
   | Nível 3 | 22 (ou o do modelo) | −30% | +50% |
 
-  - **O simples não evolui**: é trocado por outro modelo no mesmo lugar, pelo preço
-    do modelo menos o que a venda do simples devolveria. Conta como compra
-    daquela peça, mas não como um fogão a mais.
+  - **Trocar de modelo no lugar** (§8): qualquer fogão vira outro modelo e **mantém o nível**: paga o modelo novo menos metade do atual, sem pagar a evolução de novo. O
+    simples não evolui: ele começa no nível 1 do modelo escolhido. Conta como compra daquela peça, mas não como um fogão a mais.
   - A loja só vende o nível 1. O custo do prato cresce com as porções, e o cardápio
     já mostra os números do fogão aberto.
   - Dá para evoluir ou trocar com um prato no fogo: o tempo dele não muda, e as
     porções seguem o nível na hora de servir. O tempo poupado aumenta o prazo do
     prato pronto, que nunca estraga antes do que estragaria no simples.
-  - Evoluir também dá decoração (pela média dos fogões, §6): +6 pontos no nível 2 e
-    mais 14 no 3, porque cada ponto vale um pouco menos que o anterior.
   - O fogão evoluído pode ir para o baú, e a venda devolve metade de tudo o que foi pago nele.
 
   | Modelo | Comprar | Trocar um simples | Evoluir ao 2 | Evoluir ao 3 |
@@ -89,8 +86,8 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   | Industrial | 4.500 | 3.500 | 15.000 | 60.000 |
   | Retrô | 9.000 | 8.000 | 15.000 | 60.000 |
   | Tandoor | 15.000 | 14.000 | 15.000 | 60.000 |
-  | Esmaltado | 100.000 | 99.000 | 15.000 | 60.000 |
-  | De gala | 125.000 | 124.000 | 15.000 | 60.000 |
+  | Esmaltado | 25.000 | 24.000 | 15.000 | 60.000 |
+  | De gala | 32.000 | 31.000 | 15.000 | 60.000 |
 - **Apressar**: com Diamantes, em um prato cozinhando. **−1 h** custa 1 e tira uma hora inteira, quantas vezes o jogador quiser;
   **Pronto agora** termina na hora e custa `max(1, ceil(horas restantes))`. Na última hora só há o segundo. Não muda por quanto tempo o prato pronto dura.
 - **Jogar fora**: um prato cozinhando ou pronto pode ser descartado para
@@ -124,12 +121,14 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
   menos 30 h entre ir para o fogo e estragar, para quem entra uma vez por dia.
 - **Cardápio**: cards com a arte do prato, tempo, XP, lucro da fornada e
-  custo, com filtro por estilo; prato ainda não servido leva o selo "Novo"; os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, abaixo de uma descrição curta do prato. Só
+  custo, com filtro por estilo e a aba **Para variar**, só com o que não está no balcão nem no fogão (§6); prato ainda não servido leva o selo "Novo", e o que já está em um balcão ou no fogo, "No balcão" ou "No fogão", para ver o que daria mais variedade (§6); os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, abaixo de uma descrição curta do prato. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
-  Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra; por ele, o
-  prato vai para o fogão livre de maior nível, e os tempos e porções são os dele. Sem fogão livre, é só para consulta
-  (clicar no prato mostra os detalhes).
+  Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra, e diz quantos fogões estão livres. **Fica aberto
+  enquanto houver um**: cada prato escolhido vai para o fogão livre de maior nível. Aberto por um fogão, o primeiro prato
+  vai para ele. Tempos, porções e custos são sempre os do fogão que recebe o próximo, e o selo "No fogão" conta quantos já
+  foram. Fecha sozinho depois do último fogão livre e, no tutorial (§7), depois de cada prato. Sem fogão livre, é só para
+  consulta (clicar no prato mostra os detalhes).
 
 ### Despensa: temperos e poções
 
@@ -185,16 +184,13 @@ que o nível já liberou continua à venda. Cada item chega em um nível só seu
   preço, as temperadas e o bônus, quanto o balcão rende ao todo e quanto a comida de todos os balcões dura no movimento
   normal. O clique abre o mesmo cartão com o que dá para fazer: temperar, editar e jogar fora. No toque, tudo aparece ao tocar. Vazio, o clique abre o cartão comum do móvel.
 - **Jogar fora**: o jogador pode descartar todas as porções de um balcão,
-  sempre com confirmação e sem reembolso. Se era a única comida nos balcões,
-  a confirmação avisa que a reputação vai cair (§6), a não ser até o nível 2, com a lanchonete fechada ou com o fechamento agendado.
+  sempre com confirmação e sem reembolso. Se com isso a nota da casa vai cair (§6), ou se é a única comida dos balcões, a confirmação avisa.
 - Um balcão com porções não pode ser vendido nem guardado no baú (§8), e o último
   balcão e o último fogão ficam sempre na sala.
-- **Trocar no lugar**: qualquer balcão pode virar outro modelo já liberado, vazio ou não. A comida e o tempero continuam nele. Custa o preço
-  do novo menos metade do atual, como vender e comprar; se der menos que zero, o jogador recebe a diferença. Conta como compra daquela
-  peça, mas não como um balcão a mais. Está no clique do balcão e no menu do botão direito.
-- Todo balcão guarda a mesma comida: os mais caros só decoram mais.
+- **Trocar no lugar** (§8): qualquer balcão pode virar outro modelo, vazio ou não. A comida e o tempero continuam nele.
+- Todo balcão guarda a mesma comida, e qualquer modelo decora igual, menos o de madeira do começo: a escolha é de gosto.
 
-## 6. Salão: clientes, garçons e reputação
+## 6. Salão: clientes, garçons e popularidade
 
 Calculado no servidor de forma **determinística**, sempre que o jogador
 sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo o intervalo desde a última simulação (máximo de
@@ -209,112 +205,114 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
   Uma mesa 1×1 aceita até 4 cadeiras (a passagem pode chegar pelas costas
   delas), e duas mesas encostadas, até 6 em volta. Cada cadeira conta uma vez.
-- **Decoração**: bônus = `0,31 × ln(1 + pontos / 20)`. Não há teto: cada ponto
-  sempre vale alguma coisa, e cada um vale um pouco menos que o anterior (25 pontos,
-  +25%; 80, +50%; 240, +80%; 500, +101%). Com muitos pontos, cada vez que eles dobram o bônus sobe uns 21 pontos percentuais. O total de pontos é sempre inteiro. Os pontos da sala são:
-  - fogões, balcões, mesas e cadeiras pela **média** de cada tipo: o que conta é
-    a qualidade do conjunto, não quantos há;
-  - decoração e enfeites de parede pela **soma**, só as **2 primeiras peças iguais** (exceção: peça de repetir, §8). Um par, pela
-    simetria: mobiliar bem a sala vale mais que encher uma sala simples de enfeites baratos;
-  - o **piso, a parede e a porta em uso** (§8);
-  - os **conjuntos** completos;
-  - peça de **evento** (§8) cresce com o nível do dono enquanto ele dura, e vale quase nada depois.
-- **Notas das peças caras**: até o nível 20 a nota segue o preço, e piso e parede do mesmo preço valem o mesmo. Do 21 em diante ela cresce uns **9% por nível** (dobra a cada 8),
-  para uma peça nova sempre ser sentida numa sala que já tem muitos pontos. Piso, parede e porta seguem a régua
-  `30 × 1,09^(nível − 21)`; as outras, uma fração dela.
-  A porta indiana, bem mais barata, fica abaixo dela; a de gala, paga em Diamantes, acima.
-- **O bônus vale dos dois lados**: ele se divide em duas partes iguais, `√(1 + bônus)`. Uma traz **mais clientes**; a outra faz
-  **cada cliente pagar mais e dar mais XP**. Com +50%, vêm 22% mais clientes e cada um paga e dá 22% a mais. Assim decorar ajuda também quem
-  entra pouco e já vende tudo o que cozinha.
-  - Vale sobre o preço já com o tempero (§4) e arredonda por porção; o boost de XP (§7) dobra o resultado.
-  - O cardápio, o cartão do balcão e o card de clientes/h já mostram os números com a decoração e o conforto.
-  - Vizinho (§12) paga o preço de base do cardápio: só vale para os clientes do salão.
+- **Popularidade**: o quanto se fala da casa. Três coisas a aumentam, e cada uma pede algo diferente do jogador:
+
+  | Fonte | O que pede | Quanto soma |
+  |---|---|---|
+  | **Nota da casa** (as estrelas) | cardápio variado | até +50%, com 5 estrelas |
+  | **Decoração** | sala mobiliada e enfeitada, em qualquer estilo | 1% a cada 10 pontos: até +48% na sala 10×10 e +79% na 20×20 |
+  | **Conforto da casa** | moedas, ao longo dos níveis | 5% por melhoria: até +80% |
+
+  - As três se multiplicam: `popularidade = nota × (1 + decoração) × (1 + conforto)`. Vale 1 em uma casa simples com um prato só, e nada a deixa abaixo disso.
+  - **Vale dos dois lados**: ela se divide em duas partes iguais, `√popularidade`. Uma traz **mais clientes**; a outra é a **gorjeta**: cada cliente
+    deixa essas vezes as moedas e o XP do prato. Com +50%, vêm 22% mais clientes e cada um deixa 22% a mais. Assim ela também ajuda quem
+    entra pouco e já vende tudo o que cozinha.
+  - A gorjeta vale sobre o preço já com o tempero (§4) e arredonda por porção; o boost de XP (§7) dobra o resultado.
+  - O cardápio, o cartão do balcão e o card de clientes/h já mostram os números com a gorjeta de agora.
+  - Vizinho (§12) paga o preço de base do cardápio: a gorjeta é só dos clientes do salão.
+- **Nota da casa**: vai de 3 a **5 estrelas** (ex.: 4,6), e quem a dá são os clientes, **pelo cardápio**: quantos pratos **diferentes** há nos balcões. Cada degrau pede mais
+  esforço que o anterior, e vale mais (`STAR_STEPS`, no catálogo):
+
+  | Nota | Pratos diferentes | Soma na popularidade |
+  |---|---|---|
+  | 3 | 1 | – |
+  | 3,5 | 2 | +5% |
+  | **4** | 3 | +12% |
+  | 4,5 | 6 | +25% |
+  | **5** | 10 | +50% |
+
+  - Entre um degrau e outro, cada prato a mais já conta: com 8, a nota chega a 4,7.
+  - É uma **média do tempo atendendo**, igual em qualquer tamanho de salão: das últimas 6 horas para subir, das últimas 24 para cair. Com dez pratos, vai de 3 a 4 em
+    umas **4 horas**, a 4,5 em umas 8 e a 5 em umas **17**. Com um só, cai de 5 para 4,5 em umas 7 horas e para 4 em umas 17: quem entra uma vez por dia é conhecido
+    pelo que costuma servir, e não pelo que sobrou no fim da noite. Sem comida ninguém avalia, e a nota fica como estava.
+  - Custa perto do que rende: de 1 a 7 pratos, o ritmo é quase o mesmo, e dez custam um pouco, até haver cozinha para eles. A escolha é do jogador.
+  - No Cardápio, a aba **Para variar** mostra só os pratos que não estão no balcão nem no fogão.
+  - **Nota truncada**: conta e tela usam a nota em décimos, sem arredondar para cima: 4,999 ainda é 4,9. Ela anda pelo menos 0,05 por hora, porque
+    uma média sozinha nunca chegaria ao fim.
+  - Vizinhos também a sobem (§12): as 5 estrelas de um valem 1 hora com o melhor cardápio, e cada sujeira limpa, 6 minutos.
+  - **De 4 em diante** a casa é bem falada: a nota fica dourada na tela, conclui a missão "Casa bem falada" (§7) e conta para a visita da Aurora.
+- **Decoração**: soma **pontos**, e cada 10 dão 1% de popularidade. **Todo estilo vale igual**: a peça cara nunca decora mais que a barata do mesmo tipo, e quem
+  gosta de uma coleção não precisa trocá-la para acompanhar o jogo.
+  - **Cada peça conta sozinha**, comprada ou trocada, até o que a sala comporta. Daí em diante a escolha é de gosto: não adianta encher a sala.
+
+    | Peça | Pontos | Quantas contam |
+    |---|---|---|
+    | Cadeira | **3** | de 21 na sala 10×10 a 56 na 20×20 |
+    | Mesa, balcão e fogão | **10** | 5 de cada |
+    | Piso, parede e porta | **50** | uma de cada |
+    | Enfeite, de chão ou de parede | **20** | o lado da sala menos 4: de 6 a 16 |
+
+  - **As peças simples do começo não contam**, em nenhuma cor (só o vaso de planta conta, como qualquer enfeite). Trocá-las é a primeira melhora da sala.
+  - **Conjuntos**: 2 ou 3 enfeites que contam uma historinha juntos (estante + luminária = "Cantinho da leitura") valem **mais um enfeite**, uma vez, dentro
+    do mesmo limite. Lista em `catalog/content/decor-sets.ts`.
+  - **Peça de evento** (§8): enquanto ele dura, cada peça diferente soma mais 20 pontos **além dos limites**. Depois, conta como as outras.
+  - A loja mostra os pontos de toda peça, para dar para comparar. O número fica apagado quando a sala já tem todas as que contam, e os detalhes dizem isso. A troca e o
+    provador (§8) mostram quanto a sala ganha ou perde.
   - Na cena, quanto mais bonita a sala, mais gente termina de comer com corações e às vezes a elogia. É só enfeite, não paga nada.
-- **Conjuntos**: 2 ou 3 enfeites que contam uma historinha juntos (estante + luminária =
-  "Cantinho da leitura") somam alguns pontos a mais quando estão todos na sala. Cada conjunto vale
-  **uma vez**, não importa quantas cópias haja. São só de decoração e enfeites de parede, que não
-  tomam o lugar de outra peça. Lista em `catalog/content/decor-sets.ts`.
-- **Trocar fogão, balcão, mesa, cadeira, piso, parede ou porta por outro de nota maior nunca tira pontos**, e
-  misturar coleções (§8) é livre. Enfeite novo também nunca tira. O que baixa os pontos é tirar um enfeite (o que pode
-  desfazer um conjunto), trocar por uma peça de nota menor ou acrescentar uma cadeira, mesa, balcão ou fogão abaixo da média.
-- A loja mostra, ao lado de uma flor, **quanto vale cada peça**, em pontos inteiros. É sempre a nota dela, nunca a
-  diferença para o que está em uso. Em fogão, balcão, mesa e cadeira a aba e a tooltip dizem que vale a **média**, porque a sala só ganha
-  aquela nota com o conjunto inteiro; trocar ou evoluir um fogão avisa o mesmo. Os detalhes do enfeite (mouse em cima ou botão "i") dizem de que conjunto ele faz parte, quais são
-  as outras peças e quanto soma, com um ✓ quando está completo.
+- **Conforto da casa**: na aba Conforto da loja, melhorias compradas em ordem (`COMFORT_LEVELS`), cada uma com a sua figura. Cada uma vale para a casa toda, com qualquer
+  estilo de móvel, e soma o mesmo: 5%. É a progressão da casa depois de mobiliada, e continua no mesmo passo em níveis novos: o jogo não tem fim. A aba mostra as
+  próximas quatro e as que a casa já tem.
+
+  | Conforto | Libera no nível | Preço | Soma, ao todo |
+  |---|---|---|---|
+  | Guardanapo de pano | 12 | 40.000 | +5% |
+  | Rampa e cardápio em braile | 15 | 100.000 | +10% |
+  | Ventilador de teto | 18 | 200.000 | +15% |
+  | Wi-Fi grátis | 20 | 300.000 | +20% |
+  | Assentos macios | 25 | 600.000 | +25% |
+  | Ar-condicionado | 28 | 900.000 | +30% |
+  | Som ambiente | 31 | 1.200.000 | +35% |
+  | Tomada em toda mesa | 34 | 1.500.000 | +40% |
+  | Cantinho das crianças | 37 | 1.900.000 | +45% |
+  | Banheiro de novela | 40 | 3.500.000 | +50% |
+  | Conforto de hotel | 43 | 4.200.000 | +55% |
+  | Cafezinho de cortesia | 46 | 5.000.000 | +60% |
+  | Música ao vivo | 49 | 5.900.000 | +65% |
+  | Reserva de mesa | 52 | 6.800.000 | +70% |
+  | Manobrista | 55 | 7.800.000 | +75% |
+  | Tapete vermelho | 58 | 9.000.000 | +80% |
+
+  - **É o que mais aumenta a renda** depois da sala mobiliada: quem nunca compra leva uns 30% mais dias para subir. Por isso o jogo chama
+    para ele: duas missões (§7), a janela do nível que libera cada melhoria e o card de clientes/h, que diz qual está à venda.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
-- **Conforto da casa**: na aba Conforto da loja, cada nível melhora de uma vez **todas as cadeiras**, de qualquer estilo, até as que vierem depois.
-  Os níveis são comprados em ordem (`COMFORT_LEVELS`):
-
-  | Conforto | Libera no nível | Preço | Bônus, ao todo |
-  |---|---|---|---|
-  | Assentos macios | 28 | 1.500.000 | +15% |
-  | Conforto de hotel | 43 | 6.000.000 | +30% |
-
-  Divide-se como a decoração: `√(1 + bônus)` mais clientes, e cada um paga e dá de XP `√(1 + bônus)` vezes mais. Assim quem entra uma vez
-  por dia e já vende tudo também ganha. O vizinho (§12) paga o preço de base.
-- **Fluxo** (clientes/hora) = `lugares com garçom × 5 × multiplicador da
-  reputação × √(1 + bônus de decoração) × √(1 + bônus de conforto) × movimento × inauguração` (movimento: veja **Fechar a
-  lanchonete**; é 1 no dia a dia), com `lugares com garçom =
-  min(lugares, garçons × 7)`, no máximo 56. O limite é de lugares, não de clientes: por isso
-  reputação, decoração e conforto contam sempre, e uma sala bonita não precisa ser lotada.
-- Simulação em passos de 1 minuto, com acumulador fracionário persistido.
-  Cada cliente que chega:
-  - se há porção em algum balcão: consome 1 porção (veja **Qual prato**), paga
-    `pricePerServing`, mais o bônus do tempero (§4), e avalia a lanchonete com 5 estrelas;
-  - se não há comida: vai embora e avalia com 1 estrela.
+- **Fluxo** (clientes/hora) = `lugares com garçom × 5 × √popularidade × inauguração`, com `lugares com garçom = min(lugares, garçons × 7)`, no máximo 56.
+  O limite é de lugares, não de clientes: por isso a popularidade conta sempre, e uma sala bonita não precisa ser lotada.
+- **Sem comida no balcão, ninguém vem.** A lanchonete fica sempre aberta, e o custo de deixar a comida acabar é só não vender: ninguém sai com fome nem
+  avalia mal. A porta mostra "Já volto", e os clientes voltam assim que houver comida.
+- Simulação em passos de 1 minuto, com acumulador fracionário persistido. Cada cliente que chega consome 1 porção de algum balcão (veja **Qual prato**) e
+  paga `pricePerServing`, mais o bônus do tempero (§4) e a gorjeta.
 - **Qual prato**: qualquer balcão com comida tem a mesma chance, por uma conta
   determinística do minuto da chegada. A quantidade de porções não pesa: um balcão com
   poucas esvazia logo e fica livre.
-- **Reputação**: vai de **1 a 5 estrelas** (ex.: 4,6), começa em 3 e é a média das
-  avaliações recentes: cada uma puxa a nota 1/250 da distância até ela. Por isso
-  reputação baixa sobe rápido, alta cai rápido, e em 3 estrelas subir e cair
-  custam o mesmo.
-- **Limite de queda**: cada vez que o balcão fica vazio, a nota cai no máximo **2
-  estrelas** (e nunca abaixo de 1). Ao chegar aí, a lanchonete **fecha sozinha** e um aviso conta o
-  porquê. O limite só se renova quando alguém volta a comer: reaberta sem comida, ela fecha de novo
-  no primeiro cliente.
-- **Inauguração**: a rua vem conhecer a casa. Os **20 primeiros clientes** chegam **3 vezes mais rápido**, os **20 seguintes, 2 vezes**, até o 100º, **1,5 vez**, e
-  daí em diante o movimento é o normal. A descida é aos poucos para a sala não parecer vazia de repente. O **primeiro de todos espera
-  na porta** até haver comida: entra em até 1 min depois do primeiro prato servido.
-- **Começo sem punição**: até o **nível 2**, quem não acha comida vai embora sem avaliar, e a nota não cai. Se isso acontecer
-  numa ausência, um aviso conta quantos foram, diz que do nível 3 em diante a nota cai e ensina a agendar o fechamento.
-- **Multiplicador da reputação**: 4 estrelas é o normal (×1) e cada estrela vale
-  0,2: de ×0,4 com 1 estrela a ×1,2 com 5.
-- **Nota truncada**: conta e tela usam a nota em décimos, sem arredondar para cima: 4,999
-  ainda é 4,9, e o movimento só sobe quando o décimo seguinte chega. De 4,9 a 5 a subida é
-  constante (uns 250 clientes atendidos), porque uma média sozinha nunca chegaria a 5.
-- **Visita da Aurora**: quem fica **6 horas seguidas aberta com 5 estrelas** (5,0) recebe a Aurora, que come como qualquer
+- **Inauguração**: a rua vem conhecer a casa, e o movimento é maior até o **900º cliente** (perto do nível 8). A descida é aos poucos, para a sala não parecer vazia de
+  repente e nenhum nível demorar muito mais que o anterior. O **primeiro de todos espera na porta** até haver comida: entra em até 1 min depois do primeiro prato servido.
+
+  | Até o cliente | 20 | 40 | 100 | 250 | 500 | 900 |
+  |---|---|---|---|---|---|---|
+  | Movimento | 2,5× | 2× | 1,6× | 1,4× | 1,25× | 1,1× |
+
+- **Visita da Aurora**: quem passa **6 horas atendendo com 4 estrelas ou mais** recebe a Aurora, que come como qualquer
   cliente e deixa **1 Diamante**. Números em `catalog/content/star-visit.ts`.
-  - As horas contam com o jogador fora. Voltam a zero quando a nota sai de 5,0 ou a lanchonete fecha; sem lugares
-    (no meio de uma reforma), só param de contar.
-  - **Visita garantida não se perde**: depois das 6 horas, pode fechar ou perder a nota. Ela espera o jogador estar na
-    tela, com a lanchonete aberta e alguém comendo. Só então a contagem recomeça.
+  - As horas contam com o jogador fora. Voltam a zero quando a nota cai de 4; sem comida ou sem lugares (no meio de uma reforma), só param de contar.
+  - **Visita garantida não se perde**: depois das 6 horas, a nota pode cair. Ela espera o jogador estar na
+    tela, com alguém comendo. Só então a contagem recomeça.
   - **No máximo uma a cada 3 dias**. Garantida antes disso, ela espera a data.
   - Um aviso comemora a chegada, e ela diz por que veio. No modo de edição a sala está vazia: o Diamante entra na hora, só com o aviso.
-- **Fechar a lanchonete**: clicar na porta abre um cartão com o botão de fechar
-  ou abrir e uma frase curta, só com o que o botão não diz. É de graça e quando o jogador quiser; não há botão na barra. Serve para sair sem ter como encher o balcão.
-  - **Fechada**, ninguém chega: nada vende, nada dá XP e a reputação não muda. A comida do
-    balcão fica guardada. Os fogões seguem o relógio: cozinham e o prato pronto pode estragar.
-  - **Fechar quando a comida acabar**: com comida no balcão, o cartão também deixa agendar. Ela segue
-    vendendo e fecha sozinha logo depois da última porção, mesmo com o jogador fora: ninguém encontra o
-    balcão vazio, e a reputação não cai. Servir mais comida adia o fechamento. Só conta o que está no
-    balcão, não o que está no fogão. Enquanto está agendado, a porta mostra "Fecha ao acabar", e o mesmo
-    cartão cancela ou fecha na hora. Ao fechar, um aviso conta o que houve. Vale uma vez: ao reabrir, é preciso agendar de novo.
-  - **Reaberta**, o movimento volta aos poucos: começa em 25% e chega ao normal em **30 min**.
-    Fechar de novo recomeça a conta. É o custo de fechar: compensa em ausências de mais de
-    uns 30 min, não para cobrir cada balcão vazio com o jogador por perto.
-  - Só o jogador reabre; servir um prato não abre. Enquanto está fechada, a porta mostra
-    "Fechado", e com comida no balcão o guia da missão aponta para ela.
-  - Na cena: quem está comendo termina, os garçons saem pela porta e as luzes se apagam
-    quando o último sai. Quem vinha chegando dá meia-volta (se o servidor já contou a venda,
-    o dinheiro entra na hora). Ao reabrir, as luzes acendem e os garçons voltam a pé. No modo
-    de edição a sala aparece acesa.
 - Garçons são contratados com moedas: preço `2.000 × (garçons atuais)²`. O 1º vem
   com a casa; do 2º ao 8º, liberam nos níveis 3, 7, 12, 17, 25, 30 e 39. Quem já tinha mais do que o nível permite fica com eles.
 - O navegador mostra clientes e garçons andando de forma **cosmética**: a
-  cada sincronização, encena os clientes que o servidor simulou (até 8
-  servidos e 2 insatisfeitos por vez). O cliente chega de carro (ou
+  cada sincronização, encena os clientes que o servidor simulou (até 8 por vez). O cliente chega de carro (ou
   a pé), abre a porta, senta e pede o prato; o garçom busca no balcão, leva à mesa, o
   cliente come, sai pela porta e vai embora de táxi, carro de aplicativo, lotação ou a pé. Quem espera condução faz fila na
   faixa amarela, virado para a rua: até 2 dividem um carro, com mais gente vem uma lotação que leva todos, e com a
@@ -336,7 +334,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   ao 19, um do 20 em diante; alguns têm um 4º, do 30 em diante), e cada prato tem de 1 a 3 fãs. Quando um prato é
   vendido, quem gosta dele tem **3 vezes** mais chance de ser quem aparece para comer.
   É só uma preferência: todos comem de tudo.
-- **Conversas**: ao chegar, comer ou não achar comida, a pessoa às vezes solta
+- **Conversas**: ao chegar, ao comer ou, depois dos 20 primeiros clientes da casa, ao ver que só há um prato no balcão, a pessoa às vezes solta
   uma fala própria. Quem está no salão também conversa: papo geral, histórias
   de amigos e rixas de brincadeira (balão vermelho), entre clientes, garçons
   ou os dois. Aparece **um balão por vez** no salão, e uma conversa só volta depois de
@@ -361,31 +359,26 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Seu Osvaldo vem de bicicleta**: deixa a Filomena parada perto da porta e
   volta pedalando.
 - Personagens, favoritos e conversas são cosméticos: não mudam fluxo, vendas, preço nem
-  reputação. A visita da Aurora também não: ela é um dos clientes já simulados, e só traz o Diamante.
+  a nota da casa. A visita da Aurora também não: ela é um dos clientes já simulados, e só traz o Diamante.
 - **O pagamento aparece quando o cliente termina de comer**: as moedas e o XP
   sobem da cabeça dele e só então entram no saldo e na barra da tela (até lá,
   a tela também não deixa gastar esse dinheiro). O servidor já creditou a
-  venda na sincronização. Abrir a edição soma na hora o que falta pagar. Quem
-  não acha comida mostra "Sem comida!" e vai embora. Se já há comida em algum
-  balcão, a cena não encena essas reclamações atrasadas (a perda de reputação
-  já foi contada).
+  venda na sincronização. Abrir a edição soma na hora o que falta pagar.
 - **Só a ausência longa vira aviso**: quando a sincronização traz mais clientes
   do que a cena encena, um aviso curto resume as vendas dos demais, que entram
-  no saldo na hora, e quantos foram embora sem comer. Clientes perdidos e queda da nota vêm em **vermelho**, em um aviso só, que também
-  conta se a lanchonete fechou sozinha. Outro, neutro, diz o que fazer: como reabrir ou, se ela ainda está aberta, agendar o
-  fechamento antes de sair.
-- A tela **explica os números que não são óbvios**: passar o mouse ou tocar em
-  reputação e clientes/h abre um card curto, sem fórmulas. O de reputação diz quem avalia bem (quem come), quem avalia mal (quem não
-  encontra comida), quanto a nota pesa nos clientes e quanto falta para a visita da Aurora. Com 5,0, a nota fica dourada na barra. O de XP só diz quanto falta para o próximo nível; clicar abre a janela de níveis (§7). O de clientes/h não traz dicas: mostra quanto pesam lugares (e
-  quantos têm garçom), reputação, decoração e conforto (e quanto os dois fazem cada um pagar), com ícones no lugar dos nomes, e dois tempos: quanto a comida do balcão dura no movimento
-  normal e quanto falta para o próximo prato ficar pronto para servir; o de Moedas e o de Diamantes, uma frase com a principal forma de ganhar; clicar num móvel diz o que ele faz (cadeira que não conta como
-  lugar aparece em vermelho); o card de reputação e o aviso de ausência ligam a queda ao
-  balcão vazio.
+  no saldo na hora.
+- A tela **explica os números que não são óbvios**: passar o mouse ou tocar na
+  nota da casa e em clientes/h abre um card curto, sem fórmulas. O da nota diz quantos pratos diferentes há no balcão e a que nota isso leva, quanto ela soma na
+  popularidade e quanto falta para a visita da Aurora. O de clientes/h mostra os lugares (e quantos têm garçom), a popularidade com as suas três fontes, a
+  gorjeta e o que ainda falta para a decoração ficar completa, e dois tempos: quanto a comida do balcão dura no movimento
+  normal e quanto falta para o próximo prato ficar pronto para servir. O de XP só diz quanto falta para o próximo nível; clicar abre a janela de níveis (§7).
+  O de Moedas e o de Diamantes, uma frase com a principal forma de ganhar; clicar num móvel diz o que ele faz (cadeira que não conta como
+  lugar aparece em vermelho).
 
 ## 7. Progressão
 
 - XP vem de **vender**: cada cliente que come uma porção dá o XP do prato
-  (`xpPerServing`), vezes o que a decoração e o conforto somam (§6). O XP é escolhido prato a prato: perto de **nível + 5**, com no mínimo 10,
+  (`xpPerServing`), vezes a gorjeta (§6). O XP é escolhido prato a prato: perto de **nível + 5**, com no mínimo 10,
   mais nos especiais, que rendem poucas porções, uns 25% menos nos para render (do nível 16 em diante; a queda começa aos poucos no 11), e variando para cima ou para baixo conforme o preço (§4). Em cada estilo a subida é gradual, sem
   limite fixo: um prato pode fugir da curva quando isso faz sentido para ele. Vale inclusive com o jogador offline. Missões também
   dão XP. Cozinhar e pôr no balcão não dá XP: prato encalhado não conta.
@@ -426,13 +419,14 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Nível | Novidade |
   |---|---|
   | 1 | cozinhar, servir em dois balcões, cadeiras |
-  | 2 | terceiro balcão (três pratos à venda); decoração; pratos que esperam o jogador voltar; agendar o fechamento |
-  | 3 | segundo garçom; boost de XP na Loja; balcão vazio passa a derrubar a nota (§6) |
+  | 2 | terceiro balcão (três pratos à venda); decoração; pratos que esperam o jogador voltar; cardápio variado e a nota da casa (§6) |
+  | 3 | segundo garçom; boost de XP na Loja |
   | 4 | terceiro fogão |
   | 5 | pratos para a noite; escrever cartinhas e falar na lanchonete dos vizinhos (§12) |
   | 6 | primeira ampliação |
   | 7 | terceiro garçom |
   | 10 | temperos, e a Despensa na barra (§4) |
+  | 12 | conforto da casa (§6) |
   | 13 | poções (§4) |
 
 - **Missões** são o roteiro desse aprendizado: até **3 em andamento**
@@ -453,8 +447,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - **Não dá para pular**: um iniciante poderia tocar no atalho sem querer e perder o aprendizado.
   - Os móveis do começo não se movem, guardam nem vendem até o nível 2; só as cadeiras, que a missão manda comprar.
   - É só a tela que esconde: o servidor aceita tudo o que o nível permite.
-  - **"Antes de sair"** (nível 2) ensina a agendar o fechamento (§6), antes de a nota poder cair. Vem depois do misto quente, um prato de
-    1 h: a primeira coisa do nível 2 não pode ser ir embora.
+  - **"Tem para todo gosto"** (nível 2) pede 3 pratos diferentes no balcão ao mesmo tempo e ensina que variar melhora a nota da casa (§6). Vem antes do
+    misto quente, que ocupa um fogão por 1 hora.
 - **A primeira missão fica sozinha até o resgate**: o jogador novo aprende a
   cozinhar e a resgatar antes de ter escolhas. Da segunda em diante há missões
   de espera ("Sirva 10 clientes"), e as outras dão o que fazer enquanto isso.
@@ -465,7 +459,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - A próxima missão é sempre a primeira ainda não concluída; quem já passou de um
   ponto onde entrou missão nova também a recebe. O progresso conta **tudo o
   que o jogador fez desde o começo**, também antes de ela abrir: pode abrir
-  pela metade ou já concluída ("alcançar nível", "ampliar" e "ter lugares" olham o estado
+  pela metade ou já concluída ("alcançar nível", "ampliar", "ter lugares", "ter pratos no balcão" e "chegar a um conforto" olham o estado
   atual). O que vem com a lanchonete não conta, e vender ou guardar um móvel não desconta
   a compra. **Missão de cadeira pede lugares** ("Chegue a 8 lugares"), já com os do começo: cadeira longe da mesa ou virada para o
   lado errado não conta (§6), e o guia aponta para ela antes de mandar comprar outra. Recompensa é resgatada manualmente, uma a uma ou com "Resgatar tudo".
@@ -480,7 +474,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
 - **Depois das lições**: as missões até "Cozinha abastecida" (`LESSONS`) ensinam o jogo. Até
   terminá-las, o painel de Missões mostra só elas. Daí em diante o guia sai da tela (só volta em
-  missão que ensina uma mecânica nova e abre mesmo com as 3 vagas ocupadas: "Equipe afinada", contratar o terceiro garçom, no nível 7, "Toque de tempero", temperar 30 porções, no nível 10, e "Pressa na cozinha", usar uma poção, no 13), as
+  missão que ensina uma mecânica nova e abre mesmo com as 3 vagas ocupadas: "Equipe afinada", contratar o terceiro garçom, no nível 7, "Toque de tempero", temperar 30 porções, no nível 10, "Casa confortável", comprar a primeira melhoria de conforto, no 12, e "Pressa na cozinha", usar uma poção, no 13), as
   missões restantes viram metas longas, sem prazo, e o painel ganha duas seções:
 
   | Seção | O que tem |
@@ -488,8 +482,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | **Hoje** | os 3 desafios do dia |
   | **Mais** | missões especiais, a meta com prazo e as metas longas |
 
-  A primeira das metas longas, "Cinco estrelas" (servir um cliente com a reputação em 5,0; 2 Diamantes), lembra de agendar o
-  fechamento antes de sair (§6).
+  A primeira das metas longas, "Casa bem falada" (servir um cliente com a nota em 4 ou mais; 2 Diamantes), pede 3 pratos
+  diferentes no balcão por algumas horas (§6). Depois do nível 20, "Nota máxima" pede as 5 estrelas e paga 5 Diamantes.
 
   O número vermelho em cada seção (e no botão da barra) conta o que há para resgatar. Só um
   ponto quer dizer novidade ainda não vista.
@@ -503,7 +497,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Difícil | ~10 h, com mais de uma visita; pratos de até 8 h | `300 × nível` moedas |
 
 - **Meta com prazo**: uma por vez, de 4 a 7 dias inteiros além do dia em que surge. Pede ~20 h de salão cheio, muitas
-  horas de fogão, visitar vizinhos em 4 dias diferentes, uma compra de luxo ou 5 peças de uma coleção no salão. Paga `1.000 × nível` moedas e 5 Diamantes. A próxima surge 2 dias depois do prazo da
+  horas de fogão, visitar vizinhos em 4 dias diferentes, uma compra de luxo, 5 peças de uma coleção ou servir com o cardápio variado. Paga `1.000 × nível` moedas e 5 Diamantes. A próxima surge 2 dias depois do prazo da
   anterior, mesmo que esta tenha sido concluída antes.
   - A compra só pede o que o jogador ainda não tem e já liberou, entre `2.000 × nível` e `15.000 × nível` moedas; o bônus em
     moedas é no máximo 1/4 do preço, para não valer a pena comprar e revender.
@@ -513,14 +507,14 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Regras comuns aos desafios e metas**:
   - O tamanho segue o nível, e não o salão real: tirar cadeiras não facilita. Meta e prêmio ficam fixos desde o sorteio.
   - Só conta o que acontece depois que o desafio abre (as missões contam desde o começo). A exceção é "Sala com
-    estilo", que olha o que está no salão agora.
+    estilo", que olha o que o jogador já tem, na sala ou no baú: nenhum desafio obriga a mudar a sala.
   - "Pratos diferentes" no fogão só conta os de 1 h ou mais, e visitar vizinhos conta no máximo 1 vez por dia.
   - Nada pede o impossível: só pratos liberados, e visitas só quando há vizinhos.
   - Nos de ganhar moedas com os clientes, o bônus do tempero (§4) conta.
   - O dia vira às 4 h, como na raspadinha, mas a troca só acontece quando o jogador entra: o que o salão vendeu
     na ausência ainda conta para os antigos. Depois do prazo, só essas vendas contam, e não visitas a vizinhos.
   - Perder o prazo não tira nada. Prêmio concluído espera o resgate para sempre.
-  - "Clientes seguidos" recomeça do zero quando alguém vai embora sem comer.
+  - Os de cardápio variado contam os clientes atendidos com 3 a 6 pratos diferentes no balcão, conforme o tamanho.
   - Não dão XP: ele controla o ritmo dos níveis.
 
 - **Raspadinha**: um cartão de 7 casas; raspa-se uma por dia, com o dedo ou o mouse, e ela mostra o que pagou. Não há
@@ -570,9 +564,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Enfeites de parede** (quadros, relógios, espelhos, prateleiras, janela) ficam
   pendurados nas duas paredes do fundo, em 1 ou 2 casas de parede. Não ocupam o
   chão nem bloqueiam a passagem: pode haver um fogão ou uma mesa embaixo. Só não
-  podem se sobrepor nem cobrir a porta. Somam decoração e contam para a missão
-  de decorar. Como não gastam piso, custam mais que um móvel com os mesmos
-  pontos (como as portas). Girar troca de parede, e arrastar passa de uma para a outra.
+  podem se sobrepor nem cobrir a porta. Contam como enfeites (§6) e para a missão
+  de decorar. Como não gastam piso, custam mais que os de chão. Girar troca de parede, e arrastar passa de uma para a outra.
 - Modo edição: comprar e posicionar, mover, girar, guardar, vender. Entra-se nele pelo
   próprio móvel ("Editar móvel", também no cardápio e no painel do fogão). Para mexer em uma peça só, sem
   entrar na edição, há o menu do botão direito. Mover e girar são grátis e podem ser desfeitos enquanto a edição está
@@ -582,9 +575,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - Nada flutua sobre a sala: os botões ficam na barra de baixo. Com um móvel selecionado são Girar e Guardar
     (e Vender, só no toque); sem nenhum, Loja e Baú.
   - **Botão direito fora da edição:** abre o menu do móvel: o que ele faz agora (no fogão: escolher
-    receita, servir, limpar, evoluir ou trocar, jogar a comida fora; no balcão: temperar, trocar, jogar a comida fora) e editar, mover, girar, guardar e vender. É um atalho:
+    receita, servir, limpar, evoluir ou trocar, jogar a comida fora; no balcão: temperar, trocar, jogar a comida fora; na mesa e na cadeira: trocar) e editar, mover, girar, guardar e vender. É um atalho:
     tudo o que está nele também se faz pelo clique ou toque.
-  - **Mouse em cima, fora da edição:** o nome do móvel, os pontos de decoração e, em mesa e cadeira, se conta como lugar. A explicação
+  - **Mouse em cima, fora da edição:** o nome do móvel e, em mesa e cadeira, se conta como lugar. A explicação
     completa fica no cartão que o clique abre.
   - **Toque:** tocar seleciona e arrastar o selecionado move; arrastar fora
     dele move a câmera.
@@ -597,6 +590,10 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     (vermelho), já contando com o móvel na mão. A cadeira na mão segue as mesmas cores, e o móvel inteiro
     fica avermelhado onde não cabe: a barra não repete isso em texto. O salão fica vazio e em
     pausa (só visual) durante a edição.
+- **Trocar no lugar**: mesa, cadeira, balcão e fogão viram outro modelo ou outra cor onde estão, **um só ou todos os iguais de uma vez**. Custa o preço do novo
+  menos metade do atual, como vender e comprar; se der menos que zero, o jogador recebe a diferença. Está no clique do móvel e no menu do botão direito.
+- **Ver na sala** (o provador): da troca e da loja de pisos, paredes e portas, mostra a própria sala com a mudança antes de pagar. Só na tela de quem
+  olha; uma barra diz o que está sendo mostrado, com o botão de comprar e o de voltar.
 - **Baú**: guarda de graça, sem limite e desde o nível 1, qualquer móvel ou enfeite
   de parede que o jogador não queira na sala. Não é um móvel: abre pela barra
   de edição ou pela seção "Baú" da loja, e não ocupa piso. O que está
@@ -608,24 +605,22 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   que aumenta a renda são lugares, decoração e o segundo garçom (§7).
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
   trocados à vontade entre os já comprados. Todos começam com o piso de madeira e a parede
-  creme (+0); os outros somam mais quanto mais custam (piso de +1 a +109, parede de +3 a +154). Até o nível 20
-  são baratos, porque as moedas vão para fogões e ampliações; depois, nenhum piso ou parede custa mais do que o nível dele rende.
+  creme; qualquer outro decora igual (§6), e o preço é só pelo visual. Até o nível 20
+  são baratos, porque as moedas vão para fogões e ampliações; depois, cada um custa até metade do que o nível dele rende.
 - **Cores**: a cadeira e a mesa de madeira, as cadeiras de plástico e estofada, nove pisos e onze paredes vêm em mais de uma cor. É um card só na loja, com uma bolinha por cor, e
-  o nível, o preço e os pontos são os mesmos. Piso e parede se compram **uma cor de
+  o nível e o preço são os mesmos. Piso e parede se compram **uma cor de
   cada vez**: a primeira pelo preço cheio, as outras por 20% dele. Cor comprada fica para sempre, e trocar entre elas é grátis. Outra cor não conta como
   piso ou parede nova para missões. A loja não explica o desconto: o jogador percebe pelo preço. A cor da cadeira e da mesa
-  se escolhe na compra e **não muda depois**: para ter outra, é preciso comprar outra. A madeira já vem em cinco cores no nível 1. Enfeite não tem cores: cada uma contaria como peça diferente.
-- **Porta**: é a primeira coisa que o cliente vê, então a que está em uso soma
-  bastante decoração (de +6 a +183) sem ocupar
-  piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam
-  com a porta simples (+0); os outros modelos liberam a partir do nível 5, e
+  se escolhe na compra: para ter outra, é preciso trocar a peça, como por qualquer outro modelo. A madeira já vem em cinco cores no nível 1. Enfeite não tem cores.
+- **Porta**: é a primeira coisa que o cliente vê, e não ocupa piso. Todos começam
+  com a porta simples; os outros modelos liberam a partir do nível 5, e
   a de gala é paga em Diamantes.
 - **Loja**: 7 seções, e mais uma no topo enquanto houver evento (abaixo). Cozinha (fogões, balcões), Mesas e cadeiras (mesas, cadeiras, conforto), Enfeites (de chão, de parede) e Reforma
   (pisos, paredes, portas, ampliação) se dividem em abas, assim como a Despensa (temperos, poções, boost de XP), que
   junta o que se gasta; Coleções e Baú não têm tipos.
   Uma seção abre na aba que a missão pede, depois na que tem novidade e, sem nenhuma das duas, na primeira.
 - **Coleções**: quase toda peça da loja é de uma coleção, desenhada para ficar bem junto das
-  outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão pontos**: misturar
+  outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão vantagem**: todas decoram igual (§6), e misturar
   é livre. Em Coleções, a loja abre em uma galeria: a foto de uma sala montada, o nível em que ela libera e quantas peças o jogador já tem
   (na sala ou no baú; cores e fogões evoluídos contam como a mesma peça). Primeiro as que ele começou, depois as outras já
   liberadas. **Uma coleção libera junto com a sua primeira peça.** Das trancadas, só a próxima aparece, em cinza e sem abrir. A loja mostra as peças por tipo ou por coleção. **Por tipo**, só o que já liberou, o que o
@@ -635,7 +630,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   próprio e ser **avulsa**: estante, aquário, fogão simples, fogão esmaltado, os pisos colmeia e mosaico de flores
   e a parede de painel ripado.
 - **Cada coleção aparece aos poucos**, no máximo 2 peças por nível: a mesa e a cadeira chegam juntas, e as
-  peças que mais decoram, no fim. As coleções se sobrepõem, para sempre haver mais de uma crescendo.
+  peças mais ricas, no fim. As coleções se sobrepõem, para sempre haver mais de uma crescendo.
 
   | Coleção | Estilo | Peças novas nos níveis |
   |---|---|---|
@@ -649,6 +644,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Gala | azul-marinho, dourado e mármore | 22 a 30 |
   | Jardim | ferro branco, vime, flores e muito verde | 28 a 33 |
 
+  **Reformar a sala inteira custa de um a dois níveis de moedas** em qualquer coleção, na época em que ela libera: o que se compra às dezenas (cadeira, mesa,
+  balcão, fogão) é barato até nas mais ricas, e o que se compra uma vez pode custar mais.
+
   Todas as peças estão na loja, com a arte definitiva. Peça nova só entra na loja com
   a arte pronta; até lá, espera em `catalog/content/awaiting-art.ts`.
 
@@ -658,41 +656,33 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     da tela que leva direto a ela. Dois eventos juntos dividem essa seção, em abas. Fora dela, a peça só aparece no Baú e, se for
     piso, parede ou porta já comprada, na Reforma.
   - **Quem vê**: a partir do nível da primeira peça. Antes disso, o jogador está aprendendo o jogo.
-  - **Decoram durante o evento**, um pouco mais que uma peça permanente do mesmo preço. Depois, cada uma vale 1 ponto (o
-    trenó, 3; a poltrona e a porta, 2): fica de lembrança. Não formam conjuntos, porque a época já é o bônus delas. O card mostra um relógio ao lado dos pontos, e a tooltip, "Decoração: 10
-    até 6 de janeiro, depois 1".
-  - **Crescem com o nível**: do 15 em diante, os pontos e o preço em moedas são multiplicados por `(nível / 15)²` (×4 no nível 30), para o
-    evento valer a pena para todo mundo. Conta o nível de agora, não o da compra; em uma visita, o do dono da sala. O preço em Diamantes não muda, e a
-    venda devolve metade do preço de até o nível 15.
-  - **Peça de repetir** (pisca-pisca): barata, vale pouco, e **todas as iguais contam** enquanto o evento dura, para dar
-    para enfeitar a lanchonete inteira. Quem limita é a parede. Depois, volta a regra das 2 iguais.
+  - **Contam além do limite da sala**: enquanto o evento dura, cada peça diferente soma mais 20 pontos de decoração, mesmo com a sala cheia de enfeites (§6). Depois,
+    conta como qualquer enfeite, e a porta, como qualquer porta. A tooltip diz até quando.
+  - **O preço cresce com o nível**: do 15 em diante, o preço em moedas é multiplicado por `(nível / 15)²` (×4 no nível 30), porque o ganho é uma parte da
+    renda, que cresce assim. O preço em Diamantes não muda, e a venda devolve metade do preço de até o nível 15.
   - Não entram nos parabéns de nível nem nos desafios sorteados.
   - Podem voltar: basta mudar as datas.
 
   **Natal** (até 6 de janeiro de 2027), com uma missão especial (§7) que paga os Diamantes do trenó:
 
-  | Peça | Nível | Preço até o nível 15 | Decoração no evento, até o nível 15 |
-  |---|---|---|---|
-  | Pilha de presentes | 7 | 2.000 moedas | 6 |
-  | Árvore de Natal | 8 | 6.000 moedas | 10 |
-  | Guirlanda (parede) | 9 | 3.000 moedas | 2 |
-  | Meias penduradas (parede) | 10 | 5.000 moedas | 4 |
-  | Trenó do Papai Noel | 11 | 8 Diamantes | 16 |
-  | Pisca-pisca (parede, as luzes piscam) | 12 | 2.500 moedas | 2 cada, todos contam |
-  | Poltrona do Papai Noel | 14 | 15.000 moedas | 12 |
-  | Porta com guirlanda | 15 | 25.000 moedas | 12 |
+  | Peça | Nível | Preço até o nível 15 |
+  |---|---|---|
+  | Pilha de presentes | 7 | 2.000 moedas |
+  | Árvore de Natal | 8 | 6.000 moedas |
+  | Guirlanda (parede) | 9 | 3.000 moedas |
+  | Meias penduradas (parede) | 10 | 5.000 moedas |
+  | Trenó do Papai Noel | 11 | 8 Diamantes |
+  | Pisca-pisca (parede, as luzes piscam) | 12 | 2.500 moedas |
+  | Poltrona do Papai Noel | 14 | 15.000 moedas |
+  | Porta com guirlanda | 15 | 25.000 moedas |
 
 - **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas
-  (2,9 milhões ao todo), e do 24 em diante também a coleção Gala. É um destino das moedas entre uma
-  ampliação e outra (§8), e quase não acelera o jogo. Entre clientes a mais e o que cada um paga, com os garçons do nível, salão cheio e 5 estrelas, um enfeite vale o mesmo que
-  2 a 7 clientes por hora; piso, parede ou porta, que tomam o lugar do anterior, 1 a 5. O fogão esmaltado cozinha como
-  os outros do mesmo nível. A peça paga em Diamantes decora mais que as outras do seu tipo que liberam até alguns níveis depois; como o jogo
-  não tem fim, as de níveis bem mais altos podem passar dela.
+  (1,4 milhão ao todo), e do 24 em diante também a coleção Gala. São só pela beleza: decoram e cozinham como as outras.
 
 ## 9. Jogador novo
 
 Recebe a lanchonete de 10×10 com 2 fogões, 2 balcões, 2 mesas com 4 cadeiras,
-1 vaso, 1 garçom, 5.000 moedas, 5 Diamantes e reputação de 3 estrelas
+1 vaso, 1 garçom, 5.000 moedas, 5 Diamantes e nota de 3 estrelas
 (`STARTING_STATE`). O estado do jogo é criado no primeiro acesso à tela de
 jogo, não no cadastro.
 
@@ -726,10 +716,9 @@ jogo, não no cadastro.
 
 - **Andar pela própria lanchonete**: o personagem do jogador (o avatar do perfil) entra pela porta quando o jogo abre. Clicar no chão
   leva até lá, e clicar em uma cadeira livre senta nela, sem abrir nada na frente (o cartão da cadeira abre clicando de novo). **Nenhum outro clique o move**,
-  nem o que fecha um cartão ou menu aberto, e nada espera por ele. O dono entra e anda
-  mesmo com ela fechada, no escuro. Quando o jogador visita alguém, ele sai da própria sala. É só presença: não atende, não limpa nem muda vendas.
+  nem o que fecha um cartão ou menu aberto, e nada espera por ele. Quando o jogador visita alguém, ele sai da própria sala. É só presença: não atende, não limpa nem muda vendas.
 - **Falar**: clicar no próprio personagem (ou Enter) abre um campo de até **120 letras**, e a frase aparece em um balão sobre a cabeça dele,
-  na própria lanchonete e nas visitas, até na porta de uma fechada. Todos os jogadores que estão ali leem. Só a última frase de cada um
+  na própria lanchonete e nas visitas. Todos os jogadores que estão ali leem. Só a última frase de cada um
   aparece, por alguns segundos, e nada vira histórico: para deixar recado há as cartinhas. O iniciante (§7) fala a partir do nível 2
   **na própria lanchonete**, e **na dos outros a partir do nível 5**, junto com as cartinhas. Antes disso ele lê os balões, e o jogo diz em que nível libera.
 - **Quem é jogador**: tem sempre o nome em uma plaquinha escura e discreta **sob os pés**; o do próprio jogador, em dourado. Balão branco sobre
@@ -753,26 +742,23 @@ jogo, não no cadastro.
   por segundo, desviando dos móveis). **Pedir e ajudar exigem ir até lá**: a mesa para pedir, uma casa livre ao lado do fogão
   ou da mesa (ou das cadeiras dela) para limpar, a própria casa da sujeira no chão. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
   Clicar no que não tem ação só mostra o que é, sem andar até lá.
-- **Voltar para casa**: clicar na porta, com a lanchonete aberta ou fechada, no botão "Voltar" ou no próprio café na cidade.
-- **O que se vê do vizinho**: nível e XP, estrelas e pontos de decoração, no mesmo lugar da própria tela.
+- **Voltar para casa**: clicar na porta, no botão "Voltar" ou no próprio café na cidade.
+- **O que se vê do vizinho**: nível e XP, nota da casa e decoração, no mesmo lugar da própria tela.
 - **O dono vê a visita acontecer**: com o jogo aberto, recebe um aviso e vê o avatar, com o nome do jogador,
   andando de verdade pela sala. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
 - **O dono está sempre lá**: com o jogo aberto, o visitante vê os passos dele de verdade, e os dos outros visitantes. Sem jogar, o personagem dele
-  fica **parado**, perto dos fogões ou das mesas (ou onde estava, se parou de jogar durante a visita): só anda quando é ele mesmo jogando. Só não aparece com a
-  lanchonete fechada ou enquanto visita outra. É só presença: não fala, não cozinha nem limpa. Vale também para os vizinhos do jogo.
+  fica **parado**, perto dos fogões ou das mesas (ou onde estava, se parou de jogar durante a visita): só anda quando é ele mesmo jogando. Só não aparece enquanto visita outra. É só presença: não fala, não cozinha nem limpa. Vale também para os vizinhos do jogo.
 - **Pedir comida**: o visitante clica numa cadeira ou mesa, senta e vê o cardápio, com um card para cada prato dos balcões;
   clicar num card pede 1 porção. Clicar direto num balcão faz tudo sozinho: senta no lugar livre mais perto e pede 1 porção. Um garçom
   leva o prato à mesa, à vista do dono e dos outros visitantes (só na cena: a venda vale na hora do pedido). A cadeira do
   visitante não recebe clientes; com o salão cheio, um cliente cede a dele. **Quem pediu só levanta depois de comer**: até lá não anda,
-  não ajuda, não faz outro pedido nem volta para casa. Se a lanchonete fechar, ele sai mesmo assim. Paga o preço do cardápio (`porções × pricePerServing`), que vai
+  não ajuda, não faz outro pedido nem volta para casa. Paga o preço do cardápio (`porções × pricePerServing`), que vai
   para o dono. Cada porção dá **`10 × nível` XP ao visitante** e **`5 × nível` XP ao dono**,
-  cada um pelo seu nível, seja qual for o prato. Não mexe na reputação nem conta para missões de evento
+  cada um pelo seu nível, seja qual for o prato. Não mexe na nota da casa nem conta para missões de evento
   (o XP vale normalmente para "alcançar nível"), mas conta para os desafios de vizinhança do visitante (§7).
 - **Metade do balcão**: cada pedido leva no máximo metade das porções do
-  balcão (arredondado para baixo), para sobrar comida aos clientes do dono
-  (sem comida, cliente vai embora e a reputação cai, §6).
-- **Lanchonete fechada** (§6): o visitante chega até a porta, mas **ela não abre**: ele espera na calçada, vendo a sala no escuro,
-  e **não faz nenhuma ação**: não anda, não pede e não ajuda. Se ela fechar durante a visita, ele sai até a porta; quando abre, ele entra.
+  balcão (arredondado para baixo), para não tirar um prato do cardápio do dono
+  (§6).
 - **Apetite** (limite do pedido): `5 + nível do visitante ÷ 4` porções a cada 4 h,
   somando todos os vizinhos. Janela móvel: cada pedido "volta" 4 h depois
   de feito. Sem apetite, não dá para pedir.
@@ -786,13 +772,13 @@ jogo, não no cadastro.
   Enquanto houver ajudas, os fogões estragados mostram "Limpar" em destaque.
 - **Sujeira**: em toda lanchonete surge uma a cada **10 min**, com ou sem gente, até **8 de uma vez** (3 delas em mesas com lugar,
   se houver; o resto no chão, à vista e aonde dá para andar). A mais velha some sozinha. É a mesma para todos os visitantes: quem limpa, limpa
-  para todos. Só aparece na visita: não é tarefa do dono nem tira nada dele. Cada uma limpa vale na reputação dele (§6) como **5 clientes satisfeitos**.
+  para todos. Só aparece na visita: não é tarefa do dono nem tira nada dele. Cada uma limpa sobe a nota da casa dele (§6) como **6 minutos com o melhor cardápio**.
   Uma mesa com louça é limpa no primeiro clique; no seguinte, o visitante senta.
-- **Avaliar**: clicar nas estrelas do vizinho dá 5 estrelas à lanchonete dele, **1 vez a cada 24 h por vizinho**, com ela
-  aberta. Vale na reputação (§6) como **50 clientes satisfeitos** e dá **`15 × nível` XP** a quem avalia. Só existe avaliação positiva.
+- **Avaliar**: clicar nas estrelas do vizinho dá 5 estrelas à lanchonete dele, **1 vez a cada 24 h por vizinho**. Sobe
+  a nota dela (§6) como **1 hora com o melhor cardápio** e dá **`15 × nível` XP** a quem avalia. Só existe avaliação positiva.
 - **Cartinhas**: todo café tem uma **caixa de correio** na calçada, perto da porta. Na visita, clicar nela abre uma folha de papel para
   escrever ao dono; pelo painel "Vizinhos" dá para escrever a qualquer um, de qualquer lugar. A carta vai pelo correio: não exige
-  andar até lá nem lanchonete aberta.
+  andar até lá.
   - **Escrever libera no nível 5** (pouco mais de 1 h de jogo), e os parabéns do nível avisam. Antes disso, dá para receber e ler, mas não
     para responder: no lugar dos botões, o jogo diz em que nível libera.
   - **Só o dono lê.** Com carta nova, a caixa dele fica aberta, com os envelopes para fora e a bandeirinha levantada, e o jogo avisa quem
@@ -814,7 +800,7 @@ jogo, não no cadastro.
     O que se paga não vai para ninguém. **Não dá para** limpar, avaliar, favoritar nem escrever.
   - **Para se inspirar**: o mouse em cima de uma peça mostra também nome, cor, coleção, preço e, se o jogador ainda não chegou lá, o nível;
     piso, parede e porta ficam no card de decoração.
-  - **Sempre no auge**: balcões cheios, fogões cozinhando, 5 estrelas e clientes entrando. Nada acaba, estraga, fecha nem muda de nota.
+  - **Sempre no auge**: balcões cheios, fogões cozinhando, a nota que o cardápio merece e clientes entrando. Nada acaba, estraga nem muda de nota.
   - **Tudo ao alcance**: a sala só tem o que um jogador daquele nível pode ter, e o tamanho é o que se costuma ter quando as peças do estilo
     liberam, com no máximo **uma ampliação a mais**: há quem se apegue a um estilo e cresça com ele.
   - **Chegam aos poucos**: o jogador começa com os **2** de menor nível e, ao alcançar o nível de um deles, mais um abre a sua lanchonete, com aviso
@@ -844,9 +830,9 @@ jogo, não no cadastro.
   esperar: [decisão](decisions/salao.md#2026-12-24--o-9º-garçom-fica-para-depois).
 - **Segundo andar** (ideia, ainda sem data): a mesma casa ganha mais uma sala, entre os níveis 50 e 55, por 15 a 20 milhões de moedas. É a
   alternativa ao segundo restaurante, abaixo; convém existir antes de alguém chegar ao nível 50.
-- **Segundo restaurante** (ideia, ainda sem data): a última ampliação libera no nível 32, a última vaga de garçom, no 39, e o último
-  conforto, no 43. Dali em diante a casa não cresce mais, e sobram moedas. Entre os **níveis 50 e 55**, o jogador poderia abrir outra casa e gerenciar as duas.
-  - **Recomeça em cada casa**: sala, ampliações, móveis, fogões, balcões, garçons, reputação e movimento. A casa nova começa com 3
+- **Segundo restaurante** (ideia, ainda sem data): a última ampliação libera no nível 32 e a última vaga de garçom, no 39.
+  Dali em diante só o conforto (§6) continua, e sobram moedas. Entre os **níveis 50 e 55**, o jogador poderia abrir outra casa e gerenciar as duas.
+  - **Recomeça em cada casa**: sala, ampliações, móveis, fogões, balcões, garçons, nota e conforto. A casa nova começa com 3
     estrelas e tem a sua própria inauguração (§6).
   - **É do jogador e vale nas duas**: nível, XP, moedas, Diamantes, receitas, missões, raspadinha, Despensa e baú.
   - **Cada lugar tem uma regra própria**, para não ser uma cópia do primeiro. Exemplo: uma casa na serra, onde pratos longos

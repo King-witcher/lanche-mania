@@ -1,11 +1,14 @@
 import type { Recipe, RecipeKey, RecipeStyle } from "@/modules/catalog";
 import { HOUR, MINUTE } from "@/shared/kernel";
 
-export type StyleFilter = RecipeStyle | "all";
+/** `missing`: what is neither on a counter nor on a stove, for who wants a more varied menu. */
+export type MenuFilter = RecipeStyle | "all" | "missing";
 
 type MenuQuery = {
   playerLevel: number;
-  filter: StyleFilter;
+  filter: MenuFilter;
+  /** Dishes on the counters and on the stoves. */
+  presentKeys: ReadonlySet<RecipeKey>;
   /** Dish the current mission asks for: it comes first. */
   wantedRecipeKey?: RecipeKey;
   /** The one dish on the board, for who is cooking for the first time. */
@@ -16,7 +19,10 @@ type MenuQuery = {
  * Dishes on the board: the unlocked ones, then a peek at the next level that
  * brings something new. Later ones stay out, they would only be noise.
  */
-export function recipeMenu(recipes: readonly Recipe[], { playerLevel, filter, wantedRecipeKey, onlyRecipeKey }: MenuQuery): Recipe[] {
+export function recipeMenu(
+  recipes: readonly Recipe[],
+  { playerLevel, filter, presentKeys, wantedRecipeKey, onlyRecipeKey }: MenuQuery,
+): Recipe[] {
   if (onlyRecipeKey) return recipes.filter(({ key }) => key === onlyRecipeKey);
   const locked = recipes.filter((r) => r.unlockLevel > playerLevel);
   const nextLevel = Math.min(...locked.map((r) => r.unlockLevel));
@@ -27,7 +33,11 @@ export function recipeMenu(recipes: readonly Recipe[], { playerLevel, filter, wa
   const menu = [...unlocked, ...locked.filter((r) => r.unlockLevel === nextLevel)];
 
   const isWanted = (r: Recipe) => Number(r.key === wantedRecipeKey);
-  return menu.filter((r) => filter === "all" || r.style === filter).sort((a, b) => isWanted(b) - isWanted(a));
+  const isListed = (r: Recipe) => {
+    if (filter === "all") return true;
+    return filter === "missing" ? !presentKeys.has(r.key) && r.unlockLevel <= playerLevel : r.style === filter;
+  };
+  return menu.filter(isListed).sort((a, b) => isWanted(b) - isWanted(a));
 }
 
 /** What a whole batch brings in, once customers have eaten all of it. */

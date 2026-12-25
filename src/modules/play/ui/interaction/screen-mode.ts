@@ -12,6 +12,7 @@ import {
   type ChairSeat,
   type PlacedItemView,
 } from "@/modules/cafe/client";
+import type { TryOn } from "../try-on/try-on";
 
 /** A furniture ghost being positioned: a new purchase, a piece from the chest or an item being moved. */
 export type Placement = {
@@ -29,13 +30,26 @@ export type Placement = {
   rotatedByHand?: boolean;
 };
 
+type PlayMode = { kind: "play" };
+type EditMode = { kind: "edit"; selectedId: string | null };
+
 export type ScreenMode =
-  | { kind: "play" }
+  | PlayMode
   /** Still playing, with something from the pantry in hand: a click uses it on a counter or stove. */
   | { kind: "use"; supplyKey: string }
-  | { kind: "edit"; selectedId: string | null }
+  | EditMode
   /** `held`: the item is being dragged, so releasing the pointer drops it. */
-  | { kind: "place"; placement: Placement; returnTo: "play" | "edit"; held: boolean };
+  | { kind: "place"; placement: Placement; returnTo: "play" | "edit"; held: boolean }
+  /** The room is only to look at, with something new in it that is not the player's yet. */
+  | { kind: "try-on"; tryOn: TryOn; before: PlayMode | EditMode };
+
+/** One step out: placing or trying on → where it started; selected → nothing selected; editing or using a supply → playing. */
+export function stepBack(mode: ScreenMode): ScreenMode {
+  if (mode.kind === "try-on") return mode.before;
+  if (mode.kind === "place" && mode.returnTo === "edit") return { kind: "edit", selectedId: mode.placement.movingItemId };
+  if (mode.kind === "edit" && mode.selectedId) return { kind: "edit", selectedId: null };
+  return { kind: "play" };
+}
 
 export function nextRotation(rotation: Rotation): Rotation {
   return ROTATIONS[(ROTATIONS.indexOf(rotation) + 1) % ROTATIONS.length];

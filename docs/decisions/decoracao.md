@@ -2,6 +2,51 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-25 — Cadeira e balcão de fazenda, para a Caseira ficar completa
+
+**Problema:** a Coleção Caseira só tinha a cadeira e o balcão simples, que não somam decoração. Quem ficava só com ela perdia de 8% a 12% da popularidade. Resolve
+o "custo aceito" de [Todo estilo decora igual](#2026-12-25--todo-estilo-decora-igual-e-o-conforto-vira-a-progressão-da-casa).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Cadeira de fazenda | Nível 7, 800 moedas: madeira clara, almofada xadrez verde e creme | Preenche o vão entre a de plástico (4) e a estofada (10). Versão verde lisa com um coração vazado descartada: parecia a cadeira de madeira pintada de verde |
+| Balcão de fazenda | Nível 8, 3.500 moedas: verde-sálvia com um X creme | Entre o reto (1.500) e o de mármore (6.000) |
+| Mesa redonda | Do nível 3 para o 7 | Cadeira nova chega com uma mesa da coleção. E ela, de 1.600, vinha antes da mesa reta, de 900 |
+| Quadro de flores | Do nível 7 para o 3 | Toma o lugar da mesa, e o 7 não fica com três peças da mesma coleção |
+| Balcão de mármore | Do nível 8 para o 9 | Um balcão novo por nível, mais perto da mesa e da cadeira do Bistrô (10) |
+| Preços dos outros | Não mudam | As peças novas cabem nos vãos que havia. Quem já tem uma peça que subiu de nível fica com ela |
+| Presente ou reembolso a quem já decorou | Nenhum além do que a migração já faz | Nenhum dos 4 jogadores tem peça que ficou mais barata, e a renda de nenhum cai no dia da mudança, com o conforto de graça e a inauguração mais longa |
+
+## 2026-12-25 — Todo estilo decora igual, e o conforto vira a progressão da casa
+
+**Problema** (levantado pelo usuário): a peça mais cara decorava mais. Quem gosta da Moderna ou do Bistrô era castigado por ficar nela, e todos eram empurrados
+a trocar a sala a cada leva. No nível 30, uma sala só Moderna ganhava 42% menos que a melhor, e os enfeites somavam sem parar: compensava encher a sala
+de peças de todas as coleções.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Nota das peças | Sai do jogo: peças do mesmo tipo somam o mesmo, qualquer que seja o preço ou o estilo, e as simples do começo não somam | O jogo já fazia assim no fogão ("o bônus é do nível, nunca do modelo") e no conforto. Subir até um patamar por preço descartado: a Moderna, a mais barata, ficaria abaixo dele. Uma brecha de 3% para as peças de luxo descartada: o usuário pediu para parar de premiar o estilo mais caro |
+| Cada peça conta sozinha | Cadeira 3 pontos, mesa, balcão e fogão 10, enfeite 20, piso, parede e porta 50. Substitui a média de cada tipo | Pedido do usuário: uma cadeira nova não mudava nada, porque só contava a média delas |
+| Pontos 10 vezes maiores | 10 pontos são 1% de popularidade | Ideia do usuário, como já foi com as moedas e o XP: uma cadeira valeria 0,3, e a decoração é sempre um número inteiro |
+| Quantas contam | Cadeiras, de 21 na sala 10×10 a 56 na 20×20 (as que os garçons dão conta de atender); 5 mesas, 5 balcões e 5 fogões; enfeites, iguais ou não, até o lado da sala menos 4. Substitui "só as 2 primeiras iguais" | Sem fim, compensaria encher a sala de cadeiras e vasos. Cinco de cada cabem em qualquer jeito de jogar: poucas mesas grandes ou muitas pequenas. As salas dos vizinhos do jogo têm de 12 a 41 enfeites, mas só de 3 a 14 contavam |
+| Curva `0,31 × ln(1 + pontos / 20)` | Sai. Os pontos somam direto | Só fazia sentido com pontos sem limite. Substitui [Decoração sem teto](#2026-12-23--decoração-sem-teto-e-o-cliente-encantado) |
+| Conjuntos | Valem um enfeite a mais, dentro do limite | Seguem como uma descoberta simpática, sem obrigar ninguém a ter peças de outro estilo |
+| O que cresce com os níveis | O conforto da casa: de 2 para 16 melhorias, do nível 12 ao 58, de 5% cada, e segue no mesmo passo | Vale com qualquer estilo. Compensar no preço dos pratos descartado: teriam que render de 12% a 34% mais, e quem entra 1× por dia ganharia bem mais que os outros |
+| Preço do conforto do nível 40 em diante | Salta de 1,9 para 3,5 milhões, e chega a 9 | Depois da última ampliação, é a única compra grande: com os preços no mesmo passo, sobravam de 6 a 21 milhões no nível 52. O ritmo não muda |
+| Ensinar o conforto | Missões "Casa confortável" (a primeira melhoria, nível 12) e "Ninguém quer ir embora" (5 melhorias), e o card de clientes/h diz qual está à venda | Virou o que mais aumenta a renda, e nada no jogo dizia: quem nunca abria a aba levava uns 30% mais dias |
+| Mostrar o conforto | Um card por melhoria, com figura própria: as quatro próximas e as que a casa já tem | Pedido do usuário: com um card grande só para a próxima, parecia haver apenas duas |
+| Pontos na loja | Todo card mostra os da peça; apagados quando a sala já tem todas as que contam | Esconder o número de quem já tem a sala cheia parecia defeito (reclamação do usuário) |
+| Coleções ricas | Cadeira, mesa, balcão e fogão da Gala, da Jardim e da Clássica (e o esmaltado) a cerca de 1/4 do preço; piso, parede, porta e enfeites de luxo, à metade | Sem a vantagem, o preço é só pelo visual. Reformar a sala inteira custava de 1 a 2 níveis de moedas nas outras coleções, e de 3,6 (Gala) a 6,1 (Clássica) nessas. Agora, de 1 a 2 em todas |
+| Dar mais moedas | Não | Depois de fogões, salas, garçons e conforto, já sobra boa parte do que se ganha. O preço é que estava fora |
+| Trocar no lugar | Também mesa e cadeira, uma ou todas as iguais. O fogão troca de modelo sem perder o nível | Eram até 56 cadeiras, uma a uma. Substitui "o fogão evoluído só se troca vendendo" |
+| Ver na sala | A troca, o piso, a parede e a porta aparecem na sala antes de pagar | Experimentar é a graça, e não pode custar |
+| Peça de evento | Cada peça diferente soma mais 20 pontos, além dos limites, enquanto o evento dura; depois, conta como qualquer outra. O preço continua crescendo com o nível | Substitui [Peça de evento cresce com o nível](#2026-12-24--peça-de-evento-cresce-com-o-nível) nos pontos: com a sala limitada, elas dariam uns 30% de renda no nível 42 |
+| Desafio "Sala com estilo" | Conta também o que está no baú | Não pode obrigar ninguém a mudar a sala |
+| Quem já joga | Recebe a diferença de preço das peças que tem e, de graça, o conforto que o seu nível já libera | Ninguém perde clientes nem moedas de um dia para o outro |
+
+**Custo aceito:** comprar uma peça nova deixa de ser uma vantagem, e é só gosto. A Coleção Caseira não tem cadeira nem balcão além dos simples: quem fica só com ela perde de 8% a 12% da popularidade, até haver uma cadeira e um balcão novos nesse estilo.
+O ritmo está em [A nota da casa mede o cardápio](salao.md#2026-12-25--a-nota-da-casa-mede-o-cardápio-e-a-lanchonete-não-fecha-mais).
+
 ## 2026-12-24 — A cor se escolhe na compra
 
 | Tema | Decisão | Motivo / alternativa descartada |

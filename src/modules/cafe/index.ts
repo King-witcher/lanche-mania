@@ -14,7 +14,7 @@ import type { CafeDeps } from "./application/ports";
 import { removeItem, type RemoveItemInput } from "./application/remove-item";
 import { renameCafe, type RenameCafeInput } from "./application/rename-cafe";
 import { storeItem, type StoreItemInput } from "./application/store-item";
-import { swapAppliance, type SwapApplianceInput } from "./application/swap-appliance";
+import { swapPieces, type SwapPiecesInput } from "./application/swap-pieces";
 import { takeStoredItems, type TakeStoredItemsInput } from "./application/take-stored-items";
 import { upgradeStove, type UpgradeStoveInput } from "./application/upgrade-stove";
 import { SqlCafeRepository } from "./infrastructure/sql-cafe-repository";
@@ -39,7 +39,7 @@ export function cafe(db: Db) {
     storeItem: (input: StoreItemInput) => storeItem(deps, input),
     placeStoredItem: (input: PlaceStoredItemInput) => placeStoredItem(deps, input),
     takeStoredItems: (input: TakeStoredItemsInput) => takeStoredItems(deps, input),
-    swapAppliance: (input: SwapApplianceInput) => swapAppliance(deps, input),
+    swapPieces: (input: SwapPiecesInput) => swapPieces(deps, input),
     upgradeStove: (input: UpgradeStoveInput) => upgradeStove(deps, input),
     expand: (input: ExpandCafeInput) => expandCafe(deps, input),
     improveComfort: (input: ImproveComfortInput) => improveComfort(deps, input),
@@ -61,7 +61,7 @@ export type { RemoveItemInput } from "./application/remove-item";
 export type { StoreItemInput } from "./application/store-item";
 export type { PlaceStoredItemInput } from "./application/place-stored-item";
 export type { TakeStoredItemsInput } from "./application/take-stored-items";
-export type { SwapApplianceInput, SwapApplianceResult } from "./application/swap-appliance";
+export type { SwapPiecesInput, SwapPiecesResult } from "./application/swap-pieces";
 export type { UpgradeStoveInput, UpgradeStoveResult } from "./application/upgrade-stove";
 export type { ExpandCafeInput, ExpandCafeResult } from "./application/expand-cafe";
 export type { ImproveComfortInput, ImproveComfortResult } from "./application/improve-comfort";

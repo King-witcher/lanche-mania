@@ -8,6 +8,7 @@ import { shortNumber } from "@/shared/format/short-number";
 import { cafeTitle } from "../../application/cafe-title";
 import type { GameSnapshot } from "../../application/snapshot";
 import { xpLeftText } from "../level-up/xp-left-text";
+import { hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
 import { CurrencyIcon } from "./currency";
 import { CurrencyExplainer } from "./explain/currency-explainer";
@@ -35,6 +36,7 @@ export function TopBar({ snapshot, nowMs, pending, sound, onProfile, onLevels }:
   const { wallet, progress, dining, xpBoost } = snapshot;
   const boosted = xpBoost.servingsLeft > 0;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
+  const comingPerHour = formatCoins(Math.round(hallFacts(snapshot).comingPerHour));
   return (
     <header className="pointer-events-none relative z-10 flex flex-wrap items-start gap-2 p-2 sm:p-3">
       <h1 className="sr-only">{GAME_TITLE}</h1>
@@ -74,22 +76,21 @@ export function TopBar({ snapshot, nowMs, pending, sound, onProfile, onLevels }:
           <CurrencyExplainer currency="premium" premiumPerLevel={premiumPerLevel} />
         </InfoPopover>
         <InfoPopover
-          label={`Reputação: ${formatStars(dining.reputation)} estrelas. Como funciona`}
+          label={`Nota da casa: ${formatStars(dining.reputation)} estrelas. Como funciona`}
           triggerClassName="rounded-full hover:brightness-95"
           align="right"
-          fit
           trigger={<ReputationBadge reputation={dining.reputation} />}
         >
-          <ReputationExplainer dining={dining} level={progress.level} nowMs={nowMs} />
+          <ReputationExplainer snapshot={snapshot} nowMs={nowMs} />
         </InfoPopover>
         <InfoPopover
-          label={`${formatCoins(Math.round(dining.customersPerHour))} clientes por hora. Como é calculado e quanto a comida dura`}
+          label={`${comingPerHour} clientes por hora. Como é calculado e quanto a comida dura`}
           triggerClassName={chipButton}
           align="right"
           trigger={
             <>
               <span aria-hidden className="gm-icon gm-icon-customers size-7 sm:size-8" />
-              {formatCoins(Math.round(dining.customersPerHour))}/h
+              {comingPerHour}/h
             </>
           }
         >

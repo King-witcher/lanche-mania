@@ -9,7 +9,7 @@ import { DAY, HOUR, MINUTE } from "@/shared/kernel/time";
 /** Appetite and helps: short, so there is something to do each time the player waits for the stoves. */
 export const NEIGHBOR_WINDOW_MS = 4 * HOUR;
 
-/** Ratings: longer, because each one moves the host's reputation. */
+/** Ratings: longer, because each one moves the host's rating. */
 export const RATING_WINDOW_MS = DAY;
 
 /**
@@ -22,8 +22,7 @@ export function neighborAppetite(level: number): number {
 
 /**
  * A visitor may take at most half of a counter per order, so a visit never
- * empties the host's counter and leaves the host's customers hungry
- * (bad reviews, GDD §6).
+ * empties the host's counter and takes a dish off their menu (GDD §6).
  */
 export function neighborOrderLimit(servingsOnCounter: number): number {
   return Math.floor(servingsOnCounter / 2);
@@ -56,10 +55,10 @@ export const HELPS_PER_NEIGHBOR = 12;
 /** Five-star ratings per neighbor per window. */
 export const RATINGS_PER_NEIGHBOR = 1;
 
-/** One rating lifts the host's reputation as much as this many customers who ate well. */
-export const NEIGHBOR_RATING_WORTH = 50;
+/** One rating lifts the host's own (GDD §6) as much as this many minutes serving the best menu there is. */
+export const NEIGHBOR_RATING_MINUTES = 60;
 /** So does each mess cleaned: a tidy room is what the host gets out of it. */
-export const CLEAN_MESS_WORTH = 5;
+export const CLEAN_MESS_MINUTES = 6;
 
 /** Another mess shows up in a café this often, whoever is there. */
 export const MESS_EVERY_MS = 10 * MINUTE;

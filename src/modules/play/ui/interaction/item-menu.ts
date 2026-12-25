@@ -3,7 +3,7 @@ import { findFurniture } from "@/modules/catalog";
 import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { suppliesIn, supplyTargets } from "./supply-targets";
-import { offerFor, offerLabel, type PieceOffer } from "./piece-offer";
+import { offerLabel, offersFor, type PieceOffer } from "./piece-offer";
 
 export type ItemMenuAction =
   | "recipes"
@@ -41,8 +41,8 @@ export function itemMenu(
   const stove = kitchen.stoves.find(({ id }) => id === item.id);
   const servings = kitchen.counters.find(({ id }) => id === item.id)?.servings ?? 0;
   const hasFood = servings > 0 || (stove !== undefined && stove.recipeKey !== null);
-  const offer = offerFor(furniture, progress.level);
-  const offerEntry: ItemMenuEntry[] = offer ? [{ action: offer, label: offerLabel(furniture, offer) }] : [];
+  const offers = canEdit ? offersFor(furniture, progress.level) : [];
+  const offerEntries: ItemMenuEntry[] = offers.map((offer) => ({ action: offer, label: offerLabel(furniture, offer) }));
 
   const entries: ItemMenuEntry[] = [];
   if (stove) {
@@ -54,12 +54,12 @@ export function itemMenu(
       entries.push({ action: "serve", label: disabled ? "Sem balcão livre" : "Servir no balcão", disabled });
     }
     if (status === "spoiled") entries.push({ action: "clean", label: "Limpar fogão" });
-    entries.push(...offerEntry);
+    entries.push(...offerEntries);
     if (isDiscardable(status)) entries.push({ action: "discard", label: "Jogar comida fora" });
   } else {
     const canSeason = servings > 0 && suppliesIn(pantry).some((supply) => item.id in supplyTargets(supply, kitchen, nowMs));
     if (canSeason) entries.push({ action: "season", label: "Temperar" });
-    entries.push(...offerEntry);
+    entries.push(...offerEntries);
     if (servings > 0) entries.push({ action: "discard", label: "Jogar comida fora" });
   }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_FURNITURE, findFurniture, FURNITURE, RECIPES, recipeAtStove, shopKeyOf, swapsOf, stoveUpgradeOf } from "..";
+import { ALL_FURNITURE, findFurniture, FURNITURE, RECIPES, recipeAtStove, shopKeyOf, swapsOf, stoveUpgradeOf, type Furniture } from "..";
 
 const shopStoves = FURNITURE.filter((piece) => piece.kind === "stove");
 
@@ -7,7 +7,7 @@ const plain = findFurniture("fogao_simples")!;
 const models = shopStoves.filter((piece) => piece !== plain);
 
 describe("stove levels", () => {
-  it("take every model but the plain one to level 3, each step paid, prettier and never unlocked earlier", () => {
+  it("take every model but the plain one to level 3, each step paid and never unlocked earlier", () => {
     for (const first of models) {
       expect(first.stove, first.key).toEqual({ level: 1, modelKey: first.key });
       let stove = first;
@@ -15,7 +15,6 @@ describe("stove levels", () => {
         const upgrade = stoveUpgradeOf(stove)!;
         expect(upgrade.to.stove, first.key).toEqual({ level, modelKey: first.key });
         expect(upgrade.price.amount, upgrade.to.key).toBeGreaterThan(0);
-        expect(upgrade.to.decorScore, upgrade.to.key).toBeGreaterThan(stove.decorScore);
         expect(upgrade.to.unlockLevel, upgrade.to.key).toBeGreaterThanOrEqual(stove.unlockLevel);
         stove = upgrade.to;
       }
@@ -29,7 +28,16 @@ describe("stove levels", () => {
     const swaps = swapsOf(plain);
     expect(swaps.map(({ to }) => to)).toEqual(models);
     for (const { to, price } of swaps) expect(price.amount, to.key).toBe(to.price.amount - plain.price.amount / 2);
-    for (const model of models) expect(swapsOf(model), model.key).toEqual([]);
+  });
+
+  // A swap keeps the level and only pays for the model, and selling gives back half of everything put into the stove:
+  // if some model were dearer to improve, improving the cheapest one and then swapping it would make coins.
+  it("custam o mesmo para evoluir em qualquer modelo", () => {
+    const stepsOf = (first: Furniture) => {
+      const second = stoveUpgradeOf(first)!;
+      return [second.price, stoveUpgradeOf(second.to)!.price];
+    };
+    for (const model of models) expect(stepsOf(model), model.key).toEqual(stepsOf(models[0]));
   });
 
   it("are the same piece for the shop, and only the first one is on sale", () => {

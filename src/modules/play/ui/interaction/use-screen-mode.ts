@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { Rotation } from "@/modules/catalog";
 import type { CafeView, Cell } from "@/modules/cafe/client";
 import type { SceneView } from "../scene/types";
+import type { TryOn } from "../try-on/try-on";
 import {
   chairSeat,
   initialPlacement,
@@ -12,6 +13,7 @@ import {
   placementFits,
   rotatePlacement as turn,
   seatMarks,
+  stepBack,
   type NewPlacementOptions,
   type Placement,
   type ScreenMode,
@@ -20,7 +22,7 @@ import {
 /** Where to go back to once the item in hand is placed. */
 const returnFrom = (mode: ScreenMode) => (mode.kind === "place" ? mode.returnTo : mode.kind === "edit" ? "edit" : "play");
 
-/** Play / use / edit / place state machine. */
+/** Play / use / edit / place / try-on state machine. */
 export function useScreenMode(cafe: CafeView) {
   const [mode, setMode] = useState<ScreenMode>({ kind: "play" });
   // A quick gesture (grab, move, drop) can finish before React renders: events read the mode from here.
@@ -63,6 +65,12 @@ export function useScreenMode(cafe: CafeView) {
     [cafe.items, transition],
   );
 
+  /** From a panel, which only opens while playing or editing. */
+  const startTryOn = useCallback(
+    (tryOn: TryOn) => transition((mode) => (mode.kind === "play" || mode.kind === "edit" ? { kind: "try-on", tryOn, before: mode } : mode)),
+    [transition],
+  );
+
   const setPlacement = useCallback(
     (change: (placement: Placement) => Placement) =>
       transition((mode) => {
@@ -78,16 +86,7 @@ export function useScreenMode(cafe: CafeView) {
   );
   const rotatePlacement = useCallback(() => setPlacement((p) => turn(cafe, p)), [cafe, setPlacement]);
 
-  /** One step out: placing → where it started; selected → nothing selected; editing or using a supply → playing. */
-  const back = useCallback(
-    () =>
-      transition((mode) => {
-        if (mode.kind === "place" && mode.returnTo === "edit") return { kind: "edit", selectedId: mode.placement.movingItemId };
-        if (mode.kind === "edit" && mode.selectedId) return { kind: "edit", selectedId: null };
-        return { kind: "play" };
-      }),
-    [transition],
-  );
+  const back = useCallback(() => transition(stepBack), [transition]);
   const select = useCallback((selectedId: string | null) => transition(() => ({ kind: "edit", selectedId })), [transition]);
   const finishEdit = useCallback(() => transition(() => ({ kind: "play" })), [transition]);
 
@@ -113,15 +112,29 @@ export function useScreenMode(cafe: CafeView) {
     }
     return {
       mode: mode.kind === "edit" ? "edit" : "play",
+      lookOnly: mode.kind === "try-on",
       ghost: null,
       selectedItemId: mode.kind === "edit" ? mode.selectedId : null,
       hiddenItemId: null,
       seatMarks: mode.kind === "edit" ? seatMarks(cafe, null) : [],
-      doorIsButton: mode.kind === "play",
     };
   }, [cafe, mode, placementValid]);
 
-  return { mode, current, sceneView, placementValid, startUsing, startPlacing, startMove, movePlacement, rotatePlacement, back, select, finishEdit };
+  return {
+    mode,
+    current,
+    sceneView,
+    placementValid,
+    startUsing,
+    startPlacing,
+    startMove,
+    startTryOn,
+    movePlacement,
+    rotatePlacement,
+    back,
+    select,
+    finishEdit,
+  };
 }
 
 export type ScreenModeApi = ReturnType<typeof useScreenMode>;

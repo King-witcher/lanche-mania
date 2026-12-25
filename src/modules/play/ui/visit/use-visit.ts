@@ -76,13 +76,10 @@ export function useVisit(initialSnapshot: VisitSnapshot) {
     [request],
   );
 
-  const refresh = useCallback(() => {
-    if (!pendingRef.current) void request(() => syncVisit(hostUsername));
-  }, [request, hostUsername]);
-
   useEffect(() => {
     const sync = () => {
-      if (document.visibilityState === "visible") refresh();
+      if (pendingRef.current || document.visibilityState !== "visible") return;
+      void request(() => syncVisit(hostUsername));
     };
     // Back from another page: Next kept this one, with the snapshot it had when it was left.
     if (shownBefore.current) sync();
@@ -93,7 +90,7 @@ export function useVisit(initialSnapshot: VisitSnapshot) {
       clearInterval(timer);
       window.removeEventListener("focus", sync);
     };
-  }, [refresh]);
+  }, [request, hostUsername]);
 
   return {
     snapshot: adopted.snapshot,
@@ -101,7 +98,6 @@ export function useVisit(initialSnapshot: VisitSnapshot) {
     nowMs: clock.nowMs,
     pending,
     run,
-    refresh,
     toasts,
     pushToast: push,
     dismissToast: dismiss,

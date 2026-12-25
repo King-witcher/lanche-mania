@@ -2,7 +2,6 @@
 
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { canTalkToNeighbors, messages } from "@/modules/social/client";
-import { cafeTitle } from "../../application/cafe-title";
 import type { StrollTarget } from "../../application/presence";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { LETTERS_LOCKED_TEXT } from "../letters/letter-text";
@@ -38,8 +37,7 @@ type Deps = {
  * something to do, the visitor walks there first, and only then it happens. A chair or a table opens the
  * menu; a counter with food skips it and orders one serving to the table; a
  * stove with a spoiled dish is cleaned right away, like in the own kitchen, and so is a mess.
- * While the café is closed they stay at the door; while they eat, at the table.
- * Looking at a piece takes no walk, and the door leads home.
+ * While they eat they stay at the table. Looking at a piece takes no walk, and the door leads home.
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
   const { setOverlay, speak, onItemHover, goTo, goHome, wasOpenAtPress } = deps;
@@ -48,13 +46,6 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
   useEffect(() => {
     latest.current = deps;
   });
-
-  const isClosed = (): boolean => {
-    const { snapshot, notify } = latest.current;
-    if (snapshot.dining.opening.isOpen) return false;
-    notify(`${cafeTitle(snapshot.host)} está fechada. Espere na porta até ela abrir.`);
-    return true;
-  };
 
   const hasNoHelpsLeft = (): boolean => {
     const { snapshot, nowMs, notify } = latest.current;
@@ -93,7 +84,7 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
 
   return {
     onItemClick: (itemId) => {
-      if (isClosed() || latest.current.meal.holds()) return;
+      if (latest.current.meal.holds()) return;
       setOverlay(null);
       const { snapshot, nowMs } = latest.current;
       switch (visitClick(itemId, snapshot, nowMs)) {
@@ -113,15 +104,15 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
     onTileClick: ({ x, y }) => {
       setOverlay(null);
       if (wasOpenAtPress()) return;
-      if (!isClosed() && !latest.current.meal.holds()) void latest.current.walkTo({ to: "cell", x, y });
+      if (!latest.current.meal.holds()) void latest.current.walkTo({ to: "cell", x, y });
     },
-    // It is outside: open or closed, eating or not, the visitor writes from where they are.
+    // It is outside: eating or not, the visitor writes from where they are.
     onMailboxClick: () => {
       const { snapshot, notify } = latest.current;
       if (canTalkToNeighbors(snapshot.visitor.level)) setOverlay({ kind: "write-letter", toId: snapshot.host.id });
       else notify(LETTERS_LOCKED_TEXT);
     },
-    // At the door or eating too.
+    // Eating too.
     onMeClick: () => {
       const { snapshot, notify } = latest.current;
       setOverlay(null);

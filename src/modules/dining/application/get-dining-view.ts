@@ -8,12 +8,10 @@ export async function getDiningView(deps: DiningDeps, playerId: string): Promise
     deps.waiters.listByPlayer(playerId),
   ]);
   return {
-    opening: state.opening,
     reputation: state.reputation,
     starVisit: state.starVisit,
     waiters: waiters.map(({ id, name }) => ({ id, name })),
     customersServedTotal: state.customersServedTotal,
-    customersMissedTotal: state.customersMissedTotal,
     lastSimulatedAt: state.lastSimulatedAt.getTime(),
   };
 }

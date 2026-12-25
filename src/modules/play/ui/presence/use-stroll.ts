@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { PersonView, PresenceResult, PresenceView, StrollTarget } from "../../application/presence";
 import type { ScenePerson } from "../scene/types";
 import type { PlayerNews, PresenceLink } from "./presence-client";
-import { isAtDoor, scenePeople } from "./scene-people";
+import { scenePeople } from "./scene-people";
 
 /** With somebody else there: often enough to follow their steps. */
 const NEWS_EVERY_MS = 1_000;
@@ -18,11 +18,10 @@ type StrollOptions = {
   playerId: string;
   /** Between the news of somebody alone there. */
   aloneMs?: number;
-  /** Where the regular news take the player, if anywhere. `isArrival`: until the first answer. */
-  nextStep: (isArrival: boolean) => StrollTarget | undefined;
   /** Somebody only this screen shows, besides the people in the answer. */
   alsoThere?: (presence: PresenceView) => PersonView | null;
-  onPresence: (presence: PresenceView, people: readonly ScenePerson[]) => void;
+  /** Everybody there, with each news. */
+  onPeople?: (people: readonly ScenePerson[]) => void;
   notify: (text: string) => void;
 };
 
@@ -31,9 +30,9 @@ type StrollOptions = {
  * §12), and everybody else's. The server decides every walk; here it is asked
  * for, waited for and renewed regularly, which is also what keeps them there.
  */
-export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, alsoThere, onPresence, notify }: StrollOptions) {
+export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, alsoThere, onPeople, notify }: StrollOptions) {
   const [people, setPeople] = useState(NOBODY);
-  const latest = useRef({ nextStep, alsoThere, onPresence, notify });
+  const latest = useRef({ alsoThere, onPeople, notify });
   const inFlight = useRef<Promise<unknown> | null>(null);
   const sent = useRef(0);
   const adopted = useRef(0);
@@ -43,7 +42,7 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, a
   const turn = useRef(0);
 
   useEffect(() => {
-    latest.current = { nextStep, alsoThere, onPresence, notify };
+    latest.current = { alsoThere, onPeople, notify };
   });
 
   const send = useCallback(
@@ -59,7 +58,7 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, a
         const there = scenePeople(extra ? { ...presence, people: [...presence.people, extra] } : presence, playerId, performance.now());
         hasCompany.current = there.some(({ isMe }) => !isMe);
         setPeople(there);
-        latest.current.onPresence(presence, there);
+        latest.current.onPeople?.(there);
       }
       return result;
     },
@@ -81,7 +80,8 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, a
     const goodbye = () => link.leave();
     const renew = async () => {
       if (document.visibilityState === "visible" && asking.current === 0) {
-        await send({ target: latest.current.nextStep(adopted.current === 0) });
+        // Until the first answer, they are still arriving.
+        await send({ target: adopted.current === 0 ? { to: "inside" } : undefined });
       }
       if (!stopped) timer = setTimeout(renew, hasCompany.current ? NEWS_EVERY_MS : aloneMs);
     };
@@ -98,7 +98,7 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, a
     };
   }, [link, aloneMs, send]);
 
-  /** Walks there. True once arrived; false when there is no way, they were left at the door or another walk came first. */
+  /** Walks there. True once arrived; false when there is no way or another walk came first. */
   const walkTo = useCallback(
     async (target: StrollTarget): Promise<boolean> => {
       const mine = ++turn.current;
@@ -109,7 +109,7 @@ export function useStroll({ link, playerId, aloneMs = NEWS_EVERY_MS, nextStep, a
         return false;
       }
       const me = scenePeople(result.presence, playerId, performance.now()).find(({ isMe }) => isMe);
-      if (!me || isAtDoor(me)) return false;
+      if (!me) return false;
       await new Promise((resolve) => setTimeout(resolve, Math.max(0, me.arrivesAt - performance.now())));
       return mine === turn.current;
     },

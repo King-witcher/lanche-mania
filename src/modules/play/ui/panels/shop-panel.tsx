@@ -39,6 +39,8 @@ type ShopPanelProps = {
   onClose: () => void;
   onBuyFurniture: (furnitureKey: string) => void;
   onUseSurface: (surfaceKey: string) => void;
+  /** Shows a floor, wall or door in the room before it is bought. */
+  onTryOn: (surfaceKey: string) => void;
   onExpand: () => void;
   onImproveComfort: (toLevel: number) => void;
   onBuySupply: (supplyKey: string, count: number) => void;
@@ -60,6 +62,7 @@ export function ShopPanel({
   onClose,
   onBuyFurniture,
   onUseSurface,
+  onTryOn,
   onExpand,
   onImproveComfort,
   onBuySupply,
@@ -107,7 +110,7 @@ export function ShopPanel({
               <FurnitureTab snapshot={snapshot} kind={section.key} wanted={wanted} onBuy={onBuyFurniture} />
             )}
             {section.type === "surface" && (
-              <SurfacesTab snapshot={snapshot} kind={section.key} pending={pending} onUse={onUseSurface} />
+              <SurfacesTab snapshot={snapshot} kind={section.key} pending={pending} onUse={onUseSurface} onTryOn={onTryOn} />
             )}
             {section.type === "supply" && (
               <SupplyTab key={section.key} snapshot={snapshot} kind={section.key} pending={pending} wanted={wanted} onBuy={onBuySupply} />
@@ -120,6 +123,7 @@ export function ShopPanel({
                 initialLine={initialLine}
                 onBuyFurniture={onBuyFurniture}
                 onUseSurface={onUseSurface}
+                onTryOn={onTryOn}
               />
             )}
             {section.type === "event" && (
@@ -130,20 +134,14 @@ export function ShopPanel({
                 pending={pending}
                 onBuyFurniture={onBuyFurniture}
                 onUseSurface={onUseSurface}
+                onTryOn={onTryOn}
               />
             )}
             {section.type === "chest" && (
-              <ChestTab
-                stored={stored}
-                room={snapshot.cafe}
-                nowMs={snapshot.serverNow}
-                ownerLevel={snapshot.progress.level}
-                onPlace={onPlaceStored}
-                onSell={onSellStored}
-              />
+              <ChestTab stored={stored} room={snapshot.cafe} nowMs={snapshot.serverNow} onPlace={onPlaceStored} onSell={onSellStored} />
             )}
             {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
-            {section.type === "comfort" && <ComfortTab snapshot={snapshot} pending={pending} onImprove={onImproveComfort} />}
+            {section.type === "comfort" && <ComfortTab snapshot={snapshot} pending={pending} wanted={wanted} onImprove={onImproveComfort} />}
             {section.type === "expansion" && (
               <ExpansionTab snapshot={snapshot} pending={pending} wanted={wanted} onExpand={onExpand} />
             )}

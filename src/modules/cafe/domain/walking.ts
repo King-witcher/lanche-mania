@@ -66,10 +66,7 @@ function steppable(room: WalkableRoom): (cell: Cell) => boolean {
   return (cell) => (cell.x <= 0 && cell.y === door.y ? cell.x >= STREET_X : isFree(room, cell));
 }
 
-export const isOnStreet = (cell: Cell) => cell.x < 0;
 export const streetCell = (size: number): Cell => ({ x: STREET_X, y: doorCell(size).y });
-/** Where visitors wait for a closed café: outside the door, far enough not to open it. */
-export const doorstepCell = (size: number): Cell => ({ x: -2, y: doorCell(size).y });
 
 /** Free tiles around the entrance, past the reach of the door's leaf; the door's own when there is none. */
 export function entranceCells(room: WalkableRoom): Cell[] {

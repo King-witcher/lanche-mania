@@ -12,7 +12,7 @@ export const MANOR: Resident = {
   level: 40,
   address: 5,
   expansionTier: 5,
-  comfortLevel: 1,
+  comfortLevel: 10,
   floorKey: "piso_marchetaria",
   wallKey: "parede_azulejo",
   doorKey: "porta_dourada",

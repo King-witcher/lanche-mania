@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findCustomer, findFurniture, findRecipe, findSupply, findSurface, RELEASES } from "..";
+import { COMFORT_LEVELS, findCustomer, findFurniture, findRecipe, findSupply, findSurface, RELEASES } from "..";
 
 describe("releases", () => {
   it("count down to 1, newest first", () => {
@@ -17,8 +17,9 @@ describe("releases", () => {
   });
 
   it("only show items of the catalog", () => {
-    const items = RELEASES.flatMap(({ notes }) => notes.flatMap((note) => note.items ?? []));
-    expect(items.filter((key) => !findRecipe(key) && !findFurniture(key) && !findSurface(key) && !findSupply(key))).toEqual([]);
+    const items = RELEASES.flatMap(({ notes }) => notes.flatMap(({ items = [], pictures = [] }) => [...items, ...pictures]));
+    const isComfort = (item: string) => COMFORT_LEVELS.some(({ key }) => key === item);
+    expect(items.filter((key) => !findRecipe(key) && !findFurniture(key) && !findSurface(key) && !findSupply(key) && !isComfort(key))).toEqual([]);
   });
 
   it("only show characters of the cast", () => {

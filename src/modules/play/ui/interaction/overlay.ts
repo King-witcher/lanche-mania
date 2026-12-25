@@ -21,8 +21,6 @@ export type Overlay =
   | { kind: "item-tip"; itemId: string }
   /** The right-click menu of an item. */
   | { kind: "item-menu"; itemId: string }
-  /** Closing or opening the café. */
-  | { kind: "door" }
   /** The letters neighbors sent. */
   | { kind: "mailbox" }
   /** One of them, unfolded. The letter itself: read, it may leave a full mailbox. */
@@ -40,7 +38,7 @@ export type Overlay =
   | { kind: "sell"; itemId: string }
   /** Sells pieces straight from the chest. */
   | { kind: "sell-stored"; furnitureKey: string }
-  /** Offers the next level of a stove, or other models in place of the plain one or of a counter. */
+  /** Offers the next level of a stove, or other models in place of a piece. */
   | { kind: PieceOffer; itemId: string }
   /** Confirms throwing away the food on a stove or counter. */
   | { kind: "discard"; itemId: string }

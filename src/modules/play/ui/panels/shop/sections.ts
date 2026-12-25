@@ -1,4 +1,4 @@
-import { EQUAL_DECOR_LIMIT } from "@/modules/cafe/client";
+import { DECOR_POINTS } from "@/modules/cafe/client";
 import { openEvents, PAIR_EXTRA, type EventCollection, type FurnitureKind, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
 import { timeLeft } from "@/modules/progression/client";
@@ -15,7 +15,11 @@ export type Section =
 /** An entry of the side menu: its sections are tabs, unless there is only one. */
 export type SectionGroup = { key: string; label: string; icon: string; note?: string; sections: readonly [Section, ...Section[]] };
 
-const DECOR_HINT = `Uma lanchonete bonita atrai mais clientes. De cada peça, só ${EQUAL_DECOR_LIMIT} iguais contam. Alguns enfeites formam conjuntos e valem mais juntos.`;
+const DECOR_HINT =
+  "Uma sala bonita traz mais clientes e mais gorjeta. Qualquer enfeite conta, mesmo repetido, até o limite da sala, que cresce com as ampliações. Alguns formam conjuntos e valem mais juntos.";
+/** `butPlain`: the only ones that add nothing. */
+const eachHint = (kind: "stove" | "counter" | "table" | "chair", butPlain: string) =>
+  `Menos ${butPlain}, qualquer modelo soma ${DECOR_POINTS[kind]} de decoração.`;
 const SURFACE_HINT = "Compre uma vez e troque quando quiser.";
 
 export const SECTION_GROUPS: readonly SectionGroup[] = [
@@ -24,8 +28,8 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     label: "Cozinha",
     icon: "gm-icon-kitchen",
     sections: [
-      { type: "furniture", key: "stove", label: "Fogões", hint: "A decoração vale a média de todos os fogões." },
-      { type: "furniture", key: "counter", label: "Balcões", hint: "A decoração vale a média de todos os balcões." },
+      { type: "furniture", key: "stove", label: "Fogões", hint: eachHint("stove", "o fogão simples") },
+      { type: "furniture", key: "counter", label: "Balcões", hint: eachHint("counter", "o balcão de madeira") },
     ],
   },
   {
@@ -33,14 +37,14 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     label: "Mesas e cadeiras",
     icon: "gm-icon-seating",
     sections: [
-      { type: "furniture", key: "table", label: "Mesas", hint: "A decoração vale a média de todas as mesas." },
+      { type: "furniture", key: "table", label: "Mesas", hint: eachHint("table", "a mesa quadrada") },
       {
         type: "furniture",
         key: "chair",
         label: "Cadeiras",
-        hint: `A decoração vale a média de todas as cadeiras. Cada garçom cuida de ${SEATS_PER_WAITER} lugares.`,
+        hint: `${eachHint("chair", "a cadeira de madeira")} Cada garçom cuida de ${SEATS_PER_WAITER} lugares.`,
       },
-      { type: "comfort", key: "comfort", label: "Conforto", hint: "Cada nível melhora de uma vez todas as cadeiras, de qualquer estilo, até as que você comprar depois." },
+      { type: "comfort", key: "comfort", label: "Conforto", hint: "Cada melhoria vale para a casa toda, com qualquer móvel: traz mais clientes e aumenta a gorjeta, em moedas e XP." },
     ],
   },
   {
@@ -68,7 +72,14 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     key: "lines",
     label: "Coleções",
     icon: "gm-icon-lines",
-    sections: [{ type: "lines", key: "lines", label: "Coleções", hint: "Peças que ficam bem juntas. Misturar é livre." }],
+    sections: [
+      {
+        type: "lines",
+        key: "lines",
+        label: "Coleções",
+        hint: "Peças que ficam bem juntas. Fora as simples do começo, todas decoram igual: escolha pelo gosto e misture à vontade.",
+      },
+    ],
   },
   {
     key: "pantry",

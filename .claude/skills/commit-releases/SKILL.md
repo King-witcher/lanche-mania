@@ -24,7 +24,7 @@ Formato e tom das notas: [patch-notes/README.md](../../../patch-notes/README.md)
 
 - [ ] Nova entrada no topo de `RELEASES`: `version` = a última + 1, `date` = `date +%Y-%m-%d`, `title` = o tema da
       versão em poucas palavras (se o usuário não deu um).
-- [ ] Cada nota vira um item de `notes`: `kind`, `items` e `character` do cabeçalho, `title` do `#`, `text` do corpo.
+- [ ] Cada nota vira um item de `notes`: `kind`, `items`, `pictures` e `character` do cabeçalho, `title` do `#`, `text` do corpo.
 - [ ] Junte as que falam da mesma coisa. Mire em 3 a 5: acima disso, corte as menores.
 - [ ] Dentro de cada `kind`, a mais importante primeiro. O modal já separa as seções.
 - [ ] Nunca mude nem renumere versão já lançada: cada navegador guarda o número da última que mostrou.

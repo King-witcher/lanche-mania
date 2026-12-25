@@ -4,7 +4,6 @@ import {
   type Cell,
   cellsAround,
   doorCell,
-  doorstepCell,
   entranceCells,
   seatSpots,
   sitPath,
@@ -56,8 +55,6 @@ export const isTheirSeat = (cafe: RoomView, { chairId }: SeatTarget, cell: Cell)
 
 function goalsOf(cafe: RoomView, room: WalkableRoom, target: Exclude<StrollTarget, SeatTarget>): Cell[] {
   switch (target.to) {
-    case "door":
-      return [doorstepCell(cafe.size)];
     case "inside":
       return entranceCells(room);
     case "cell":

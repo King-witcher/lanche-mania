@@ -10,7 +10,7 @@ export const recipeTile = ({ key, name, visual }: Recipe): UnlockTile => ({ key,
 
 export const supplyTile = ({ key, name, visual }: Supply): UnlockTile => ({ key, name, art: <Picture src={visual.sprite} /> });
 
-const Picture = ({ src }: { src: string }) => (
+export const Picture = ({ src }: { src: string }) => (
   <Image src={src} alt="" width={96} height={96} unoptimized className="size-20 object-contain" />
 );
 
@@ -27,10 +27,10 @@ const expansionTile = ({ tier, size }: Expansion): UnlockTile => ({
   art: <span aria-hidden className="gm-icon gm-icon-expansion size-16" />,
 });
 
-const comfortTile = ({ level, name }: ComfortLevel): UnlockTile => ({
+const comfortTile = ({ level, name, sprite }: ComfortLevel): UnlockTile => ({
   key: `comfort-${level}`,
   name: `Conforto: ${name}`,
-  art: <span aria-hidden className="gm-icon gm-icon-seating size-16" />,
+  art: <Picture src={sprite} />,
 });
 
 /** All that is new in the shop, piece by piece: the ones of a set only come first, side by side. */

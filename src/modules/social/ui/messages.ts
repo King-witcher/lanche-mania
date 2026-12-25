@@ -21,7 +21,7 @@ export const messages = {
   "social.not_there": "Você não está nesta lanchonete agora. Ande por ela antes de falar.",
   "social.speech_empty": "Escreva alguma coisa para falar.",
   "social.speech_too_long": `Fale em até ${SPEECH_MAX_LENGTH} letras por vez.`,
-  "social.favorite_limit": `Só cabem ${CITY_LOTS} favoritos na vizinhança. Tire a estrela de alguém antes.`,
+  "social.favorite_limit": `Só cabem ${CITY_LOTS} favoritos na vizinhança. Tire um deles antes.`,
   "social.speech_locked": `Você vai poder falar na lanchonete dos vizinhos a partir do nível ${NEIGHBOR_TALK_LEVEL}.`,
   "social.letters_locked": `Você vai poder escrever cartinhas a partir do nível ${NEIGHBOR_TALK_LEVEL}.`,
   "social.letter_empty": "Escreva alguma coisa na cartinha antes de enviar.",

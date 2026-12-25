@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cx, ui } from "../theme";
 
 type InfoPopoverProps = {
-  /** Accessible name of the trigger, e.g. "Como funciona a reputação". */
+  /** Accessible name of the trigger, e.g. "Como funciona a nota da casa". */
   label: string;
   trigger: ReactNode;
   triggerClassName?: string;

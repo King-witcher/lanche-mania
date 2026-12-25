@@ -54,33 +54,33 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       Dê ao prato de 1 a 3 fãs nos `favorites` de `characters.ts` (e em
       `docs/characters.md`); `characters.test.ts` confere.
 - [ ] Móvel: `kind` correto (`stove`/`counter`/`table`/`chair`/`decor`),
-      `size` em tiles, `decorScore` coerente com preço, `visual` com cor e
-      altura de reserva. Preço premium só para itens especiais (Diamantes são escassos: 1 por nível, 3 a cada 5).
-- [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço, decoração e arte dos 3 níveis
+      `size` em tiles, `visual` com cor e
+      altura de reserva. **Nenhuma peça tem nota**: toda peça que não é a simples do começo decora igual (GDD §6), e o preço é só pelo visual.
+      O que se compra às dezenas (cadeira, mesa, balcão, fogão) fica barato até na coleção mais rica: reformar a sala inteira custa de um a dois
+      níveis de moedas na época em que ela libera. O que se compra uma vez pode custar mais. Preço premium só para itens especiais (Diamantes são escassos: 1 por nível, 3 a cada 5).
+- [ ] Fogão novo: entra em `MODELS` (`furniture/stoves.ts`) com preço e arte dos 3 níveis
       (`<chave>_1.png` a `_3.png`). O bônus é do nível, nunca do modelo; só o simples (`PLAIN_STOVE`) rende menos e não evolui.
-- [ ] `decorScore` de fogão, balcão, mesa e cadeira é o que o **conjunto inteiro** vale (a sala usa a média); de
-      decoração, enfeite de parede, piso, parede e porta, o que a peça soma. No mesmo tipo e moeda, mais caro nunca vale
-      menos, a não ser que ocupe menos casas. Peça avulsa (visual próprio): `line: null`.
-- [ ] Conjunto: 2 ou 3 peças só de `decor` e `wall_decor`, de 3 a 6 pontos. Todos juntos somam até 40 (`decor-sets.test.ts`).
+- [ ] Peça avulsa (visual próprio): `line: null`.
+- [ ] Conjunto: 2 ou 3 peças só de `decor` e `wall_decor`. Vale mais um enfeite.
+- [ ] Conforto da casa (`content/comfort.ts`): é a progressão que não depende de estilo. Níveis novos seguem o passo dos últimos, a cada 3 níveis do jogador.
 - [ ] Peça de coleção tem `line`, e a arte segue os materiais e as cores dela.
       Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). E de uma foto para a loja: acrescente em `art/line-photos.mjs` e rode. No máximo 2
       peças da coleção por nível, que contam como uma novidade; cadeira nova chega com uma mesa da coleção.
 - [ ] Evento: arquivo novo em `content/events/` com início e fim (`-03:00`), ícone `gm-icon-*` e peças com `line: null`. Nunca em
-      `FURNITURE`/`SURFACES`. Preço e pontos são os de até o nível 15 (`EVENT_BASE_LEVEL`): dali em diante crescem sozinhos com o nível. Níveis variados do 7 ao 15; `decorScore` um pouco acima do de uma permanente do mesmo preço: só vale durante
-      o evento (depois, `DECOR_AFTER_EVENT`, ou `decorAfter` nas melhores peças). Peça de repetir pela sala: `stacks`, barata e de 1 ou 2 pontos. Confira quantos clientes a mais a coleção inteira traz. Acabou? Não
+      `FURNITURE`/`SURFACES`. O preço é o de até o nível 15 (`EVENT_BASE_LEVEL`): dali em diante cresce sozinho com o nível. Níveis variados do 7 ao 15.
+      Enquanto o evento dura, cada peça diferente soma 2% além do limite da sala: conte as peças antes de criar uma coleção grande. Acabou? Não
       remova: os jogadores têm as peças.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de
       parede; `visual.height` é a altura do topo da arte (a parede tem 96). Não ocupa
-      piso, então custa mais que um móvel com os mesmos pontos.
-- [ ] Porta: `decorScore` só conta na porta em uso e não ocupa piso, então
-      custa mais que móveis com os mesmos pontos; desbloqueio a partir do nível 5.
+      piso, então custa mais que um enfeite de chão.
+- [ ] Porta: desbloqueio a partir do nível 5.
 - [ ] Arte: item novo sem `visual.sprite` aparece como placeholder. Para
       gerar o sprite (móvel ou prato), use a skill `generate-art` (Codex) e
       ajuste `visual.height` ao topo da arte.
 - [ ] Missão: a ordem do array é a ordem do jogo; pode inserir no meio. Uma
       lição por missão, com `tip` dizendo por que ajuda, depois do nível que
       libera o que ela pede. Recompensa proporcional ao esforço.
-- [ ] Desafio: texto com `{customer}`, `{dish}`, `{count}`, `{times}`, `{line}` ou `{item}`, sem palavra com gênero para o
+- [ ] Desafio: texto com `{customer}`, `{dish}`, `{dishes}`, `{count}`, `{times}`, `{line}` ou `{item}`, sem palavra com gênero para o
       cliente. Os três do dia são de temas diferentes: prefira um tema com poucos modelos. Todo `sizes` precisa
       seguir possível em qualquer nível (`draw-challenges.test.ts`).
 - [ ] Missão especial (data marcada): copie o exemplo do topo de `content/special-challenges.ts`. Datas com `-03:00`;

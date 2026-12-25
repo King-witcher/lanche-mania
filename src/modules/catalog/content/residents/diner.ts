@@ -12,7 +12,7 @@ export const DINER: Resident = {
   level: 18,
   address: 4,
   expansionTier: 3,
-  comfortLevel: 0,
+  comfortLevel: 3,
   floorKey: "piso_xadrez_miudo_grafite",
   wallKey: "parede_listrada",
   doorKey: "porta_retro",

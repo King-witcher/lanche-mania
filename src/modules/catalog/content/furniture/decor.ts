@@ -10,7 +10,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 2,
     price: { currency: "coins", amount: 600 },
     size: { width: 1, depth: 1 },
-    decorScore: 3,
     visual: { color: 0x3f9142, height: 34, sprite: { front: "/sprites/furniture/vaso_planta.png" } },
   },
   {
@@ -21,7 +20,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 3,
     price: { currency: "coins", amount: 1_200 },
     size: { width: 1, depth: 1 },
-    decorScore: 4,
     visual: { color: 0xf7d070, height: 50, sprite: { front: "/sprites/furniture/luminaria_piso.png" } },
   },
   {
@@ -32,7 +30,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 7,
     price: { currency: "premium", amount: 8 },
     size: { width: 1, depth: 1 },
-    decorScore: 12,
     visual: { color: 0xd64545, height: 43, sprite: { front: "/sprites/furniture/jukebox.png" } },
   },
   {
@@ -43,7 +40,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 6,
     price: { currency: "coins", amount: 6_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 8,
     visual: { color: 0x7c5e3c, height: 48, sprite: { front: "/sprites/furniture/estante_livros.png" } },
   },
   {
@@ -54,7 +50,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 13,
     price: { currency: "premium", amount: 12 },
     size: { width: 2, depth: 1 },
-    decorScore: 22,
     visual: { color: 0x2f80ed, height: 50, sprite: { front: "/sprites/furniture/aquario.png" } },
   },
   {
@@ -65,7 +60,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 18,
     price: { currency: "coins", amount: 9_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 7,
     visual: { color: 0x5c5b63, height: 54, sprite: { front: "/sprites/furniture/refletor_tripe.png" } },
   },
   {
@@ -76,7 +70,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 23,
     price: { currency: "coins", amount: 15_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 9,
     visual: { color: 0xe0a93b, height: 27, sprite: { front: "/sprites/furniture/urli_flores.png" } },
   },
   {
@@ -85,9 +78,8 @@ export const DECOR: readonly Furniture[] = [
     kind: "decor",
     line: "bistro",
     unlockLevel: 22,
-    price: { currency: "coins", amount: 200_000 },
+    price: { currency: "coins", amount: 100_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 24,
     visual: { color: 0xc46a3a, height: 59, sprite: { front: "/sprites/furniture/cafeteira_cobre.png" } },
   },
   {
@@ -96,9 +88,8 @@ export const DECOR: readonly Furniture[] = [
     kind: "decor",
     line: "classica",
     unlockLevel: 25,
-    price: { currency: "coins", amount: 300_000 },
+    price: { currency: "coins", amount: 150_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 25,
     visual: { color: 0x7a3f22, height: 60, sprite: { front: "/sprites/furniture/relogio_pendulo.png" } },
   },
   {
@@ -107,9 +98,8 @@ export const DECOR: readonly Furniture[] = [
     kind: "decor",
     line: "classica",
     unlockLevel: 26,
-    price: { currency: "coins", amount: 300_000 },
+    price: { currency: "coins", amount: 150_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 28,
     visual: { color: 0x5a2a1e, height: 51, sprite: { front: "/sprites/furniture/piano_armario.png" } },
   },
   {
@@ -118,9 +108,8 @@ export const DECOR: readonly Furniture[] = [
     kind: "decor",
     line: "jardim",
     unlockLevel: 28,
-    price: { currency: "coins", amount: 350_000 },
+    price: { currency: "coins", amount: 175_000 },
     size: { width: 2, depth: 2 },
-    decorScore: 35,
     visual: { color: 0xc9bfae, height: 55, sprite: { front: "/sprites/furniture/fonte_pedra.png" } },
   },
   {
@@ -129,9 +118,8 @@ export const DECOR: readonly Furniture[] = [
     kind: "decor",
     line: "gala",
     unlockLevel: 30,
-    price: { currency: "coins", amount: 500_000 },
+    price: { currency: "coins", amount: 250_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 42,
     visual: { color: 0xf2b632, height: 51, sprite: { front: "/sprites/furniture/xicara_ouro.png" } },
   },
 ];

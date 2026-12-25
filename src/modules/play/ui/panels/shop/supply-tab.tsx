@@ -169,7 +169,7 @@ function seasoningTexts(seasoning: Seasoning): SupplyTexts {
     ),
     details: (
       <p>
-        Cada pote devolve {formatCoins(bonusPerServing * servings)} moedas no total, conforme as porções são vendidas. Com {namesOf(pairs)},
+        Cada pote devolve {formatCoins(bonusPerServing * servings)} moedas no total, conforme as porções são vendidas, fora a gorjeta. Com {namesOf(pairs)},
         são {formatCoins(seasoningBonus(seasoning, pairs[0]) * servings)}.
         {drinks.length > 0 && ` Vai também em ${namesOf(recipesOf(drinks))}.`}
       </p>

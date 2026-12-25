@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { ChallengeGoal } from "@/modules/catalog";
 import { HOUR } from "@/shared/kernel";
 import type { ProgressEvent, WorldFacts } from "../missions";
-import { advance, isDone, lateEvents, NOT_STARTED, type ChallengeState } from "./challenge-progress";
+import { advance, lateEvents, NOT_STARTED, startingState, type ChallengeState } from "./challenge-progress";
 
 const TODAY = 20_000;
-const FACTS: WorldFacts = { level: 9, seats: 4, expansionTier: 1, furnitureKeys: [] };
+const FACTS: WorldFacts = { level: 9, seats: 4, expansionTier: 1, dishesOnCounters: 0, comfortLevel: 0, stars: 3, furnitureKeys: [] };
 const after = (goal: ChallengeGoal, events: ProgressEvent[], state: ChallengeState = NOT_STARTED) =>
   advance(goal, state, events, FACTS, TODAY);
 
 const served = (count: number): ProgressEvent => ({ type: "customers_served", count });
-const missed = (count: number): ProgressEvent => ({ type: "customers_missed", count });
+const withChoice = (dishes: number, count: number): ProgressEvent => ({ type: "served_with_choice", dishes, count });
 const sold = (recipeKey: string, count: number, coins = 0): ProgressEvent => ({ type: "dish_sold", recipeKey, count, coins });
 
 describe("advance", () => {
@@ -20,16 +20,9 @@ describe("advance", () => {
     expect(after(goal, [sold("coxinha", 300)]).progress).toBe(50);
   });
 
-  it("starts a run over when somebody leaves hungry", () => {
-    const goal = { type: "serve_in_a_row", count: 100 } as const;
-    const interrupted = after(goal, [served(60), missed(1)]);
-    expect(interrupted.progress).toBe(0);
-    expect(after(goal, [served(40)], interrupted).progress).toBe(40);
-  });
-
-  it("keeps a run that got to the target before the food was over", () => {
-    const goal = { type: "serve_in_a_row", count: 100 } as const;
-    expect(isDone(goal, after(goal, [served(120), missed(30)]))).toBe(true);
+  it("só conta os clientes que tinham para escolher pelo menos os pratos que o desafio pede", () => {
+    const goal = { type: "serve_with_choice", dishes: 4, count: 100 } as const;
+    expect(after(goal, [served(90), withChoice(3, 30), withChoice(4, 20), withChoice(5, 40)]).progress).toBe(60);
   });
 
   it("counts each different dish once, across actions", () => {
@@ -61,21 +54,23 @@ describe("advance", () => {
     expect(after(goal, [sold("pudim", 1)], lunch).progress).toBe(3);
   });
 
-  it("looks at the room for a style line: different pieces, there at the same time", () => {
+  it("conta as peças diferentes de uma coleção que o jogador já tem, enquanto ele as tiver", () => {
     const goal = { type: "line_pieces", line: "retro", count: 5 } as const;
-    const room = (furnitureKeys: string[]) => ({ ...FACTS, furnitureKeys });
-    const three = advance(goal, NOT_STARTED, [], room(["mesa_retro", "cadeira_retro", "cadeira_retro", "relogio_retro", "jukebox"]), TODAY);
-    expect(three.progress).toBeGreaterThanOrEqual(3);
-    expect(advance(goal, three, [], room(["mesa_retro"]), TODAY).progress).toBe(1);
+    const has = (furnitureKeys: string[]) => ({ ...FACTS, furnitureKeys });
+    const owned = ["mesa_retro", "cadeira_retro", "cadeira_retro", "relogio_retro", "vaso_planta"];
+    const start = startingState(goal, owned);
+    expect(start.progress).toBe(3);
+    expect(advance(goal, start, [], has([...owned, "jukebox"]), TODAY).progress).toBe(4);
+    expect(advance(goal, start, [], has(["mesa_retro"]), TODAY).progress).toBe(1);
   });
 
   it("after the deadline takes only what the hall did by itself", () => {
-    const events: ProgressEvent[] = [served(5), { type: "ate_at_neighbor", servings: 3 }, { type: "neighbor_helped" }, missed(1)];
-    expect(lateEvents(events)).toEqual([served(5), missed(1)]);
+    const events: ProgressEvent[] = [served(5), { type: "ate_at_neighbor", servings: 3 }, { type: "neighbor_helped" }, withChoice(4, 5)];
+    expect(lateEvents(events)).toEqual([served(5), withChoice(4, 5)]);
   });
 
   it("is the same state when nothing it cares about happened", () => {
     const state = { progress: 10, seen: [] };
-    expect(after({ type: "earn_coins", count: 500 }, [served(3), missed(2)], state)).toBe(state);
+    expect(after({ type: "earn_coins", count: 500 }, [served(3), withChoice(5, 3)], state)).toBe(state);
   });
 });

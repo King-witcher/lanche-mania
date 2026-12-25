@@ -11,6 +11,9 @@ describe("missionUnlockLevel", () => {
     expect(missionUnlockLevel({ type: "buy_furniture", kind: "stove", count: 1 })).toBe(4);
     expect(missionUnlockLevel({ type: "cook_recipe", recipeKey: "feijoada", count: 1 })).toBe(10);
     expect(missionUnlockLevel({ type: "expand_cafe", tier: 2 })).toBe(10);
+    expect(missionUnlockLevel({ type: "improve_comfort", level: 1 })).toBe(12);
+    // The café comes with two counters, and more of them are only for sale from level 2 on.
+    expect(missionUnlockLevel({ type: "have_menu", count: 3 })).toBe(2);
     // One waiter comes with the café: hiring two needs three slots.
     expect(missionUnlockLevel({ type: "hire_waiter", count: 2 })).toBe(7);
   });

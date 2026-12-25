@@ -1,12 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import { recipeAtStove, RECIPES, type Recipe, type RecipeKey, type StoveLevel, worthInRoom } from "@/modules/catalog";
+import { findRecipe, recipeAtStove, RECIPES, type RecipeKey, type StoveLevel, withTip } from "@/modules/catalog";
 import { useTip } from "@/shared/tip/use-tip";
+import type { KitchenView } from "../../application/views";
 import { Coins } from "./coins";
+import { FreeStoves } from "./free-stoves";
 import { RecipeCard } from "./recipe-card";
-import { recipeMenu, type StyleFilter } from "./recipe-menu";
-import { STYLE_FILTERS } from "./recipe-styles";
+import { type MenuFilter, recipeMenu } from "./recipe-menu";
+import { MENU_FILTERS } from "./recipe-styles";
 import { RecipeTip } from "./recipe-tip";
 
 export type RecipePickerProps = {
@@ -16,15 +18,19 @@ export type RecipePickerProps = {
   coins: number;
   /** Usual flow of the hall: the details of a dish tell how long a batch lasts. */
   customersPerHour: number;
-  /** How many times the dish the customers pay, because of the room. */
-  roomFactor: number;
+  /** How many times the coins and the XP of the dish each customer leaves: the board shows them with the tip. */
+  tipFactor: number;
   /** Dish the current mission asks for: it comes first, with a "Missão" tag. */
   wantedRecipeKey?: RecipeKey;
   /** The one dish on the board, for who is cooking for the first time: no filters either. */
   onlyRecipeKey?: RecipeKey;
   /** Dishes served before; the other unlocked ones get a "Novo" tag. */
   servedRecipeKeys: readonly RecipeKey[];
-  /** Without it the board is only for reading: a card shows its details instead of being chosen. */
+  /** What is there gets a "No balcão" or a "No fogão" tag: any other dish adds to the variety. */
+  kitchen: KitchenView;
+  /** How many stoves still take a dish. */
+  freeStoves: number;
+  /** The board stays as it is, for the next dish. Without it, it is only for reading: a card shows its details instead of being chosen. */
   onChoose?: (recipeKey: RecipeKey) => void;
   /** Leaves the board to move, rotate or sell the stove it was opened from. */
   onEditStove?: () => void;
@@ -41,22 +47,30 @@ export function RecipePicker({
   playerLevel,
   coins,
   customersPerHour,
-  roomFactor,
+  tipFactor,
   wantedRecipeKey,
   onlyRecipeKey,
   servedRecipeKeys,
+  kitchen,
+  freeStoves,
   onChoose,
   onEditStove,
   improveStove,
   hint,
   onClose,
 }: RecipePickerProps) {
-  const [filter, setFilter] = useState<StyleFilter>("all");
-  const { tip, peek, unpeek, togglePin, close } = useTip<Recipe>();
+  const dishesFor = (filter: MenuFilter): RecipeKey[] => {
+    const presentKeys = new Set([...kitchen.counters, ...kitchen.stoves].flatMap(({ recipeKey }) => recipeKey ?? []));
+    return recipeMenu(RECIPES, { playerLevel, filter, presentKeys, wantedRecipeKey, onlyRecipeKey }).map(({ key }) => key);
+  };
+  // Which cards, and in which order, is settled when the tab opens: a dish just chosen must not bring another one under the next click.
+  const [{ filter, dishes }, setTab] = useState(() => ({ filter: "all" as MenuFilter, dishes: dishesFor("all") }));
+  const { tip, peek, unpeek, togglePin, close } = useTip<{ key: RecipeKey }>();
   const tipId = useId();
-  const here = RECIPES.map((recipe) => worthInRoom(recipeAtStove(recipe, stoveLevel), roomFactor));
-  const recipes = recipeMenu(here, { playerLevel, filter, wantedRecipeKey, onlyRecipeKey });
-  const style = STYLE_FILTERS.find((f) => f.key === filter)!;
+  // The next dish may go to a stove of another level: the numbers follow it, on the open tooltip too.
+  const recipes = dishes.flatMap((key) => findRecipe(key) ?? []).map((recipe) => withTip(recipeAtStove(recipe, stoveLevel), tipFactor));
+  const explained = tip && recipes.find(({ key }) => key === tip.item.key);
+  const chosen = MENU_FILTERS.find((f) => f.key === filter)!;
   const readOnly = !onChoose;
 
   return (
@@ -67,35 +81,39 @@ export function RecipePicker({
       </button>
 
       <div className="shrink-0 px-2 pt-5">
-        <div role="tablist" aria-label="Estilo do prato" className="flex flex-wrap sm:gap-1">
-          {STYLE_FILTERS.filter(({ key }) => !onlyRecipeKey || key === "all").map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={key === filter}
-              onClick={() => {
-                setFilter(key);
-                close();
-              }}
-              className="gm-board-tab px-2 py-1.5 text-sm whitespace-nowrap sm:px-3 sm:text-lg"
-            >
-              {label}
-            </button>
-          ))}
+        {/* One row of tabs and numbers, so that on a phone the numbers end the line that the last tab starts. */}
+        <div className="flex flex-wrap items-center sm:gap-1">
+          <div role="tablist" aria-label="Quais pratos mostrar" className="contents">
+            {MENU_FILTERS.filter(({ key }) => !onlyRecipeKey || key === "all").map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={key === filter}
+                onClick={() => {
+                  setTab({ filter: key, dishes: dishesFor(key) });
+                  close();
+                }}
+                className="gm-board-tab px-2 py-1.5 text-sm whitespace-nowrap sm:px-3 sm:text-lg"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="gm-title ml-auto flex items-center gap-3 px-2">
+            <FreeStoves free={freeStoves} total={kitchen.stoves.length} />
+            <p className="flex">
+              <span className="sr-only">Seu saldo: </span>
+              <Coins amount={coins} className="size-6" />
+            </p>
+          </div>
         </div>
         {/* Room for two lines on phones, so a longer hint does not push the grid. */}
-        <div className="flex min-h-10 items-center justify-between gap-3 px-2 pt-1 sm:min-h-0">
-          <p className="text-sm leading-tight text-[#4a2e1b]/80">{filter === "all" && hint ? hint : style.hint}</p>
-          <p className="gm-title shrink-0">
-            <span className="sr-only">Seu saldo: </span>
-            <Coins amount={coins} className="size-6" />
-          </p>
-        </div>
+        <p className="min-h-10 px-2 py-1 text-sm leading-tight text-[#4a2e1b]/80 sm:min-h-0">{filter === "all" && hint ? hint : chosen.hint}</p>
       </div>
 
-      <div role="tabpanel" aria-label={style.label} className="gm-scroll min-h-0 flex-1 px-2 pb-1">
-        {/* The top padding leaves room for the "Missão" and "Novo" tags, which hang over their card. */}
+      <div role="tabpanel" aria-label={chosen.label} className="gm-scroll min-h-0 flex-1 px-2 pb-1">
+        {/* The top padding leaves room for the tags, which hang over their card. */}
         <ul key={filter} className="grid grid-cols-2 gap-x-2.5 gap-y-5 pt-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {recipes.map((recipe) => (
             <RecipeCard
@@ -105,6 +123,8 @@ export function RecipePicker({
               affordable={coins >= recipe.cost}
               wanted={recipe.key === wantedRecipeKey}
               served={servedRecipeKeys.includes(recipe.key)}
+              onStoves={kitchen.stoves.filter(({ recipeKey }) => recipeKey === recipe.key).length}
+              onCounter={kitchen.counters.some(({ recipeKey }) => recipeKey === recipe.key)}
               tipId={tip?.item.key === recipe.key ? tipId : undefined}
               tipPinned={tip?.item.key === recipe.key && tip.pinned}
               readOnly={readOnly}
@@ -116,7 +136,9 @@ export function RecipePicker({
           ))}
         </ul>
         {recipes.length === 0 && (
-          <p className="py-10 text-center text-[#4a2e1b]/80">Nenhum prato deste estilo ainda. Suba de nível para liberar.</p>
+          <p className="py-10 text-center text-[#4a2e1b]/80">
+            {filter === "missing" ? "Tudo o que você sabe fazer já está no cardápio!" : "Nenhum prato deste estilo ainda. Suba de nível para liberar."}
+          </p>
         )}
       </div>
       {(improveStove || onEditStove) && (
@@ -133,11 +155,12 @@ export function RecipePicker({
           )}
         </div>
       )}
-      {tip && (
+      {tip && explained && (
         <RecipeTip
-          key={tip.item.key}
+          key={explained.key}
           id={tipId}
-          recipe={tip.item}
+          recipe={explained}
+          tipFactor={tipFactor}
           anchor={tip.anchor}
           pinned={tip.pinned}
           customersPerHour={customersPerHour}

@@ -1,21 +1,21 @@
 "use client";
 
-import { equalLimitAt, seating } from "@/modules/cafe/client";
-import { findFurniture, FORGIVING_LEVELS, type Furniture } from "@/modules/catalog";
+import { seating } from "@/modules/cafe/client";
+import { findFurniture, type Furniture } from "@/modules/catalog";
 import type { GameSnapshot } from "../../application/snapshot";
-import { cx, ui } from "../theme";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { AVERAGE_TEXT, copiesOf, worthNow } from "../panels/shop/decor-points";
-import { DecorValue } from "../panels/shop/decor-value";
+import { offerLabel } from "../interaction/piece-offer";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
 import { hallFacts } from "../state/hall-facts";
+import { cx, ui } from "../theme";
+import { decorInRoomText } from "./decor-in-room";
 
 type ItemTooltipProps = {
   snapshot: GameSnapshot;
   itemId: string;
   onEdit?: () => void;
-  /** Only on a counter, once there is another model to put in its place. */
+  /** Once there is another model to put in its place. */
   onSwap?: () => void;
 };
 
@@ -34,12 +34,10 @@ export function ItemTooltip({ snapshot, itemId, onEdit, onSwap }: ItemTooltipPro
       {item.kind === "counter" && <EmptyCounterLines snapshot={snapshot} />}
       {item.kind === "chair" && <ChairLines snapshot={snapshot} chairId={item.id} />}
       {item.kind === "table" && <TableLines snapshot={snapshot} tableId={item.id} />}
-      {furniture.decorScore > 0 && (
-        <DecorLine snapshot={snapshot} furniture={furniture} />
-      )}
+      <DecorLine snapshot={snapshot} furniture={furniture} />
       {onSwap && (
         <button type="button" onClick={onSwap} className={cx(ui.button, ui.gold, "pointer-events-auto mt-1.5 w-full")}>
-          Trocar balcão
+          {offerLabel(furniture, "swap")}
         </button>
       )}
       {onEdit && (
@@ -52,30 +50,18 @@ export function ItemTooltip({ snapshot, itemId, onEdit, onSwap }: ItemTooltipPro
 }
 
 function EmptyCounterLines({ snapshot }: { snapshot: GameSnapshot }) {
-  const { isOpen, servingsOnCounters } = hallFacts(snapshot);
-  const reviewed = snapshot.progress.level > FORGIVING_LEVELS;
   return (
     <>
       <p className={ui.muted}>Vazio. Sirva um prato pronto do fogão.</p>
-      {isOpen && servingsOnCounters === 0 && <p className="mt-1 text-xs text-[#8a2a24]">Sem comida, os clientes vão embora{reviewed && " e avaliam mal"}.</p>}
+      {hallFacts(snapshot).servingsOnCounters === 0 && <p className="text-[#8a2a24]">Sem comida, ninguém entra.</p>}
     </>
   );
 }
 
-function DecorLine({ snapshot: { cafe, progress, serverNow }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
-  const worth = worthNow(furniture, serverNow, progress.level);
-  const average = AVERAGE_TEXT[furniture.kind];
-  const limit = equalLimitAt(furniture, serverNow);
-  const tooMany = !average && copiesOf(furniture, cafe) > limit;
+function DecorLine({ snapshot: { cafe, serverNow }, furniture }: { snapshot: GameSnapshot; furniture: Furniture }) {
   return (
     <div className={ui.muted}>
-      {tooMany ? (
-        `Você tem mais de ${limit} iguais: as que passam disso não somam decoração.`
-      ) : (
-        <DecorValue points={worth} />
-      )}
-      {!tooMany && worth.event && ` até ${worth.event.until}`}
-      {average && ` ${average}`}
+      {decorInRoomText(furniture, cafe, serverNow)}
       <SetList sets={setLines(furniture.key, cafe)} />
     </div>
   );

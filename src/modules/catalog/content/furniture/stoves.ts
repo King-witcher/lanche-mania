@@ -17,7 +17,6 @@ type StoveModel = {
   unlockLevel: number;
   /** Coins put into it to have each level, all in all: the first one is what the shop asks. */
   invested: Record<ModelLevel, number>;
-  decorScore: Record<ModelLevel, number>;
   color: number;
   /** Top of the cooking surface; the back panel of level 3 stands behind it. */
   height: number;
@@ -32,7 +31,6 @@ const PLAIN_STOVE: Furniture = {
   unlockLevel: 4,
   price: { currency: "coins", amount: 2_000 },
   size: { width: 1, depth: 1 },
-  decorScore: 0,
   stove: { level: 0, modelKey: "fogao_simples" },
   visual: { color: 0x9aa5b1, height: 34, sprite: { front: "/sprites/furniture/fogao_simples_1.png" } },
 };
@@ -44,7 +42,6 @@ const MODELS: readonly StoveModel[] = [
     line: "industrial",
     unlockLevel: 9,
     invested: { 1: 4_500, 2: 19_500, 3: 79_500 },
-    decorScore: { 1: 2, 2: 8, 3: 22 },
     color: 0x3f424b,
     height: 40,
   },
@@ -54,7 +51,6 @@ const MODELS: readonly StoveModel[] = [
     line: "retro",
     unlockLevel: 14,
     invested: { 1: 9_000, 2: 24_000, 3: 84_000 },
-    decorScore: { 1: 3, 2: 9, 3: 23 },
     color: 0x5cc4b8,
     height: 43,
   },
@@ -64,7 +60,6 @@ const MODELS: readonly StoveModel[] = [
     line: "indiana",
     unlockLevel: 23,
     invested: { 1: 15_000, 2: 30_000, 3: 90_000 },
-    decorScore: { 1: 4, 2: 10, 3: 24 },
     color: 0xca5834,
     height: 41,
   },
@@ -73,8 +68,7 @@ const MODELS: readonly StoveModel[] = [
     name: "Fogão esmaltado",
     line: null,
     unlockLevel: 23,
-    invested: { 1: 100_000, 2: 115_000, 3: 175_000 },
-    decorScore: { 1: 12, 2: 18, 3: 32 },
+    invested: { 1: 25_000, 2: 40_000, 3: 100_000 },
     color: 0x2f6b4f,
     height: 43,
   },
@@ -83,8 +77,7 @@ const MODELS: readonly StoveModel[] = [
     name: "Fogão de gala",
     line: "gala",
     unlockLevel: 26,
-    invested: { 1: 125_000, 2: 140_000, 3: 200_000 },
-    decorScore: { 1: 18, 2: 24, 3: 38 },
+    invested: { 1: 32_000, 2: 47_000, 3: 107_000 },
     color: 0x27365f,
     height: 43,
   },
@@ -103,7 +96,6 @@ const stoveAt =
     unlockLevel: Math.max(model.unlockLevel, STOVE_LEVELS[level].unlockLevel),
     price: { currency: "coins", amount: model.invested[level] },
     size: { width: 1, depth: 1 },
-    decorScore: model.decorScore[level],
     stove: { level, modelKey: model.key },
     visual: {
       color: model.color,

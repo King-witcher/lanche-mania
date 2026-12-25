@@ -86,8 +86,8 @@ outros só conversam com quem está perto.
 
 ### Aurora (`aurora`)
 - **Quem é**: linda e elegante, tem dinheiro e já conheceu o mundo, mas é humilde e
-  "fala a língua" de todos. Entre uma viagem e outra, volta para a lanchonete. Vem ver quem mantém 5 estrelas
-  e deixa 1 Diamante ([GDD §6](GDD.md)).
+  "fala a língua" de todos. Entre uma viagem e outra, volta para a lanchonete. Quando falam bem
+  da casa (4,5 estrelas ou mais), vem ver de perto e deixa 1 Diamante ([GDD §6](GDD.md)).
 - **Voz**: simpática, simples e calorosa ("oi, gente"). Conta viagem como quem conta caso,
   nunca para se exibir. Ainda jura que vai chover, e ri quando erra.
 - **Relações**: todo mundo tem muito respeito por ela: o Seu Waldir guarda a melhor cadeira,
@@ -427,7 +427,7 @@ Com uma conversa em `FRIENDS` ou `FAITH`, dois clientes também chegam, sentam e
 
 | Quero | Onde | Como |
 |---|---|---|
-| Fala sozinha | `lines` em `characters.ts` | `arrive` (sentou), `enjoy` (comendo), `noFood` (balcão vazio), `visit` (só a Aurora, quando vem pelas 5 estrelas) |
+| Fala sozinha | `lines` em `characters.ts` | `arrive` (sentou), `enjoy` (comendo), `shortMenu` (só há um prato no balcão), `visit` (só a Aurora, quando vem pela nota alta) |
 | Papo geral | `GENERAL` | `between` com `customer` ou `waiter`; serve para qualquer um |
 | História de dois | `FRIENDS` | as duas chaves em `between` |
 | Rixa | `FEUDS` | com `tone: "feud"` |
@@ -442,6 +442,9 @@ Com uma conversa em `FRIENDS` ou `FAITH`, dois clientes também chegam, sentam e
 - `{outro}` vira o nome de quem escuta.
 - Fala para qualquer pessoa não pode ter gênero: "Valeu", nunca "Obrigado".
 - O jogo roda em tempo real: evite "bom dia" e "boa noite".
+- `shortMenu`: a pessoa vai comer e gosta da casa, só queria ter mais o que escolher. Brinque, sem bronca, sem
+  dizer qual é o prato e sem falar da nota.
+- As estrelas são do cardápio ([GDD §6](GDD.md)): ninguém dá "cinco estrelas" a um prato.
 - Prefira uma piada que só aquela pessoa faria. Se a fala serve para outra, é papo geral.
 - Confira com `npx vitest run src/modules/catalog`.
 

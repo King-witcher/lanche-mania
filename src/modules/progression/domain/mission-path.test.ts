@@ -21,7 +21,7 @@ describe("missionsToOpen", () => {
 
   it("replaces a finished mission before the claim", () => {
     const records = [...claimedBefore("ambiente_agradavel"), completed("ambiente_agradavel"), inProgress("para_render"), inProgress("freguesia_da_rua")];
-    expect(opened(records, 2)).toEqual(["antes_de_sair"]);
+    expect(opened(records, 2)).toEqual(["tem_para_todo_gosto"]);
   });
 
   it("waits at a mission the level does not allow yet", () => {
@@ -31,11 +31,11 @@ describe("missionsToOpen", () => {
   });
 
   it("opens the next mission even if locked when there is no other", () => {
-    expect(opened(claimedBefore("antes_de_sair"), 1)).toEqual(["antes_de_sair"]);
+    expect(opened(claimedBefore("segundo_balcao"), 1)).toEqual(["segundo_balcao"]);
   });
 
   it("goes back for a mission added to the catalog, once there is a free slot", () => {
-    const others = ["mais_lugares", "primeiros_clientes", "antes_de_sair"];
+    const others = ["mais_lugares", "primeiros_clientes", "segundo_balcao"];
     expect(opened([claimed("primeiro_cafe"), ...others.map(inProgress)], 2)).toEqual([]);
     expect(opened([claimed("primeiro_cafe"), completed(others[0]), ...others.slice(1).map(inProgress)], 2)).toEqual(["fornada"]);
   });

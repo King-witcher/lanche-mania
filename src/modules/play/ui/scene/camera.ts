@@ -154,6 +154,7 @@ export class Camera {
     this.endGrab(true);
     this.release(event.pointerId);
     if (wasTap) {
+      if (kindOf(event) === "touch") skipBrowserClick();
       const screen = this.local(event);
       this.handlers.onTap(screen, this.toWorld(screen), kindOf(event));
     }
@@ -227,6 +228,23 @@ export class Camera {
 }
 
 const kindOf = (event: PointerEvent): PointerKind => (event.pointerType === "mouse" ? "mouse" : "touch");
+
+/**
+ * After a tap the browser also clicks, on whatever is under the finger by then: in the dialog the tap has just
+ * opened, that would press a button the player has not even seen.
+ */
+function skipBrowserClick(): void {
+  const waiting = new AbortController();
+  const options = { capture: true, signal: waiting.signal };
+  const skip = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    waiting.abort();
+  };
+  window.addEventListener("click", skip, options);
+  // It never came, as after a long press: the next click is a real one.
+  window.addEventListener("pointerdown", () => waiting.abort(), options);
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

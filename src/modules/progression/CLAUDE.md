@@ -29,10 +29,9 @@ catálogo `MISSIONS`) e da **raspadinha** do dia (`loyalty` no código: já foi 
 - Metas por evento leem esses totais: o que foi feito antes de a missão abrir
   conta, e ela pode abrir já concluída;
   `cook_variety` conta receitas distintas já servidas;
-  `serve_at_five_stars` soma `served_at_five_stars`, os clientes que comeram e deixaram a nota em 5,0;
+  `serve_with_high_rating` soma `served_with_high_rating`, os clientes que comeram com a nota da casa alta;
   `season_servings` soma `servings_seasoned`, as porções temperadas no balcão, e `use_potions` soma `potion_used`;
-  `schedule_closing` soma `closing_scheduled`;
-  `reach_level`, `expand_cafe` e `have_seats` espelham `WorldFacts` (avaliados mesmo sem
+  `reach_level`, `expand_cafe`, `have_seats`, `have_menu`, `improve_comfort` e `reach_stars` espelham `WorldFacts` (avaliados mesmo sem
   eventos). Progresso é limitado ao alvo e nunca diminui.
 - Concluída (`completed_at`) → aguarda resgate manual. Resgatada
   (`claimed_at`) → sai da view.
@@ -55,8 +54,7 @@ catálogo `MISSIONS`) e da **raspadinha** do dia (`loyalty` no código: já foi 
   pode receber, `draw-challenges.ts` sorteia (semente = jogador + dia, então o sorteio é repetível) e
   `challenge-progress.ts` conta. Meta e prêmio são gravados prontos no sorteio; do catálogo só vêm os textos (`challenge_key`).
 - Diferente das missões, desafio **não lê `event_tallies`**: só conta os eventos que chegam com ele aberto. Os
-  eventos que só interessam a eles (`dish_sold`, `customers_missed`...) não viram total. A ordem dos eventos
-  importa: em "clientes seguidos", quem comeu vem antes de quem não achou comida.
+  eventos que só interessam a eles (`dish_sold`, `served_with_choice`...) não viram total.
 - `openChallenges` vence os antigos e sorteia os novos. Roda **depois** da sync e do `recordEvents`, e só na ação do próprio
   jogador (nunca na visita de um vizinho): o que o salão vendeu na ausência conta para os desafios que ele deixou abertos.
   Vencido, só recebe os `lateEvents` (o que o salão fez).
@@ -103,6 +101,6 @@ fetch: ações chegam por props).
   `claimMission`, `claimChallenge` e `stampLoyaltyCard` só devolvem `reward` (e `buyXpBoost`, o `price`). O `play` credita moedas/premium no
   `economy`, chama `grantXp(reward.xp)` e depois `recordEvents` (eventos
   vazios + fatos atuais) para avaliar metas de nível e abrir as próximas missões.
-- Não descobre fatos do mundo: o `play` monta `WorldFacts` (nível, tier de
-  ampliação do `cafe`) e converte ações de outros módulos em `ProgressEvent`.
+- Não descobre fatos do mundo: o `play` monta `WorldFacts` (nível, ampliação, lugares, conforto,
+  nota da casa, móveis e pratos nos balcões) e converte ações de outros módulos em `ProgressEvent`.
 - Não abre transação; `grantXp` trava a linha (`for update`) do jogador.

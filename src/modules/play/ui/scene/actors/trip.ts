@@ -160,16 +160,12 @@ export function startDeparture({ sprite, walker }: Traveler, door: Cell, street:
 }
 
 /** Along the sidewalk, from the door to where people on foot disappear. */
-export const awayPath = (door: Cell): Cell[] => [
+const awayPath = (door: Cell): Cell[] => [
   { x: SIDEWALK_CELL_X, y: door.y },
   { x: SIDEWALK_CELL_X, y: door.y + AROUND_THE_CORNER },
 ];
 
 /** Where people on foot come from: the end of `awayPath`. */
-export function placeAroundTheCorner(walker: Walker, door: Cell): void {
-  walker.pos = aroundTheCorner(door);
-}
-
 const aroundTheCorner = (door: Cell): Point => ({ x: SIDEWALK_CELL_X + 0.5, y: door.y + AROUND_THE_CORNER + 0.5 });
 
 function follow(walker: Walker, { from, path }: Way): void {

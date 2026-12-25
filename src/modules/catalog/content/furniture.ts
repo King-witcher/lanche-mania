@@ -11,10 +11,11 @@ import { EVENT_COLLECTIONS } from "./event-collections";
  * What the shop sells. Most pieces belong to a collection (content/style-lines.ts); the others are loose. Pieces of one
  * that unlock together count as one novelty of that level.
  *
- * From level 21 on, prices are luxury prices: the coins pile up after the last
- * expansion, and these pieces, the paints and the doors are where they go. They
- * are for looks: by then each point of decor brings few customers.
- * A piece paid in Diamonds decorates more than the others of its kind from about the same levels; much later ones may pass it.
+ * The price is for the looks and never for an advantage: every piece decorates the
+ * same but the plain ones of the start (GDD §6). Redoing the whole room costs
+ * about one or two levels of coins in any collection when it unlocks, so what is
+ * bought by the dozen (chairs, tables, counters, stoves) stays cheap even in the
+ * richest ones; what is bought once may cost more.
  */
 export const FURNITURE: readonly Furniture[] = [...STOVES, ...COUNTERS, ...TABLES, ...CHAIRS, ...DECOR, ...WALL_DECOR];
 

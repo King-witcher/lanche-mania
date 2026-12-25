@@ -1,27 +1,26 @@
 "use client";
 
 import { findFurniture, RELEASES } from "@/modules/catalog";
-import { scheduleClosing, setCafeOpen, updateProfile } from "../actions";
+import { updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
-import { COUNTER_BADGE_CLEARANCE, DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
-import { canEditPiece, onlyDishAt } from "../guide/tutorial";
+import { COUNTER_BADGE_CLEARANCE } from "../guide/guide-balloon";
+import { canEditPiece } from "../guide/tutorial";
 import { CounterCard } from "../hud/counter-card";
-import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
 import { storedCount } from "../interaction/layout-ops";
-import { offerFor } from "../interaction/piece-offer";
+import { offerFor, offerLabel, offersFor } from "../interaction/piece-offer";
 import { LetterOverlay } from "../letters/letter-overlay";
 import { alreadyHasIn } from "../../application/level-unlocks";
 import { LevelsDialog } from "../level-up/levels-dialog";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { ExpansionDialog } from "../panels/expansion-dialog";
+import { MenuModal } from "../panels/menu-modal";
 import { ProfileDialog, type ProfileChanges } from "../panels/profile-dialog";
 import { StoveModal } from "../panels/stove-modal";
 import { SwapDialog } from "../panels/swap-dialog";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
-import { DOOR_ID } from "../scene/types";
 import { shareCafe } from "../share/share-cafe";
 import { WhatsNewDialog } from "../whats-new/whats-new-dialog";
 import { ItemMenuOverlay } from "./item-menu-overlay";
@@ -32,7 +31,8 @@ type OpenOverlayProps = OverlayContext & { overlay: Overlay };
 
 /** The one dialog, panel or tooltip open on the game screen, if any. */
 export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
-  const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, layout, notify, setOverlay, close } = context;
+  const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, cooking, layout, startTryOn, notify, setOverlay, close } =
+    context;
   const playing = modeApi.mode.kind === "play";
 
   const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
@@ -45,9 +45,16 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
     const kind = cafe.items.find(({ id }) => id === itemId)?.kind;
     return canEditPiece(tutorial, kind) ? () => startEdit(itemId) : undefined;
   };
+  const pieceOf = (itemId: string) => findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "");
+  const improveOf = (itemId: string) => {
+    const piece = pieceOf(itemId);
+    const offer = piece && offerFor(piece, snapshot.progress.level);
+    return offer ? { label: offerLabel(piece, offer), onClick: () => setOverlay({ kind: offer, itemId }) } : undefined;
+  };
   const swapOf = (itemId: string) => {
-    const piece = findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "");
-    return piece && offerFor(piece, snapshot.progress.level) === "swap" ? () => setOverlay({ kind: "swap", itemId }) : undefined;
+    const piece = pieceOf(itemId);
+    const canSwap = piece && canEditPiece(tutorial, piece.kind) && offersFor(piece, snapshot.progress.level).includes("swap");
+    return canSwap ? () => setOverlay({ kind: "swap", itemId }) : undefined;
   };
 
   switch (overlay?.kind) {
@@ -57,23 +64,36 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
     case "panel":
       return <OpenPanel {...context} open={overlay} />;
 
-    case "recipes":
+    case "recipes": {
+      const { stoveId } = overlay;
+      return (
+        <MenuModal
+          snapshot={snapshot}
+          nowMs={nowMs}
+          stoveId={stoveId}
+          wantedRecipeKey={guide?.wantedRecipeKey}
+          tutorial={tutorial}
+          cooking={cooking}
+          onEditStove={editOf(stoveId)}
+          improveStove={improveOf(stoveId)}
+          onClose={close}
+        />
+      );
+    }
+
     case "stove": {
       const { stoveId } = overlay;
       return (
         <StoveModal
           snapshot={snapshot}
           stoveId={stoveId}
-          view={overlay.kind === "recipes" ? "recipes" : "details"}
           nowMs={nowMs}
           pending={pending}
-          wantedRecipeKey={guide?.wantedRecipeKey}
-          onlyRecipeKey={onlyDishAt(tutorial)}
           kitchen={kitchen}
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={editOf(stoveId)}
-          onImprove={(offer) => setOverlay({ kind: offer, itemId: stoveId })}
+          improve={improveOf(stoveId)}
           onBuyPotions={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "potion" })}
           onClose={close}
         />
@@ -109,27 +129,6 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
 
     case "item-menu":
       return playing ? <ItemMenuOverlay {...context} itemId={overlay.itemId} /> : null;
-
-    case "door": {
-      if (!playing) return null;
-      const { isOpen, closesWhenEmpty } = snapshot.dining.opening;
-      const hasSign = !isOpen || closesWhenEmpty;
-      const setOpen = (isOpen: boolean) => {
-        close();
-        void run(() => setCafeOpen(isOpen));
-      };
-      return (
-        <FollowItem scene={scene} itemId={DOOR_ID} clearance={hasSign ? DOOR_SIGN_CLEARANCE : 0} avoidHud>
-          <DoorTooltip
-            snapshot={snapshot}
-            pending={pending}
-            onSetOpen={setOpen}
-            // The card stays open: it is what shows that the café is now waiting to close.
-            onSchedule={(scheduled) => void run(() => scheduleClosing(scheduled))}
-          />
-        </FollowItem>
-      );
-    }
 
     case "expansion": {
       if (isMoot(overlay, cafe)) return null;
@@ -185,6 +184,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
           stoveId={itemId}
           pending={pending}
           onConfirm={(toLevel) => void kitchen.upgrade(itemId, toLevel).then((ok) => ok && close())}
+          onSwap={swapOf(itemId)}
           onClose={close}
         />
       );
@@ -197,7 +197,8 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
           snapshot={snapshot}
           itemId={itemId}
           pending={pending}
-          onConfirm={(fromKey, toKey) => void kitchen.swap(itemId, fromKey, toKey).then((ok) => ok && close())}
+          onConfirm={(swap) => void kitchen.swap(swap).then((ok) => ok && close())}
+          onTryOn={(swap) => startTryOn({ kind: "swap", swap })}
           onClose={close}
         />
       );

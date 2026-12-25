@@ -67,8 +67,7 @@ export function currentGuide(snapshot: GameSnapshot, nowMs: number, stage: Tutor
 
 /**
  * The mission to follow. A dish with no counter to go to comes first: it holds a stove that every lesson of the kitchen
- * needs. When all missions only wait, it keeps the counters full. How
- * to close comes last: nobody should be shown the way out with an idle stove and little food.
+ * needs. When all missions only wait, it keeps the counters full.
  */
 function chooseFocus(
   inProgress: readonly Candidate[],
@@ -77,12 +76,11 @@ function chooseFocus(
   stage: TutorialStage,
 ): { chosen?: Candidate; detour?: Detour } {
   const offered = inProgress.filter(({ step }) => step.target?.kind !== "shop" || showsPanel(stage, "shop"));
-  const isAboutLeaving = ({ mission }: Candidate) => mission.goal.type === "schedule_closing";
   const counterStep = snapshot.progress.learning && showsPanel(stage, "shop") ? freeCounterStep(snapshot, nowMs) : null;
-  const aboutCounters = offered.find(({ mission: { goal } }) => goal.type === "buy_furniture" && goal.kind === "counter");
+  const aboutCounters = offered.find(({ mission }) => missionShopSection(mission.goal, snapshot.cafe) === "counter");
   if (counterStep && offered.length > 0) return { chosen: aboutCounters ?? offered[0], detour: { step: counterStep } };
 
-  const lesson = offered.find((candidate) => candidate.step.target && !isAboutLeaving(candidate));
+  const lesson = offered.find(({ step }) => step.target);
   if (lesson) return { chosen: lesson };
 
   // The very first coffee is a lesson of its own.
@@ -90,5 +88,5 @@ function chooseFocus(
   if (refill && offered.length > 0) return { chosen: offered[0], detour: refill };
 
   const firstCustomer = stage === "welcome" ? offered.find(({ mission }) => mission.goal.type === "serve_customers") : undefined;
-  return { chosen: offered.find(({ step }) => step.target) ?? firstCustomer ?? offered[0] ?? inProgress[0] };
+  return { chosen: firstCustomer ?? offered[0] ?? inProgress[0] };
 }

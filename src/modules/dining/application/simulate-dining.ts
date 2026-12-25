@@ -1,4 +1,3 @@
-import { openOrClose } from "../domain/opening";
 import { simulateDining, type CounterSupply, type DiningSimulationResult } from "../domain/simulate";
 import { loadDiningState } from "./load-state";
 import type { DiningDeps } from "./ports";
@@ -6,12 +5,10 @@ import type { DiningDeps } from "./ports";
 export type SimulateDiningInput = {
   playerId: string;
   seats: number;
-  decorScore: number;
-  /** See `HallCapacity`. */
+  /** See `PopularitySources`. */
+  decorPoints: number;
   comfortLevel: number;
   counters: readonly CounterSupply[];
-  /** See `DiningSimulationInput`. */
-  forgivesNoFood: boolean;
   now: Date;
 };
 
@@ -22,7 +19,7 @@ export type SimulateDiningInput = {
  */
 export async function simulateDiningUntil(
   deps: DiningDeps,
-  { playerId, seats, decorScore, comfortLevel, counters, forgivesNoFood, now }: SimulateDiningInput,
+  { playerId, seats, decorPoints, comfortLevel, counters, now }: SimulateDiningInput,
 ): Promise<DiningSimulationResult> {
   const [state, waiters] = await Promise.all([
     loadDiningState(deps.states, playerId),
@@ -33,30 +30,24 @@ export async function simulateDiningUntil(
     fromMs: state.lastSimulatedAt.getTime(),
     toMs: now.getTime(),
     reputation: state.reputation,
-    reputationFloor: state.reputationFloor,
     streakMinutes: state.starVisit.streakMinutes,
     arrivalCarry: state.arrivalCarry,
     customersServedTotal: state.customersServedTotal,
-    forgivesNoFood,
     seats,
-    decorScore,
+    decorPoints,
     comfortLevel,
     waiters,
-    opening: state.opening,
     counters,
   });
 
   await deps.states.save(
     {
       ...state,
-      opening: result.closedBecause ? openOrClose(state.opening, false, now.getTime()) : state.opening,
       reputation: result.reputation,
-      reputationFloor: result.reputationFloor,
       starVisit: { ...state.starVisit, streakMinutes: result.streakMinutes },
       arrivalCarry: result.arrivalCarry,
       lastSimulatedAt: new Date(result.simulatedUntilMs),
       customersServedTotal: state.customersServedTotal + result.customersServed,
-      customersMissedTotal: state.customersMissedTotal + result.customersMissed + result.customersForgiven,
     },
     now,
   );

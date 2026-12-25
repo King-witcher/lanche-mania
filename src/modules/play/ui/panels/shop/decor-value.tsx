@@ -1,17 +1,23 @@
+import { formatSigned } from "../../format";
 import { cx } from "../../theme";
-import type { DecorPoints } from "./decor-points";
+import type { DecorGain } from "./decor-gain";
 
-/**
- * Decoration as the icon and a number. That some kinds count by the average is said by the section and by the details.
- * The clock tells the pieces of an event: that score ends with it. It fades when one more would not count, and the details say why.
- */
-export function DecorValue({ points: { score, note, event } }: { points: DecorPoints }) {
+/** What a piece is worth in decoration: on every card, and faded where one more would not count. */
+export function DecorValue({ gain: { points, isFull } }: { gain: DecorGain }) {
+  return <DecorPoints isFaded={isFull}>{points}</DecorPoints>;
+}
+
+/** What a change adds to the decoration of the room, or takes from it. Nothing at all when it changes nothing. */
+export function DecorChange({ points }: { points: number }) {
+  return points === 0 ? null : <DecorPoints>{formatSigned(points)}</DecorPoints>;
+}
+
+function DecorPoints({ isFaded = false, children }: { isFaded?: boolean; children: number | string }) {
   return (
-    <span className={cx("gm-title inline-flex items-center gap-1 align-bottom tabular-nums", note && "opacity-60")}>
+    <span className={cx("gm-title inline-flex items-center gap-1 align-bottom tabular-nums", isFaded && "opacity-55")}>
       <span aria-hidden className="gm-icon gm-icon-beauty size-5" />
       <span className="sr-only">Decoração: </span>
-      {score}
-      {event && <span aria-hidden className="gm-icon gm-icon-clock size-5" />}
+      {children}
     </span>
   );
 }

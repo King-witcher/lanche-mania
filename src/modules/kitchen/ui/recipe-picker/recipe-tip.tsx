@@ -9,7 +9,9 @@ import { batchEarnings, batchLastsMs } from "./recipe-menu";
 
 type RecipeTipProps = {
   id: string;
+  /** With the tip in its numbers. */
   recipe: Recipe;
+  tipFactor: number;
   /** Usual flow of the hall, to tell how long the batch lasts. */
   customersPerHour: number;
   /** The card it explains. */
@@ -19,7 +21,7 @@ type RecipeTipProps = {
 };
 
 /** What does not fit on the card of a dish, and only that: the card already has the time, the cost, and the XP and profit of the whole batch. */
-export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipProps) {
+export function RecipeTip({ id, recipe, tipFactor, customersPerHour, ...tip }: RecipeTipProps) {
   const { gross } = batchEarnings(recipe);
   const lastsMs = batchLastsMs(recipe, customersPerHour);
 
@@ -44,6 +46,7 @@ export function RecipeTip({ id, recipe, customersPerHour, ...tip }: RecipeTipPro
         {lastsMs !== null && <Fact label="Vende tudo em">~{formatDuration(lastsMs)}</Fact>}
         <Fact label="Estraga no fogão após">{formatDuration(recipe.freshMs)}</Fact>
       </dl>
+      {tipFactor > 1 && <p className="mt-1 text-xs text-[#4a2e1b]/80">Moedas e XP já com a gorjeta de agora.</p>}
     </Tip>
   );
 }

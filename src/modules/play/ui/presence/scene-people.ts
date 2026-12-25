@@ -12,7 +12,6 @@ export function scenePeople({ people, serverNow }: PresenceView, playerId: strin
     name: person.name,
     avatarKey: person.avatarKey,
     isMe: person.id === playerId,
-    isHost: person.isHost,
     path: person.path,
     arrivesAt: pageNow + arrivesAt(person) - serverNow,
     isFresh: serverNow - person.startedAt < FRESH_MS,
@@ -20,5 +19,3 @@ export function scenePeople({ people, serverNow }: PresenceView, playerId: strin
     words: person.words,
   }));
 }
-
-export const isAtDoor = ({ path }: Pick<ScenePerson, "path">): boolean => path[path.length - 1].x < 0;

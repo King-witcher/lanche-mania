@@ -4,6 +4,7 @@ import { cafeViewOf } from "./cafe-view";
 import type { PlayContext } from "./context";
 import { hallCapacityOf } from "./hall-capacity";
 import { listNeighbors } from "./neighbors/list-neighbors";
+import { forOpenTabs } from "./open-tabs";
 import type { GameSnapshot, SyncSummary } from "./snapshot";
 
 /** Full, serializable state of the player's game after the action. */
@@ -30,7 +31,7 @@ export async function buildSnapshot(
       ctx.identity.findUserById(playerId),
     ]);
 
-  return {
+  return forOpenTabs({
     serverNow: ctx.now.getTime(),
     player: { ...(player ?? user), cafeName: cafeView.name },
     wallet,
@@ -43,11 +44,11 @@ export async function buildSnapshot(
     pantry,
     dining: {
       ...diningView,
-      customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView, ctx.now.getTime())),
+      customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView)),
     },
     lastSync,
     notices: [...ctx.notices],
     neighbors,
     letters,
-  };
+  });
 }

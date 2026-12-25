@@ -27,9 +27,8 @@ function Timer({ label, value, urgent }: TimerValue & { label: string }) {
   );
 }
 
-function foodLeft({ servingsOnCounters, foodLastsMs, isOpen }: HallFacts): TimerValue {
-  if (servingsOnCounters === 0) return { value: "Acabou", urgent: isOpen };
-  if (!isOpen) return { value: "Guardada" };
+function foodLeft({ servingsOnCounters, foodLastsMs }: HallFacts): TimerValue {
+  if (servingsOnCounters === 0) return { value: "Acabou", urgent: true };
   if (foodLastsMs === null) return { value: "Sem clientes" };
   return { value: foodLastsText(foodLastsMs) };
 }

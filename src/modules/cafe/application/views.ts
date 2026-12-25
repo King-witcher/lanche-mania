@@ -1,5 +1,5 @@
 import type { FurnitureKind, Rotation } from "@/modules/catalog";
-import { requireFurniture, type PlacedItem, type StoredFurniture } from "../domain";
+import { requireFurniture, type PlacedItem, type RoomDecor, type StoredFurniture } from "../domain";
 
 /** Serializable shapes returned to `play` and the browser. */
 export type PlacedItemView = {
@@ -29,11 +29,8 @@ export type RoomView = {
   seats: number;
 };
 
-/** With what `play` adds, because it depends on the owner's level. */
-export type CafeView = RoomView & {
-  /** Points of looks at the time of the view. Always a whole number. */
-  decorScore: number;
-};
+/** With what `play` adds, because it depends on the time: the pieces of an event count more while it lasts. */
+export type CafeView = RoomView & { decor: RoomDecor };
 
 export function toPlacedItemView(item: PlacedItem): PlacedItemView {
   return {

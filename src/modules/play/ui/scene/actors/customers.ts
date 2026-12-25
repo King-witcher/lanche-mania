@@ -17,7 +17,7 @@ import { Customer, type CustomerState } from "./customer";
 import { EATING_MS, HAPPY_MS, MAX_WAIT_MS } from "./diner";
 import { areFriends } from "./friends";
 import type { Seat } from "./hall-layout";
-import { hasFood, insideDoor, isSameCell, type HallEvents, type HallMood } from "./hall-mood";
+import { hasShortMenu, insideDoor, type HallEvents, type HallMood } from "./hall-mood";
 import { findPath } from "./pathfinding";
 import { TaxiStand } from "./taxi-stand";
 import { startArrival, startArrivalWith, startDeparture, type Arriving } from "./trip";
@@ -25,18 +25,16 @@ import { Walker } from "./walker";
 
 /** They say thanks once what they paid has risen out of the way. */
 const THANKS_AFTER_MS = 1_800;
-const SAD_LINGER_MS = 2_500;
 /** Done eating, they keep a friend company for up to this long: enough for one still on the way to sit down. */
 const WITH_FRIEND_MS = 20_000;
-/** They comment on the food after the first bites, and on its absence after "Sem comida!" rises. */
-const REMARK_AFTER_MS = { enjoy: 4_000, noFood: 1_200 };
+/** They comment on the food after the first bites. */
+const ENJOY_AFTER_MS = 4_000;
 /** Placeholder bodies, used only when the customer art did not load. */
 const CUSTOMER_COLORS = [0x6c8ebf, 0xe08e6d, 0x9b7fc7, 0x5fa88a, 0xd4a843, 0xc46a8a];
 
 /** Not sitting in, nor walking to, a seat of the room. */
 const SEATLESS: ReadonlySet<CustomerState> = new Set(["arriving", "knocking", "leaving", "exiting", "departing", "gone"]);
 const GOING_OUT: ReadonlySet<CustomerState> = new Set(["leaving", "exiting"]);
-const NOT_IN_YET: ReadonlySet<CustomerState> = new Set(["arriving", "knocking"]);
 
 type Newcomer = {
   character: CustomerCharacter;
@@ -63,11 +61,10 @@ export class Customers {
     private readonly door: Door,
     private readonly chat: Chat,
     private readonly events: HallEvents,
-    missedShown: number,
     /** Chairs the players sit on, by tile. */
     private readonly playersChairs: () => ReadonlySet<string>,
   ) {
-    this.arrivals = new Arrivals(events.onSettled, missedShown);
+    this.arrivals = new Arrivals(events.onSettled);
     this.stand = new TaxiStand((vehicle) => street.hail(vehicle === "minibus" ? "leaveTogether" : "leave"));
   }
 
@@ -80,8 +77,7 @@ export class Customers {
     this.mood = mood;
     if (resized) this.followDoor(mood);
     // The sync that reports the customers may have emptied the counters they ate from.
-    if (hasFood(mood)) this.lastDishKeys = mood.dishKeys;
-    if (!mood.isOpen) this.settleThoseOutside();
+    if (mood.dishKeys.length > 0) this.lastDishKeys = mood.dishKeys;
     this.leaveLostSeats();
   }
 
@@ -111,18 +107,12 @@ export class Customers {
   queueGuests(guests: readonly HallGuest[]): void {
     this.arrivals.queueGuests(guests);
     if (this.hidden) this.settleEveryone();
-    else if (this.mood && !this.mood.isOpen) this.settleThoseOutside();
-  }
-
-  queueMissed(total: number): void {
-    this.arrivals.queueMissed(total, this.mood);
   }
 
   tick(mood: HallMood, deltaMs: number): void {
     const isHere = (key: CharacterKey) => this.present().has(key);
-    const arrival = this.arrivals.next(deltaMs, () => this.freeSeats(mood).length > 0, isHere);
-    if (arrival?.guest) this.bringGuest(arrival.guest, mood);
-    else if (arrival) this.bringMissed(mood);
+    const guest = this.arrivals.next(deltaMs, () => this.freeSeats(mood).length > 0, isHere);
+    if (guest) this.bringGuest(guest, mood);
     for (const customer of this.everyone) this.update(customer, mood, deltaMs);
     this.removeGone();
   }
@@ -148,12 +138,6 @@ export class Customers {
     if (!friend) return;
     const friendsSeat = this.seatFor(friend.key, mood);
     this.spawn({ character: friend, seat: friendsSeat, guest: this.arrivals.bringAlong(), dishKey: friendsDish, arriving }, mood);
-  }
-
-  /** Who only looks in never gets to order: no dish brought them. */
-  private bringMissed(mood: HallMood): void {
-    const character = this.cast.next({ present: this.unavailable(), staying: this.staying(), stars: mood.stars });
-    this.spawn({ character, seat: null, guest: null, dishKey: null }, mood);
   }
 
   /** Returns their way here, for a friend to share; a bike takes only one. */
@@ -199,8 +183,7 @@ export class Customers {
   private update(customer: Customer, mood: HallMood, deltaMs: number): void {
     const { walker, sprite, trip } = customer;
     customer.step(deltaMs, this.room, this.street.layer);
-    const cameIn = customer.state === "entering" || customer.state === "sad";
-    if (cameIn && (walker.arrived || isClearOfDoor(walker.pos, mood.door))) this.door.done(customer);
+    if (customer.state === "entering" && (walker.arrived || isClearOfDoor(walker.pos, mood.door))) this.door.done(customer);
 
     switch (customer.state) {
       case "arriving":
@@ -208,22 +191,18 @@ export class Customers {
         customer.trip = null;
         return customer.setState("knocking");
       case "knocking":
-        // Found the door closed.
-        if (!mood.isOpen) return this.goAway(customer, mood);
-        // Came to find no food, but the player refilled a counter meanwhile: no complaint to make.
-        if (!customer.seat && hasFood(mood)) return this.goAway(customer, mood);
         if (this.door.pass(customer)) this.comeIn(customer, mood);
         return;
       case "entering":
         if (!walker.arrived) return;
         customer.setState("waiting");
-        return customer.guest?.characterKey ? this.chat.announce(customer) : this.chat.arrived(customer);
+        return customer.guest?.characterKey ? this.chat.announce(customer) : this.chat.arrived(customer, hasShortMenu(mood));
       case "waiting":
         sprite.setBubble({ kind: "order", recipeKey: customer.dishKey });
         if (customer.timerMs > MAX_WAIT_MS) customer.serve(this.room);
         return;
       case "eating":
-        if (customer.hasJustPassed(REMARK_AFTER_MS.enjoy, deltaMs)) this.chat.remark(customer, "enjoy");
+        if (customer.hasJustPassed(ENJOY_AFTER_MS, deltaMs)) this.chat.remark(customer, "enjoy");
         if (customer.timerMs <= EATING_MS) return;
         customer.setState("happy");
         customer.isCharmed = Math.random() < mood.charm;
@@ -240,15 +219,6 @@ export class Customers {
           else this.chat.leaving(customer);
         }
         if (customer.timerMs > HAPPY_MS && !this.chat.isTalking(customer)) this.leave(customer, mood);
-        return;
-      case "sad":
-        if (!walker.arrived) {
-          customer.timerMs = 0;
-          return;
-        }
-        if (sprite.setBubble({ kind: "sad" })) this.events.onNoFood(sprite.overhead);
-        if (customer.hasJustPassed(REMARK_AFTER_MS.noFood, deltaMs)) this.chat.remark(customer, "noFood");
-        if (customer.timerMs > SAD_LINGER_MS && !this.chat.isTalking(customer)) this.leave(customer, mood);
         return;
       case "leaving":
         if (!walker.arrived) return;
@@ -269,7 +239,7 @@ export class Customers {
 
   /** Only before the goodbyes, and never while somebody needs the seat. */
   private waitsForFriend(customer: Customer, mood: HallMood): boolean {
-    if (!mood.isOpen || customer.timerMs >= THANKS_AFTER_MS || customer.lingeredMs >= WITH_FRIEND_MS) return false;
+    if (customer.timerMs >= THANKS_AFTER_MS || customer.lingeredMs >= WITH_FRIEND_MS) return false;
     const { key } = customer.character;
     const hasFriend = this.everyone.some((c) => c.seat && c.state !== "happy" && areFriends(c.character.key, key));
     return hasFriend && this.freeSeats(mood).length > 0;
@@ -293,31 +263,21 @@ export class Customers {
 
   /** Through the open door, from the street into the room. */
   private comeIn(customer: Customer, mood: HallMood): void {
-    const { seat } = customer;
-    if (seat && !isAmong(this.seatsFor(mood), seat)) {
+    if (!customer.seat || !isAmong(this.seatsFor(mood), customer.seat)) {
       // Sold, moved or taken by a player while they were on the way: any other seat will do.
       customer.seat = null;
       customer.seat = this.seatFor(customer.character.key, mood);
-      if (!customer.seat) {
-        this.settle(customer);
-        return this.goAway(customer, mood);
-      }
     }
-    customer.setState(customer.seat ? "entering" : "sad");
-    const target = customer.seat?.chair ?? this.lookAroundSpot(mood);
+    if (!customer.seat) {
+      this.settle(customer);
+      return this.goAway(customer, mood);
+    }
+    customer.setState("entering");
     const inside = insideDoor(mood);
-    customer.walker.walk([inside, ...findPath(inside, target, mood.layout.size, mood.layout.blocked)]);
+    customer.walker.walk([inside, ...findPath(inside, customer.seat.chair, mood.layout.size, mood.layout.blocked)]);
   }
 
-  /** Where someone without food stops to look around: near the door, off anyone else's spot. */
-  private lookAroundSpot({ door, layout }: HallMood): Cell {
-    const spots = [2, 1, 3].flatMap((x) => [0, -1, 1, -2].map((dy) => ({ x, y: door.y + dy })));
-    const isFree = (cell: Cell) =>
-      isInsideGrid(cell, layout.size) && !layout.blocked.has(cellKey(cell)) && !this.everyone.some((c) => isSameCell(c.walker.destination, cell));
-    return spots.find(isFree) ?? { x: 2, y: door.y };
-  }
-
-  /** Up from the table, or done looking around: to the door. */
+  /** Up from the table and to the door. */
   private leave(customer: Customer, mood: HallMood): void {
     this.settle(customer);
     customer.setState("leaving");
@@ -350,12 +310,6 @@ export class Customers {
     if (!customer.guest) return;
     this.events.onSettled(customer.guest.id);
     customer.guest = null;
-  }
-
-  /** The café closed before they came in. The server had already sold to them, so their money counts now. */
-  private settleThoseOutside(): void {
-    for (const customer of this.everyone) if (NOT_IN_YET.has(customer.state)) this.settle(customer);
-    this.arrivals.settleGuests();
   }
 
   private settleEveryone(): void {

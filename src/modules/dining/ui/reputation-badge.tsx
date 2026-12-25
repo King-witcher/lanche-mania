@@ -1,6 +1,6 @@
 "use client";
 
-import { hasFiveStars, MAX_STARS, reputationStars } from "../domain/reputation";
+import { hasHighRating, MAX_STARS, reputationStars } from "../domain/reputation";
 import { formatStars } from "./format-stars";
 
 type ReputationBadgeProps = {
@@ -13,9 +13,9 @@ export function ReputationBadge({ reputation }: ReputationBadgeProps) {
 
   return (
     <span
-      className={`gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:px-3 sm:text-base ${hasFiveStars(reputation) ? "gm-chip-gold" : ""}`}
+      className={`gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:px-3 sm:text-base ${hasHighRating(reputation) ? "gm-chip-gold" : ""}`}
       role="img"
-      aria-label={`Reputação: ${stars} de ${MAX_STARS} estrelas`}
+      aria-label={`Nota da casa: ${stars} de ${MAX_STARS} estrelas`}
     >
       {/* Phones have room for a single star. */}
       <span aria-hidden className="gm-icon gm-icon-star size-6 sm:hidden" />

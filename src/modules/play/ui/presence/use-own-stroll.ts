@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { CafeView } from "@/modules/cafe/client";
 import type { ScenePerson } from "../scene/types";
 import { serverPresence } from "./presence-client";
-import { isAtDoor } from "./scene-people";
 import { stepAside } from "./step-aside";
 import { useStroll } from "./use-stroll";
 
@@ -20,13 +19,13 @@ type OwnStrollOptions = {
   notify: (text: string) => void;
 };
 
-/** The player walking around their own café, open or closed, and the neighbors visiting it; each arrival is announced once. */
+/** The player walking around their own café and the neighbors visiting it; each arrival is announced once. */
 export function useOwnStroll({ playerId, cafe, isPlaying, notify }: OwnStrollOptions) {
   const known = useRef<ReadonlySet<string>>(new Set());
   const announce = useCallback(
     (people: readonly ScenePerson[]) => {
       const visitors = people.filter(({ isMe }) => !isMe);
-      for (const visitor of visitors) if (!known.current.has(visitor.id)) notify(arrivalText(visitor));
+      for (const { id, name } of visitors) if (!known.current.has(id)) notify(`${name} veio visitar a sua lanchonete!`);
       known.current = new Set(visitors.map(({ id }) => id));
     },
     [notify],
@@ -37,8 +36,7 @@ export function useOwnStroll({ playerId, cafe, isPlaying, notify }: OwnStrollOpt
     link,
     playerId,
     aloneMs: ALONE_MS,
-    nextStep: (isArrival) => (isArrival ? { to: "inside" } : undefined),
-    onPresence: (_, people) => announce(people),
+    onPeople: announce,
     notify,
   });
 
@@ -51,6 +49,3 @@ export function useOwnStroll({ playerId, cafe, isPlaying, notify }: OwnStrollOpt
 
   return stroll;
 }
-
-const arrivalText = (person: ScenePerson) =>
-  isAtDoor(person) ? `${person.name} está na porta, mas a lanchonete está fechada.` : `${person.name} veio visitar a sua lanchonete!`;

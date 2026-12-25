@@ -6,40 +6,23 @@ import { formatDuration, potionSavingAt, seasoningOn, type StoveView } from "@/m
 import { stoveLevelIn } from "../../application/stove-level";
 import {
   applyPotion,
-  chooseRecipe,
   cleanStove,
   discardDish,
   discardServings,
   rushCooking,
   seasonCounter,
   serveDish,
-  swapAppliance,
+  swapPieces,
   upgradeStove,
 } from "../actions";
-import type { SceneHandle } from "../scene/types";
+import type { SwapInput } from "../action-input";
+import type { FloatTone, SceneHandle } from "../scene/types";
 import type { RunAction } from "../state/use-game";
 import type { SeasonAmount } from "./use-season-amount";
 
-/** Stove and counter actions with the floating feedback shown over the item on success. */
+/** Stove and counter actions, and swapping any piece in place, with the floating feedback shown over the item on success. */
 export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle | null>) {
-  const float = useCallback(
-    (itemId: string, text: string, tone: "good" | "info" | "bad" = "good") =>
-      scene.current?.floatAtItem(itemId, text, tone),
-    [scene],
-  );
-
-  const choose = useCallback(
-    async (stoveId: string, recipeKey: string) => {
-      const result = await run(() => chooseRecipe(stoveId, recipeKey));
-      const recipe = findRecipe(recipeKey);
-      if (result?.ok && recipe) {
-        const { cost } = recipeAtStove(recipe, stoveLevelIn(result.snapshot.cafe, stoveId));
-        float(stoveId, `−${cost} moedas`, "info");
-      }
-      return result?.ok ?? false;
-    },
-    [run, float],
-  );
+  const float = useCallback((itemId: string, text: string, tone?: FloatTone) => scene.current?.floatAtItem(itemId, text, tone), [scene]);
 
   const serve = useCallback(
     async (stove: StoveView) => {
@@ -106,8 +89,9 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
   );
 
   const swap = useCallback(
-    async (itemId: string, fromKey: string, toKey: string) => {
-      const result = await run(() => swapAppliance(itemId, fromKey, toKey));
+    async (input: SwapInput) => {
+      const { itemId, toKey } = input;
+      const result = await run(() => swapPieces(input));
       if (result?.ok) float(itemId, `${findFurniture(toKey)?.name}!`);
       return result?.ok ?? false;
     },
@@ -123,7 +107,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { choose, serve, clean, rush, speedUp, season, upgrade, swap, discard };
+  return { serve, clean, rush, speedUp, season, upgrade, swap, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlacementCandidate } from "./types";
-import { blockedCells, cellsBeside, doorstepCell, entranceCells, reachableCells, sitPath, streetCell, walkPath } from "./walking";
+import { blockedCells, cellsBeside, entranceCells, reachableCells, sitPath, streetCell, walkPath } from "./walking";
 
 const at = (furnitureKey: string, x: number, y: number): PlacementCandidate => ({ furnitureKey, x, y, rotation: 0 });
 const room = (...items: PlacementCandidate[]) => ({ size: 10, blocked: blockedCells(items) });
@@ -16,9 +16,10 @@ describe("walkPath", () => {
     for (let i = 1; i < path.length; i++) expect(Math.abs(path[i].x - path[i - 1].x) + Math.abs(path[i].y - path[i - 1].y)).toBe(1);
   });
 
-  it("goes back out to the doorstep, even with furniture on the door's tile", () => {
-    const path = walkPath(room(at("vaso_planta", 0, 8)), { x: 1, y: 8 }, [doorstepCell(10)]);
-    expect(path).toEqual([{ x: 1, y: 8 }, { x: 0, y: 8 }, { x: -1, y: 8 }, { x: -2, y: 8 }]);
+  it("goes back out to the street, even with furniture on the door's tile", () => {
+    const path = walkPath(room(at("vaso_planta", 0, 8)), { x: 1, y: 8 }, [streetCell(10)])!;
+    expect(path.slice(0, 3)).toEqual([{ x: 1, y: 8 }, { x: 0, y: 8 }, { x: -1, y: 8 }]);
+    expect(path.at(-1)).toEqual(streetCell(10));
   });
 
   it("goes to the closest side of a piece, never over furniture", () => {

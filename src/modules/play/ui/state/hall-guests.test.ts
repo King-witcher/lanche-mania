@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameSnapshot } from "../../application/snapshot";
 import { addGuests, guestsFromSync, MAX_GUESTS_PER_SYNC, MAX_HOLD_MS, withoutHeld } from "./hall-guests";
 
-const quiet = { customersServed: 0, customersMissed: 0, customersForgiven: 0, coinsEarned: 0, xpEarned: 0, starsChange: 0, closedBecause: null, starVisitor: null, sales: [] };
+const quiet = { customersServed: 0, coinsEarned: 0, xpEarned: 0, starVisitor: null, sales: [] };
 const sync = {
   ...quiet,
   sales: [
@@ -44,7 +44,7 @@ describe("hall guests", () => {
     expect(withoutHeld(snapshot(100, 40), [])).toMatchObject({ wallet: { coins: 100 }, progress: { xp: 40 } });
   });
 
-  it("sends the visitor of the 5 stars first, with a Diamond held until they pay", () => {
+  it("sends the visitor of the high rating first, with a Diamond held until they pay", () => {
     const guests = guestsFromSync({ ...sync, starVisitor: { characterKey: "aurora", premium: 1 } }, 0);
     expect(guests.map((g) => g.characterKey)).toEqual(["aurora", undefined, undefined, undefined]);
     const rich = { ...snapshot(100, 40), wallet: { coins: 100, premium: 5 } };

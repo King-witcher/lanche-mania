@@ -1,16 +1,13 @@
 import type { EventCollection } from "../types";
 import { CHRISTMAS } from "./events/christmas";
 
-/** What a piece is worth once its event is over, unless its collection says more: it stays as a memory, not as an advantage. */
-export const DECOR_AFTER_EVENT = 1;
-
-/** Prices and scores of an event are written for players up to this level. */
+/** Prices of an event are written for players up to this level. */
 export const EVENT_BASE_LEVEL = 15;
 
 /**
- * How many times more a piece of an event costs and decorates at this level. Everybody meets the same event, but the
- * coins of a level and the points of a room grow close to the square of the level: with fixed numbers, a
- * collection that was a lot at 15 was pocket money and went unnoticed at 30 (GDD §8).
+ * How many times more a piece of an event costs at this level. Everybody meets the same event and gets the same share
+ * of customers more from it, but the coins of a level grow close to its square: at fixed prices, a collection that was
+ * a lot at 15 would be pocket money at 30 (GDD §8).
  */
 export const eventGrowth = (playerLevel: number): number => Math.max(1, (playerLevel / EVENT_BASE_LEVEL) ** 2);
 

@@ -1,112 +1,77 @@
-import { DECOR_AFTER_EVENT, EVENT_COLLECTIONS, FURNITURE, SURFACES } from "@/modules/catalog";
+import { DECOR_SETS, EVENT_COLLECTIONS, FURNITURE, isStartingPiece, STARTING_STATE, SURFACES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { decorScore as decorScoreIn } from "./decor";
-import { requireFurniture } from "./furniture";
-import { EQUAL_DECOR_LIMIT, type RoomPieces } from "./room-pieces";
-import { requireSurface } from "./surfaces";
+import { DECOR_GROUPS, DECOR_POINTS, decorLimits, EVENT_POINTS, roomDecor } from "./decor";
+import type { RoomPieces } from "./room-pieces";
 
+const { floorKey, wallKey, doorKey } = STARTING_STATE;
 const pieces = (key: string, count = 1) => Array.from({ length: count }, () => ({ furnitureKey: key }));
-/** Floor, wall and door worth nothing, unless the test changes them. */
-const room = (items: RoomPieces["items"], change: Partial<RoomPieces> = {}): RoomPieces => ({
-  items,
-  floorKey: "piso_madeira",
-  wallKey: "parede_creme",
-  doorKey: "porta_simples",
-  ...change,
-});
-/** Only the pieces of an event depend on the time and on the owner's level. */
-const decorScore = (pieces: RoomPieces, nowMs = 0, ownerLevel = 1) => decorScoreIn(pieces, nowMs, ownerLevel);
-const points = (key: string) => requireFurniture(key).decorScore;
+/** With the floor, the wall and the door of the start and no event going on, unless the test changes them. */
+const decorOf = (items: RoomPieces["items"], change: Partial<RoomPieces> = {}, nowMs = 0) =>
+  roomDecor({ size: 10, items, floorKey, wallKey, doorKey, ...change }, nowMs);
 
-describe("decorScore", () => {
-  it("counts chairs by their average, however many there are", () => {
-    const chair = points("cadeira_gala");
-    expect(decorScore(room(pieces("cadeira_gala", 4)))).toBe(chair);
-    expect(decorScore(room(pieces("cadeira_gala", 40)))).toBe(chair);
-    expect(decorScore(room([...pieces("cadeira_gala", 10), ...pieces("cadeira_madeira", 10)]))).toBe(Math.round(chair / 2));
+describe("roomDecor", () => {
+  it("não conta as peças simples do começo, em nenhuma cor", () => {
+    const start = STARTING_STATE.furniture.flatMap(({ key }) => pieces(key));
+    const { groups, points } = decorOf([...start, ...pieces("mesa_quadrada_branco"), ...pieces("cadeira_madeira_azul", 4)]);
+    expect(DECOR_GROUPS.filter((group) => groups[group].pieces > 0)).toEqual(["decor"]);
+    // Only the plant that every café comes with.
+    expect(points).toBe(DECOR_POINTS.decor);
   });
 
-  it("is always a whole number", () => {
-    const thirds = [...pieces("cadeira_estofada"), ...pieces("cadeira_madeira", 2)];
-    expect(decorScore(room(thirds))).toBe(Math.round(points("cadeira_estofada") / 3));
+  it("vale o mesmo com a sala mobiliada com as peças mais baratas ou com as mais caras", () => {
+    const limits = decorLimits(10);
+    const furnished = (nth: 0 | -1) => {
+      const pick = (kind: string) =>
+        [...FURNITURE, ...SURFACES]
+          .filter((piece) => piece.kind === kind && piece.price.currency === "coins" && !isStartingPiece(piece.key))
+          .toSorted((a, b) => a.price.amount - b.price.amount)
+          .at(nth)!.key;
+      const items = (["chair", "table", "counter", "stove", "decor"] as const).flatMap((kind) => pieces(pick(kind), limits[kind]));
+      return decorOf(items, { floorKey: pick("floor"), wallKey: pick("wall"), doorKey: pick("door") });
+    };
+    const [cheapest, dearest] = [furnished(0), furnished(-1)];
+    expect(cheapest.points).toBe(DECOR_GROUPS.reduce((sum, group) => sum + limits[group] * DECOR_POINTS[group], 0));
+    expect(dearest).toEqual(cheapest);
   });
 
-  it("adds up decor and wall pieces, but only the first equal ones", () => {
-    const vase = points("vaso_planta");
-    expect(decorScore(room(pieces("vaso_planta", 2)))).toBe(2 * vase);
-    expect(decorScore(room(pieces("vaso_planta", 100)))).toBe(EQUAL_DECOR_LIMIT * vase);
-    expect(decorScore(room([...pieces("vaso_planta"), ...pieces("quadro_flores")]))).toBe(vase + points("quadro_flores"));
+  it("conta cada cadeira sozinha, trocada ou a mais, com simples ao lado ou não", () => {
+    const chairs = (nice: number, plain: number) => decorOf([...pieces("cadeira_gala", nice), ...pieces("cadeira_madeira", plain)]).points;
+    expect([chairs(0, 6), chairs(1, 5), chairs(2, 4), chairs(6, 0)]).toEqual([0, 1, 2, 6].map((nice) => nice * DECOR_POINTS.chair));
+    expect(chairs(7, 0)).toBe(chairs(6, 0) + DECOR_POINTS.chair);
   });
 
-  it("adds the floor, the wall and the door in use", () => {
-    for (const { key, kind, decorScore: score } of SURFACES) {
-      expect(decorScore(room([], { [`${kind}Key`]: key })), key).toBe(score);
+  it("conta cada peça, igual ou não, até o que a sala comporta, que cresce com ela", () => {
+    expect(decorOf(pieces("vaso_planta", 2))).toEqual(decorOf([...pieces("vaso_planta"), ...pieces("quadro_flores")]));
+    const [small, big] = [10, 20].map(decorLimits);
+    for (const [key, group] of [["vaso_planta", "decor"], ["cadeira_moderna", "chair"], ["mesa_redonda", "table"]] as const) {
+      const crowded = decorOf(pieces(key, small[group] + 5));
+      expect(crowded.groups[group]).toEqual({ pieces: small[group] + 5, limit: small[group], plain: 0 });
+      expect(crowded.points).toBe(small[group] * DECOR_POINTS[group]);
     }
-    const dressed = room([], { floorKey: "piso_xadrez", wallKey: "parede_listrada", doorKey: "porta_fazenda" });
-    const scores = [dressed.floorKey, dressed.wallKey, dressed.doorKey].map((key) => requireSurface(key).decorScore);
-    expect(decorScore(dressed)).toBe(scores.reduce((sum, score) => sum + score, 0));
+    expect(big.decor).toBeGreaterThan(small.decor);
+    expect(big.chair).toBeGreaterThan(small.chair);
   });
 
-  it("does not care about mixing collections: half of a better chair is always better", () => {
-    const plain = decorScore(room([...pieces("mesa_marmore"), ...pieces("cadeira_estofada", 28)]));
-    const mixed = decorScore(room([...pieces("mesa_marmore"), ...pieces("cadeira_estofada", 14), ...pieces("cadeira_industrial", 14)]));
-    expect(mixed).toBeGreaterThan(plain);
+  it("conta um conjunto completo como mais um enfeite, uma vez só", () => {
+    const [{ pieces: keys }] = DECOR_SETS;
+    const set = keys.flatMap((key) => pieces(key));
+    const decorIn = (items: RoomPieces["items"]) => decorOf(items).groups.decor.pieces;
+    expect(decorIn(set.slice(1))).toBe(keys.length - 1);
+    expect(decorIn(set)).toBe(keys.length + 1);
+    expect(decorIn([...set, ...set])).toBe(2 * keys.length + 1);
   });
 
-  it("values a well furnished room over a plain one full of cheap decor", () => {
-    const LUXURY = 5_000;
-    const cheap = (level: number) =>
-      FURNITURE.filter(
-        ({ kind, price, unlockLevel }) =>
-          (kind === "decor" || kind === "wall_decor") && price.currency === "coins" && price.amount < LUXURY && unlockLevel <= level,
-      ).flatMap(({ key }) => pieces(key, EQUAL_DECOR_LIMIT));
-    const one = (...keys: string[]) => keys.flatMap((key) => pieces(key));
-
-    const classic = room(
-      one("fogao_retro", "balcao_marmore", "mesa_marmore", "cadeira_estofada", "arandela_latao", "quadro_paisagem", "vaso_planta", "estante_livros"),
-      { floorKey: "piso_assoalho", wallKey: "parede_lambri", doorKey: "porta_vermelha" },
-    );
-    const gala = room(one("fogao_gala", "balcao_gala", "mesa_gala", "cadeira_gala", "xicara_ouro", "espelho_gala", "relogio_sol"), {
-      floorKey: "piso_marmore",
-      wallKey: "parede_azulejo",
-      doorKey: "porta_dourada",
-    });
-    expect(decorScore(classic)).toBeGreaterThan(decorScore(room(cheap(14))));
-    expect(decorScore(gala)).toBeGreaterThan(decorScore(room(cheap(30))));
-  });
-
-  it("adds a set once, and only with all its pieces", () => {
-    const shelf = pieces("estante_livros");
-    const lamp = pieces("luminaria_piso");
-    const alone = decorScore(room(shelf)) + decorScore(room(lamp));
-    const together = decorScore(room([...shelf, ...lamp]));
-    expect(together).toBe(alone + 4);
-    expect(decorScore(room([...shelf, ...lamp, ...shelf, ...lamp]))).toBe(together + alone);
-  });
-
-  it("counts the pieces of an event only while it lasts: after that, almost nothing", () => {
+  it("soma as peças de evento além do limite, uma vez por modelo e só enquanto ele dura", () => {
     const { startsAt, endsAt, surfaces } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
-    const [door] = surfaces;
-    const vase = points("vaso_planta");
-    const dressed = room([...pieces("arvore_natal"), ...pieces("vaso_planta")], { doorKey: door.key });
-    expect(decorScore(dressed, Date.parse(startsAt))).toBe(points("arvore_natal") + door.decorScore + vase);
-    expect(decorScore(dressed, Date.parse(endsAt))).toBe(DECOR_AFTER_EVENT + 2 + vase);
-    expect(decorScore(room(pieces("treno_papai_noel")), Date.parse(endsAt))).toBe(3);
-  });
+    const limit = decorLimits(10).decor;
+    const items = [...pieces("vaso_planta", limit), ...pieces("arvore_natal", 3), ...pieces("guirlanda_natal")];
+    const at = (date: string, ms = 0) => decorOf(items, { doorKey: surfaces[0].key }, Date.parse(date) + ms);
 
-  it("follows the owner's level with the pieces of an event while it lasts, and with nothing else", () => {
-    const { startsAt, endsAt } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
-    const tree = room(pieces("arvore_natal"));
-    const vase = room(pieces("vaso_planta"));
-    expect(decorScore(tree, Date.parse(startsAt), 30)).toBe(4 * points("arvore_natal"));
-    expect(decorScore(tree, Date.parse(endsAt), 30)).toBe(DECOR_AFTER_EVENT);
-    expect(decorScore(vase, Date.parse(startsAt), 30)).toBe(points("vaso_planta"));
-  });
-
-  it("counts every copy of a piece that stacks, but only while its event lasts", () => {
-    const { startsAt, endsAt } = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
-    const lights = room(pieces("pisca_pisca", 15));
-    expect(decorScore(lights, Date.parse(startsAt))).toBe(15 * points("pisca_pisca"));
-    expect(decorScore(lights, Date.parse(endsAt))).toBe(EQUAL_DECOR_LIMIT * DECOR_AFTER_EVENT);
+    // The door is not the plain one, whatever the day.
+    const usual = DECOR_POINTS.door + limit * DECOR_POINTS.decor;
+    // One tree, the wreath and the door; the other two trees are like any other decor.
+    expect(at(startsAt)).toMatchObject({ groups: { decor: { pieces: limit + 2 } }, points: usual + 3 * EVENT_POINTS });
+    for (const outside of [at(startsAt, -1), at(endsAt)])
+      expect(outside).toMatchObject({ groups: { decor: { pieces: limit + 4 } }, points: usual });
   });
 });

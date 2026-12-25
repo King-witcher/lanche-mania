@@ -6,7 +6,7 @@ description: Analisa e ajusta o balanceamento (ritmo de progressão, lucro por r
 # Balanceamento da economia
 
 Fontes da verdade: fórmulas no [docs/GDD.md](../../../docs/GDD.md) (§3, §4, §6, §7);
-números em `src/modules/catalog/content/` e `src/modules/dining/domain/rules.ts`.
+números em `src/modules/catalog/content/` e em `src/modules/dining/domain/` (`rules.ts`, `popularity.ts`, `reputation.ts`).
 
 ## Passos
 
@@ -41,7 +41,7 @@ import { RECIPES, xpToReachLevel, type Recipe } from "/Users/giuseppelanna/src/g
 import { customersPerHour } from "/Users/giuseppelanna/src/giuseppelanna/mania-de-cafe/src/modules/dining/domain/rules.ts";
 
 const H = 3_600_000;
-const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorScore: 2, comfortLevel: 0, waiters: 1, movement: 1, crowd: 1 } };
+const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorPoints: 20, comfortLevel: 0, waiters: 1, crowd: 1 } };
 
 // Check-in a cada E h: o prato sai no 1º check-in após cookMs; estraga se esperar mais que freshMs.
 function perHour(r: Recipe) {
@@ -75,7 +75,7 @@ for (let lvl = 1; lvl < 15; lvl++) {
 console.table(pace);
 ```
 
-Limitações do modelo (cite no relatório): ignora XP de missões, recompensas
+Limitações do modelo (cite no relatório): supõe um prato só, com a nota da casa parada, e deixa de fora a gorjeta (`tipFactor`); ignora XP de missões, recompensas
 de nível, compra de móveis e o fato de porções sobrando ficarem no balcão
 (não estragam). Para essas, estenda o script em vez de estimar de cabeça.
 

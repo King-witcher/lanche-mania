@@ -1,4 +1,4 @@
-import { findFurniture } from "@/modules/catalog";
+import { ALL_FURNITURE, eventCollectionOf, findFurniture, furnitureRefund } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { ensureForSale, requireStoveUpgrade, requireSwap } from "./furniture";
 
@@ -29,31 +29,57 @@ describe("improving a stove", () => {
   });
 });
 
-describe("swapping an appliance", () => {
-  const swap = (fromKey: string, toKey: string, level = 30) => requireSwap(piece(fromKey), { fromKey, toKey }, level);
+describe("requireSwap", () => {
+  const swap = (fromKey: string, toKey: string, level = 99) => requireSwap(piece(fromKey), { fromKey, toKey }, level);
+  const sellAndBuy = (fromKey: string, toKey: string) => piece(toKey).price.amount - furnitureRefund(piece(fromKey).price).amount;
 
-  it("turns the plain stove into any model on sale, once the player has the level for it", () => {
-    expect(swap("fogao_simples", "fogao_industrial", 9).to.key).toBe("fogao_industrial");
-    expect(() => swap("fogao_simples", "fogao_industrial", 8)).toThrow(code("cafe.locked_by_level"));
-    for (const key of ["fogao_industrial_2", "fogao_simples", "balcao_marmore"]) {
-      expect(() => swap("fogao_simples", key), key).toThrow(code("cafe.not_for_sale"));
-    }
-    expect(() => swap("fogao_industrial", "fogao_retro")).toThrow(code("cafe.not_swappable"));
-  });
-
-  it("turns a counter into any other one, for what selling and buying would cost", () => {
-    expect(swap("balcao_madeira", "balcao_marmore").price.amount).toBe(5_500);
-    expect(swap("balcao_marmore", "balcao_madeira").price.amount).toBe(-2_000);
-    expect(() => swap("balcao_madeira", "balcao_marmore", 7)).toThrow(code("cafe.locked_by_level"));
-    for (const key of ["balcao_madeira", "fogao_industrial"]) {
-      expect(() => swap("balcao_madeira", key), key).toThrow(code("cafe.not_for_sale"));
+  it("troca mesa, cadeira e balcão por qualquer outro modelo ou cor, pelo preço de vender um e comprar o outro", () => {
+    for (const kind of ["table", "chair", "counter"]) {
+      const keys = ALL_FURNITURE.filter((f) => f.kind === kind && !eventCollectionOf(f.key)).map(({ key }) => key);
+      for (const from of keys) {
+        for (const to of keys.filter((key) => key !== from)) {
+          expect(swap(from, to), `${from} → ${to}`).toEqual({ to: piece(to), price: { currency: "coins", amount: sellAndBuy(from, to) } });
+        }
+      }
     }
   });
 
-  it("does not charge again when the piece is no longer the one the player saw", () => {
+  it("mantém o nível do fogão, e só cobra o modelo", () => {
+    const { to, price } = swap("fogao_industrial_3", "fogao_gala_3");
+    expect(to.stove).toEqual({ level: 3, modelKey: "fogao_gala" });
+    expect(price.amount).toBe(sellAndBuy("fogao_industrial", "fogao_gala"));
+    // The plain one has no level: it starts at the first.
+    expect(swap("fogao_simples", "fogao_industrial").to.stove?.level).toBe(1);
+
+    const otherLevels = [
+      ["fogao_industrial_3", "fogao_gala"],
+      ["fogao_industrial", "fogao_gala_2"],
+      ["fogao_industrial", "fogao_simples"],
+    ];
+    for (const [fromKey, toKey] of otherLevels) expect(() => swap(fromKey, toKey), toKey).toThrow("cafe.not_for_sale");
+  });
+
+  it("recusa o que o nível do jogador ainda não libera", () => {
+    for (const [fromKey, toKey] of [
+      ["cadeira_madeira", "cadeira_gala"],
+      ["fogao_industrial_3", "fogao_gala_3"],
+    ]) {
+      const { unlockLevel } = piece(toKey);
+      expect(() => swap(fromKey, toKey, unlockLevel - 1)).toThrow("cafe.locked_by_level");
+      expect(swap(fromKey, toKey, unlockLevel).to.key).toBe(toKey);
+    }
+  });
+
+  it("recusa a mesma peça, uma de outro tipo e enfeites", () => {
+    expect(() => swap("balcao_madeira", "balcao_madeira")).toThrow("cafe.not_for_sale");
+    expect(() => swap("balcao_madeira", "fogao_industrial")).toThrow("cafe.not_for_sale");
+    expect(() => swap("vaso_planta", "luminaria_piso")).toThrow("cafe.not_swappable");
+  });
+
+  it("não cobra de novo quando a peça já não é a que o jogador viu", () => {
     const request = { fromKey: "balcao_madeira", toKey: "balcao_retro" };
-    expect(() => requireSwap(piece("balcao_retro"), request, 30)).toThrow(code("cafe.not_swappable"));
-    expect(() => requireSwap(piece("balcao_marmore"), request, 30)).toThrow(code("cafe.not_swappable"));
+    expect(() => requireSwap(piece("balcao_retro"), request, 30)).toThrow("cafe.not_swappable");
+    expect(() => requireSwap(piece("balcao_marmore"), request, 30)).toThrow("cafe.not_swappable");
   });
 });
 

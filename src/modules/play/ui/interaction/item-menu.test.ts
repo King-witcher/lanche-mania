@@ -54,8 +54,16 @@ describe("itemMenu", () => {
     expect(menuOf(counter, { level: 4 }).enabled).not.toContain("swap");
   });
 
+  it("offers an improved stove both its next level and other models, and at the last level only the models", () => {
+    const offersOf = (key: string) =>
+      menuOf(placed("stove-0", key, "stove"), { level: 30 }).enabled.filter((action) => action === "upgrade" || action === "swap");
+    expect(offersOf("fogao_industrial")).toEqual(["upgrade", "swap"]);
+    expect(offersOf("fogao_industrial_3")).toEqual(["swap"]);
+  });
+
   it("does not offer the kitchen actions for other furniture", () => {
-    expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["edit", "move", "rotate", "store", "sell"]);
+    expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["swap", "edit", "move", "rotate", "store", "sell"]);
+    expect(menuOf(placed("plant", "vaso_planta", "decor"), {}).enabled).toEqual(["edit", "move", "rotate", "store", "sell"]);
   });
 
   it("keeps only what the piece is for while the tutorial holds the room still", () => {

@@ -33,8 +33,8 @@ const PHOTOS = {
   caseira: {
     paint: ["piso_madeira", "parede_raminhos_creme"],
     table: "mesa_quadrada_branco",
-    chair: ["cadeira_madeira", "_verde"],
-    counter: "balcao_madeira",
+    chair: ["cadeira_fazenda", ""],
+    counter: "balcao_fazenda",
     floor: [["luminaria_piso", 0, 0], ["vaso_planta", 0, 4]],
     left: [["janela_cortina", 1, 2]],
     right: [["quadro_flores", 1, 1]],

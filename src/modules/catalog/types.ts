@@ -55,7 +55,7 @@ export type Recipe = {
 
 export type StyleLineKey = "caseira" | "moderna" | "bistro" | "retro" | "industrial" | "indiana" | "classica" | "gala" | "jardim";
 
-/** Pieces drawn to go together. It helps to find them in the shop and gives no points: mixing is free (GDD §8). */
+/** Pieces drawn to go together. It helps to find them in the shop and gives no advantage: mixing is free (GDD §8). */
 export type StyleLine = {
   key: StyleLineKey;
   name: string;
@@ -65,13 +65,11 @@ export type StyleLine = {
   description: string;
 };
 
-/** A few pieces of decor that are worth more together (GDD §6). */
+/** A few pieces of decor that tell something together: having them all counts as one more piece (GDD §6). */
 export type DecorSet = {
   key: string;
   name: string;
   pieces: readonly FurnitureKey[];
-  /** Added once when the room has every piece. */
-  points: number;
 };
 
 // -------------------------------------------------------------- furniture
@@ -105,13 +103,6 @@ export type Furniture = {
   stove?: { level: StoveLevel; modelKey: FurnitureKey };
   color?: PieceColor;
   /**
-   * Points of looks (GDD §6). Decor and wall pieces add up. Of stoves, counters,
-   * tables and chairs the room gets the average: this is what the whole set is worth.
-   */
-  decorScore: number;
-  /** Made to be repeated all over the room: every copy counts, so the score of one has to be low. */
-  stacks?: boolean;
-  /**
    * `height` (px) is the top of the piece in the scene: hit area, status
    * bubbles and where plates rest. Without `sprite`, the scene draws a box
    * with this color and height. On a wall piece, how high above the floor its
@@ -144,8 +135,6 @@ type Style = {
   line: StyleLineKey | null;
   unlockLevel: number;
   price: Price;
-  /** Counts only while it is the one in use. */
-  decorScore: number;
   /** Who buys one color has them all. */
   color?: PieceColor;
 };
@@ -181,8 +170,9 @@ export type SurfaceKind = Surface["kind"];
 /**
  * Pieces on sale only while an event lasts, from `startsAt` to `endsAt` (GDD
  * §8): a date everybody knows, or anything we come up with. What the player
- * bought stays forever. To bring one back, change the dates. Prices in coins and
- * scores are the ones up to `EVENT_BASE_LEVEL`: from there on they follow the player's level.
+ * bought stays forever, and while it lasts its pieces count beyond what the room
+ * holds (GDD §6). To bring one back, change the dates. Prices in coins are the
+ * ones up to `EVENT_BASE_LEVEL`: from there on they follow the player's level.
  */
 export type EventCollection = {
   key: string;
@@ -197,8 +187,6 @@ export type EventCollection = {
   endsAt: string;
   furniture: readonly Furniture[];
   surfaces: readonly Surface[];
-  /** What its best pieces still add once it is over, by key. The others are worth `DECOR_AFTER_EVENT`. */
-  decorAfter?: Readonly<Record<string, number>>;
 };
 
 // ------------------------------------------------------------ progression
@@ -226,15 +214,28 @@ export type Expansion = {
   prices: readonly Price[];
 };
 
-/** How comfortable the whole house is (GDD §6): bought once, and it holds for every chair, of any style. */
+/** How comfortable the whole house is (GDD §6): bought once, and it holds whatever the furniture. */
 export type ComfortLevel = {
+  /** For the patch notes. The café only keeps its level. */
+  key: string;
   /** 1 is the first one to buy; a new café has none (0). */
   level: number;
   name: string;
+  /** Picture under /public. */
+  sprite: string;
   /** All it adds, with the levels before it: 0.3 is 30% more. */
   bonus: number;
   unlockLevel: number;
   price: Price;
+};
+
+/** One step of the rating of the café (GDD §6). */
+export type StarStep = {
+  stars: number;
+  /** Different dishes on the counters that the customers ask for to give it. */
+  dishes: number;
+  /** What it adds to the popularity: 0.12 is 12% more. */
+  bonus: number;
 };
 
 // --------------------------------------------------------------- missions
@@ -244,8 +245,8 @@ export type MissionGoal =
   /** Different recipes served at least once. */
   | { type: "cook_variety"; count: number }
   | { type: "serve_customers"; count: number }
-  /** Customers who left the rating at 5 stars. */
-  | { type: "serve_at_five_stars"; count: number }
+  /** Customers served while the café has a high rating (`HIGH_RATING_STARS`). */
+  | { type: "serve_with_high_rating"; count: number }
   | { type: "buy_furniture"; kind?: FurnitureKind; count: number }
   /** Seats in the room: a chair only counts at a table, facing it, where the waiter can get to. */
   | { type: "have_seats"; count: number }
@@ -256,8 +257,12 @@ export type MissionGoal =
   /** Servings the player put a seasoning on. */
   | { type: "season_servings"; count: number }
   | { type: "use_potions"; count: number }
-  /** Setting the café to close when the food runs out. */
-  | { type: "schedule_closing"; count: number };
+  /** Different dishes on the counters at the same time. */
+  | { type: "have_menu"; count: number }
+  /** The house gets to this level of `COMFORT_LEVELS`. */
+  | { type: "improve_comfort"; level: number }
+  /** The rating of the café gets to this many whole stars. */
+  | { type: "reach_stars"; stars: number };
 
 export type Mission = {
   key: string;
@@ -296,8 +301,8 @@ export type CustomerCharacter = Character & {
   favorites: readonly RecipeKey[];
 };
 
-/** When a character may say something on their own; `visit` is for who comes because of the 5 stars (`STAR_VISIT`). */
-export type CharacterMoment = "arrive" | "enjoy" | "noFood" | "visit";
+/** When a character may say something on their own. `shortMenu`: there is a single dish to choose from; `visit`: who comes because of the high rating (`STAR_VISIT`). */
+export type CharacterMoment = "arrive" | "enjoy" | "shortMenu" | "visit";
 
 /** A character, or anybody with that role. */
 export type DialogueSpeaker = CharacterKey | "customer" | "waiter";

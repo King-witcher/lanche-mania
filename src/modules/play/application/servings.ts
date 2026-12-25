@@ -9,3 +9,8 @@ export function servingsText(count: number): string {
 export function servingsOnCounters({ counters }: { counters: readonly CounterView[] }): number {
   return counters.reduce((sum, counter) => sum + counter.servings, 0);
 }
+
+/** How many different dishes the customers find to choose from, which is what the rating looks at (GDD §6). */
+export function dishesOnCounters({ counters }: { counters: readonly CounterView[] }): number {
+  return new Set(counters.flatMap(({ recipeKey, servings }) => (recipeKey && servings > 0 ? [recipeKey] : []))).size;
+}

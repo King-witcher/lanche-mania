@@ -24,16 +24,16 @@ import { piecesOfLine } from "./challenge-progress";
 export type ChallengePlayer = {
   level: number;
   hasNeighbors: boolean;
-  /** In the room. */
-  furnitureKeys: readonly string[];
   /** Everything ever bought and kept: room, chest, floors, walls and doors. */
   ownedKeys: readonly string[];
 };
 
 /** Of the servings a full hall eats, how many can be of one dish: it shares the counters with others. */
 const SHARE_OF_ONE_DISH = 0.4;
-/** A run without anyone leaving hungry is harder than the same customers with pauses. */
-const SHARE_IN_A_ROW = 0.5;
+/** Keeping several dishes on the counters is harder than serving the same customers with any menu. */
+const SHARE_WITH_CHOICE = 0.5;
+/** How many dishes each size asks for: from one more than the starting counters hold, and never as many as 5 stars take. */
+const DISHES_TO_CHOOSE: Record<ChallengeSize, number> = { easy: 3, medium: 4, hard: 5, timed: 6 };
 /** Past the easy ones, a dish that pays much less than the usual would cost the player money. */
 const MIN_SHARE_OF_USUAL_PRICE = 0.5;
 const MIN_SHARE_OF_STOVE_HOURS = 0.25;
@@ -57,8 +57,8 @@ export function goalsFor(ask: ChallengeAsk, size: ChallengeSize, player: Challen
   switch (ask.type) {
     case "serve_customers":
       return [{ type: ask.type, count: roundNicely(customers) }];
-    case "serve_in_a_row":
-      return [{ type: ask.type, count: roundNicely(customers * SHARE_IN_A_ROW) }];
+    case "serve_with_choice":
+      return [{ type: ask.type, dishes: DISHES_TO_CHOOSE[size], count: roundNicely(customers * SHARE_WITH_CHOICE) }];
     case "earn_coins":
       return [{ type: ask.type, count: roundNicely(customers * usualPrice) }];
 

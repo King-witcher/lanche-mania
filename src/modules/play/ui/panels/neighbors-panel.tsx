@@ -50,7 +50,7 @@ export function NeighborsPanel({
         Enquanto a sua comida não fica pronta, visite um vizinho: coma por lá, limpe a sujeira e dê 5 estrelas. Tudo dá XP, e ajudar também dá moedas.
       </p>
       <p className={cx("mt-2 text-sm", ui.muted)}>
-        Em volta do seu café cabem {CITY_LOTS} vizinhos. Quem tem estrela mora mais perto e não perde o lugar.
+        Em volta do seu café cabem {CITY_LOTS} vizinhos. Os favoritos moram mais perto e não perdem o lugar.
       </p>
       {!canWrite && <LettersLocked className="mt-2" />}
       {mailbox && (

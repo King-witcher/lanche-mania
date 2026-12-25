@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findMission, MISSIONS, xpToReachLevel } from "@/modules/catalog";
+import { COMFORT_LEVELS, dishesForStars, findMission, HIGH_RATING_STARS, MISSIONS, RECIPES, xpToReachLevel } from "@/modules/catalog";
 import type { StoveView } from "@/modules/kitchen/client";
 import { MINUTE, SECOND } from "@/shared/kernel";
 import { missionShopSection, nextStep } from "./next-step";
@@ -111,6 +111,16 @@ describe("nextStep: buying", () => {
   it("opens the staff panel to hire", () => {
     expect(step("reforco_na_equipe", { level: 3 }).target).toEqual({ kind: "panel", panel: "staff" });
   });
+
+  it("leva à próxima melhoria de conforto, ou diz quanto falta para ela", () => {
+    const [{ unlockLevel: level, price }] = COMFORT_LEVELS;
+    const comfort = (coins: number) => step("casa_confortavel", { level, coins, counters: food });
+    expect(comfort(price.amount).target).toEqual({ kind: "shop", section: "comfort" });
+    expect(comfort(price.amount - 500)).toEqual({
+      text: "Faltam 500 moedas para a próxima melhoria de conforto: continue servindo.",
+      target: null,
+    });
+  });
 });
 
 it("has something to say for every mission, and leads to the reward when it is done", () => {
@@ -121,11 +131,56 @@ it("has something to say for every mission, and leads to the reward when it is d
   }
 });
 
-describe("nextStep: with the café closed", () => {
-  it("asks to open when there is food to sell, and to cook first when there is none", () => {
-    const counters = [{ recipeKey: "pao_de_queijo", servings: 20 }];
-    expect(step("primeiros_clientes", { isOpen: false, counters }).target).toEqual({ kind: "door" });
-    expect(step("primeiros_clientes", { isOpen: false }).target).toEqual(onStove("stove-0"));
+describe("nextStep: a varied menu", () => {
+  const coffee = { recipeKey: "cafe_coado", servings: 8 };
+  const bread = { recipeKey: "pao_de_queijo", servings: 20 };
+  const at = (setup: Setup) => step("tem_para_todo_gosto", { level: 2, stoves: [{}, {}], counters: [coffee, {}, {}], ...setup });
+
+  it("starts with a counter for each dish", () => {
+    expect(at({ counters: [coffee, {}] })).toEqual({
+      text: "Compre mais um balcão na Loja.",
+      target: { kind: "shop", section: "counter" },
+    });
+    expect(at({ counters: [coffee, {}], coins: 400 }).text).toMatch(/moedas para um balcão: continue servindo/);
+    const { goal } = findMission("tem_para_todo_gosto")!;
+    expect(missionShopSection(goal, snapshotWith({}).cafe)).toBe("counter");
+  });
+
+  it("cooks something else, and serves it before starting another", () => {
+    expect(at({})).toEqual({ text: expect.stringMatching(/prato diferente dos que já tem/), target: onStove("stove-0") });
+    expect(at({ stoves: [{}, ready("pao_de_queijo")] })).toEqual({
+      text: "Pão de queijo: toque no fogão para servir no balcão.",
+      target: onStove("stove-1"),
+    });
+  });
+
+  it("needs coins for another dish, and not for the one that is already there", () => {
+    expect(at({ coins: 60 }).text).toMatch(/^Faltam \d+ moedas para cozinhar/);
+  });
+
+  it("does not take more of the same for variety, on the counters or on the stoves", () => {
+    expect(at({ stoves: [ready("cafe_coado"), {}] }).target).toEqual(onStove("stove-1"));
+    const twice = [cooking("pao_de_queijo", 5 * MINUTE), cooking("pao_de_queijo", 6 * MINUTE)];
+    expect(at({ stoves: [...twice, {}] }).target).toEqual(onStove("stove-2"));
+  });
+
+  it("waits once what is missing is on the stoves", () => {
+    const stoves = [cooking("misto_quente", 5 * MINUTE), {}];
+    expect(at({ stoves, counters: [coffee, bread, {}] })).toEqual({ text: "Misto quente fica pronto em 5 min.", target: null });
+  });
+});
+
+describe("nextStep: a high rating", () => {
+  const menu = RECIPES.slice(0, 12).map(({ key }) => ({ recipeKey: key, servings: 9 }));
+
+  it("asks for as many dishes as the rating takes, and then only for time", () => {
+    for (const [key, stars] of [["cinco_estrelas", HIGH_RATING_STARS], ["nota_maxima", 5]] as const) {
+      const at = (counters: Setup["counters"]) => step(key, { level: 20, coins: 90_000, counters });
+      const dishes = dishesForStars(stars);
+      expect(at(menu.slice(0, dishes - 2)).text, key).toBe("Compre mais 2 balcões na Loja.");
+      expect(at([...menu.slice(0, dishes - 1), {}]).target, key).toEqual(onStove("stove-0"));
+      expect(at(menu.slice(0, dishes)), key).toEqual({ text: expect.stringMatching(/^Nota da casa: 3,0\..*sobe aos poucos/), target: null });
+    }
   });
 });
 
@@ -172,13 +227,5 @@ describe("nextStep: using a potion", () => {
     expect(at({}).target).toEqual({ kind: "shop", section: "potion" });
     expect(at({ pantry }).target).toEqual(onStove("stove-0"));
     expect(at({ pantry, stoves: [cooking("coxinha", 60 * MINUTE)] }).target).toEqual(PANTRY);
-  });
-});
-
-describe("nextStep: learning to leave", () => {
-  it("points at the door once there is food to sell", () => {
-    expect(step("antes_de_sair", { level: 2 }).target).toEqual(onStove("stove-0"));
-    const food = [{ recipeKey: "pao_de_queijo", servings: 20 }];
-    expect(step("antes_de_sair", { level: 2, counters: food })).toEqual({ text: expect.stringMatching(/porta/), target: { kind: "door" } });
   });
 });

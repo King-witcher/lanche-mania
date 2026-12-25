@@ -6,27 +6,26 @@ import type { HallLayout } from "./hall-layout";
 export type HallMood = {
   layout: HallLayout;
   door: Cell;
-  /** Closed, whoever is inside finishes eating; then the staff goes home. */
-  isOpen: boolean;
   /** 1..5: a good name brings Aurora more often. */
   stars: number;
   /** 0..1: how many of those who eat leave in love with the room. Only for show. */
   charm: number;
   waiters: readonly { name: string }[];
-  /** Recipes on the counters, for guests who come without a dish. */
+  /** The dish on each counter that has food: the same one may be on several. */
   dishKeys: string[];
+  /** Still in the first rush of the grand opening. */
+  isBrandNew: boolean;
 };
 
 export type HallEvents = {
   /** Finished eating: what they paid, and where it rises from. */
   onPaid: (reward: Payment, at: Point) => void;
-  /** Found no food. */
-  onNoFood: (at: Point) => void;
   /** Exactly once per guest, paid on screen or not. */
   onSettled: (guestId: string) => void;
 };
 
-export const hasFood = ({ dishKeys }: HallMood) => dishKeys.length > 0;
+/** There is a single dish to choose from. A café that has just opened is forgiven: its player has little else to cook. */
+export const hasShortMenu = ({ dishKeys, isBrandNew }: HallMood) => !isBrandNew && new Set(dishKeys).size === 1;
 
 /** The first tile past the leaf's reach, so nobody walks through the open door; its own tile when that one is taken. */
 export function insideDoor({ door, layout }: HallMood): Cell {

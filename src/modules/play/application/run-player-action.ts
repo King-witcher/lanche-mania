@@ -15,7 +15,7 @@ const noAction: PlayWork = async () => {};
 
 /**
  * The action pipeline inside an open transaction:
- * init (idempotent) → lock the café → sync the world → the 5-star visitor → missions and challenges → work → neighbors' notices → snapshot.
+ * init (idempotent) → lock the café → sync the world → the visitor of the high rating → missions and challenges → work → neighbors' notices → snapshot.
  * Exported separately so it can run in any transaction (e.g. a test one).
  */
 export async function playInTransaction(

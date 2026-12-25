@@ -2,7 +2,6 @@ import type { KitchenErrorCode } from "@/modules/kitchen/client";
 import { ensure } from "@/shared/kernel";
 import { grantXpWithRewards } from "../grant-xp-with-rewards";
 import { eatOut } from "../neighbors/eat-out";
-import { ensureOpen } from "../neighbors/ensure-open";
 import { ensureSeated } from "../neighbors/ensure-seated";
 import type { NeighborContext } from "../neighbors/neighbor-context";
 import { playerLevel } from "../player-level";
@@ -14,7 +13,7 @@ const counterEmpty: KitchenErrorCode = "kitchen.not_enough_servings";
 /**
  * The visitor eats servings from a neighbor's counter (GDD §12): pays the
  * menu price to the host, both get XP per serving; appetite and the
- * half-a-counter rule cap it. A closed café sells to nobody, and the visitor
+ * half-a-counter rule cap it. The visitor
  * has to be sitting at a table: a waiter brings the dish (only in the scene).
  */
 export async function orderAtNeighbor(
@@ -23,7 +22,6 @@ export async function orderAtNeighbor(
 ): Promise<void> {
   const { visitor, host, hostUser } = ctx;
   const { now } = visitor;
-  await ensureOpen(ctx);
   await ensureSeated(ctx);
   const counter = (await host.kitchen.getKitchenView(host.playerId)).counters.find((c) => c.id === counterId);
   // Missing counter or servings are re-checked by serveNeighbor; here we only need the dish.

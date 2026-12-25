@@ -12,7 +12,7 @@ export const WAREHOUSE: Resident = {
   level: 22,
   address: 6,
   expansionTier: 3,
-  comfortLevel: 0,
+  comfortLevel: 4,
   floorKey: "piso_cimento",
   wallKey: "parede_tijolo",
   doorKey: "porta_industrial",

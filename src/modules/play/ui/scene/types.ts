@@ -10,11 +10,6 @@ import type { HallGuest } from "../state/hall-guests";
 
 /** What the scene draws: the own café or a neighbor's (the visit screen builds it from a VisitSnapshot). */
 export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & {
-  /**
-   * Customers who found no food, counted since the screen opened. A running total,
-   * so none is lost when syncs arrive while the scene is still loading.
-   */
-  missed: number;
   /** Served customers to act out; each id walks in once, however many updates carry it. */
   guests: readonly HallGuest[];
   /** Whose cafés stand in the city around this one. */
@@ -37,8 +32,6 @@ export type ScenePerson = {
   avatarKey: string;
   /** The one playing on this screen. */
   isMe: boolean;
-  /** The owner of the café. */
-  isHost: boolean;
   /** Their last walk, one tile at a time. x < 0 is the street, outside the door. */
   path: readonly Tile[];
   /** When it ends, on the page's clock (`performance.now()`). */
@@ -95,12 +88,14 @@ export type SceneSeatMark = SceneCell & { isSeat: boolean };
 
 export type SceneView = {
   mode: SceneMode;
+  /** Nothing in it answers the pointer: only the camera moves. */
+  lookOnly?: boolean;
   ghost: SceneGhost | null;
   selectedItemId: string | null;
   /** Item drawn faded because its ghost is being moved around. */
   hiddenItemId: string | null;
   seatMarks: readonly SceneSeatMark[];
-  /** The door can be clicked: to close or open the own café, to go home from a neighbor's. */
+  /** The door can be clicked, to go home from a neighbor's café. */
   doorIsButton?: boolean;
   /** The mailbox can be clicked: to read letters in the own café, to write one in a neighbor's. */
   mailboxIsButton?: boolean;
@@ -150,7 +145,7 @@ export type SceneCallbacks = {
 /** Where an item is on screen, in canvas CSS pixels. */
 export type ItemScreenBox = { x: number; top: number; bottom: number };
 
-export type FloatTone = "good" | "info" | "bad";
+export type FloatTone = "good" | "info";
 
 /** What React may ask of a live scene. */
 export type SceneHandle = {

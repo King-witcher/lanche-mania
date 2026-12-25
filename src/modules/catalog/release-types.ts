@@ -8,8 +8,10 @@ export type PatchNote = {
   title: string;
   /** One or two sentences, to the player. */
   text: string;
-  /** Keys of recipes, furniture, surfaces, seasonings or potions, to show their art. */
+  /** Keys of recipes, furniture, surfaces, seasonings, potions or comfort levels, to show their art, name and level: what is new in the game. */
   items?: readonly string[];
+  /** The same keys, only to illustrate the text: no name and no level. */
+  pictures?: readonly string[];
   /** The customer the note is about, to show their picture. */
   character?: CharacterKey;
 };

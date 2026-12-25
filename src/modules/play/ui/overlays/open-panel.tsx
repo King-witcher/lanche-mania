@@ -4,7 +4,7 @@ import { PantryTray } from "../hud/pantry-tray";
 import { buySupply, buyXpBoost, hireWaiter, improveComfort, setFavoriteNeighbor } from "../actions";
 import type { Overlay } from "../interaction/overlay";
 import { tablesAreFull } from "../guide/next-step";
-import { onlyDishAt, shopSectionsAt } from "../guide/tutorial";
+import { shopSectionsAt } from "../guide/tutorial";
 import { unreadLetters } from "../letters/letter-text";
 import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
@@ -17,7 +17,23 @@ type OpenPanelProps = OverlayContext & { open: Extract<Overlay, { kind: "panel" 
 
 /** The panel of the toolbar button the player pressed. */
 export function OpenPanel({ open, ...context }: OpenPanelProps) {
-  const { snapshot, cafe, nowMs, pending, guide, tutorial, run, modeApi, kitchen, layout, rewards, seenGoals, setOverlay, close } = context;
+  const {
+    snapshot,
+    cafe,
+    nowMs,
+    pending,
+    guide,
+    tutorial,
+    run,
+    modeApi,
+    cooking,
+    layout,
+    rewards,
+    seenGoals,
+    startTryOn,
+    setOverlay,
+    close,
+  } = context;
 
   switch (open.panel) {
     case "menu":
@@ -26,8 +42,8 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
           snapshot={snapshot}
           nowMs={nowMs}
           wantedRecipeKey={guide?.wantedRecipeKey}
-          onlyRecipeKey={onlyDishAt(tutorial)}
-          kitchen={kitchen}
+          tutorial={tutorial}
+          cooking={cooking}
           onClose={close}
         />
       );
@@ -62,6 +78,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
           onClose={close}
           onBuyFurniture={(furnitureKey) => place(furnitureKey)}
           onUseSurface={layout.chooseSurface}
+          onTryOn={(surfaceKey) => startTryOn({ kind: "surface", surfaceKey })}
           onExpand={layout.expand}
           onImproveComfort={(toLevel) => void run(() => improveComfort(toLevel))}
           onBuySupply={(supplyKey, count) => void run(() => buySupply(supplyKey, count))}

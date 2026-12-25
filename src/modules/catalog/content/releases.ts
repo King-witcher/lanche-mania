@@ -15,6 +15,55 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 11,
+    date: "2026-12-25",
+    title: "Uma casa bem falada",
+    notes: [
+      {
+        kind: "new",
+        title: "Popularidade: mais gente, mais gorjeta",
+        text: "Nota, decoração e conforto aumentam a popularidade da casa. Quanto maior ela for, mais clientes vêm e mais moedas e XP cada um deixa. Clique nos clientes por hora, no topo da tela, para ver a sua.",
+        character: "aurora",
+      },
+      {
+        kind: "new",
+        title: "A nota agora vem do cardápio",
+        text: "Com 3 pratos diferentes no balcão, a nota vai até 4 estrelas; com 10, até 5. Ela sobe em algumas horas e cai mais devagar. No Cardápio, a aba “Para variar” mostra o que ainda falta servir.",
+        character: "dalva",
+      },
+      {
+        kind: "new",
+        title: "Decore do seu jeito",
+        text: "Cadeira cara ou barata, agora decora igual. Vale para tudo, menos as peças simples do começo. As coleções ricas baixaram de preço, e quem já tinha recebeu a diferença. E chegaram a cadeira e o balcão de fazenda!",
+        items: ["cadeira_fazenda", "balcao_fazenda"],
+      },
+      {
+        kind: "new",
+        title: "Conforto para a casa toda",
+        text: "Wi-Fi, ar-condicionado, música ao vivo: são 16 melhorias, a partir do nível 12, e cada uma soma 5% de popularidade. As do seu nível já vieram de presente! As próximas estão na Loja, em Mesas e cadeiras.",
+        pictures: ["wifi", "ar_condicionado", "musica"],
+      },
+      {
+        kind: "new",
+        title: "Troque tudo de uma vez",
+        text: "Clique com o botão direito em uma cadeira, mesa, balcão ou fogão e troque só aquele ou todos os iguais. Em “Ver na sala”, confira antes de pagar. E o Cardápio agora fica aberto até você encher todos os fogões.",
+        pictures: ["cadeira_retro", "mesa_retro", "piso_xadrez"],
+      },
+      {
+        kind: "balance",
+        title: "A lanchonete não fecha mais",
+        text: "Não precisa mais agendar o fechamento. Se a comida acabar, a porta mostra “Já volto”: ninguém entra, ninguém reclama e a nota fica onde está. É só servir de novo que os clientes voltam.",
+        pictures: ["porta_simples", "cafe_coado", "pao_na_chapa"],
+      },
+      {
+        kind: "balance",
+        title: "Pratos para render dão menos XP",
+        text: "Nos pratos do nível 16 em diante, são uns 25% a menos por porção. As moedas não mudam. Deixe esses para quando for sair, e faça os rápidos e os especiais para subir de nível.",
+        pictures: ["estrogonofe", "baiao_de_dois", "leitao_a_pururuca"],
+      },
+    ],
+  },
+  {
     version: 10,
     date: "2026-12-24",
     title: "Um Natal do seu tamanho",

@@ -12,8 +12,4 @@ describe("decor sets", () => {
       }
     }
   });
-
-  it("are an extra: together they add less than the best furniture and door do", () => {
-    expect(DECOR_SETS.reduce((sum, { points }) => sum + points, 0)).toBeLessThanOrEqual(40);
-  });
 });

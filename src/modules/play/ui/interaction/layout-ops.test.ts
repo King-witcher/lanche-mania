@@ -1,22 +1,10 @@
 import type { CafeView, PlacedItemView } from "@/modules/cafe/client";
 import { describe, expect, it } from "vitest";
-import { applyLayoutOps, enqueueOp, undoStep, unsavedCost, type LayoutOp } from "./layout-ops";
+import { NOW, snapshotWith } from "../guide/snapshot-fixture";
+import { applyLayoutOps, enqueueOp, undoStep, unsavedCost, withDecor, type LayoutOp } from "./layout-ops";
 
 const chair = (id: string, x: number, y: number): PlacedItemView => ({ id, furnitureKey: "cadeira_madeira", kind: "chair", x, y, rotation: 0 });
-const cafe = (...items: PlacedItemView[]): CafeView => ({
-  name: null,
-  tier: 0,
-  size: 10,
-  comfortLevel: 0,
-  floorKey: "",
-  wallKey: "",
-  doorKey: "",
-  ownedSurfaceKeys: [],
-  stored: [],
-  items,
-  seats: 0,
-  decorScore: 0,
-});
+const cafe = (...items: PlacedItemView[]): CafeView => ({ ...snapshotWith({}).cafe, items });
 const move = (opId: number, itemId: string, x: number, y = 0): LayoutOp => ({ opId, type: "move", itemId, x, y, rotation: 0 });
 const buy = (opId: number, x: number): LayoutOp => ({ opId, type: "buy", furnitureKey: "cadeira_madeira", x, y: 0, rotation: 0 });
 
@@ -24,6 +12,11 @@ describe("applyLayoutOps", () => {
   it("shows moves, purchases and sales in order", () => {
     const after = applyLayoutOps(cafe(chair("a", 0, 0), chair("b", 1, 0)), [move(1, "a", 5), { opId: 2, type: "sell", itemId: "b" }, buy(3, 1)]);
     expect(after.items.map(({ x }) => x)).toEqual([5, 1]);
+  });
+
+  it("decorates the room with a purchase still on its way", () => {
+    const plant: LayoutOp = { opId: 1, type: "buy", furnitureKey: "vaso_planta", x: 1, y: 0, rotation: 0 };
+    expect(withDecor(applyLayoutOps(cafe(), [plant]), NOW).decor.groups.decor.pieces).toBe(1);
   });
 
   it("does not show a purchase twice when the server already returned it", () => {

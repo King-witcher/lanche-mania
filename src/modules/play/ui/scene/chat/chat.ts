@@ -35,7 +35,9 @@ const MEET_CHANCE = 0.5;
 const FAREWELL_CHANCE = 0.45;
 /** What people may think out loud; why somebody came for a visit is always said (`announce`). */
 type Remark = Exclude<CharacterMoment, "visit">;
-const REMARK_CHANCE: Record<Remark, number> = { arrive: 0.6, enjoy: 0.35, noFood: 0.6 };
+const REMARK_CHANCE: Record<Remark, number> = { arrive: 0.6, enjoy: 0.35, shortMenu: 0.6 };
+/** With a single dish to choose from, how often that is what they remark on when they sit down: no more than anything else they say then. */
+const SHORT_MENU_SHARE = 0.35;
 
 /** People whose silence is news. */
 const MISSED_IN_SILENCE: ReadonlySet<CharacterKey> = new Set(DIALOGUES.flatMap(({ about }) => about ?? []));
@@ -87,9 +89,9 @@ export class Chat {
   }
 
   /** Somebody just sat down: they greet someone they know, a friend above all, or think out loud. */
-  arrived(person: ChatPerson): void {
+  arrived(person: ChatPerson, hasShortMenu: boolean): void {
     if (!this.isFree || this.catchUp([person, ...this.audience.chatty]) || (this.random() < MEET_CHANCE && this.converse([person]))) return;
-    this.remark(person, "arrive");
+    this.remark(person, hasShortMenu && this.random() < SHORT_MENU_SHARE ? "shortMenu" : "arrive");
   }
 
   /** Two people face to face, like a waiter bringing a dish. */
@@ -113,7 +115,7 @@ export class Chat {
     if (this.isFree) this.start([{ who, text: CHARMED_LINES[Math.floor(this.random() * CHARMED_LINES.length)] }]);
   }
 
-  /** The visitor of the 5 stars says why they came: right away, or as soon as whoever is talking is done. */
+  /** Who came because of the high rating says so: right away, or as soon as whoever is talking is done. */
   announce(who: ChatPerson): void {
     const text = this.lineOf(who, "visit");
     if (!text) return;

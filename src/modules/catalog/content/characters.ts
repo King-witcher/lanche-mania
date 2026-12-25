@@ -16,7 +16,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Cinco minutinhos de cochilo e eu peço.", "Alguém tem uma caneta? Veio uma rima."],
       enjoy: ["Isso aqui merece um poema.", "Acordei. Agora sim, acordei."],
-      noFood: ["Balcão vazio... dá um poema triste."],
+      shortMenu: ["Esse prato já ganhou poema. E agora, rimo com quê?"],
     },
   },
   {
@@ -28,7 +28,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Essa cadeira range? Eu conserto!", "Consertei três rádios hoje. Que fome!"],
       enjoy: ["Energia recarregada!", "Melhor que parafuso novo!"],
-      noFood: ["Comida eu ainda não sei consertar."],
+      shortMenu: ["Esse cardápio veio faltando peça!"],
     },
   },
   {
@@ -41,7 +41,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Estacionei a Filomena ali fora.", "Quarenta anos de pedal e o joelho nem reclama!"],
       enjoy: ["Com isso eu pedalo até a serra.", "No meu tempo de carteiro não tinha pausa assim."],
-      noFood: ["Pedalei até aqui à toa, Filomena..."],
+      shortMenu: ["A Filomena adora variar de rua. Eu, de prato."],
     },
   },
   {
@@ -53,7 +53,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Mesa com vista para a porta. Perfeito.", "Faltam só dois capítulos. Ninguém me conte o final!"],
       enjoy: ["O culpado é o cozinheiro: está bom demais.", "Pista número um: ninguém deixa migalhas."],
-      noFood: ["O mistério da comida desaparecida..."],
+      shortMenu: ["Só um suspeito no balcão? Fácil demais. Desconfio."],
     },
   },
   {
@@ -66,7 +66,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Dez quilômetros antes do lanche. Tá pago!", "E aí, pessoal! Que dia bonito, hein?"],
       enjoy: ["Carboidrato é treino também!", "Mais um desses e eu bato meu recorde."],
-      noFood: ["Vou correndo procurar outro lanche. Literalmente."],
+      shortMenu: ["Um prato só? Que maratona curtinha!"],
     },
   },
   {
@@ -78,7 +78,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Que cheirinho bom! Quem está no fogão?", "Trouxe meu xale, vai que esfria."],
       enjoy: ["Hum... uma pitada a mais de canela, talvez.", "Está uma delícia, meu bem!"],
-      noFood: ["Se soubesse, trazia um bolo de casa."],
+      shortMenu: ["Um prato só? Quase empresto o meu caderno. Quase."],
     },
   },
   {
@@ -90,7 +90,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Mesa boa. Madeira de verdade.", "Hum. Oi. Digo... olá, pessoal."],
       enjoy: ["Hum. Bom. Muito bom.", "Não estou chorando. É o vapor do prato."],
-      noFood: ["Hum. Balcão bonito. Vazio, mas bonito."],
+      shortMenu: ["Hum. Falta balcão para outro prato? Eu faço um."],
     },
   },
   {
@@ -102,8 +102,8 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Cheguei de viagem ontem. Que saudade daqui!", "Oi, gente! Vim de galocha. Vai que hoje eu acerto."],
       enjoy: ["Comi em vinte países e continuo voltando para cá.", "Gente, que delícia! Quem fez merece um abraço."],
-      noFood: ["Acontece! Já jantei amendoim em cada aeroporto..."],
-      visit: ["Oi, gente! Vim ver de perto essas cinco estrelas.", "Rodei o mundo, e as cinco estrelas estavam aqui do lado!"],
+      shortMenu: ["Até no avião tem duas opções! Mas aqui é mais gostoso."],
+      visit: ["Oi, gente! Falam bem daqui até lá longe. Vim ver de perto!", "Rodei o mundo, e o melhor cardápio estava aqui do lado!"],
     },
   },
   {
@@ -116,7 +116,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Tem brigadeiro? E hoje, tem? E agora?", "Por que a porta abre pra dentro?"],
       enjoy: ["Posso repetir? Por que não?", "Isso é a melhor coisa do universo inteiro!"],
-      noFood: ["Por que acabou? Quem comeu? Quantos?"],
+      shortMenu: ["Só tem um? Cadê o dois? E o três? E o mil?"],
     },
   },
   {
@@ -128,7 +128,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Tenho exatamente cinco minutos!", "Sim, estou te ouvindo. Não, não é barulho de lanchonete."],
       enjoy: ["A reunião pode esperar. Isto aqui, não.", "Vou marcar este lanche na agenda. Todo dia."],
-      noFood: ["Isto podia ter sido um e-mail."],
+      shortMenu: ["Um item só? Pela primeira vez, quero uma pauta maior."],
     },
   },
   {
@@ -140,7 +140,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Esta semana a banda se chama Pão na Chuva.", "Esse sininho da cozinha está em sol maior."],
       enjoy: ["Crocante. Isso aqui tem ritmo.", "Já sei o nome do disco novo: Segunda Porção."],
-      noFood: ["Silêncio no balcão. Conceitual, mas dá fome."],
+      shortMenu: ["Esse cardápio só tem lado A. Eu adoro um lado B."],
     },
   },
   {
@@ -152,7 +152,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Chegou o campeão! Podem aplaudir.", "Hoje ganhei seis partidas. Ou foram sete?"],
       enjoy: ["Lanche de campeão!", "Bati! Quer dizer, comi."],
-      noFood: ["Fiquei sem peça para jogar aqui."],
+      shortMenu: ["Prato sem rival ganha por W.O. Que graça tem?"],
     },
   },
   {
@@ -164,7 +164,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["A luz desta janela está perfeita agora.", "Casamento ontem. Chorei mais que a noiva."],
       enjoy: ["Tão bom que esqueci de fotografar.", "Este merece virar capa."],
-      noFood: ["Um balcão vazio também dá uma boa foto."],
+      shortMenu: ["Um prato sozinho no altar... Vou chorar."],
     },
   },
   {
@@ -176,7 +176,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Essa mesa me lembra uma história...", "Boa mesa é a que tem lugar para mais um!"],
       enjoy: ["Minha avó aprovaria. E ela não aprovava ninguém.", "Isto merece uma história. Comprida."],
-      noFood: ["Tudo bem. Toda boa história tem um contratempo."],
+      shortMenu: ["Minha avó fazia sete pratos e pedia desculpa pelo pouco."],
     },
   },
   {
@@ -188,7 +188,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Os girassóis chegaram hoje. Que alegria!", "Este cantinho está pedindo um vaso de flores."],
       enjoy: ["Que delícia! Vou contar para as minhas violetas.", "Floresci!"],
-      noFood: ["Murchei um pouquinho..."],
+      shortMenu: ["Só brotou um prato hoje? Vamos plantar mais!"],
     },
   },
   {
@@ -200,7 +200,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Hoje o prazo é às seis. Dá tempo de um lanche.", "Ninguém se mexa... brincadeira. Mais ou menos."],
       enjoy: ["Já sei a cor da próxima página: esta aqui.", "Lanche bom conta como inspiração."],
-      noFood: ["Vou ter que desenhar um lanche mesmo."],
+      shortMenu: ["Balcão de uma cor só? Que vontade de colorir!"],
     },
   },
   {
@@ -212,7 +212,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Vim direto da missa. Olá, gente querida!", "O ensaio do coral abriu meu apetite."],
       enjoy: ["Que bênção de lanche!", "Nota dez, com estrelinha."],
-      noFood: ["Não tem problema, meu bem. Volto mais tarde."],
+      shortMenu: ["Múltipla escolha só com a letra A, meu bem?"],
     },
   },
   {
@@ -224,7 +224,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Oi, minha gente! Muita paz para esta casa.", "Saí do plantão e vim direto para cá."],
       enjoy: ["Comida feita com carinho a gente sente.", "Isso alimenta até a alma."],
-      noFood: ["Acontece. Um bom descanso para a cozinha!"],
+      shortMenu: ["Comer variado faz bem, viu? Palavra de enfermeira."],
     },
   },
   {
@@ -236,7 +236,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Costurei esta renda ouvindo One Direction.", "Só uso preto. O colorido fica no cabelo."],
       enjoy: ["Sombrio por fora, doce por dentro. Como eu.", "Esse prato tem um caimento perfeito."],
-      noFood: ["Um balcão vazio. Que gótico."],
+      shortMenu: ["Até o meu guarda-roupa varia mais. E é todo preto."],
     },
   },
   {
@@ -252,7 +252,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
         "Meu código rodou de primeira. Vim comemorar!",
       ],
       enjoy: ["Esse lanche merecia uma turnê mundial.", "Minha franja e este prato: tudo no lugar."],
-      noFood: ["Tenho uma playlist inteira para este momento.", "Erro 404: lanche não encontrado."],
+      shortMenu: ["Menu com uma opção só... Será que é bug?"],
     },
   },
   {
@@ -265,7 +265,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Puxem a cadeira, que eu tenho novidade.", "Eu não faço fofoca. Faço cobertura completa."],
       enjoy: ["Tão bom que até esqueci de quem eu estava falando.", "O bebê chutou. Também quer saber o resto."],
-      noFood: ["Acabou? Eu já sei até quem comeu."],
+      shortMenu: ["Cadê os outros pratos? Brigaram? Conta tudo!"],
     },
   },
   {
@@ -277,7 +277,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Tenho quarenta minutos e trinta provas. Primeiro, o almoço.", "Uma mesa perto da janela? Tem um bem-te-vi no poste."],
       enjoy: ["As provas podem esperar mais um pouco.", "Que delícia. Vou me atrasar para a aula."],
-      noFood: ["Acabou? Então volto depois da aula."],
+      shortMenu: ["Biodiversidade baixa no balcão. Estou monitorando."],
     },
   },
   {
@@ -294,10 +294,10 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
       ],
       enjoy: [
         "De outro mundo. E eu conheço vários.",
-        "Cinco estrelas. Contei duas vezes.",
+        "Nem buraco negro come com tanto gosto.",
         "Alnilam quer dizer fio de pérolas. Combina com o prato.",
       ],
-      noFood: ["O vácuo. Já estudei isso."],
+      shortMenu: ["Só vejo um prato. E eu trabalho com telescópio."],
     },
   },
   {
@@ -310,7 +310,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Vim pelo atalho. Só demorou o dobro.", "Estacionei de primeira. Alguém viu?"],
       enjoy: ["Parada boa é a que faz perder a hora.", "Por este prato eu desviava cem quilômetros."],
-      noFood: ["Tanque vazio. Sigo até o próximo posto."],
+      shortMenu: ["Balcão bom é igual caminhão: leva de tudo!"],
     },
   },
   {
@@ -322,7 +322,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Dois pra lá, dois pra cá, e cheguei.", "Este piso é ótimo para um bolero."],
       enjoy: ["Que harmonia! Este prato sabe conduzir.", "Meus pés estão aplaudindo."],
-      noFood: ["Perdi o passo... e o lanche."],
+      shortMenu: ["Um passo só não enche salão. Vamos variar?"],
     },
   },
   {
@@ -334,7 +334,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Isso na calça é pelo de gato. Sempre é.", "Um papagaio me chamou de lindo hoje. Ganhei o dia."],
       enjoy: ["Se eu tivesse rabo, estava abanando.", "Os gatos vão me seguir até em casa."],
-      noFood: ["Agora entendo o olhar do cachorro para o pote."],
+      shortMenu: ["Gato enjoa de um sabor só. Um deles me contou."],
     },
   },
   {
@@ -351,7 +351,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
         "Mesa bamba, sol na cara e cadeira dura. Vou sentar.",
       ],
       enjoy: ["Está bom. Já comi melhor. Não lembro onde.", "Quem come, comeu. Quem não come, não comeu."],
-      noFood: ["Eu sabia. Comigo é sempre assim."],
+      shortMenu: ["Quem tem um prato só não tem dois. Pensa nisso."],
     },
   },
   {
@@ -362,8 +362,8 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     favorites: ["lasanha", "quindim", "pato_no_tucupi"],
     lines: {
       arrive: ["Sou só uma cliente comum. Comum e de bigode.", "Uma mesa discreta, por favor. Ninguém olhe para mim."],
-      enjoy: ["Textura impecável! Digo... gostosinho, né?", "Cinco estrelas! Quer dizer... nham."],
-      noFood: ["Vou anotar isto. Digo, que caderno?"],
+      enjoy: ["Textura impecável! Digo... gostosinho, né?", "Execução primorosa! Quer dizer... nham."],
+      shortMenu: ["Que menu minimalista! Digo... só tem esse, é?"],
     },
   },
   {
@@ -375,7 +375,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Você conhece esta voz. Só não lembra de onde.", "Em um mundo sem lanche... um homem... teve fome."],
       enjoy: ["E então ele deu a segunda mordida...", "Gravei três monstros hoje. Isto cura a garganta."],
-      noFood: ["Versão brasileira: barriga vazia."],
+      shortMenu: ["Um homem. Um prato. Nenhuma escolha."],
     },
   },
   {
@@ -387,7 +387,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Acabei o turno. As estátuas se comportaram.", "Faltam só duas carreiras deste cachecol."],
       enjoy: ["Quentinho. Igual a lã boa.", "Quase cochilei de felicidade."],
-      noFood: ["Tudo bem. Esperar é a minha profissão."],
+      shortMenu: ["Um prato só eu vigio dormindo. Com dois, já acordo."],
     },
   },
   {
@@ -399,7 +399,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
     lines: {
       arrive: ["Comunicado: a síndica chegou.", "Vim comer e conferir o extintor. Nessa ordem."],
       enjoy: ["Aprovado por unanimidade. Só eu votei.", "Vai constar em ata: delicioso."],
-      noFood: ["Isto vai para o mural."],
+      shortMenu: ["Um prato só não dá quórum. Convoquem os outros!"],
     },
   },
   {
@@ -416,7 +416,7 @@ export const CUSTOMERS: readonly CustomerCharacter[] = [
         "Minha mãe mandou eu comer algo q não seja salgadinho.",
       ],
       enjoy: ["Mt bom, papo reto.", "Mais cem de vida. Fácil."],
-      noFood: ["Nerfaram o balcão, mano."],
+      shortMenu: ["Só 1 prato desbloqueado? Libera mais aí, pfv."],
     },
   },
 ];

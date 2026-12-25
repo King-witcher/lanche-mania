@@ -2,8 +2,8 @@ import type { Furniture } from "../../types";
 
 /**
  * Pictures, clocks, mirrors, shelves: they hang on the two back walls and take no
- * floor. Like the doors, that is why they cost more than furniture with the same
- * decorScore. `size.width` is how many tiles of wall a piece takes.
+ * floor, which is why they cost more than the decor that does. `size.width` is
+ * how many tiles of wall a piece takes.
  */
 export const WALL_DECOR: readonly Furniture[] = [
   {
@@ -14,7 +14,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 11,
     price: { currency: "coins", amount: 9_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 5,
     visual: { color: 0xc9973a, height: 90, sprite: { front: "/sprites/wall/quadro_paisagem.png" } },
   },
   {
@@ -25,7 +24,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 14,
     price: { currency: "coins", amount: 5_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 3,
     visual: { color: 0xb8862f, height: 88, sprite: { front: "/sprites/wall/arandela_latao.png" } },
   },
   {
@@ -33,10 +31,9 @@ export const WALL_DECOR: readonly Furniture[] = [
     name: "Quadro de flores",
     kind: "wall_decor",
     line: "caseira",
-    unlockLevel: 7,
+    unlockLevel: 3,
     price: { currency: "coins", amount: 3_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 2,
     visual: { color: 0xd9a45b, height: 88, sprite: { front: "/sprites/wall/quadro_flores.png" } },
   },
   {
@@ -47,7 +44,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 11,
     price: { currency: "coins", amount: 7_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 4,
     visual: { color: 0x9db58a, height: 90, sprite: { front: "/sprites/wall/janela_cortina.png" } },
   },
   {
@@ -58,7 +54,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 14,
     price: { currency: "coins", amount: 7_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 4,
     visual: { color: 0xcc3b3b, height: 88, sprite: { front: "/sprites/wall/relogio_retro.png" } },
   },
   {
@@ -69,7 +64,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 16,
     price: { currency: "coins", amount: 14_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 8,
     visual: { color: 0x2c2f45, height: 90, sprite: { front: "/sprites/wall/letreiro_xicara.png" } },
   },
   {
@@ -80,7 +74,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 19,
     price: { currency: "coins", amount: 10_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 6,
     visual: { color: 0x7a5233, height: 90, sprite: { front: "/sprites/wall/prateleira_canos.png" } },
   },
   {
@@ -91,7 +84,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 17,
     price: { currency: "coins", amount: 12_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 7,
     visual: { color: 0x2f3a36, height: 90, sprite: { front: "/sprites/wall/lousa_cardapio.png" } },
   },
   {
@@ -102,7 +94,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 20,
     price: { currency: "coins", amount: 12_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 7,
     visual: { color: 0x6b2f22, height: 90, sprite: { front: "/sprites/wall/espelho_arco.png" } },
   },
   {
@@ -113,7 +104,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 20,
     price: { currency: "coins", amount: 18_000 },
     size: { width: 2, depth: 1 },
-    decorScore: 9,
     visual: { color: 0x2f3f86, height: 90, sprite: { front: "/sprites/wall/tapecaria_elefante.png" } },
   },
   {
@@ -122,9 +112,8 @@ export const WALL_DECOR: readonly Furniture[] = [
     kind: "wall_decor",
     line: "gala",
     unlockLevel: 27,
-    price: { currency: "coins", amount: 80_000 },
+    price: { currency: "coins", amount: 40_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 16,
     visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/espelho_gala.png" } },
   },
   {
@@ -133,9 +122,8 @@ export const WALL_DECOR: readonly Furniture[] = [
     kind: "wall_decor",
     line: "gala",
     unlockLevel: 28,
-    price: { currency: "coins", amount: 120_000 },
+    price: { currency: "coins", amount: 60_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 20,
     visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/relogio_sol.png" } },
   },
 ];

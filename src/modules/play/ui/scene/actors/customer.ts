@@ -14,17 +14,14 @@ import type { Walker } from "./walker";
  * `knocking` and `exiting` at the door, waiting for it to open or going out through it.
  */
 export type CustomerState =
-  | "arriving" | "knocking" | "entering" | "waiting" | "eating" | "happy" | "sad" | "leaving" | "exiting" | "departing" | "gone";
+  "arriving" | "knocking" | "entering" | "waiting" | "eating" | "happy" | "leaving" | "exiting" | "departing" | "gone";
 
 const AT_TABLE: ReadonlySet<CustomerState> = new Set(["waiting", "eating", "happy"]);
-/** At a table, on the way to one or looking around for food. */
-const VISITING: ReadonlySet<CustomerState> = new Set(["entering", "waiting", "eating", "happy", "sad"]);
 
 type CustomerParts = {
   character: Character;
   sprite: ActorSprite;
   walker: Walker;
-  /** Without one, they only look in and leave sad. */
   seat: Seat | null;
   dishKey: string | null;
   guest: HallGuest | null;
@@ -42,7 +39,7 @@ export class Customer implements Diner {
   /** Left in love with the room; decided when they finish eating. */
   isCharmed = false;
   seat: Seat | null;
-  /** Their unsettled bill; null once settled, or when they never got food. */
+  /** Their unsettled bill; null once settled. */
   guest: HallGuest | null;
   trip: Trip | null;
   state: CustomerState = "arriving";
@@ -73,14 +70,9 @@ export class Customer implements Diner {
     return this.walker.pos.x < 0;
   }
 
-  /** The café cannot go dark on them. */
-  get isVisiting(): boolean {
-    return VISITING.has(this.state);
-  }
-
-  /** Where they stay for a while: at their table, or looking around for food. */
-  get isSettledIn(): boolean {
-    return (AT_TABLE.has(this.state) || this.state === "sad") && this.walker.arrived;
+  /** In their chair, where they stay for a while. */
+  get isAtTable(): boolean {
+    return AT_TABLE.has(this.state);
   }
 
   /** Outside, in the line for a ride. */
@@ -103,7 +95,7 @@ export class Customer implements Diner {
     walker.step(deltaMs);
     const layer = this.isOutside ? street : room;
     if (sprite.container.parent !== layer) layer.addChild(sprite.container);
-    if (seat && walker.arrived && AT_TABLE.has(this.state)) {
+    if (seat && this.isAtTable) {
       drawSeated(sprite, walker.pos, seat, deltaMs);
     } else {
       sprite.place(walker.pos, { outdoors: this.isOutside });

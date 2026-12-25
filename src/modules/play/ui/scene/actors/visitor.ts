@@ -1,15 +1,11 @@
 import type { Container } from "pixi.js";
 import { avatarArt } from "../actor-art";
-import { cellKey, type Point } from "../iso";
+import { cellKey } from "../iso";
 import type { ScenePerson } from "../types";
 import { ActorSprite } from "./actor-sprite";
 import { type Diner, drawSeated, EATING_MS, HAPPY_MS, MAX_WAIT_MS, putPlate } from "./diner";
 import type { HallLayout, Seat } from "./hall-layout";
 import type { Walker } from "./walker";
-
-/** Waiting at a closed café they step back from the shut door, or the wall would hide their face. */
-const WAITING_STEP: Point = { x: -0.4, y: 0 };
-const WAITING_STEP_MS = 250;
 
 type Meal = { dishKey: string; phase: "ordered" | "eating" | "happy"; timerMs: number };
 
@@ -26,8 +22,6 @@ export class Visitor implements Diner {
   private lastOrderedAt = 0;
   /** The same goes for what they said. */
   private lastSaidAt = 0;
-  /** How much of `WAITING_STEP` they took, 0 to 1. */
-  private stepBack = 0;
 
   constructor(
     public person: ScenePerson,
@@ -103,14 +97,10 @@ export class Visitor implements Diner {
     } else if (meal.phase === "happy" && meal.timerMs > HAPPY_MS) this.dropMeal();
   }
 
-  /** `atDoor`: waiting for the café to open, looking in. */
-  draw(deltaMs: number, { outdoors, atDoor }: { outdoors: boolean; atDoor: boolean }): void {
+  draw(deltaMs: number, { outdoors }: { outdoors: boolean }): void {
     const { walker, sprite } = this;
-    if (atDoor) walker.heading = { x: 1, y: 0 };
-    this.stepBack = Math.min(1, Math.max(0, this.stepBack + (atDoor ? deltaMs : -deltaMs) / WAITING_STEP_MS));
     if (this.seat) return drawSeated(sprite, walker.pos, this.seat, deltaMs);
-    const { x, y } = walker.pos;
-    sprite.place({ x: x + WAITING_STEP.x * this.stepBack, y: y + WAITING_STEP.y * this.stepBack }, { outdoors });
+    sprite.place(walker.pos, { outdoors });
     sprite.animate(walker.heading, walker.arrived ? "idle" : "walk", deltaMs);
   }
 

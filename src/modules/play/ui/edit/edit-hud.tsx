@@ -5,6 +5,7 @@ import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
 import type { LayoutActions } from "../interaction/use-layout-actions";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
+import { BottomBar } from "./bottom-bar";
 import { EditBar } from "./edit-bar";
 import { PlacementBar } from "./placement-bar";
 
@@ -22,7 +23,7 @@ type EditHudProps = {
 /** Controls of the layout editor: one bar at the bottom, for what is in hand or for the room. */
 export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, onChest, onSell }: EditHudProps) {
   const { mode } = modeApi;
-  if (mode.kind === "play" || mode.kind === "use") return null;
+  if (mode.kind !== "edit" && mode.kind !== "place") return null;
 
   if (mode.kind === "place") {
     return (
@@ -60,8 +61,4 @@ export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, o
       />
     </BottomBar>
   );
-}
-
-function BottomBar({ children }: { children: React.ReactNode }) {
-  return <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">{children}</div>;
 }

@@ -12,7 +12,7 @@ export const BALLROOM: Resident = {
   level: 46,
   address: 2,
   expansionTier: 5,
-  comfortLevel: 2,
+  comfortLevel: 12,
   floorKey: "piso_marmore",
   wallKey: "parede_palacio",
   doorKey: "porta_palacio",

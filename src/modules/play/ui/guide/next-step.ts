@@ -1,9 +1,12 @@
 import { type CafeView, seating } from "@/modules/cafe/client";
 import {
+  dishesForStars,
   type FurnitureKind,
+  findComfort,
   findExpansion,
   findFurniture,
   findRecipe,
+  HIGH_RATING_STARS,
   type Mission,
   type MissionGoal,
   POTIONS,
@@ -14,9 +17,10 @@ import {
   waiterHirePrice,
   xpToReachLevel,
 } from "@/modules/catalog";
+import { formatStars, hasHighRating } from "@/modules/dining/client";
 import { quantityOf } from "@/modules/kitchen/client";
 import { missionUnlockLevel } from "@/modules/progression/client";
-import { servingsOnCounters, servingsText } from "../../application/servings";
+import { dishesOnCounters, servingsOnCounters, servingsText } from "../../application/servings";
 import type { GameSnapshot } from "../../application/snapshot";
 import type { ShopSection } from "../interaction/overlay";
 import { supplyTargets } from "../interaction/supply-targets";
@@ -46,9 +50,15 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
     }
     case "cook_variety":
       return cookStep(snapshot, nowMs, { choose: "Toque no fogão e escolha um prato com o selo Novo." });
+    case "have_menu":
+      return menuStep(snapshot, nowMs, goal.count);
     case "serve_customers":
-    case "serve_at_five_stars":
       return serveStep(snapshot, nowMs);
+    case "serve_with_high_rating":
+      // Once it is high, it only takes a customer.
+      return hasHighRating(snapshot.dining.reputation) ? serveStep(snapshot, nowMs) : ratingStep(snapshot, nowMs, HIGH_RATING_STARS);
+    case "reach_stars":
+      return ratingStep(snapshot, nowMs, goal.stars);
     case "reach_level":
       return levelStep(snapshot, nowMs, goal.level);
     case "buy_furniture":
@@ -66,16 +76,20 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       const text = "Abra a Loja em Ampliação e amplie a sala.";
       return purchaseStep(snapshot, nowMs, { price, what: "ampliar", text, target: { kind: "shop", section: "expansion" } });
     }
+    case "improve_comfort": {
+      // They are bought in order: whatever the goal, what comes now is the one after the last bought.
+      const price = findComfort(snapshot.cafe.comfortLevel + 1)?.price;
+      const text = "Abra a Loja em Mesas e cadeiras e compre a próxima melhoria de conforto.";
+      return purchaseStep(snapshot, nowMs, { price, what: "a próxima melhoria de conforto", text, target: { kind: "shop", section: "comfort" } });
+    }
     case "season_servings":
       return seasonStep(snapshot, nowMs);
     case "use_potions":
       return potionStep(snapshot, nowMs);
-    case "schedule_closing":
-      return scheduleStep(snapshot, nowMs);
   }
 }
 
-/** Shop section that sells what the mission asks for. Chairs need a table first when every side is taken. */
+/** Shop section that sells what the mission asks for. Chairs need a table first when every side is taken, and each dish of a menu, its counter. */
 export function missionShopSection(goal: MissionGoal, cafe: CafeView): ShopSection | null {
   switch (goal.type) {
     case "buy_furniture":
@@ -84,8 +98,16 @@ export function missionShopSection(goal: MissionGoal, cafe: CafeView): ShopSecti
       return tablesAreFull(cafe) ? "table" : "chair";
     case "place_decor":
       return "decor";
+    case "have_menu":
+      return countersIn(cafe) < goal.count ? "counter" : null;
+    case "serve_with_high_rating":
+      return countersIn(cafe) < dishesForStars(HIGH_RATING_STARS) ? "counter" : null;
+    case "reach_stars":
+      return countersIn(cafe) < dishesForStars(goal.stars) ? "counter" : null;
     case "expand_cafe":
       return "expansion";
+    case "improve_comfort":
+      return "comfort";
     case "season_servings":
       return "seasoning";
     case "use_potions":
@@ -125,6 +147,28 @@ function buyStep(kind: FurnitureKind, text: string, snapshot: GameSnapshot, nowM
     text,
     target: { kind: "shop", section: kind },
   });
+}
+
+const countersIn = ({ items }: CafeView) => items.filter(({ kind }) => kind === "counter").length;
+
+/** Different dishes for sale at the same time: a counter for each, and then something none of them has. */
+function menuStep(snapshot: GameSnapshot, nowMs: number, dishes: number): NextStep {
+  const { counters } = snapshot.kitchen;
+  const moreCounters = dishes - counters.length;
+  if (moreCounters > 0) return buyStep("counter", `${buyMore("counter", moreCounters)} na Loja.`, snapshot, nowMs);
+  return cookStep(snapshot, nowMs, {
+    counts: (recipeKey) => !counters.some((counter) => counter.recipeKey === recipeKey),
+    batches: dishes - dishesOnCounters(snapshot.kitchen),
+    different: true,
+    choose: "Toque no fogão e escolha um prato diferente dos que já tem.",
+  });
+}
+
+/** The rating follows the menu, little by little. */
+function ratingStep(snapshot: GameSnapshot, nowMs: number, stars: number): NextStep {
+  const dishes = dishesForStars(stars);
+  if (dishesOnCounters(snapshot.kitchen) < dishes) return menuStep(snapshot, nowMs, dishes);
+  return { text: `Nota da casa: ${formatStars(snapshot.dining.reputation)}. Com esse cardápio no balcão, ela sobe aos poucos.`, target: null };
 }
 
 /** Buy a jar, have a dish it goes on in a counter, and put it there. */
@@ -177,34 +221,18 @@ function levelStep(snapshot: GameSnapshot, nowMs: number, level: number): NextSt
 
 /** Coins and XP both come from selling: with an empty counter, that starts in the kitchen. */
 function keepSelling(snapshot: GameSnapshot, nowMs: number, what: string): NextStep {
-  if (isClosedWithFood(snapshot)) return { text: `${what}. ${OPEN_UP}`, target: { kind: "door" } };
   if (servingsOnCounters(snapshot.kitchen) > 0) return { text: `${what}: continue servindo.`, target: null };
   const { text, target } = cookStep(snapshot, nowMs, { choose: "Toque no fogão e escolha um prato." });
   return { text: `${what}. ${text}`, target };
 }
 
 function serveStep(snapshot: GameSnapshot, nowMs: number): NextStep {
-  if (isClosedWithFood(snapshot)) return { text: OPEN_UP, target: { kind: "door" } };
   const servings = servingsOnCounters(snapshot.kitchen);
   if (servings === 0) return cookStep(snapshot, nowMs, { choose: "O balcão está vazio: toque no fogão e escolha um prato." });
   if (snapshot.dining.customersServedTotal === 0)
     return { text: "O primeiro cliente já está a caminho: fique de olho na porta!", target: null };
   return { text: `Os garçons estão servindo: ${servingsText(servings)} no balcão.`, target: null };
 }
-
-/** The card of the door only offers to schedule while there is something to sell. */
-function scheduleStep(snapshot: GameSnapshot, nowMs: number): NextStep {
-  if (isClosedWithFood(snapshot)) return { text: OPEN_UP, target: { kind: "door" } };
-  if (snapshot.dining.opening.closesWhenEmpty)
-    return { text: "O fechamento já está agendado: toque na porta, cancele e agende de novo.", target: { kind: "door" } };
-  if (servingsOnCounters(snapshot.kitchen) === 0)
-    return cookStep(snapshot, nowMs, { choose: "Primeiro, comida no balcão: toque no fogão e escolha um prato." });
-  return { text: "Toque na porta e escolha “Fechar quando a comida acabar”.", target: { kind: "door" } };
-}
-
-/** With nothing to sell, cooking comes first; opening is the next step. */
-const isClosedWithFood = (snapshot: GameSnapshot) => !snapshot.dining.opening.isOpen && servingsOnCounters(snapshot.kitchen) > 0;
-const OPEN_UP = "A lanchonete está fechada: toque na porta para abrir.";
 
 /** A table takes one chair per tile of its outline. */
 export function tablesAreFull({ items }: CafeView): boolean {

@@ -4,8 +4,8 @@ import type { ColorKey, ColorOption } from "../types";
 type OtherColor<Visual> = ColorOption & { key: ColorKey; visual: Visual };
 
 /**
- * The same piece in its other colors. The shop sells one card, and the price, the level and the score are
- * those of the piece: color is only taste.
+ * The same piece in its other colors. The shop sells one card, and the price and the level are those of
+ * the piece: color is only taste.
  */
 export function otherColors<Piece extends { key: string; visual: unknown }>(
   piece: Piece,

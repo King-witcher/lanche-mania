@@ -1,7 +1,6 @@
 "use client";
 
-import { AVERAGED_KINDS } from "@/modules/cafe/client";
-import { decorScoreAt, findFurniture, findRecipe } from "@/modules/catalog";
+import { findFurniture, findRecipe } from "@/modules/catalog";
 import { formatDuration, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { cx, ui } from "../theme";
@@ -32,9 +31,6 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
             <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>
           )}
           {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
-          {AVERAGED_KINDS.includes(furniture.kind) || furniture.decorScore === 0 ? null : (
-            <p className={ui.muted}>Decoração: +{decorScoreAt(furniture, nowMs, snapshot.hostProgress.level)} pontos</p>
-          )}
         </>
       )}
     </div>

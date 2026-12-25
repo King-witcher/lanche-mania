@@ -175,9 +175,8 @@ plugar Discord/Google/OIDC depois.
   cliente, com quem entra e quando em `arrivals.ts`) e `waiter-crew.ts` (pedidos dos garçons).
   `visitors.ts` desenha os jogadores (o dono e as visitas), os únicos que são reais. O caminho entre os móveis é regra do
   `cafe` (`domain/walking.ts`), a mesma no servidor e na cena.
-  `actors/shift.ts` leva os garçons para casa quando a lanchonete fecha, e `room-lights.ts` apaga a sala.
   `actors/trip.ts` leva os clientes entre o carro e a porta, e `actors/taxi-stand.ts` cuida da fila para ir embora (`scene/door/`:
-  `door.ts` decide quem passa, `door-view.ts` desenha). Quem está fora fica na
+  `door.ts` decide quem passa, `door-view.ts` desenha, `door-sign.ts` põe o "Já volto" enquanto não há comida). Quem está fora fica na
   camada da rua, atrás da parede, e só aparece pelo vão. Sprites já
   clareados em `public/sprites/backdrop/`, para não competir com a sala.
 - Conversas (`play/ui/scene/chat/`): `pick-dialogue.ts` escolhe quem fala o

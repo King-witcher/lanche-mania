@@ -43,7 +43,7 @@ describe("counterWorth", () => {
     expect(counterWorth(withHerbs(30, 20), 1)).toBe(300 + 20 * HERBS.bonusPerServing);
   });
 
-  it("rounds each serving in a pretty room, as the sale does", () => {
+  it("rounds each serving with its tip, as the sale does", () => {
     // 10 coins × 1.22 = 12.2: each customer pays 12.
     expect(counterWorth(counterOf("lasanha", 30), 1.22)).toBe(360);
   });

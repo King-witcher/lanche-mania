@@ -7,6 +7,7 @@ import { destinationOf } from "@/modules/social/client";
 import type { GameSnapshot } from "../application/snapshot";
 import { useBackgroundMusic } from "./audio/use-background-music";
 import { playCash, useSoundEffects } from "./audio/use-sound-effects";
+import { BottomBar } from "./edit/bottom-bar";
 import { EditHud } from "./edit/edit-hud";
 import { currentGuide } from "./guide/current-guide";
 import { GuideBalloon } from "./guide/guide-balloon";
@@ -26,6 +27,7 @@ import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
 import { useSpeechBar } from "./hud/use-speech-bar";
 import { isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
+import { useCookingQueue } from "./interaction/use-cooking-queue";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
 import { useLayoutActions } from "./interaction/use-layout-actions";
@@ -54,6 +56,9 @@ import { useGame } from "./state/use-game";
 import { useRewards } from "./state/use-rewards";
 import { useSeenGoals } from "./state/use-seen-goals";
 import { cx } from "./theme";
+import { withTryOn } from "./try-on/try-on";
+import { TryOnBar } from "./try-on/try-on-bar";
+import { useTryOn } from "./try-on/use-try-on";
 import { visitHref } from "./visit-href";
 import { useWhatsNew } from "./whats-new/use-whats-new";
 import { WhatsNewDialog } from "./whats-new/whats-new-dialog";
@@ -62,8 +67,8 @@ const TOOLTIP_MS = 6_000;
 
 /** The whole game screen: full-screen scene with the HUD on top, and at most one overlay over both. */
 export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot }) {
-  const { snapshot, guests, missed, settleGuest, nowMs, pending, run, toasts, pushToast, dismissToast } = useGame(initialSnapshot);
-  const queue = useLayoutQueue(run, snapshot.cafe);
+  const { snapshot, guests, settleGuest, nowMs, pending, run, toasts, pushToast, dismissToast } = useGame(initialSnapshot);
+  const queue = useLayoutQueue(run, snapshot);
   const { cafe } = queue;
   const modeApi = useScreenMode(cafe);
   const { mode } = modeApi;
@@ -78,7 +83,6 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const closeOverlay = useCallback(() => setOverlay(null), []);
-  useOverlayDismiss(overlay, closeOverlay, TOOLTIP_MS);
 
   const sceneRef = useRef<SceneHandle | null>(null);
   const onSceneReady = useCallback((scene: SceneHandle | null) => {
@@ -91,10 +95,6 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const unread = unreadLetters(snapshot.letters).length;
   const celebrate = useCallback((text: string) => pushToast(text, "celebrate"), [pushToast]);
   useLetterNews(snapshot, tutorial === "free", celebrate);
-  const sceneSnapshot = useMemo(
-    () => ({ ...snapshot, cafe, guests, missed, people, city: cityNeighbors(snapshot.neighbors), hasMail: unread > 0, expansion: expansionOffer(snapshot) }),
-    [snapshot, cafe, guests, missed, people, unread],
-  );
 
   const visit = (neighborId: string) => {
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
@@ -104,7 +104,24 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   };
 
   const kitchen = useKitchenActions(run, sceneRef);
+  const cooking = useCookingQueue(run, sceneRef);
   const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, playerLevel: snapshot.progress.level, modeApi, notify: pushToast });
+  const fittingRoom = useTryOn({ modeApi, kitchen, layout, closePanel: closeOverlay, notify: pushToast });
+  const { tryOn } = fittingRoom;
+  // The panel it came from stays open behind it: Esc goes back there.
+  useOverlayDismiss(tryOn ?? overlay, tryOn ? fittingRoom.back : closeOverlay, TOOLTIP_MS);
+  const sceneSnapshot = useMemo(
+    () => ({
+      ...snapshot,
+      cafe: tryOn ? withTryOn(cafe, tryOn, snapshot.serverNow) : cafe,
+      guests,
+      people,
+      city: cityNeighbors(snapshot.neighbors),
+      hasMail: unread > 0,
+      expansion: tryOn ? null : expansionOffer(snapshot),
+    }),
+    [snapshot, cafe, tryOn, guests, people, unread],
+  );
   const inHand = useSupplyInHand({ snapshot, nowMs, pending, modeApi, kitchen });
   const offers = inHand?.targets;
   // A beginner has no neighbors yet: nobody to write to, or to speak to.
@@ -168,7 +185,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
     <div
       className={cx(
         "relative h-dvh w-full overflow-hidden select-none",
-        pending && (mode.kind === "play" || mode.kind === "use") && "cursor-progress",
+        pending && mode.kind !== "edit" && mode.kind !== "place" && "cursor-progress",
       )}
     >
       <SceneCanvas
@@ -188,7 +205,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       )}
       {idle && hoveredId === MAILBOX_ID && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={unread > 0 ? "Ler as cartinhas novas" : "Abrir a caixa de correio"} />}
       {idle && hoveredId === ME_ID && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text="Falar" />}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
+      <div inert={tryOn !== null} className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <TopBar
           snapshot={snapshot}
           nowMs={nowMs}
@@ -211,12 +228,17 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       {inHand && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
+        <BottomBar>
           <HandBar inHand={inHand} onDone={modeApi.back} />
-        </div>
+        </BottomBar>
+      )}
+      {tryOn && (
+        <BottomBar>
+          <TryOnBar tryOn={tryOn} snapshot={snapshot} pending={pending} onTake={fittingRoom.take} onBack={fittingRoom.back} />
+        </BottomBar>
       )}
       {mode.kind === "play" ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
+        <BottomBar>
           {dailyCard.available && <ScratchCardButton waiting={snapshot.loyalty.canStamp} onOpen={openScratchCard} />}
           {events && (
             <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
@@ -234,7 +256,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
               onToggle={togglePanel}
             />
           </div>
-        </div>
+        </BottomBar>
       ) : (
         <EditHud
           cafe={cafe}
@@ -248,25 +270,30 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
         />
       )}
 
-      <OpenOverlay
-        overlay={overlay}
-        snapshot={snapshot}
-        cafe={cafe}
-        nowMs={nowMs}
-        pending={pending}
-        scene={sceneRef}
-        guide={guide}
-        tutorial={tutorial}
-        run={run}
-        modeApi={modeApi}
-        kitchen={kitchen}
-        layout={layout}
-        rewards={rewards}
-        seenGoals={seenGoals}
-        notify={notify}
-        setOverlay={setOverlay}
-        close={closeOverlay}
-      />
+      {/* Hidden while something is tried on, not closed: the panel is found again just as it was left. */}
+      <div hidden={tryOn !== null}>
+        <OpenOverlay
+          overlay={overlay}
+          snapshot={snapshot}
+          cafe={cafe}
+          nowMs={nowMs}
+          pending={pending}
+          scene={sceneRef}
+          guide={guide}
+          tutorial={tutorial}
+          run={run}
+          modeApi={modeApi}
+          kitchen={kitchen}
+          cooking={cooking}
+          layout={layout}
+          rewards={rewards}
+          seenGoals={seenGoals}
+          startTryOn={fittingRoom.start}
+          notify={notify}
+          setOverlay={setOverlay}
+          close={closeOverlay}
+        />
+      </div>
       {celebrating && (
         <LevelUpDialog
           levelUp={celebrating}

@@ -1,67 +1,73 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { formatStars } from "@/modules/dining/client";
-import { findFurniture } from "@/modules/catalog";
+import { findComfort, findFurniture } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../../application/snapshot";
-import { formatDecimal, formatFactor } from "../../format";
+import { formatDecimal } from "../../format";
 import { hallFacts } from "../../state/hall-facts";
-import { ExplainRow, ExplainTitle } from "./explain-parts";
+import { cx, ui } from "../../theme";
+import { ExplainRow, ExplainText, ExplainTip, ExplainTitle } from "./explain-parts";
 import { KitchenTimers } from "./kitchen-timers";
+import { missingDecorText } from "./missing-decor";
+import { moreText } from "./more-text";
 
-const perHour = (value: number) => `${formatDecimal(value)}/h`;
-
-/** What each part of the café adds to "clientes/h" (GDD §6), with the player's own numbers, and how long the kitchen can be left alone. */
+/** What brings customers and what each one leaves on top (GDD §6), with the player's own numbers, and how long the kitchen can be left alone. */
 export function CustomersExplainer({ snapshot, nowMs }: { snapshot: GameSnapshot; nowMs: number }) {
   const facts = hallFacts(snapshot);
-  const { cafe, dining } = snapshot;
-  const idleSeats = facts.seats - facts.attendedSeats;
+  const { cafe, dining, kitchen, progress } = snapshot;
+  const missingDecor = missingDecorText(cafe.decor);
+  const nextComfort = findComfort(cafe.comfortLevel + 1);
+  const comfortForSale = nextComfort && nextComfort.unlockLevel <= progress.level ? nextComfort : null;
 
   return (
     <>
       <ExplainTitle>Clientes por hora</ExplainTitle>
+      {facts.servingsOnCounters === 0 && <ExplainTip tone="warning">Balcões vazios: ninguém vem até ter comida.</ExplainTip>}
       <div className="mt-2">
         <ExplainRow
           icon={<PieceIcon furnitureKey="cadeira_madeira" />}
-          name={idleSeats > 0 ? "Lugares com garçom" : "Lugares"}
-          amount={idleSeats > 0 ? `${facts.attendedSeats} de ${facts.seats}` : `${facts.seats}`}
-          value={perHour(facts.baseFlow)}
+          amount={seatsText(facts)}
+          value={`${formatDecimal(facts.baseFlow)}/h`}
         />
-        <ExplainRow
-          icon={<Icon name="gm-icon-star" />}
-          name="Reputação"
-          amount={formatStars(dining.reputation)}
-          value={`× ${formatFactor(facts.reputationFactor)}`}
-        />
-        <ExplainRow
-          icon={<Icon name="gm-icon-beauty" />}
-          name="Pontos de decoração"
-          amount={formatCoins(cafe.decorScore)}
-          value={`× ${formatFactor(facts.decorFactor)}`}
-        />
-        {cafe.comfortLevel > 0 && (
-          <ExplainRow icon={<Icon name="gm-icon-seating" />} name="Conforto da casa" amount="Conforto" value={`× ${formatFactor(facts.comfortFactor)}`} />
-        )}
-        {facts.crowd > 1 && (
-          <ExplainRow icon={<Icon name="gm-icon-customers" />} name="Primeiros clientes" amount="Inauguração" value={`× ${formatFactor(facts.crowd)}`} />
-        )}
-        {facts.warmUpLeftMs > 0 && <ExplainRow icon={<Icon name="gm-icon-clock" />} name="Movimento voltando" value={`× ${formatFactor(facts.movement)}`} />}
-        {!facts.isOpen && <ExplainRow icon={<Icon name="gm-icon-close" />} name="Lanchonete fechada" value="× 0" />}
-        <ExplainRow icon={<Icon name="gm-icon-customers" />} name="Clientes por hora" value={`${formatCoins(Math.round(facts.flow))}/h`} strong />
-        {formatFactor(facts.roomFactor) !== formatFactor(1) && (
+        <ExplainRow icon={<Icon name="gm-icon-home" />} amount="Popularidade" value={moreText(facts.popularity)} />
+        <div className="ml-3 border-l-2 border-[#c99a62]/50 pl-3">
           <ExplainRow
-            icon={<Icon name="gm-icon-beauty" />}
-            name={`Quanto cada cliente paga e dá de XP, por causa da decoração${cafe.comfortLevel > 0 ? " e do conforto" : ""}`}
-            amount="Cada um paga"
-            value={`× ${formatFactor(facts.roomFactor)}`}
+            icon={<Icon name="gm-icon-star" />}
+            amount={`Nota da casa: ${formatStars(dining.reputation)}`}
+            value={moreText(facts.starFactor)}
           />
-        )}
+          <ExplainRow icon={<Icon name="gm-icon-beauty" />} amount={`Decoração: ${cafe.decor.points}`} value={moreText(facts.decorFactor)} />
+          {missingDecor && <Hint>{missingDecor}</Hint>}
+          {(cafe.comfortLevel > 0 || comfortForSale) && (
+            <ExplainRow icon={<Icon name="gm-icon-seating" />} amount="Conforto" value={moreText(facts.comfortFactor)} />
+          )}
+          {comfortForSale && <Hint>À venda na Loja: {comfortForSale.name}.</Hint>}
+        </div>
+        {facts.crowd > 1 && <ExplainRow icon={<Icon name="gm-icon-customers" />} amount="Inauguração" value={moreText(facts.crowd)} />}
+        <ExplainRow
+          icon={<Icon name="gm-icon-customers" />}
+          amount="Clientes"
+          value={`${formatCoins(Math.round(facts.comingPerHour))}/h`}
+          strong
+        />
+        <ExplainRow icon={<Icon name="gm-icon-coin" />} amount="Gorjeta" value={`${moreText(facts.tipFactor)} em moedas e XP`} />
       </div>
-      <KitchenTimers facts={facts} kitchen={snapshot.kitchen} nowMs={nowMs} />
+      <ExplainText>A popularidade traz mais clientes e aumenta a gorjeta de cada um.</ExplainText>
+      <KitchenTimers facts={facts} kitchen={kitchen} nowMs={nowMs} />
     </>
   );
 }
 
+function seatsText({ seats, attendedSeats }: { seats: number; attendedSeats: number }): string {
+  if (attendedSeats < seats) return `${attendedSeats} de ${seats} lugares com garçom`;
+  return seats === 1 ? "1 lugar" : `${seats} lugares`;
+}
+
 const Icon = ({ name }: { name: string }) => <span className={`gm-icon ${name} size-6`} />;
+
+/** What would make the row above it bigger. */
+const Hint = ({ children }: { children: ReactNode }) => <p className={cx(ui.muted, "-mt-1 pb-1 pl-8 text-xs leading-snug")}>{children}</p>;
 
 /** The piece as it is in the room, so the player knows it at a glance. */
 function PieceIcon({ furnitureKey }: { furnitureKey: string }) {

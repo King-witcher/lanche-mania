@@ -10,7 +10,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Arquivo | Sobre |
 |---|---|
-| [Salão, cozinha e reputação](decisions/salao.md) | clientes, garçons, lugares, balcões, fechar |
+| [Salão, cozinha e popularidade](decisions/salao.md) | clientes, garçons, lugares, balcões, nota da casa, gorjeta |
 | [Economia e balanceamento](decisions/economia.md) | preços, moedas, Diamantes, raspadinha do dia |
 | [Progressão](decisions/progressao.md) | XP, níveis, desbloqueios, missões, desafios |
 | [Móveis, decoração e editor](decisions/decoracao.md) | loja, coleções, conjuntos, portas, montar o salão |
@@ -25,12 +25,17 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-25 | [Cadeira e balcão de fazenda, para a Caseira ficar completa](decisions/decoracao.md#2026-12-25--cadeira-e-balcão-de-fazenda-para-a-caseira-ficar-completa) | Móveis, decoração e editor |
+| 2026-12-25 | [O Cardápio fica aberto para encher a cozinha](decisions/interface.md#2026-12-25--o-cardápio-fica-aberto-para-encher-a-cozinha) | Interface |
+| 2026-12-25 | [A nota da casa mede o cardápio, e a lanchonete não fecha mais](decisions/salao.md#2026-12-25--a-nota-da-casa-mede-o-cardápio-e-a-lanchonete-não-fecha-mais) | Salão, cozinha e popularidade |
+| 2026-12-25 | [Todo estilo decora igual, e o conforto vira a progressão da casa](decisions/decoracao.md#2026-12-25--todo-estilo-decora-igual-e-o-conforto-vira-a-progressão-da-casa) | Móveis, decoração e editor |
+| 2026-12-25 | [O ritmo de cada nível](decisions/progressao.md#2026-12-25--o-ritmo-de-cada-nível) | Progressão |
 | 2026-12-25 | [Pratos para render dão menos XP](decisions/progressao.md#2026-12-25--pratos-para-render-dão-menos-xp) | Progressão |
 | 2026-12-24 | [A parede com molduras fica clássica, e o papel de raminhos muda só o fundo](decisions/decoracao.md#2026-12-24--a-parede-com-molduras-fica-clássica-e-o-papel-de-raminhos-muda-só-o-fundo) | Móveis, decoração e editor |
 | 2026-12-24 | [A cor se escolhe na compra](decisions/decoracao.md#2026-12-24--a-cor-se-escolhe-na-compra) | Móveis, decoração e editor |
 | 2026-12-24 | [Vender direto do baú](decisions/decoracao.md#2026-12-24--vender-direto-do-baú) | Móveis, decoração e editor |
 | 2026-12-24 | [Compartilhar uma lanchonete](decisions/vizinhos.md#2026-12-24--compartilhar-uma-lanchonete) | Vizinhos |
-| 2026-12-24 | [O 9º garçom fica para depois](decisions/salao.md#2026-12-24--o-9º-garçom-fica-para-depois) | Salão, cozinha e reputação |
+| 2026-12-24 | [O 9º garçom fica para depois](decisions/salao.md#2026-12-24--o-9º-garçom-fica-para-depois) | Salão, cozinha e popularidade |
 | 2026-12-24 | [O dono que não está jogando fica parado](decisions/vizinhos.md#2026-12-24--o-dono-que-não-está-jogando-fica-parado) | Vizinhos |
 | 2026-12-24 | [O dono sempre em casa, a porta que volta e menos passos por clique](decisions/vizinhos.md#2026-12-24--o-dono-sempre-em-casa-a-porta-que-volta-e-menos-passos-por-clique) | Vizinhos |
 | 2026-12-24 | [Vizinhos do jogo chegam por nível, servem comida e misturam coleções](decisions/vizinhos.md#2026-12-24--vizinhos-do-jogo-chegam-por-nível-servem-comida-e-misturam-coleções) | Vizinhos |
@@ -45,7 +50,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-24 | [A raspadinha dá sempre 9 Diamantes](decisions/economia.md#2026-12-24--a-raspadinha-dá-sempre-9-diamantes) | Economia e balanceamento |
 | 2026-12-24 | [Pular um dia recomeça a raspadinha](decisions/economia.md#2026-12-24--pular-um-dia-recomeça-a-raspadinha) | Economia e balanceamento |
 | 2026-12-24 | [A raspadinha do dia no lugar do cartão fidelidade](decisions/economia.md#2026-12-24--a-raspadinha-do-dia-no-lugar-do-cartão-fidelidade) | Economia e balanceamento |
-| 2026-12-24 | [O aparador sai, e entra o conforto da casa](decisions/salao.md#2026-12-24--o-aparador-sai-e-entra-o-conforto-da-casa) | Salão, cozinha e reputação |
+| 2026-12-24 | [O aparador sai, e entra o conforto da casa](decisions/salao.md#2026-12-24--o-aparador-sai-e-entra-o-conforto-da-casa) | Salão, cozinha e popularidade |
 | 2026-12-24 | [Salas e garçons mais espaçados](decisions/progressao.md#2026-12-24--salas-e-garçons-mais-espaçados) | Progressão |
 | 2026-12-24 | [A parede de palácio deixa o vinho: champanhe e verde-escuro](decisions/decoracao.md#2026-12-24--a-parede-de-palácio-deixa-o-vinho-champanhe-e-verde-escuro) | Móveis, decoração e editor |
 | 2026-12-24 | [O mármore xadrez vem em 5 cores, e a de fábrica é a Siena](decisions/decoracao.md#2026-12-24--o-mármore-xadrez-vem-em-5-cores-e-a-de-fábrica-é-a-siena) | Móveis, decoração e editor |
@@ -58,7 +63,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-24 | [Comida japonesa, a fase gourmet e o 4º favorito](decisions/economia.md#2026-12-24--comida-japonesa-a-fase-gourmet-e-o-4º-favorito) | Economia e balanceamento |
 | 2026-12-24 | [Dez pratos: dois no meio e oito do nível 43 ao 50](decisions/economia.md#2026-12-24--dez-pratos-dois-no-meio-e-oito-do-nível-43-ao-50) | Economia e balanceamento |
 | 2026-12-24 | [Mais 6 clientes: Dona Amarela, Célia, Gustavo, Ulisses, Helena e Davi](decisions/personagens.md#2026-12-24--mais-6-clientes-dona-amarela-célia-gustavo-ulisses-helena-e-davi) | Personagens |
-| 2026-12-24 | [Balcão com aparador: mais lugares por garçom, e troca no lugar](decisions/salao.md#2026-12-24--balcão-com-aparador-mais-lugares-por-garçom-e-troca-no-lugar) | Salão, cozinha e reputação |
+| 2026-12-24 | [Balcão com aparador: mais lugares por garçom, e troca no lugar](decisions/salao.md#2026-12-24--balcão-com-aparador-mais-lugares-por-garçom-e-troca-no-lugar) | Salão, cozinha e popularidade |
 | 2026-12-24 | [Sujeira para limpar, e a visita que vale a pena](decisions/vizinhos.md#2026-12-24--sujeira-para-limpar-e-a-visita-que-vale-a-pena) | Vizinhos |
 | 2026-12-24 | [Todo prato tem uma descrição](decisions/interface.md#2026-12-24--todo-prato-tem-uma-descrição) | Interface |
 | 2026-12-23 | [Gib assado, o prato meme do nível 13](decisions/economia.md#2026-12-23--gib-assado-o-prato-meme-do-nível-13) | Economia e balanceamento |
@@ -97,7 +102,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-23 | [Os níveis não acabam](decisions/progressao.md#2026-12-23--os-níveis-não-acabam) | Progressão |
 | 2026-12-23 | [Temperos e poções: a Despensa](decisions/economia.md#2026-12-23--temperos-e-poções-a-despensa) | Economia e balanceamento |
 | 2026-12-23 | [Tempero aparece na cor do balcão, e a Despensa entra na Loja](decisions/interface.md#2026-12-23--tempero-aparece-na-cor-do-balcão-e-a-despensa-entra-na-loja) | Interface |
-| 2026-12-23 | [Manter 5 estrelas traz a Aurora, com 1 Diamante](decisions/salao.md#2026-12-23--manter-5-estrelas-traz-a-aurora-com-1-diamante) | Salão, cozinha e reputação |
+| 2026-12-23 | [Manter 5 estrelas traz a Aurora, com 1 Diamante](decisions/salao.md#2026-12-23--manter-5-estrelas-traz-a-aurora-com-1-diamante) | Salão, cozinha e popularidade |
 | 2026-12-23 | [De frente para a câmera, e o silêncio da Renata](decisions/personagens.md#2026-12-23--de-frente-para-a-câmera-e-o-silêncio-da-renata) | Personagens |
 | 2026-12-23 | [Amigos chegam, sentam e conversam juntos](decisions/personagens.md#2026-12-23--amigos-chegam-sentam-e-conversam-juntos) | Personagens |
 | 2026-12-23 | [Mobiliar bem vale mais que repetir enfeite barato](decisions/decoracao.md#2026-12-23--mobiliar-bem-vale-mais-que-repetir-enfeite-barato) | Móveis, decoração e editor |
@@ -108,7 +113,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-23 | [Card de clientes/h com dois tempos, sem dicas](decisions/interface.md#2026-12-23--card-de-clientesh-com-dois-tempos-sem-dicas) | Interface |
 | 2026-12-23 | ["XP em dobro" vira "Boost de XP"](decisions/interface.md#2026-12-23--xp-em-dobro-vira-boost-de-xp) | Interface |
 | 2026-12-23 | [A loja mostra quanto a peça vale, sem comparar](decisions/interface.md#2026-12-23--a-loja-mostra-quanto-a-peça-vale-sem-comparar) | Interface |
-| 2026-12-23 | [Balcão vazio tira até 2 estrelas, e aí a lanchonete fecha](decisions/salao.md#2026-12-23--balcão-vazio-tira-até-2-estrelas-e-aí-a-lanchonete-fecha) | Salão, cozinha e reputação |
+| 2026-12-23 | [Balcão vazio tira até 2 estrelas, e aí a lanchonete fecha](decisions/salao.md#2026-12-23--balcão-vazio-tira-até-2-estrelas-e-aí-a-lanchonete-fecha) | Salão, cozinha e popularidade |
 | 2026-12-23 | [Topo sem molduras, tela cheia e menos texto na loja](decisions/interface.md#2026-12-23--topo-sem-molduras-tela-cheia-e-menos-texto-na-loja) | Interface |
 | 2026-12-23 | [Loja com 7 seções, e os tipos em abas](decisions/interface.md#2026-12-23--loja-com-7-seções-e-os-tipos-em-abas) | Interface |
 | 2026-12-23 | [A porta da lanchonete fechada não abre para o visitante](decisions/vizinhos.md#2026-12-23--a-porta-da-lanchonete-fechada-não-abre-para-o-visitante) | Vizinhos |
@@ -117,10 +122,10 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-23 | [Topo sem o logo: cartão da lanchonete e XP à parte](decisions/interface.md#2026-12-23--topo-sem-o-logo-cartão-da-lanchonete-e-xp-à-parte) | Interface |
 | 2026-12-23 | [Elenco definitivo: uma imagem aprovada antes das poses](decisions/arte.md#2026-12-23--elenco-definitivo-uma-imagem-aprovada-antes-das-poses) | Arte |
 | 2026-12-23 | [Farid também é libanês; Farid e Renata mudam de visual](decisions/personagens.md#2026-12-23--farid-também-é-libanês-farid-e-renata-mudam-de-visual) | Personagens |
-| 2026-12-23 | [Sem etapas de preparo: escolheu, já cozinha](decisions/salao.md#2026-12-23--sem-etapas-de-preparo-escolheu-já-cozinha) | Salão, cozinha e reputação |
+| 2026-12-23 | [Sem etapas de preparo: escolheu, já cozinha](decisions/salao.md#2026-12-23--sem-etapas-de-preparo-escolheu-já-cozinha) | Salão, cozinha e popularidade |
 | 2026-12-23 | [Cada peça vale a sua nota: sai o combinar, entram os conjuntos](decisions/decoracao.md#2026-12-23--cada-peça-vale-a-sua-nota-sai-o-combinar-entram-os-conjuntos) | Móveis, decoração e editor |
 | 2026-12-23 | [Samir é libanês](decisions/personagens.md#2026-12-23--samir-é-libanês) | Personagens |
-| 2026-12-23 | [Fechar quando a comida acabar](decisions/salao.md#2026-12-23--fechar-quando-a-comida-acabar) | Salão, cozinha e reputação |
+| 2026-12-23 | [Fechar quando a comida acabar](decisions/salao.md#2026-12-23--fechar-quando-a-comida-acabar) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Menos idas ao banco por ação](decisions/fundacao.md#2026-12-22--menos-idas-ao-banco-por-ação) | Fundação e organização |
 | 2026-12-22 | [Só Biome, sem ESLint nem Prettier](decisions/fundacao.md#2026-12-22--só-biome-sem-eslint-nem-prettier) | Fundação e organização |
 | 2026-12-22 | [Também na internet: Vercel + Supabase](decisions/fundacao.md#2026-12-22--também-na-internet-vercel--supabase) | Fundação e organização |
@@ -136,21 +141,21 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-22 | [A loja mostra só a próxima novidade de cada tipo](decisions/decoracao.md#2026-12-22--a-loja-mostra-só-a-próxima-novidade-de-cada-tipo) | Móveis, decoração e editor |
 | 2026-12-22 | [Desafios do dia, metas com prazo e missões especiais](decisions/progressao.md#2026-12-22--desafios-do-dia-metas-com-prazo-e-missões-especiais) | Progressão |
 | 2026-12-22 | [Claude, o vizinho que joga sozinho](decisions/vizinhos.md#2026-12-22--claude-o-vizinho-que-joga-sozinho) | Vizinhos |
-| 2026-12-22 | [Nota de estrelas truncada em décimos](decisions/salao.md#2026-12-22--nota-de-estrelas-truncada-em-décimos) | Salão, cozinha e reputação |
+| 2026-12-22 | [Nota de estrelas truncada em décimos](decisions/salao.md#2026-12-22--nota-de-estrelas-truncada-em-décimos) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Arquivos grandes divididos por assunto](decisions/fundacao.md#2026-12-22--arquivos-grandes-divididos-por-assunto) | Fundação e organização |
-| 2026-12-22 | [Fechar a lanchonete; ao reabrir, o movimento volta em 30 min](decisions/salao.md#2026-12-22--fechar-a-lanchonete-ao-reabrir-o-movimento-volta-em-30-min) | Salão, cozinha e reputação |
+| 2026-12-22 | [Fechar a lanchonete; ao reabrir, o movimento volta em 30 min](decisions/salao.md#2026-12-22--fechar-a-lanchonete-ao-reabrir-o-movimento-volta-em-30-min) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Cartão fidelidade: o bônus diário melhora a cada cartão e estabiliza](decisions/economia.md#2026-12-22--cartão-fidelidade-o-bônus-diário-melhora-a-cada-cartão-e-estabiliza) | Economia e balanceamento |
 | 2026-12-22 | [Até 8 garçons: entram Wesley e Ivo; Malu vira adulta](decisions/personagens.md#2026-12-22--até-8-garçons-entram-wesley-e-ivo-malu-vira-adulta) | Personagens |
 | 2026-12-22 | [SVG versionado como fonte; o jogo continua com PNG](decisions/arte.md#2026-12-22--svg-versionado-como-fonte-o-jogo-continua-com-png) | Arte |
 | 2026-12-22 | [Arte provisória em SVG enquanto o Codex está sem cota](decisions/arte.md#2026-12-22--arte-provisória-em-svg-enquanto-o-codex-está-sem-cota) | Arte |
-| 2026-12-22 | [Garçom cuida de 7 lugares, e cada prato fica do lado de quem come](decisions/salao.md#2026-12-22--garçom-cuida-de-7-lugares-e-cada-prato-fica-do-lado-de-quem-come) | Salão, cozinha e reputação |
-| 2026-12-22 | [Garçom cuida de lugares, não de clientes; e o baú](decisions/salao.md#2026-12-22--garçom-cuida-de-lugares-não-de-clientes-e-o-baú) | Salão, cozinha e reputação |
+| 2026-12-22 | [Garçom cuida de 7 lugares, e cada prato fica do lado de quem come](decisions/salao.md#2026-12-22--garçom-cuida-de-7-lugares-e-cada-prato-fica-do-lado-de-quem-come) | Salão, cozinha e popularidade |
+| 2026-12-22 | [Garçom cuida de lugares, não de clientes; e o baú](decisions/salao.md#2026-12-22--garçom-cuida-de-lugares-não-de-clientes-e-o-baú) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Mais 8 clientes no elenco](decisions/personagens.md#2026-12-22--mais-8-clientes-no-elenco) | Personagens |
 | 2026-12-22 | [Linhas de estilo e enfeites de parede](decisions/decoracao.md#2026-12-22--linhas-de-estilo-e-enfeites-de-parede) | Móveis, decoração e editor |
-| 2026-12-22 | [Balcão vazio tira no máximo 1 estrela](decisions/salao.md#2026-12-22--balcão-vazio-tira-no-máximo-1-estrela) | Salão, cozinha e reputação |
-| 2026-12-22 | [O prato atrai seus fãs, e os balcões esvaziam um de cada vez](decisions/salao.md#2026-12-22--o-prato-atrai-seus-fãs-e-os-balcões-esvaziam-um-de-cada-vez) | Salão, cozinha e reputação |
+| 2026-12-22 | [Balcão vazio tira no máximo 1 estrela](decisions/salao.md#2026-12-22--balcão-vazio-tira-no-máximo-1-estrela) | Salão, cozinha e popularidade |
+| 2026-12-22 | [O prato atrai seus fãs, e os balcões esvaziam um de cada vez](decisions/salao.md#2026-12-22--o-prato-atrai-seus-fãs-e-os-balcões-esvaziam-um-de-cada-vez) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Até 3 missões em andamento](decisions/progressao.md#2026-12-22--até-3-missões-em-andamento) | Progressão |
-| 2026-12-22 | [Reputação em estrelas e jogo viável uma vez por dia](decisions/salao.md#2026-12-22--reputação-em-estrelas-e-jogo-viável-uma-vez-por-dia) | Salão, cozinha e reputação |
+| 2026-12-22 | [Reputação em estrelas e jogo viável uma vez por dia](decisions/salao.md#2026-12-22--reputação-em-estrelas-e-jogo-viável-uma-vez-por-dia) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Peças de luxo do nível 21 ao 30](decisions/economia.md#2026-12-22--peças-de-luxo-do-nível-21-ao-30) | Economia e balanceamento |
 | 2026-12-22 | [Pratos mais avançados dão mais XP](decisions/progressao.md#2026-12-22--pratos-mais-avançados-dão-mais-xp) | Progressão |
 | 2026-12-22 | [Grãos de Ouro viram Diamantes](decisions/economia.md#2026-12-22--grãos-de-ouro-viram-diamantes) | Economia e balanceamento |
@@ -164,7 +169,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-22 | [A porta abre para cada cliente](decisions/cena.md#2026-12-22--a-porta-abre-para-cada-cliente) | Cena |
 | 2026-12-22 | [O cliente paga na tela quando termina de comer](decisions/cena.md#2026-12-22--o-cliente-paga-na-tela-quando-termina-de-comer) | Cena |
 | 2026-12-22 | [Vizinhos na cidade, com favoritos e terreno reservado](decisions/vizinhos.md#2026-12-22--vizinhos-na-cidade-com-favoritos-e-terreno-reservado) | Vizinhos |
-| 2026-12-22 | [Jogar comida fora](decisions/salao.md#2026-12-22--jogar-comida-fora) | Salão, cozinha e reputação |
+| 2026-12-22 | [Jogar comida fora](decisions/salao.md#2026-12-22--jogar-comida-fora) | Salão, cozinha e popularidade |
 | 2026-12-22 | [Imagens sempre pelo Codex; referência de estilo](decisions/arte.md#2026-12-22--imagens-sempre-pelo-codex-referência-de-estilo) | Arte |
 | 2026-12-22 | [Fundo da cena: um bairro com trânsito](decisions/cena.md#2026-12-22--fundo-da-cena-um-bairro-com-trânsito) | Cena |
 | 2026-12-22 | [Balcão e fogão extras liberam por nível](decisions/progressao.md#2026-12-22--balcão-e-fogão-extras-liberam-por-nível) | Progressão |
@@ -173,8 +178,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-22 | [Balanceamento: começo mais rápido](decisions/economia.md#2026-12-22--balanceamento-começo-mais-rápido) | Economia e balanceamento |
 | 2026-12-22 | [HUD com a mesma arte da cena](decisions/interface.md#2026-12-22--hud-com-a-mesma-arte-da-cena) | Interface |
 | 2026-12-22 | [Arte: sprites cartoon chapado gerados com o Codex](decisions/arte.md#2026-12-22--arte-sprites-cartoon-chapado-gerados-com-o-codex) | Arte |
-| 2026-12-22 | [Cliente sem comida tira 0,2 de reputação (era 0,5)](decisions/salao.md#2026-12-22--cliente-sem-comida-tira-02-de-reputação-era-05) | Salão, cozinha e reputação |
-| 2026-12-22 | [Lugar exige cadeira virada para a mesa e passagem do garçom](decisions/salao.md#2026-12-22--lugar-exige-cadeira-virada-para-a-mesa-e-passagem-do-garçom) | Salão, cozinha e reputação |
+| 2026-12-22 | [Cliente sem comida tira 0,2 de reputação (era 0,5)](decisions/salao.md#2026-12-22--cliente-sem-comida-tira-02-de-reputação-era-05) | Salão, cozinha e popularidade |
+| 2026-12-22 | [Lugar exige cadeira virada para a mesa e passagem do garçom](decisions/salao.md#2026-12-22--lugar-exige-cadeira-virada-para-a-mesa-e-passagem-do-garçom) | Salão, cozinha e popularidade |
 | 2026-12-21 | [A tela explica as mecânicas](decisions/interface.md#2026-12-21--a-tela-explica-as-mecânicas) | Interface |
 | 2026-12-21 | [Vizinhos: visitar, pedir comida e ajudar](decisions/vizinhos.md#2026-12-21--vizinhos-visitar-pedir-comida-e-ajudar) | Vizinhos |
 | 2026-12-21 | [XP por cliente atendido, não por prato](decisions/progressao.md#2026-12-21--xp-por-cliente-atendido-não-por-prato) | Progressão |

@@ -7,7 +7,7 @@ import { SOLES, type ActorArt, type ActorPoses } from "../actor-art";
 import { isOnSprite, spriteTexture } from "../sprites";
 
 /** `order`: the dish the customer is waiting for. */
-export type Bubble = { kind: "sad" } | { kind: "order"; recipeKey: string | null } | { kind: "happy" } | { kind: "charmed" } | null;
+export type Bubble = { kind: "order"; recipeKey: string | null } | { kind: "happy" } | { kind: "charmed" } | null;
 
 /** `art` when its sprites loaded; otherwise a placeholder person in these colors. */
 export type ActorLook = { art: ActorArt; bodyColor: number; headColor?: number; apron?: boolean };
@@ -90,19 +90,17 @@ export class ActorSprite {
     return step % 2 === 0 ? poses.walk[step / 2] : poses.idle;
   }
 
-  /** Returns whether the bubble changed. */
-  setBubble(bubble: Bubble): boolean {
+  setBubble(bubble: Bubble): void {
     const key = bubble ? `${bubble.kind}:${"recipeKey" in bubble ? bubble.recipeKey : ""}` : "";
-    if (key === this.bubbleKey) return false;
+    if (key === this.bubbleKey) return;
     this.bubbleKey = key;
     for (const child of this.bubble.removeChildren()) child.destroy();
-    if (!bubble) return true;
+    if (!bubble) return;
     const y = BUBBLE_Y;
     const g = new Graphics()
       .roundRect(-12, y - 11, 24, 22, 7)
       .fill(0xffffff)
       .stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.4 });
-    if (bubble.kind === "sad") g.rect(-1.5, y - 6, 3, 7).fill(SCENE_COLORS.ghostBad).circle(0, y + 4, 1.5).fill(SCENE_COLORS.ghostBad);
     if (bubble.kind === "happy") drawHeart(g, { x: 0, y }, 1);
     if (bubble.kind === "charmed") {
       drawHeart(g, { x: 0, y }, 1.5);
@@ -115,7 +113,6 @@ export class ActorSprite {
       dish.position.set(0, y);
       this.bubble.addChild(dish);
     }
-    return true;
   }
 
   /** A dish held in front of the body (waiter bringing it), or nothing. */

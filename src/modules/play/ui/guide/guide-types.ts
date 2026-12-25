@@ -5,8 +5,6 @@ export type GuideTarget =
   | { kind: "stove"; stoveId: string }
   /** A chair that brings nobody where it is. */
   | { kind: "chair"; itemId: string }
-  /** Closed café: open it. */
-  | { kind: "door" }
   | { kind: "shop"; section: ShopSection }
   | { kind: "panel"; panel: "staff" | "missions" | "pantry" };
 

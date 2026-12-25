@@ -17,17 +17,13 @@ describe("pieces in more than one color", () => {
   });
 
   it("differ only in color", () => {
-    for (const { key, price, unlockLevel, decorScore, color } of colored) {
+    for (const { key, price, unlockLevel, color } of colored) {
       const model = forSale.find((piece) => piece.key === color!.modelKey)!;
-      expect({ price, unlockLevel, decorScore }, key).toEqual({
-        price: model.price,
-        unlockLevel: model.unlockLevel,
-        decorScore: model.decorScore,
-      });
+      expect({ price, unlockLevel }, key).toEqual({ price: model.price, unlockLevel: model.unlockLevel });
     }
   });
 
-  // Decor counts up to 2 equal pieces: each color would count as another one.
+  // Sets and events go by the key of each piece of decor: in another color it would not be the same one.
   it("are never decor", () => {
     expect(colored.filter(({ kind }) => kind === "decor" || kind === "wall_decor")).toEqual([]);
   });

@@ -5,6 +5,7 @@ import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
 import { cafeViewOf } from "../cafe-view";
 import { hallCapacityOf } from "../hall-capacity";
+import { forOpenTabs } from "../open-tabs";
 import { playerLevel } from "../player-level";
 import type { SyncSummary } from "../snapshot";
 import type { VisitSnapshot } from "../visit-snapshot";
@@ -40,7 +41,7 @@ export async function buildVisitSnapshot(
   const hostView = neighbors.find((n) => n.id === host.playerId);
   ensure(hostView, SocialError.neighborNotFound);
 
-  return {
+  return forOpenTabs({
     serverNow: visitor.now.getTime(),
     visitor: {
       player: { ...user, cafeName: ownName?.name ?? null },
@@ -53,12 +54,12 @@ export async function buildVisitSnapshot(
     kitchen: kitchenView,
     dining: {
       ...diningView,
-      customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView, host.now.getTime())),
+      customersPerHour: customersPerHour(hallCapacityOf(cafeView, diningView)),
     },
     lastSync: hostSync,
     allowance,
     messes,
     neighbors,
     notices: [...visitor.notices],
-  };
+  });
 }

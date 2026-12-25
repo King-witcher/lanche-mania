@@ -2,6 +2,39 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-25 — O ritmo de cada nível
+
+**Problema** (pergunta do usuário): o total até o nível 52 não mostra se cada nível acelera ou desacelera. Simulando um a um, apareceram dois defeitos:
+
+- **Um muro no começo.** Jogando sem parar, o nível 4 levava uns 20 minutos, e o 5, de 70 a 80. É onde a inauguração acabava e as missões quase não davam XP.
+- **Níveis que encurtavam.** Do 30 ao 45, com cada melhoria de conforto somando 7 ou 8%, vários passavam mais rápido que os do 20 ao 30.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Inauguração | Vai até o 900º cliente, em seis degraus: 2,5×, 2×, 1,6×, 1,4×, 1,25× e 1,1× (acabava no 100º) | Passa a acabar perto do nível 8, com o terceiro garçom já trabalhando |
+| XP das missões | As do nível 5 ao 12 pagam de 300 a 3.000 (eram de 100 a 800); uma do nível 2 paga 50 a menos | Eram de 2% a 10% do nível em que chegam, e agora são de 10% a 45%. O nível 2 passava mais rápido que o 1 |
+| Conforto | 5% por melhoria, sempre | Com o mesmo ganho, só o preço cresce, e um nível novo não fica mais curto que o anterior |
+| Curva de XP | Sem mudança | Baixá-la do 5 ao 8 faria quem já joga pular níveis sem receber as recompensas |
+
+Minutos em cada um dos primeiros níveis, para quem varia por gosto e não para de jogar:
+
+| Nível | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Antes | 12 | 6 | 9 | 21 | 72 | 147 | 162 | 192 |
+| Agora | 12 | 9 | 9 | 21 | 30 | 81 | 108 | 177 |
+
+Horas de relógio por nível, na média de cada faixa, para quem varia por gosto:
+
+| Entra | Regras | 5–10 | 10–15 | 15–20 | 20–25 | 25–30 | 30–35 | 35–40 | 40–45 | 45–50 | 50–55 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| De hora em hora | Antes | 4,7 | 7,9 | 10,9 | 13,6 | 15,9 | 15,1 | 16,0 | 15,6 | 16,9 | 17,5 |
+| | Agora | 4,1 | 6,7 | 9,5 | 11,3 | 11,7 | 12,2 | 13,4 | 12,7 | 13,5 | 15,1 |
+| 2× por dia | Antes | 7,7 | 14,3 | 20,0 | 23,9 | 24,2 | 23,8 | 22,8 | 25,9 | 28,1 | 29,6 |
+| | Agora | 7,5 | 11,8 | 18,8 | 21,3 | 21,6 | 22,3 | 21,0 | 20,8 | 24,2 | 28,6 |
+
+O jogo desacelera aos poucos até o 20, anda quase parelho do 20 ao 45 (perto de um nível por dia para quem entra 2× por dia) e volta a desacelerar do 45 em diante. Garçom e sala novos ainda
+encurtam um pouco o nível em que chegam: é o prêmio da compra. Quem calcula tudo e entra de hora em hora fica entre 9 e 10 horas por nível do 20 ao 50.
+
 ## 2026-12-25 — Pratos para render dão menos XP
 
 **Problema** (levantado pelo usuário, que subiu dois níveis dormindo): ficar o dia todo no jogo rendia quase o mesmo que entrar de vez em quando. O salão

@@ -176,7 +176,7 @@ export function useLayoutActions({ run, queue, wallet, playerLevel, modeApi, not
   /** Undo reaches only what was done since the editor was opened. */
   const clearHistory = useCallback(() => setHistory([]), []);
 
-  const chooseSurface = useCallback((surfaceKey: string) => void run(() => applySurface(surfaceKey)), [run]);
+  const chooseSurface = useCallback((surfaceKey: string) => run(() => applySurface(surfaceKey)), [run]);
   const expand = useCallback(() => run(expandCafe), [run]);
 
   return {

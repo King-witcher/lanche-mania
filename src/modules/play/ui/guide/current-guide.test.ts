@@ -67,13 +67,15 @@ describe("currentGuide while every mission waits", () => {
     expect(guideWith({ ...setup, counters: [...taken] }).step.target).toBeNull();
   });
 
-  it("shows the way out only after the lessons of the kitchen", () => {
-    const leaving = { key: "antes_de_sair", progress: 0, target: 1 };
-    const cook = { key: "para_render", progress: 0, target: 1 };
-    const at = (extra: Setup) => guideWith({ ...setup, level: 2, ...extra });
-    expect(at({ missions: [leaving, cook], stoves: [{}, {}] }).mission.key).toBe("para_render");
-    expect(at({ missions: [leaving] }).step.target).toEqual({ kind: "stove", stoveId: "stove-1" });
-    expect(at({ missions: [leaving], stoves: [batch, batch] }).step.target).toEqual({ kind: "door" });
+  it("offers what is not for sale yet, for a more varied menu", () => {
+    const juice = { recipeKey: "suco_de_laranja", servings: 3 };
+    const at = (extra: Setup) => guideWith({ ...setup, level: 2, counters: [juice, {}, {}], ...extra });
+    expect(at({}).wantedRecipeKey).toBe("cafe_coado");
+    // The bread takes the only empty counter: more juice is what there is room for.
+    expect(at({ counters: [juice, {}] }).wantedRecipeKey).toBe("suco_de_laranja");
+    // The coffee on the way is enough for now, whatever the third stove could make.
+    const coffee = { ...batch, recipeKey: "cafe_coado", readyAt: NOW + MINUTE };
+    expect(at({ stoves: [batch, coffee, {}], counters: [{ ...juice, servings: 9 }, {}, {}] }).step.target).toBeNull();
   });
 });
 

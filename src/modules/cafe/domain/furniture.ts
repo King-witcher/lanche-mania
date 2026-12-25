@@ -36,7 +36,7 @@ export function requireStoveUpgrade(furniture: Furniture, toLevel: number, playe
 export type SwapRequest = { fromKey: string; toKey: string };
 
 /**
- * What a plain stove or a counter turns into and its cost. `fromKey` is the piece the player saw when agreeing
+ * What a placed piece turns into and its cost. `fromKey` is the piece the player saw when agreeing
  * to the price: a repeated request, or one from an outdated screen, finds another one there.
  */
 export function requireSwap(furniture: Furniture, { fromKey, toKey }: SwapRequest, playerLevel: number) {

@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { PATCH_NOTE_KINDS, type PatchNote, type PatchNoteKind, type Release } from "@/modules/catalog";
+import { type CharacterKey, PATCH_NOTE_KINDS, type PatchNoteKind, type Release } from "@/modules/catalog";
 import { PanelShell } from "../panels/panel-shell";
 import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
-import { NoteItems } from "./note-items";
+import { NoteItems, NotePictures } from "./note-items";
 
 const KIND_TITLE: Record<PatchNoteKind, string> = {
   new: "Novidades",
@@ -69,9 +69,15 @@ function ReleaseNotes({ release: { date, title, notes }, playerLevel }: { releas
               {ofKind.map((note) => (
                 <li
                   key={note.title}
-                  className={cx("gm-slot grow px-3 pt-2 pb-3", (note.items?.length ?? 0) > ITEMS_PER_HALF_ROW ? "basis-full" : "basis-72")}
+                  className={cx(
+                    "gm-slot flex grow flex-col px-3 pt-2 pb-3",
+                    (note.items?.length ?? 0) > ITEMS_PER_HALF_ROW ? "basis-full" : "basis-72",
+                  )}
                 >
-                  <NoteText note={note} />
+                  <p className="leading-tight font-bold">{note.title}</p>
+                  <p className="mt-1 text-sm leading-snug">{note.text}</p>
+                  {note.character && <NoteCharacter characterKey={note.character} />}
+                  {note.pictures && <NotePictures itemKeys={note.pictures} />}
                   {note.items && <NoteItems itemKeys={note.items} playerLevel={playerLevel} />}
                 </li>
               ))}
@@ -83,17 +89,14 @@ function ReleaseNotes({ release: { date, title, notes }, playerLevel }: { releas
   );
 }
 
-/** Who the note is about, if anyone, stands beside the text. */
-function NoteText({ note: { title, text, character } }: { note: PatchNote }) {
-  return (
-    <div className={cx(character && "flex items-center justify-center gap-4")}>
-      {character && (
-        <Image src={avatarArt(character).front.idle} alt="" width={336} height={390} unoptimized className="h-28 w-auto shrink-0" />
-      )}
-      <div>
-        <p className="leading-tight font-bold">{title}</p>
-        <p className="mt-1 text-sm leading-snug">{text}</p>
-      </div>
-    </div>
-  );
-}
+/** Who the note is about, below the text like the dishes and pieces of the other notes: beside it, they would take the width from the words. */
+const NoteCharacter = ({ characterKey }: { characterKey: CharacterKey }) => (
+  <Image
+    src={avatarArt(characterKey).front.idle}
+    alt=""
+    width={336}
+    height={390}
+    unoptimized
+    className="mx-auto mt-auto box-content h-24 w-auto pt-2"
+  />
+);

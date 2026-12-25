@@ -28,7 +28,8 @@ const RECIPES = [
   dish("stew", 4, "special"),
   dish("feast", 9, "special"),
 ];
-const keys = (query: Parameters<typeof recipeMenu>[1]) => recipeMenu(RECIPES, query).map((r) => r.key);
+type Query = Omit<Parameters<typeof recipeMenu>[1], "presentKeys"> & { present?: string[] };
+const keys = ({ present = [], ...query }: Query) => recipeMenu(RECIPES, { ...query, presentKeys: new Set(present) }).map((r) => r.key);
 
 describe("recipeMenu", () => {
   it("lists unlocked dishes newest first, then only the next level with news", () => {
@@ -42,6 +43,11 @@ describe("recipeMenu", () => {
   it("keeps one style, without reaching further ahead to fill the board", () => {
     expect(keys({ playerLevel: 1, filter: "quick" })).toEqual(["coffee", "juice"]);
     expect(keys({ playerLevel: 1, filter: "special" })).toEqual([]);
+  });
+
+  it("para variar, mostra só o que já dá para cozinhar e ainda não está no balcão nem no fogão", () => {
+    expect(keys({ playerLevel: 4, filter: "missing", present: ["juice", "stew"] })).toEqual(["cake", "coffee", "bread"]);
+    expect(keys({ playerLevel: 1, filter: "missing", present: ["coffee", "bread"] })).toEqual([]);
   });
 
   it("puts the dish the mission wants first", () => {

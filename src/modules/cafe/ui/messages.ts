@@ -22,7 +22,7 @@ export const messages: Record<string, string> = {
   "cafe.event_over": "Essa peça era por tempo limitado e já saiu da loja.",
   "cafe.stove_changed": "Esse fogão já mudou de nível. Confira de novo antes de evoluir.",
   "cafe.not_upgradable": "Isso não dá para evoluir mais.",
-  "cafe.not_swappable": "Esse móvel já foi trocado. Confira de novo.",
+  "cafe.not_swappable": "A sala mudou desde que você abriu a troca. Confira de novo.",
   "cafe.max_size": "Sua lanchonete já está no tamanho máximo.",
   "cafe.max_comfort": "Sua lanchonete já tem o maior conforto.",
   "cafe.comfort_changed": "O conforto da casa já mudou. Confira de novo antes de comprar.",

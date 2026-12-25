@@ -1,9 +1,10 @@
 import { findRecipe, maxWaitersForLevel, type Recipe, type Resident, WAITERS } from "@/modules/catalog";
 import type { CafeView, PlacedItemView } from "@/modules/cafe/client";
-import { ALWAYS_OPEN, customersPerHour, type DiningView, MAX_REPUTATION, NO_STAR_VISIT } from "@/modules/dining/client";
+import { customersPerHour, type DiningView, menuReputation, NO_STAR_VISIT } from "@/modules/dining/client";
 import type { CounterView, KitchenView, StoveView } from "@/modules/kitchen/client";
 import { HOUR, stableRoll } from "@/shared/kernel";
 import { hallCapacityOf } from "../hall-capacity";
+import { dishesOnCounters } from "../servings";
 
 /**
  * What goes on in a resident's café (GDD §12). Nothing is simulated or saved:
@@ -38,18 +39,19 @@ const full = (id: string, { key, servings, pricePerServing }: Recipe): CounterVi
   seasonedServings: 0,
 });
 
-/** Always open, with 5 stars and the whole team of that level. The total of customers grows at the pace the room deserves. */
-export function residentDining(resident: Resident, cafe: CafeView, nowMs: number): DiningView & { customersPerHour: number } {
+/** What their menu deserves, like any other café: the counters never run out, so it never changes. */
+export const residentReputation = (kitchen: KitchenView): number => menuReputation(dishesOnCounters(kitchen));
+
+/** Always busy, with the whole team of that level. The total of customers grows at the pace the café deserves. */
+export function residentDining(resident: Resident, cafe: CafeView, kitchen: KitchenView, nowMs: number): DiningView & { customersPerHour: number } {
   const hall: DiningView = {
-    opening: ALWAYS_OPEN,
-    reputation: MAX_REPUTATION,
+    reputation: residentReputation(kitchen),
     starVisit: NO_STAR_VISIT,
     waiters: WAITERS.slice(0, maxWaitersForLevel(resident.level)).map(({ key, name }) => ({ id: key, name })),
     // Past the grand opening, whatever the pace.
     customersServedTotal: Number.MAX_SAFE_INTEGER,
-    customersMissedTotal: 0,
     lastSimulatedAt: nowMs,
   };
-  const pace = customersPerHour(hallCapacityOf(cafe, hall, nowMs));
+  const pace = customersPerHour(hallCapacityOf(cafe, hall));
   return { ...hall, customersPerHour: pace, customersServedTotal: Math.floor((nowMs / HOUR) * pace) };
 }

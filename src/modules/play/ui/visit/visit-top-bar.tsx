@@ -1,10 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { findSurface, NEIGHBOR_RATING_WORTH, ratingXp } from "@/modules/catalog";
+import { findSurface, NEIGHBOR_RATING_MINUTES, ratingXp } from "@/modules/catalog";
 import { formatStars, ReputationBadge } from "@/modules/dining/client";
 import { formatCoins } from "@/modules/economy/client";
+import { formatDuration } from "@/modules/kitchen/client";
 import { shortNumber } from "@/shared/format/short-number";
+import { MINUTE } from "@/shared/kernel";
 import { cafeTitle } from "../../application/cafe-title";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { FullscreenToggle } from "../hud/fullscreen-toggle";
@@ -18,6 +20,9 @@ import { cx, ui } from "../theme";
 import { PieceCard } from "./piece-card";
 import { refillText } from "./refill-text";
 
+/** What five stars are worth to the host (GDD §12). */
+const RATING_WORTH = formatDuration(NEIGHBOR_RATING_MINUTES * MINUTE);
+
 type VisitTopBarProps = {
   snapshot: VisitSnapshot;
   nowMs: number;
@@ -30,6 +35,7 @@ type VisitTopBarProps = {
 /** Like the player's own bar: how the host's café is doing on the left; on the right, what the VISITOR has. */
 export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTopBarProps) {
   const { host, hostProgress, cafe, visitor, allowance } = snapshot;
+  const decor = String(cafe.decor.points);
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start gap-2 p-2 sm:p-3">
       <div data-hud className="pointer-events-auto flex items-end gap-1">
@@ -46,8 +52,8 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
 
       <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-lg:order-1 sm:gap-2 lg:pt-6">
         <Stars snapshot={snapshot} nowMs={nowMs} onRate={onRate} />
-        <Chip icon="gm-icon-beauty" value={shortNumber(cafe.decorScore)} label={`Decoração: ${formatCoins(cafe.decorScore)} pontos`}>
-          <p className="font-semibold">{formatCoins(cafe.decorScore)} pontos de decoração</p>
+        <Chip icon="gm-icon-beauty" value={decor} label={`Decoração: ${decor}`}>
+          <p className="font-semibold">Decoração: {decor}</p>
           {host.isResident && <RoomSurfaces cafe={cafe} playerLevel={visitor.level} />}
         </Chip>
       </div>
@@ -126,30 +132,27 @@ function Chip({ icon, value, label, align, children }: ChipProps) {
 
 /** The host's rating. Clicking on it gives five stars, now and then. */
 function Stars({ snapshot: { dining, host, visitor, allowance }, nowMs, onRate }: Pick<VisitTopBarProps, "snapshot" | "nowMs" | "onRate">) {
-  const { isOpen } = dining.opening;
-  const canRate = isOpen && allowance.canRate;
+  const { canRate } = allowance;
   const stars = formatStars(dining.reputation);
   return (
     <InfoPopover
-      label={`Reputação: ${stars} estrelas.${canRate ? " Dar 5 estrelas" : ""}`}
+      label={`Nota da casa: ${stars} estrelas.${canRate ? " Dar 5 estrelas" : ""}`}
       triggerClassName="rounded-full hover:brightness-105"
       fit
       onAct={canRate ? onRate : undefined}
       trigger={<ReputationBadge reputation={dining.reputation} />}
     >
       <div className="max-w-64">
-        {canRate ? (
+        <p className="font-semibold">Nota da casa: {stars}</p>
+        {canRate && (
           <>
-            <p className="font-semibold">Gostou? Clique para dar 5 estrelas!</p>
+            <p>Gostou? Clique para dar 5 estrelas!</p>
             <p>
-              Você ganha {ratingXp(visitor.level)} XP. Para {host.displayName}, vale por {NEIGHBOR_RATING_WORTH} clientes satisfeitos.
+              Você ganha {ratingXp(visitor.level)} XP. Para {host.displayName}, vale por {RATING_WORTH} com o melhor cardápio.
             </p>
           </>
-        ) : host.isResident ? (
-          <p>Nota {stars}</p>
-        ) : allowance.canRate ? (
-          <p>Está fechada: dê suas estrelas quando ela abrir.</p>
-        ) : (
+        )}
+        {!canRate && !host.isResident && (
           <p>Você já deu 5 estrelas aqui. Pode dar de novo {refillText(allowance.ratingRefillAt, nowMs)}.</p>
         )}
       </div>

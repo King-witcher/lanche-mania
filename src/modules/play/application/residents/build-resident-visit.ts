@@ -1,10 +1,11 @@
 import { type Resident, xpToReachLevel } from "@/modules/catalog";
-import { decorScore } from "@/modules/cafe/client";
+import { roomDecor } from "@/modules/cafe/client";
 import type { CurrentUser } from "@/modules/identity";
 import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
 import { listNeighbors } from "../neighbors/list-neighbors";
+import { forOpenTabs } from "../open-tabs";
 import { playerLevel } from "../player-level";
 import type { VisitSnapshot } from "../visit-snapshot";
 import { residentDining, residentKitchen } from "./resident-day";
@@ -29,23 +30,20 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
 
   const nowMs = visitor.now.getTime();
   const room = residentRoom(resident);
-  const cafe = { ...room, decorScore: decorScore(room, nowMs, resident.level) };
-  return {
+  const cafe = { ...room, decor: roomDecor(room, nowMs) };
+  const kitchen = residentKitchen(resident, cafe.items, nowMs);
+  return forOpenTabs({
     serverNow: nowMs,
     visitor: { player: { ...user, cafeName: ownName?.name ?? null }, level, wallet },
     host,
     hostProgress: halfwayThrough(resident.level),
     cafe,
-    kitchen: residentKitchen(resident, cafe.items, nowMs),
-    dining: residentDining(resident, cafe, nowMs),
+    kitchen,
+    dining: residentDining(resident, cafe, kitchen, nowMs),
     lastSync: {
       customersServed: GUESTS_ON_ARRIVAL,
-      customersMissed: 0,
-      customersForgiven: 0,
       coinsEarned: 0,
       xpEarned: 0,
-      starsChange: 0,
-      closedBecause: null,
       starVisitor: null,
       sales: [],
     },
@@ -53,7 +51,7 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
     messes: [],
     neighbors,
     notices: [...visitor.notices],
-  };
+  });
 }
 
 function halfwayThrough(level: number): VisitSnapshot["hostProgress"] {

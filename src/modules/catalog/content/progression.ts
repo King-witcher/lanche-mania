@@ -13,9 +13,6 @@ export function xpToReachLevel(level: number): number {
   return 80 * (level * level - 1) + 100 * Math.max(0, level - LAST_QUICK_LEVEL) ** 3;
 }
 
-/** Up to this level a player is still learning, and an empty counter does not cost any reputation (GDD §6). */
-export const FORGIVING_LEVELS = 2;
-
 /** Every this many levels, a landmark: more Diamonds, the price of a small XP boost. */
 const LANDMARK_EVERY = 5;
 

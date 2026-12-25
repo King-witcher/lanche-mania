@@ -14,6 +14,9 @@ type RecipeCardProps = {
   wanted: boolean;
   /** Served at least once before. */
   served: boolean;
+  /** How many stoves have it now. */
+  onStoves: number;
+  onCounter: boolean;
   /** Id of the open tooltip, when it is about this card. */
   tipId?: string;
   tipPinned: boolean;
@@ -26,13 +29,25 @@ type RecipeCardProps = {
 };
 
 /**
+ * What stands out about a dish, over its card; at most one, in this order. The stoves come first: it is what answers
+ * the click that chose the dish. The gold of a card the mission wants stays.
+ */
+function tagOf({ locked, wanted, served, onStoves, onCounter }: RecipeCardProps): { text: string; tone: string } | null {
+  if (onStoves > 0) return { text: onStoves > 1 ? `No fogão ×${onStoves}` : "No fogão", tone: "bg-[#f3dfba]" };
+  if (wanted) return { text: "Missão", tone: "" };
+  if (!served && !locked) return { text: "Novo", tone: "gm-tag-new" };
+  return onCounter ? { text: "No balcão", tone: "bg-[#f3dfba]" } : null;
+}
+
+/**
  * One dish of the board. The card is a button; "i" is its sibling, on top of
  * it. A card that cannot be chosen stays focusable (aria-disabled), so its
  * tooltip is within reach of the keyboard.
  */
-export function RecipeCard({ recipe, locked, affordable, wanted, served, tipId, tipPinned, readOnly, ...on }: RecipeCardProps) {
+export function RecipeCard(props: RecipeCardProps) {
+  const { recipe, locked, affordable, wanted, tipId, tipPinned, readOnly, ...on } = props;
   const disabled = !readOnly && (locked || !affordable);
-  const tag = wanted ? "Missão" : !served && !locked ? "Novo" : null;
+  const tag = tagOf(props);
   const cardOf = (element: HTMLElement) => element.closest("li")!;
 
   return (
@@ -57,7 +72,12 @@ export function RecipeCard({ recipe, locked, affordable, wanted, served, tipId, 
         <span className={`gm-tag gm-recipe-style-${recipe.style} absolute top-2 left-2`}>
           {STYLE_BADGE[recipe.style]}
         </span>
-        {tag && <span className={`gm-tag gm-recipe-tag ${wanted ? "" : "gm-tag-new"} absolute -top-5 left-1/2 -translate-x-1/2`}>{tag}</span>}
+        {tag && (
+          // The key makes it pop again at each dish that goes to a stove.
+          <span key={tag.text} className={`gm-tag gm-recipe-tag gm-pop ${tag.tone} absolute -top-5 left-1/2 -translate-x-1/2`}>
+            {tag.text}
+          </span>
+        )}
         <span className={`flex w-full flex-1 flex-col items-center ${locked ? "opacity-60 grayscale" : ""}`}>
           <DishArt recipe={recipe} />
           <span className="my-1.5 flex flex-1 flex-col">

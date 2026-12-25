@@ -1,4 +1,4 @@
-import { countSeats, type PlacedItemView } from "@/modules/cafe/client";
+import { countSeats, roomDecor, type PlacedItemView } from "@/modules/cafe/client";
 import { type Rotation, STARTING_STATE, xpToReachLevel } from "@/modules/catalog";
 import { NO_STAR_VISIT } from "@/modules/dining/client";
 import type { CounterView, Pantry, StoveView } from "@/modules/kitchen/client";
@@ -19,7 +19,6 @@ export type Setup = {
   idleChairs?: number;
   customersPerHour?: number;
   missions?: MissionSetup[];
-  isOpen?: boolean;
   pantry?: Pantry;
   /** Still in the missions that teach the game. */
   learning?: boolean;
@@ -67,7 +66,6 @@ export function snapshotWith({
   idleChairs = 0,
   customersPerHour = 20,
   missions = [],
-  isOpen = true,
   pantry = {},
   learning = true,
 }: Setup): GameSnapshot {
@@ -100,7 +98,7 @@ export function snapshotWith({
       stored: [],
       items,
       seats: countSeats({ size: 10, items }),
-      decorScore: 0,
+      decor: roomDecor({ size: 10, items, floorKey: STARTING_STATE.floorKey, wallKey: STARTING_STATE.wallKey, doorKey: STARTING_STATE.doorKey }, NOW),
     },
     kitchen: {
       stoves: stoves.map((stove, i) => ({
@@ -125,23 +123,17 @@ export function snapshotWith({
     },
     pantry,
     dining: {
-      opening: { isOpen, reopenedAtMs: null, closesWhenEmpty: false },
       reputation: 50,
       starVisit: NO_STAR_VISIT,
       waiters: [{ id: "w", name: "W" }],
       customersServedTotal: 0,
-      customersMissedTotal: 0,
       lastSimulatedAt: NOW,
       customersPerHour,
     },
     lastSync: {
       customersServed: 0,
-      customersMissed: 0,
-      customersForgiven: 0,
       coinsEarned: 0,
       xpEarned: 0,
-      starsChange: 0,
-      closedBecause: null,
       starVisitor: null,
       sales: [],
     },

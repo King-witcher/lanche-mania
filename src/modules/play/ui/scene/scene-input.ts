@@ -46,6 +46,8 @@ type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
  *   only the selected item is carried, so dragging elsewhere still pans;
  * - place: the ghost follows the mouse and a click confirms. With a finger, a
  *   tap or a drag moves it and a tap on the ghost confirms.
+ *
+ * With `lookOnly` there are none: a drag still pans, and the mouse finds nothing.
  */
 export class SceneInput implements CameraHandlers {
   /** What the current press would carry if it becomes a drag. */
@@ -62,6 +64,7 @@ export class SceneInput implements CameraHandlers {
   ) {}
 
   onTap = (screen: Point, world: Point, kind: PointerKind): void => {
+    if (this.isLookOnly) return;
     if (this.mode === "place") return this.tapWhilePlacing(world, kind);
     if (this.isMeUnder(world)) return this.callbacks.onMeClick?.();
     const messId = this.messUnder(world);
@@ -81,6 +84,7 @@ export class SceneInput implements CameraHandlers {
   };
 
   onSecondaryTap = (world: Point): void => {
+    if (this.isLookOnly) return;
     if (this.mode === "place") return this.callbacks.onEdit?.({ type: "rotate", itemId: null });
     const itemId = this.itemUnder(world)?.item.id;
     if (!itemId) return;
@@ -122,7 +126,7 @@ export class SceneInput implements CameraHandlers {
 
   onHover = (world: Point | null): void => {
     this.lastHover = world;
-    this.target.setPointer(world);
+    this.target.setPointer(this.isLookOnly ? null : world);
     const ghost = this.target.view()?.ghost;
     if (world && ghost && this.isWithinReach(world, ghost)) this.moveGhost(world, ghost);
     this.refresh();
@@ -131,16 +135,17 @@ export class SceneInput implements CameraHandlers {
   /** Outline and cursor for what is under the mouse now; also called when the scene changes under it. */
   refresh = (): void => {
     if (this.grabbed) return;
-    const isOnMe = this.lastHover !== null && this.isMeUnder(this.lastHover);
-    const messId = this.lastHover && !isOnMe ? this.messUnder(this.lastHover) : null;
+    const at = this.isLookOnly ? null : this.lastHover;
+    const isOnMe = at !== null && this.isMeUnder(at);
+    const messId = at && !isOnMe ? this.messUnder(at) : null;
     this.target.setHoveredMess(messId);
     if (isOnMe) return this.hoverOnly(ME_ID);
     if (messId) return this.hoverOnly(messId);
-    const item = this.lastHover && this.mode !== "place" ? this.itemUnder(this.lastHover) : null;
-    const door = this.lastHover !== null && !item && this.isDoorUnder(this.lastHover);
-    const mailbox = this.lastHover !== null && !item && !door && this.isMailboxUnder(this.lastHover);
-    const expansion = this.lastHover !== null && !item && !door && !mailbox && this.target.isOnExpansion(this.lastHover);
-    const neighborId = this.lastHover && !item && !door && !mailbox && !expansion ? this.neighborUnder(this.lastHover) : null;
+    const item = at && this.mode !== "place" ? this.itemUnder(at) : null;
+    const door = at !== null && !item && this.isDoorUnder(at);
+    const mailbox = at !== null && !item && !door && this.isMailboxUnder(at);
+    const expansion = at !== null && !item && !door && !mailbox && this.target.isOnExpansion(at);
+    const neighborId = at && !item && !door && !mailbox && !expansion ? this.neighborUnder(at) : null;
     this.target.setHovered(item?.item.id ?? null);
     this.tellHovered(item?.item.id ?? (door ? DOOR_ID : mailbox ? MAILBOX_ID : null));
     this.target.setHoveredNeighbor(neighborId);
@@ -172,6 +177,10 @@ export class SceneInput implements CameraHandlers {
 
   private get mode() {
     return this.target.view()?.mode ?? "play";
+  }
+
+  private get isLookOnly() {
+    return this.target.view()?.lookOnly === true;
   }
 
   private tapWhilePlacing(world: Point, kind: PointerKind): void {

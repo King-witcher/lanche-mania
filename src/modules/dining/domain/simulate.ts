@@ -7,13 +7,15 @@
  */
 import { HOUR } from "@/shared/kernel";
 import { chooseCounter } from "./choose-counter";
-import { movementAt, type Opening } from "./opening";
-import { afterMissed, afterServed, clampReputation, hasFiveStars, isAtFloor, reputationStars, type ReputationState } from "./reputation";
+import { tipFactor } from "./popularity";
+import { afterServingMinute, clampReputation, hasHighRating } from "./reputation";
 import { crowdAt, customersPerHour, MAX_SIMULATION_WINDOW_MS, SIMULATION_STEP_MS } from "./rules";
-import { afterClosing, afterOpenMinute } from "./star-visit";
+import { afterRatedMinute } from "./star-visit";
 
 export type CounterSupply = {
   counterId: string;
+  /** The rating counts how many different ones there are. */
+  recipeKey: string;
   servings: number;
 };
 
@@ -21,52 +23,40 @@ export type DiningSimulationInput = {
   fromMs: number;
   toMs: number;
   reputation: number;
-  /** See `ReputationState.floor`; carried between calls like the reputation. */
-  reputationFloor: number | null;
   /** See `StarVisit`; carried between calls like the reputation. */
   streakMinutes: number;
   arrivalCarry: number;
   /** Everyone who has eaten here before this window: the first ones come faster. */
   customersServedTotal: number;
-  /** A beginner's café: whoever finds no food leaves without a review. */
-  forgivesNoFood: boolean;
   seats: number;
-  decorScore: number;
-  waiters: number;
-  /** See `HallCapacity`. */
+  /** See `PopularitySources`. */
+  decorPoints: number;
   comfortLevel: number;
-  /** As the window starts: the player's changes sync the hall first. It may only close midway, never open. */
-  opening: Opening;
+  waiters: number;
   counters: readonly CounterSupply[];
 };
 
+/** Servings eaten from a counter while the tip was the same. */
 export type CounterConsumption = {
   counterId: string;
   count: number;
+  /** How many times the coins and the XP of the dish each of these customers left. */
+  tipFactor: number;
 };
 
-/** Why the café closed by itself: the player asked it to when the food ran out, or the reputation lost all it may. */
-export type ClosingReason = "scheduled" | "reputation_limit";
-
 export type DiningSimulationResult = {
-  /** Servings eaten per counter; only counters with count > 0. */
+  /** In the order it happened: a counter comes again each time the tip changes. */
   consumption: CounterConsumption[];
   customersServed: number;
-  /** Those of them who left the rating at 5 stars. */
-  servedAtFiveStars: number;
-  customersMissed: number;
-  /** Found no food and left without a review (`forgivesNoFood`); not among the missed ones. */
-  customersForgiven: number;
+  /** Those of them who ate while the rating was high. */
+  servedWithHighRating: number;
+  /** The same customers by how many different dishes they found to choose from. */
+  servedByChoice: { dishes: number; served: number }[];
   reputation: number;
-  reputationFloor: number | null;
-  /** How many stars the player sees the rating move, for the "why did it change" toast. */
-  starsChange: number;
   streakMinutes: number;
   arrivalCarry: number;
   /** Only whole steps are simulated; the remainder is left for the next call. */
   simulatedUntilMs: number;
-  /** It closed by itself midway, and from then on nobody came; null when it did not. */
-  closedBecause: ClosingReason | null;
 };
 
 const STEPS_PER_HOUR = HOUR / SIMULATION_STEP_MS;
@@ -76,75 +66,76 @@ const ARRIVAL_EPSILON = 1e-9;
 export function simulateDining(input: DiningSimulationInput): DiningSimulationResult {
   const startMs = Math.max(input.fromMs, input.toMs - MAX_SIMULATION_WINDOW_MS);
   const steps = Math.max(0, Math.floor((input.toMs - startMs) / SIMULATION_STEP_MS));
+  const { seats, decorPoints, comfortLevel, waiters } = input;
 
-  const counters = input.counters.map((c) => ({ ...c, eaten: 0 }));
-  const startReputation = clampReputation(input.reputation);
-  let standing: ReputationState = { reputation: startReputation, floor: input.reputationFloor };
-  let { streakMinutes } = input;
-  let carry = input.arrivalCarry;
+  const counters = input.counters.map((c) => ({ ...c }));
+  const consumption = new ConsumptionLog();
+  let reputation = clampReputation(input.reputation);
+  let { streakMinutes, arrivalCarry } = input;
   let customersServed = 0;
-  let servedAtFiveStars = 0;
-  let customersMissed = 0;
-  let customersForgiven = 0;
-  const closesAsScheduled = (): ClosingReason | null =>
-    input.opening.closesWhenEmpty && counters.every((c) => c.servings <= 0) ? "scheduled" : null;
-  // The food may also have left without a customer: thrown away, or eaten by a neighbor.
-  let closedBecause = closesAsScheduled();
+  let servedWithHighRating = 0;
+  const servedByChoice = new Map<number, number>();
 
-  for (let step = 0; step < steps && !closedBecause; step++) {
-    const { seats, decorScore, comfortLevel, waiters } = input;
-    const movement = movementAt(input.opening, startMs + step * SIMULATION_STEP_MS);
+  for (let step = 0; step < steps; step++) {
     const crowd = crowdAt(input.customersServedTotal + customersServed);
-    const rate = customersPerHour({ seats, reputation: standing.reputation, decorScore, comfortLevel, waiters, movement, crowd });
-    // Even 1 star keeps the rate above 0 unless it is closed or has no seats or
-    // no waiters, which no later step can change: skip the rest of the window.
+    const hall = { seats, waiters, reputation, decorPoints, comfortLevel, crowd };
+    const rate = customersPerHour(hall);
+    // No seats, no waiters or no food: nobody comes, and no later step can change that.
     if (rate === 0) break;
-
-    const expected = carry + rate / STEPS_PER_HOUR;
-    // The very first customer waits at the door for the food, and comes in as soon as there is any.
-    if (input.forgivesNoFood && input.customersServedTotal + customersServed === 0 && counters.every((c) => c.servings <= 0)) {
-      carry = Math.min(1 - ARRIVAL_EPSILON, expected);
-      continue;
+    const dishes = new Set(counters.filter(({ servings }) => servings > 0).map(({ recipeKey }) => recipeKey)).size;
+    if (dishes === 0) {
+      // The very first customer waits at the door for the food, and comes in as soon as there is any.
+      if (input.customersServedTotal + customersServed === 0) arrivalCarry = 1 - ARRIVAL_EPSILON;
+      break;
     }
+
+    const expected = arrivalCarry + rate / STEPS_PER_HOUR;
     const arrivals = Math.floor(expected + ARRIVAL_EPSILON);
-    carry = Math.max(0, expected - arrivals);
+    arrivalCarry = Math.max(0, expected - arrivals);
 
+    const tip = tipFactor(hall);
     const minute = Math.floor(startMs / SIMULATION_STEP_MS) + step;
-    for (let nth = 0; nth < arrivals && !closedBecause; nth++) {
+    let served = 0;
+    for (let nth = 0; nth < arrivals; nth++) {
       const counter = chooseCounter(counters, { minute, nth });
-      if (counter) {
-        counter.servings -= 1;
-        counter.eaten += 1;
-        customersServed += 1;
-        standing = afterServed(standing);
-        if (hasFiveStars(standing.reputation)) servedAtFiveStars += 1;
-        // Before the next customer, who would find nothing to eat.
-        closedBecause = closesAsScheduled();
-      } else if (input.forgivesNoFood) {
-        customersForgiven += 1;
-      } else {
-        customersMissed += 1;
-        standing = afterMissed(standing);
-        if (isAtFloor(standing)) closedBecause = "reputation_limit";
-      }
+      // The last serving left in the middle of the minute: whoever was still coming finds out before getting here.
+      if (!counter) break;
+      counter.servings -= 1;
+      consumption.add(counter.counterId, tip);
+      served += 1;
     }
-    streakMinutes = afterOpenMinute(streakMinutes, standing.reputation);
+    customersServed += served;
+    if (served > 0) servedByChoice.set(dishes, (servedByChoice.get(dishes) ?? 0) + served);
+    reputation = afterServingMinute(reputation, dishes);
+    if (hasHighRating(reputation)) servedWithHighRating += served;
+    streakMinutes = afterRatedMinute(streakMinutes, reputation);
   }
 
   return {
-    consumption: counters
-      .filter((c) => c.eaten > 0)
-      .map((c) => ({ counterId: c.counterId, count: c.eaten })),
+    consumption: consumption.entries,
     customersServed,
-    servedAtFiveStars,
-    customersMissed,
-    customersForgiven,
-    reputation: standing.reputation,
-    reputationFloor: standing.floor,
-    starsChange: reputationStars(standing.reputation) - reputationStars(startReputation),
-    streakMinutes: closedBecause ? afterClosing(streakMinutes) : streakMinutes,
-    arrivalCarry: carry,
+    servedWithHighRating,
+    servedByChoice: [...servedByChoice].map(([dishes, served]) => ({ dishes, served })),
+    reputation,
+    streakMinutes,
+    arrivalCarry,
     simulatedUntilMs: startMs + steps * SIMULATION_STEP_MS,
-    closedBecause,
   };
+}
+
+/** Adds to the last entry of each counter, or starts another one when the tip changed. */
+class ConsumptionLog {
+  readonly entries: CounterConsumption[] = [];
+  private readonly last = new Map<string, CounterConsumption>();
+
+  add(counterId: string, tip: number): void {
+    const current = this.last.get(counterId);
+    if (current?.tipFactor === tip) {
+      current.count += 1;
+      return;
+    }
+    const entry = { counterId, count: 1, tipFactor: tip };
+    this.last.set(counterId, entry);
+    this.entries.push(entry);
+  }
 }

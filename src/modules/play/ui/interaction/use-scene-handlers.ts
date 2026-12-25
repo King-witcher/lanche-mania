@@ -122,7 +122,6 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       // With something in hand, a click that misses the counter must not leave the café.
       if (modeApi.current().kind === "play") visit(neighborId);
     },
-    onDoorClick: () => setOverlay({ kind: "door" }),
     onMailboxClick: () => setOverlay({ kind: "mailbox" }),
     onMeClick: () => {
       setOverlay(null);

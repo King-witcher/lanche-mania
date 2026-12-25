@@ -15,9 +15,9 @@ import { WaiterCrew } from "./waiter-crew";
 /**
  * The people in the scene. The players are real (`Visitors`); customers
  * and waiters are COSMETIC. The server simulates the real flow; this
- * replays the customers the last sync reported (served and missed), so what
- * the player sees matches the counters and coins. It never changes game state:
- * settling a guest only lets the HUD count money the server already credited.
+ * replays the customers the last sync reported, so what the player sees
+ * matches the counters and coins. It never changes game state: settling a
+ * guest only lets the HUD count money the server already credited.
  */
 export class ActorLayer {
   private mood: HallMood | null = null;
@@ -34,19 +34,18 @@ export class ActorLayer {
     private readonly door: Door,
     private readonly speech: SpeechLayer,
     events: HallEvents,
-    missedShown: number,
   ) {
     this.chat = new Chat(speech.say);
-    this.customers = new Customers(room, street, door, this.chat, events, missedShown, () => this.visitors.spots);
+    this.customers = new Customers(room, street, door, this.chat, events, () => this.visitors.spots);
     this.visitors = new Visitors(room, street, door, speech);
-    this.crew = new WaiterCrew(room, street, door, this.chat, this.customers, () => [...this.visitors.all, ...this.customers.all]);
+    this.crew = new WaiterCrew(room, this.chat, () => [...this.visitors.all, ...this.customers.all]);
   }
 
   setMood(mood: HallMood): void {
     const resized = this.mood !== null && this.mood.layout.size !== mood.layout.size;
     this.mood = mood;
     this.customers.setMood(mood, resized);
-    this.crew.setMood(mood, resized);
+    this.crew.setMood(mood);
     this.visitors.setMood(mood);
   }
 
@@ -71,12 +70,7 @@ export class ActorLayer {
     this.customers.queueGuests(guests);
   }
 
-  /** Running total since the screen opened. Call after `setMood`: it knows whether there is food by now. */
-  queueMissed(total: number): void {
-    this.customers.queueMissed(total);
-  }
-
-  /** The players there now. Call after `setMood` too. */
+  /** The players there now. Call after `setMood`: the way there depends on the furniture. */
   setPeople(people: readonly ScenePerson[]): void {
     this.visitors.setPeople(people);
     this.customers.leaveLostSeats();
@@ -97,13 +91,6 @@ export class ActorLayer {
     return this.visitors.all.some(({ person, isDining }) => person.id === personId && isDining);
   }
 
-  /** The lights stay on until the last person is out of the closed café. */
-  get needsLight(): boolean {
-    if (!this.mood || this.mood.isOpen) return true;
-    if (this.visitors.isAnyVisitorInside) return true;
-    return this.customers.all.some((customer) => !customer.isOutside) || this.crew.all.some(({ shift }) => shift.isInside);
-  }
-
   tick(deltaMs: number): void {
     if (!this.mood || this.hidden) return;
     this.door.step(deltaMs);
@@ -121,12 +108,10 @@ export class ActorLayer {
   }
 
   private talk(deltaMs: number): void {
-    const settled = this.customers.all.filter((customer) => customer.isSettledIn || customer.isAtCurb);
-    const chatty = settled.filter(({ state }) => state !== "sad");
-    const staff = this.crew.all.filter(({ shift }) => shift.isWorking);
+    const customers = this.customers.all.filter((customer) => customer.isAtTable || customer.isAtCurb);
     // Whoever is crossing the hall would finish the conversation far from who they started it with.
-    const idleStaff = staff.filter(({ walker }) => walker.arrived);
-    this.chat.tick(deltaMs, { around: [...settled, ...staff], chatty: [...chatty, ...idleStaff] });
+    const idleStaff = this.crew.all.filter(({ walker }) => walker.arrived);
+    this.chat.tick(deltaMs, { around: [...customers, ...this.crew.all], chatty: [...customers, ...idleStaff] });
     this.speech.showName(this.pointer && this.personAt(this.pointer));
   }
 

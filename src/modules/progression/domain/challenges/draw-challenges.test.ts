@@ -9,7 +9,6 @@ import { seededRandom } from "./random";
 const player = (level: number, change: Partial<ChallengePlayer> = {}): ChallengePlayer => ({
   level,
   hasNeighbors: true,
-  furnitureKeys: [],
   ownedKeys: [],
   ...change,
 });

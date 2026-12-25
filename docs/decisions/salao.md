@@ -1,6 +1,45 @@
-# Decisões: Salão, cozinha e reputação
+# Decisões: Salão, cozinha e popularidade
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
+
+## 2026-12-25 — A nota da casa mede o cardápio, e a lanchonete não fecha mais
+
+**Problema** (levantado pelo usuário): todo mundo cravava 5 estrelas e nunca mais caía. A nota só media se havia comida, e agendar o fechamento, um clique grátis,
+resolvia isso para sempre. Ela fazia o mesmo que a decoração (trazer clientes) sem pedir nada, e o jogador repetia sempre o prato que mais compensa.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| O que a nota mede | A variedade: quantos pratos diferentes há no balcão. 3 estrelas com um, 3,5 com 2, 4 com 3, 4,5 com 6 e 5 com 10 | Aprovado pelo usuário: um cardápio variado é mais bonito e dá liberdade de cozinhar por gosto. Exigir salgado, doce e bebida descartado: quem entra pouco ficaria entre 3,0 e 3,8, porque as bebidas acabam rápido. Limpeza ou rapidez descartadas: exigem presença |
+| Esforço crescente | Cada degrau pede mais pratos que o anterior, e vale mais: +5%, +12%, +25% e +50% de popularidade | Pedido do usuário: meia estrela por prato, e 5 com cinco pratos, era pouco para uma nota máxima. Os prêmios são perto do que custa cozinhar os pratos a mais (5 pratos rendem 85% do melhor sozinho; 10, 65%), senão a nota viraria obrigação ou enfeite. 1, 2, 4, 7 e 11 pratos descartado: quem varia por gosto e entra 1 ou 2× por dia ficaria em 3,8 |
+| Média | Por tempo atendendo: das últimas 6 horas para subir e das últimas 24 para cair. Substitui a média de 250 clientes | Por cliente, um salão de 600 por hora esquecia um dia bom em 25 minutos, e quem entra 1× por dia via sempre 3 estrelas ao abrir o jogo. Caindo também em 6 h, uma noite com o último prato sozinho custava mais nota que o balcão vazio |
+| Popularidade | Nota × decoração × conforto. Metade traz clientes; a outra é a gorjeta, em moedas e XP | Ideia do usuário. Cada fonte pede uma coisa: variar, enfeitar, investir. Uma nota só para tudo descartada: um dia de cardápio fraco levaria parte do que o jogador ganhou decorando |
+| Fechar a lanchonete | Sai, com o agendamento, a volta do movimento em 30 min e o aviso de nota perdida. Sem comida, ninguém vem, e a nota fica como estava. Substitui [Fechar a lanchonete](#2026-12-22--fechar-a-lanchonete-ao-reabrir-o-movimento-volta-em-30-min), [Fechar quando a comida acabar](#2026-12-23--fechar-quando-a-comida-acabar) e [Balcão vazio tira até 2 estrelas](#2026-12-23--balcão-vazio-tira-até-2-estrelas-e-aí-a-lanchonete-fecha) | Pedido do usuário: resolvia um problema e trazia outro. O custo de deixar acabar já é não vender |
+| Porta | Mostra "Já volto" sem comida no balcão | Quem olha precisa entender por que ninguém vem |
+| Aurora | Vem com 4 estrelas ou mais por 6 horas atendendo (era 5,0). Sem comida, a conta só para | O 5,0 agora é raro. Com 4,5, quem varia por gosto e entra 1 ou 2× por dia nunca a veria; com 4, ela segue vindo umas 10 vezes por mês para quem varia |
+| Missões | "Antes de sair" dá lugar a "Tem para todo gosto" (3 pratos no balcão); "Cinco estrelas" vira "Casa bem falada" (nota 4); "Nota máxima" (5 estrelas), depois do nível 20, paga 5 Diamantes | Ensinam a regra nova no mesmo ponto do caminho, e a nota mais difícil ganha uma meta |
+| Desafios | "Clientes seguidos" vira "clientes com 3 a 6 pratos no balcão" | Ninguém mais vai embora sem comer |
+| Aba "Para variar" no Cardápio | Só os pratos que não estão no balcão nem no fogão | Achar dez pratos diferentes não pode ser a parte chata |
+| Movimento de base | 5 clientes por hora por lugar, agora com 3 estrelas (era com 4) | A primeira hora fica igual à de antes. Com 4,6, quem repete um prato perderia de 15% a 30% da renda de um dia para o outro. A inauguração está em [O ritmo de cada nível](progressao.md#2026-12-25--o-ritmo-de-cada-nível) |
+| Falas de balcão vazio | Viram falas de quando só há um prato | É o jeito de os clientes contarem o que a nota mede |
+
+**Ritmo**, em vidas simuladas do primeiro dia ao nível 52, com o catálogo e as regras do jogo. Dias até lá, antes → agora:
+
+| Quem joga | De hora em hora | A cada 3 h | 2× por dia | 1× por dia | 2 h por noite | Só no fim de semana |
+|---|---|---|---|---|---|---|
+| Calculando tudo | 16 → 16 | 17 → 17 | 21 → 21 | 32 → 30 | 25 → 22 | 49 → 49 |
+| Repetindo o prato que mais rende | 17 → 19 | 17 → 19 | 22 → 22 | 37 → 30 | 25 → 24 | 56 → 56 |
+| Variando por gosto | 26 → 21 | 27 → 23 | 42 → 37 | 71 → 61 | 42 → 34 | 119 → 92 |
+| Distraído (falta, esquece o balcão vazio, compra sem pensar) | 33 → 24 | 41 → 31 | 76 → 51 | 152 → 120 | 107 → 80 | 168 → 120 |
+| Sem nunca decorar | 27 → 30 | 26 → 29 | 28 → 30 | 40 → 40 | 32 → 34 | 71 → 77 |
+
+Na mesma sala cheia, de um dia para o outro: com um prato no balcão, a renda cai uns 15%; com três a seis, fica quase igual; com dez, sobe uns 25%, e cozinhar dez custa quase isso.
+Na média, 8% menos dias, quase tudo de quem joga por gosto ou se distrai: quem calcula tudo leva o mesmo de antes se entra bastante, e uns 10% menos se entra 1× por dia. Outra simulação, escrita à parte,
+chegou à mesma direção (9% menos). Os dias supõem compras na hora e ignoram temperos, poções e vizinhos: as diferenças são mais confiáveis que eles.
+
+Calculando tudo, o número de pratos quase não muda o ritmo: de 1 a 7, de 16 a 17 dias para quem entra de hora em hora. Dez pratos levam 18.
+
+**Custo aceito:** quem repete um prato só, ou nunca decora, e entra o dia todo leva de 10% a 15% mais dias; com três pratos, a diferença some. As 5 estrelas custam uns 10% de ritmo até haver cozinha para dez
+pratos bons (perto do nível 40, saem de graça).
 
 ## 2026-12-24 — O 9º garçom fica para depois
 

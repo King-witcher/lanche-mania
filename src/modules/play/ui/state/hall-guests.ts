@@ -1,7 +1,7 @@
 import type { CharacterKey } from "@/modules/catalog";
 import type { GameSnapshot, SyncSummary } from "../../application/snapshot";
 
-/** What a customer leaves; Diamonds, only the one who came because of the 5 stars. */
+/** What a customer leaves; Diamonds, only the one who came because of the high rating. */
 export type Payment = { coins: number; xp: number; premium: number };
 
 /**
@@ -15,7 +15,7 @@ export type HallGuest = {
   recipeKey: string | null;
   /** null when there is nothing to show (a neighbor's café: the money is theirs). */
   pays: Payment | null;
-  /** Who it has to be: the one who came because of the 5 stars. Anybody, for the others. */
+  /** Who it has to be: the one who came because of the high rating. Anybody, for the others. */
   characterKey?: CharacterKey;
   sinceMs: number;
 };
@@ -27,7 +27,7 @@ export const MAX_HOLD_MS = 5 * 60_000;
 
 /** The customers of one sync that will walk in, taking turns between the dishes sold. */
 export function guestsFromSync(sync: SyncSummary, nowMs: number): HallGuest[] {
-  // One dish may come in several sales, when a seasoning or the XP boost covered only a part of it.
+  // One dish may come in several sales: a seasoning or the XP boost covered only a part of it, or the tip changed.
   const left = sync.sales.map((sale) => ({ ...sale }));
   const dishes = [...new Set(left.map((sale) => sale.recipeKey))].map((key) => left.filter((sale) => sale.recipeKey === key));
   const guests: HallGuest[] = [];

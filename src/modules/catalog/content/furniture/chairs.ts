@@ -10,7 +10,6 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 1,
     price: { currency: "coins", amount: 250 },
     size: { width: 1, depth: 1 },
-    decorScore: 0,
     color: { modelKey: "cadeira_madeira", name: "Madeira", swatch: 0xf0b277 },
     visual: {
       color: 0xb07d48,
@@ -26,12 +25,25 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 4,
     price: { currency: "coins", amount: 450 },
     size: { width: 1, depth: 1 },
-    decorScore: 4,
     color: { modelKey: "cadeira_moderna", name: "Branco", swatch: 0xf1eee7 },
     visual: {
       color: 0xf1eee7,
       height: 44,
       sprite: { front: "/sprites/furniture/cadeira_moderna_frente.png", back: "/sprites/furniture/cadeira_moderna_costas.png" },
+    },
+  },
+  {
+    key: "cadeira_fazenda",
+    name: "Cadeira de fazenda",
+    kind: "chair",
+    line: "caseira",
+    unlockLevel: 7,
+    price: { currency: "coins", amount: 800 },
+    size: { width: 1, depth: 1 },
+    visual: {
+      color: 0xa9c0a0,
+      height: 44,
+      sprite: { front: "/sprites/furniture/cadeira_fazenda_frente.png", back: "/sprites/furniture/cadeira_fazenda_costas.png" },
     },
   },
   {
@@ -42,7 +54,6 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 10,
     price: { currency: "coins", amount: 1_100 },
     size: { width: 1, depth: 1 },
-    decorScore: 16,
     color: { modelKey: "cadeira_estofada", name: "Vermelho", swatch: 0x9b1b2e },
     visual: {
       color: 0x9b2c2c,
@@ -58,7 +69,6 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 12,
     price: { currency: "coins", amount: 1_800 },
     size: { width: 1, depth: 1 },
-    decorScore: 20,
     visual: {
       color: 0x60c1b9,
       height: 44,
@@ -73,7 +83,6 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 15,
     price: { currency: "coins", amount: 2_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 24,
     visual: {
       color: 0xa76a3f,
       height: 44,
@@ -88,7 +97,6 @@ export const CHAIRS: readonly Furniture[] = [
     unlockLevel: 18,
     price: { currency: "coins", amount: 3_500 },
     size: { width: 1, depth: 1 },
-    decorScore: 30,
     visual: {
       color: 0xbb2257,
       height: 44,
@@ -101,9 +109,8 @@ export const CHAIRS: readonly Furniture[] = [
     kind: "chair",
     line: "gala",
     unlockLevel: 24,
-    price: { currency: "coins", amount: 15_000 },
+    price: { currency: "coins", amount: 4_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 52,
     visual: {
       color: 0x293661,
       height: 44,
@@ -116,9 +123,8 @@ export const CHAIRS: readonly Furniture[] = [
     kind: "chair",
     line: "jardim",
     unlockLevel: 29,
-    price: { currency: "coins", amount: 20_000 },
+    price: { currency: "coins", amount: 5_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 76,
     visual: {
       color: 0x7ba065,
       height: 44,
@@ -131,9 +137,8 @@ export const CHAIRS: readonly Furniture[] = [
     kind: "chair",
     line: "classica",
     unlockLevel: 38,
-    price: { currency: "coins", amount: 35_000 },
+    price: { currency: "coins", amount: 8_000 },
     size: { width: 1, depth: 1 },
-    decorScore: 160,
     visual: {
       color: 0x8e1730,
       height: 44,

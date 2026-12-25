@@ -6,7 +6,7 @@ import { ownsSurface, surfacePriceFor } from "@/modules/cafe/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { ColorSwatches } from "../../color-swatches";
 import { canAfford } from "./afford";
-import { decorPoints, decorText } from "./decor-points";
+import { decorGain } from "./decor-gain";
 import { SurfaceArt } from "./item-art";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
@@ -16,6 +16,8 @@ type SurfacesTabProps = {
   kind: SurfaceKind;
   pending: boolean;
   onUse: (surfaceKey: string) => void;
+  /** Shows one in the room before buying it. */
+  onTryOn?: (surfaceKey: string) => void;
 };
 
 export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
@@ -35,25 +37,26 @@ export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
 
 type SurfaceCardProps = Omit<SurfacesTabProps, "kind"> & { surface: Surface };
 
-export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, surface: piece, pending, onUse }: SurfaceCardProps) {
+export function SurfaceCard({ snapshot, surface: piece, pending, onUse, onTryOn }: SurfaceCardProps) {
+  const { cafe, wallet, progress, serverNow } = snapshot;
   const applied = [cafe.floorKey, cafe.wallKey, cafe.doorKey];
   const colors = colorsOf(piece);
   const isMine = ({ key }: Surface) => ownsSurface(key, cafe.ownedSurfaceKeys);
   const [surface, setSurface] = useState(() => colors.find(({ key }) => applied.includes(key)) ?? colors.find(isMine) ?? piece);
   const isOwned = isMine(surface);
   const inUse = applied.includes(surface.key);
-  const points = decorPoints(surface, cafe, serverNow, progress.level);
+  const gain = decorGain(surface, cafe.decor, inUse, serverNow);
   const price = surfacePriceFor(surface, cafe.ownedSurfaceKeys, progress.level);
   const event = eventCollectionOf(surface.key);
   return (
     <ShopCard
       name={surface.name}
-      points={points}
+      gain={gain}
       details={
         <>
           {surface.line && <p>{styleLine(surface.line).name}</p>}
           {event && <p>{event.name}</p>}
-          <p>{decorText(points)}</p>
+          <p>{gain.text}</p>
         </>
       }
       art={<SurfaceArt surface={surface} />}
@@ -66,6 +69,7 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, s
       owned={isOwned}
       inUse={inUse}
       disabled={pending}
+      onTryOn={onTryOn && (() => onTryOn(surface.key))}
       onAction={() => onUse(surface.key)}
     />
   );

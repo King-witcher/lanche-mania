@@ -20,8 +20,6 @@ type SceneCanvasProps = SceneCallbacks & {
 export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: SceneCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CafeScene | null>(null);
-  /** Outlives the scene: Next hides a page left behind and creates a new scene on the way back. */
-  const missedShown = useRef(0);
   const latest = useRef({ snapshot, nowMs, view, callbacks, onReady });
 
   useEffect(() => {
@@ -50,7 +48,7 @@ export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: Sc
     };
 
     void import("./cafe-scene").then(async ({ CafeScene }) => {
-      const created = await CafeScene.create(host, stableCallbacks, missedShown.current);
+      const created = await CafeScene.create(host, stableCallbacks);
       if (cancelled) {
         created.destroy();
         return;
@@ -59,7 +57,6 @@ export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: Sc
       sceneRef.current = created;
       const { snapshot: s, nowMs: n, view: v } = latest.current;
       created.update(s, n, v);
-      missedShown.current = s.missed;
       latest.current.onReady?.(created);
     });
 
@@ -72,9 +69,7 @@ export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: Sc
   }, []);
 
   useEffect(() => {
-    if (!sceneRef.current) return;
-    sceneRef.current.update(snapshot, nowMs, view);
-    missedShown.current = snapshot.missed;
+    sceneRef.current?.update(snapshot, nowMs, view);
   }, [snapshot, nowMs, view]);
 
   return <div ref={hostRef} className="absolute inset-0 overflow-hidden" aria-label="Lanchonete" role="img" />;

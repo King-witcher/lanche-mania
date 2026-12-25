@@ -62,8 +62,8 @@ const CUSTOMERS_PER_SEAT = 5;
 
 /**
  * Customers per hour of the hall a player of this level can have (GDD §6): every
- * waiter hired, 4 stars, no decor and no comfort. By level and not by the real hall, so
- * taking the chairs away does not make a challenge smaller.
+ * waiter hired, 3 stars, no decor and no comfort. By level and not by the real hall, so
+ * taking the chairs away or cooking a single dish does not make a challenge smaller.
  */
 export function expectedCustomersPerHour(level: number): number {
   return maxWaitersForLevel(level) * SEATS_PER_WAITER * CUSTOMERS_PER_SEAT;
@@ -183,21 +183,21 @@ export const CHALLENGES: readonly ChallengeTemplate[] = [
     days: 4,
   },
 
-  // care: the counter never empty
+  // care: plenty to choose from
   {
     key: "barriga_cheia",
     theme: "care",
-    title: "Ninguém de barriga vazia",
-    description: "Atenda {count} clientes seguidos. Se alguém for embora sem comer, a conta recomeça.",
-    ask: { type: "serve_in_a_row" },
+    title: "Opção é o que não falta",
+    description: "Atenda {count} clientes com {dishes} pratos diferentes ou mais no balcão.",
+    ask: { type: "serve_with_choice" },
     sizes: ["easy", "medium", "hard"],
   },
   {
     key: "casa_farta",
     theme: "care",
     title: "Fama de casa farta",
-    description: "Atenda {count} clientes seguidos. Se alguém for embora sem comer, a conta recomeça.",
-    ask: { type: "serve_in_a_row" },
+    description: "Atenda {count} clientes com {dishes} pratos diferentes ou mais no balcão.",
+    ask: { type: "serve_with_choice" },
     sizes: ["timed"],
     days: 7,
   },
@@ -234,7 +234,7 @@ export const CHALLENGES: readonly ChallengeTemplate[] = [
     key: "sala_com_estilo",
     theme: "decor",
     title: "Sala com estilo",
-    description: "Tenha {count} móveis ou enfeites diferentes da {line} no salão.",
+    description: "Tenha {count} móveis ou enfeites diferentes da {line}, na sala ou no baú.",
     ask: { type: "line_pieces" },
     sizes: ["timed"],
     days: 7,

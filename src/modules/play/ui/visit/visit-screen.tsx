@@ -6,7 +6,6 @@ import { canTalkToNeighbors, messages } from "@/modules/social/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { useSoundEffects } from "../audio/use-sound-effects";
-import { DOOR_SIGN_CLEARANCE } from "../guide/guide-balloon";
 import { ClickHoverTip } from "../hud/click-hover-tip";
 import { SpeechBar } from "../hud/speech-bar";
 import { ToastStack } from "../hud/toast-stack";
@@ -48,7 +47,7 @@ const RESIDENT_VIEW: SceneView = { ...VISIT_VIEW, mailboxIsButton: false };
 
 /** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table, cleans up and helps at stoves. */
 export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapshot }) {
-  const { snapshot, scene, nowMs, pending, run, refresh, toasts, pushToast, dismissToast } = useVisit(initialSnapshot);
+  const { snapshot, scene, nowMs, pending, run, toasts, pushToast, dismissToast } = useVisit(initialSnapshot);
   const sound = { music: useBackgroundMusic(), effects: useSoundEffects() };
   const [overlay, setOverlay] = useState<VisitOverlay>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -57,15 +56,10 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   const closeOverlay = useCallback(() => setOverlay(null), []);
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
   const actions = useVisitActions(run, snapshot.host, snapshot.visitor.level, sceneRef);
-  const { isOpen } = snapshot.dining.opening;
-  const { people, walkTo, say, onOrdered } = useVisitStroll({
-    snapshot,
-    notify,
-    onOpeningChange: refresh,
-  });
+  const { people, walkTo, say, onOrdered } = useVisitStroll({ snapshot, notify });
   const sceneSnapshot = useMemo(() => ({ ...scene, people }), [scene, people]);
   const router = useRouter();
-  const meal = useMeal({ visitorId: snapshot.visitor.player.id, isOpen, scene: sceneRef, notify });
+  const meal = useMeal({ visitorId: snapshot.visitor.player.id, scene: sceneRef, notify });
   const goTo = (neighborId: string) => {
     if (meal.holds()) return;
     const isHome = neighborId === snapshot.visitor.player.id;
@@ -95,8 +89,8 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
   const canTalk = canTalkToNeighbors(snapshot.visitor.level);
   const mailboxTip = canTalk ? `Escrever para ${snapshot.host.displayName}` : LETTERS_LOCKED_TEXT;
 
-  // Without helps left, or at the door of a closed café, the stoves show their plain status: a call would only lead to a refusal.
-  const canHelp = snapshot.allowance.helpsLeft > 0 && isOpen;
+  // Without helps left, the stoves show their plain status: a call would only lead to a refusal.
+  const canHelp = snapshot.allowance.helpsLeft > 0;
   const quietView = snapshot.host.isResident ? RESIDENT_VIEW : VISIT_VIEW;
   const view: SceneView = canHelp ? { ...VISIT_VIEW, stoveCalls: stoveCallsAt(snapshot.kitchen.stoves, nowMs) } : quietView;
 
@@ -131,7 +125,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
         />
       )}
       {writingTo && <LetterWriter to={writingTo} nowMs={nowMs} pending={pending} onSend={actions.sendLetter} notify={notify} onClose={closeOverlay} />}
-      {hoveredId === DOOR_ID && !overlay && <ClickHoverTip scene={sceneRef} itemId={DOOR_ID} text="Voltar para casa" clearance={isOpen ? 0 : DOOR_SIGN_CLEARANCE} />}
+      {hoveredId === DOOR_ID && !overlay && <ClickHoverTip scene={sceneRef} itemId={DOOR_ID} text="Voltar para casa" />}
       {hoveredId === MAILBOX_ID && !overlay && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={mailboxTip} />}
       {hoveredId === ME_ID && !overlay && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text={canTalk ? "Falar" : messages["social.speech_locked"]} />}
       {overlay?.kind === "menu" && (
@@ -146,7 +140,7 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           onClose={closeOverlay}
         />
       )}
-      {hoveredId && isOpen && !overlay && !meal.isEating && <VisitHoverTip snapshot={snapshot} itemId={hoveredId} seat={table.seat} nowMs={nowMs} scene={sceneRef} />}
+      {hoveredId && !overlay && !meal.isEating && <VisitHoverTip snapshot={snapshot} itemId={hoveredId} seat={table.seat} nowMs={nowMs} scene={sceneRef} />}
       {overlay?.kind === "item-tip" && (
         <FollowItem key={overlay.itemId} scene={sceneRef} itemId={overlay.itemId}>
           <VisitItemTip snapshot={snapshot} itemId={overlay.itemId} nowMs={nowMs} />

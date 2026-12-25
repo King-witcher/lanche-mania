@@ -1,18 +1,33 @@
 import { findMission, shopKeyOf } from "@/modules/catalog";
+import { reputationStars } from "@/modules/dining/client";
 import type { ProgressEvent, WorldFacts } from "@/modules/progression";
 import type { PlayContext } from "./context";
 import { playerLevel } from "./player-level";
+import { dishesOnCounters } from "./servings";
 
 /** Facts goals ("reach level N", "expand to tier T") look at the current world. */
 export async function currentWorldFacts(ctx: PlayContext): Promise<WorldFacts> {
-  const level = await playerLevel(ctx);
-  const { tier, seats, items } = await ctx.cafe.getRoomView(ctx.playerId);
-  return { level, expansionTier: tier, seats, furnitureKeys: items.map((item) => shopKeyOf(item.furnitureKey)) };
+  const [level, room, kitchen, { reputation }] = await Promise.all([
+    playerLevel(ctx),
+    ctx.cafe.getRoomView(ctx.playerId),
+    ctx.kitchen.getKitchenView(ctx.playerId),
+    ctx.dining.getDiningView(ctx.playerId),
+  ]);
+  return {
+    level,
+    expansionTier: room.tier,
+    seats: room.seats,
+    dishesOnCounters: dishesOnCounters(kitchen),
+    comfortLevel: room.comfortLevel,
+    stars: Math.floor(reputationStars(reputation)),
+    furnitureKeys: [...room.items, ...room.stored].map((piece) => shopKeyOf(piece.furnitureKey)),
+  };
 }
 
 /**
  * Feeds events to the missions and challenges, re-evaluates fact goals and opens the next
- * missions. Call it with no events after anything that changes the level, the café size or its seats.
+ * missions. Call it with no events after anything that changes one of those facts: the level, the café
+ * size, its seats, its comfort, its rating or what is on the counters.
  */
 export async function recordProgress(
   ctx: PlayContext,

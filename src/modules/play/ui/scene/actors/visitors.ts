@@ -1,5 +1,5 @@
 import type { Container } from "pixi.js";
-import { isOnStreet, sitPath, streetCell, walkPath } from "@/modules/cafe/client";
+import { sitPath, streetCell, walkPath } from "@/modules/cafe/client";
 import { destinationOf, TILES_PER_SECOND } from "@/modules/social/client";
 import type { Street } from "../backdrop/backdrop";
 import type { SpeechLayer } from "../chat/speech-layer";
@@ -13,7 +13,7 @@ import { Walker } from "./walker";
 
 /** News of a walk arrive a little late: they hurry up to this much to be on time. */
 const MAX_HURRY = 1.8;
-/** The leaf opens before they reach it, in tiles from the doorway. Who waits at a closed café (`doorstepCell`) is out of its reach. */
+/** The leaf opens before they reach it, in tiles from the doorway. */
 const DOOR_REACH = { outside: -1.4, inside: 1 };
 /**
  * The players walking around the café, its owner included, each with the avatar
@@ -45,11 +45,6 @@ export class Visitors {
   /** The tiles they are on, or going to: a customer cannot have the chair there. */
   get spots(): ReadonlySet<string> {
     return new Set(this.everyone.filter(({ leaving }) => !leaving).map(({ person }) => cellKey(destinationOf(person))));
-  }
-
-  /** The owner does not count: they are home, open or closed. */
-  get isAnyVisitorInside(): boolean {
-    return this.everyone.some(({ person, walker }) => !person.isHost && walker.pos.x >= 0);
   }
 
   setMood(mood: HallMood): void {
@@ -137,7 +132,7 @@ export class Visitors {
 
     visitor.updateSeat(mood.layout);
     visitor.eat(this.room, deltaMs);
-    visitor.draw(deltaMs, { outdoors, atDoor: !visitor.leaving && walker.arrived && isOnStreet(walker.cell) });
+    visitor.draw(deltaMs, { outdoors });
   }
 
   private isAtDoorway({ x, y }: Point, { door }: HallMood): boolean {

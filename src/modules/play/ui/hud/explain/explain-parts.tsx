@@ -11,9 +11,9 @@ export function ExplainText({ children }: { children: ReactNode }) {
 
 type ExplainRowProps = {
   icon: ReactNode;
-  /** What the icon stands for: read aloud and shown on hover. */
-  name: string;
-  amount?: string;
+  /** What the icon stands for, when the text next to it does not say: read aloud and shown on hover. */
+  name?: string;
+  amount: string;
   value: ReactNode;
   strong?: boolean;
 };
@@ -27,7 +27,7 @@ export function ExplainRow({ icon, name, amount, value, strong }: ExplainRowProp
     >
       <span className="flex items-center gap-2">
         <span aria-hidden className="flex">{icon}</span>
-        <span className="sr-only">{name}</span>
+        {name && <span className="sr-only">{name}</span>}
         {amount}
       </span>
       <span className="shrink-0">{value}</span>

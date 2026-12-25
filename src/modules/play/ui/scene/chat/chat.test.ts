@@ -183,7 +183,27 @@ describe("Chat", () => {
     expect(readingMs("x".repeat(80))).toBeGreaterThan(4_500);
   });
 
-  it("always lets the visitor of the 5 stars say why they came, after whoever is talking", () => {
+  it("lets who sits down remark on a single dish to choose from, now and then and in place of what they usually say", () => {
+    const bia = person("bia");
+    const guest = { ...bia, character: { ...bia.character, lines: { arrive: ["Oi!"], shortMenu: ["Só um prato hoje?"] } } };
+    const random = seeded();
+    const remarks = (hasShortMenu: boolean) =>
+      Array.from({ length: 1_000 }, () => {
+        const { chat, said, run } = hall([guest], random);
+        run(4_000);
+        chat.arrived(guest, hasShortMenu);
+        return said[0]?.text;
+      });
+    const share = (said: (string | undefined)[], text?: string) => said.filter((line) => line === text).length / said.length;
+
+    const [varied, short] = [remarks(false), remarks(true)];
+    expect(share(varied, "Só um prato hoje?")).toBe(0);
+    expect(share(short, "Só um prato hoje?")).toBeGreaterThan(0.1);
+    expect(share(short, "Oi!")).toBeGreaterThan(share(short, "Só um prato hoje?"));
+    expect(share(short)).toBeCloseTo(share(varied), 1);
+  });
+
+  it("always lets who came because of the high rating say so, after whoever is talking", () => {
     const [aurora, dudu, joana] = ["aurora", "dudu", "joana"].map((key) => person(key));
     const { chat, said, run } = hall([aurora, dudu, joana], () => 0);
     run(4_000);

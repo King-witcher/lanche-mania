@@ -39,7 +39,7 @@ export function residentPresence(cafe: RoomView, me: Me): ResidentPresence {
       }
       const heard = words && isStillHeard(new Date(words.saidAt), now) ? words : null;
       const people = stroll ? [{ ...me, isHost: false, ...stroll, meal, words: heard }] : [];
-      return { ok: true, presence: { serverNow: nowMs, isOpen: true, isHostOut: false, people } };
+      return { ok: true, presence: { serverNow: nowMs, isHostOut: false, people } };
     },
     serve: (recipeKey) => {
       meal = { recipeKey, orderedAt: Date.now() };

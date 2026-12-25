@@ -13,7 +13,7 @@ export const STUDIO: Resident = {
   level: 13,
   address: 7,
   expansionTier: 2,
-  comfortLevel: 0,
+  comfortLevel: 1,
   floorKey: "piso_porcelanato",
   wallKey: "parede_mdf",
   doorKey: "porta_simples",

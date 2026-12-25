@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { canPlace, type PlacedItemView, seating } from "@/modules/cafe/client";
-import { findCustomer, findExpansion, findFurniture, findRecipe, findSurface, maxWaitersForLevel, RESIDENTS } from "@/modules/catalog";
+import { canPlace, type PlacedItemView, roomDecor, seating } from "@/modules/cafe/client";
+import {
+  findComfort,
+  findCustomer,
+  findExpansion,
+  findFurniture,
+  findRecipe,
+  findSurface,
+  maxWaitersForLevel,
+  RESIDENTS,
+} from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
 import { residentDining, residentKitchen } from "./resident-day";
 import { residentRoom } from "./resident-views";
@@ -14,7 +23,8 @@ describe.each(RESIDENTS.map((resident) => [resident.key, resident] as const))("%
     const pieces = resident.pieces.map(({ key }) => [key, findFurniture(key)?.unlockLevel]);
     const surfaces = [resident.floorKey, resident.wallKey, resident.doorKey].map((key) => [key, findSurface(key)?.unlockLevel]);
     const dishes = resident.menu.map((key) => [key, findRecipe(key)?.unlockLevel]);
-    const all = [...pieces, ...surfaces, ...dishes, ["room", findExpansion(resident.expansionTier)?.unlockLevel]];
+    const comfort = resident.comfortLevel > 0 ? [["comfort", findComfort(resident.comfortLevel)?.unlockLevel]] : [];
+    const all = [...pieces, ...surfaces, ...dishes, ...comfort, ["room", findExpansion(resident.expansionTier)?.unlockLevel]];
     expect(all.filter(([, level]) => !(Number(level) <= resident.level))).toEqual([]);
   });
 
@@ -44,7 +54,8 @@ describe.each(RESIDENTS.map((resident) => [resident.key, resident] as const))("%
   });
 
   it("has customers coming all the time", () => {
-    const servedBy = (nowMs: number) => residentDining(resident, { ...room, decorScore: 100 }, nowMs).customersServedTotal;
+    const cafe = { ...room, decor: roomDecor(room, NOW) };
+    const servedBy = (nowMs: number) => residentDining(resident, cafe, residentKitchen(resident, room.items, nowMs), nowMs).customersServedTotal;
     expect(servedBy(NOW + 60_000)).toBeGreaterThan(servedBy(NOW));
   });
 });

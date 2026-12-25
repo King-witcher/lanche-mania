@@ -109,7 +109,8 @@ export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: L
         </p>
       ))}
 
-      <div className="sticky bottom-0 bg-[#fdf3e0] pt-4 pb-1">
+      {/* Down to the edge of the panel, over its padding: otherwise what scrolls behind the button shows again below it. */}
+      <div className="sticky -bottom-2 -mb-2 bg-[#fdf3e0] pt-4 pb-3">
         <button ref={continueButton} type="button" onClick={close} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>
           Continuar
         </button>

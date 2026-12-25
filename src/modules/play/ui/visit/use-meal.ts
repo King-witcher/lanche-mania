@@ -7,32 +7,31 @@ const LOOK_EVERY_MS = 250;
 /** An order reaches the scene with the next news of who is there. Never seen by then, it holds nobody. */
 const SHOWS_WITHIN_MS = 5_000;
 
-type MealOptions = { visitorId: string; isOpen: boolean; scene: RefObject<SceneHandle | null>; notify: (text: string) => void };
+type MealOptions = { visitorId: string; scene: RefObject<SceneHandle | null>; notify: (text: string) => void };
 
 /**
  * Whoever ordered stays at the table until they finish eating (GDD §12).
  * Only this screen holds them: how long a waiter takes is known by the scene
- * alone, and the sale was already done. A café that closes sends them out anyway.
+ * alone, and the sale was already done.
  */
-export function useMeal({ visitorId, isOpen, scene, notify }: MealOptions) {
-  const [hasOrdered, setHasOrdered] = useState(false);
-  const isEating = hasOrdered && isOpen;
+export function useMeal({ visitorId, scene, notify }: MealOptions) {
+  const [isEating, setIsEating] = useState(false);
   const latest = useRef(isEating);
   useEffect(() => {
     latest.current = isEating;
   });
 
   useEffect(() => {
-    if (!hasOrdered) return;
+    if (!isEating) return;
     const orderedAt = performance.now();
     let wasSeen = false;
     const timer = setInterval(() => {
       const isDining = scene.current?.isDining(visitorId) ?? false;
       wasSeen ||= isDining;
-      if (!isDining && (wasSeen || performance.now() - orderedAt > SHOWS_WITHIN_MS)) setHasOrdered(false);
+      if (!isDining && (wasSeen || performance.now() - orderedAt > SHOWS_WITHIN_MS)) setIsEating(false);
     }, LOOK_EVERY_MS);
     return () => clearInterval(timer);
-  }, [hasOrdered, scene, visitorId]);
+  }, [isEating, scene, visitorId]);
 
   /** True, and says why, while they cannot leave the table. */
   const holds = useCallback((): boolean => {
@@ -42,9 +41,9 @@ export function useMeal({ visitorId, isOpen, scene, notify }: MealOptions) {
 
   const begin = useCallback(() => {
     latest.current = true;
-    setHasOrdered(true);
+    setIsEating(true);
   }, []);
-  const cancel = useCallback(() => setHasOrdered(false), []);
+  const cancel = useCallback(() => setIsEating(false), []);
 
   return useMemo(() => ({ isEating, holds, begin, cancel }), [isEating, holds, begin, cancel]);
 }

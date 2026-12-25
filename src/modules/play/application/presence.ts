@@ -23,8 +23,6 @@ export type PersonView = {
 
 export type PresenceView = {
   serverNow: number;
-  /** As last saved: a café that closes by itself is known closed first by the visit's own sync. */
-  isOpen: boolean;
   /** The owner is at somebody else's café right now, so not here. */
   isHostOut: boolean;
   people: PersonView[];
@@ -32,7 +30,6 @@ export type PresenceView = {
 
 /** Where a player wants to go. `item`: next to that piece. `seat`: onto that chair, or onto any free one. */
 export type StrollTarget =
-  | { to: "door" }
   | { to: "inside" }
   | { to: "cell"; x: number; y: number }
   | { to: "item"; itemId: string }

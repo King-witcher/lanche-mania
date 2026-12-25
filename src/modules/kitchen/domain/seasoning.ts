@@ -1,4 +1,4 @@
-import { findRecipe, findSupply, seasoningBonus, type RecipeKey, type Seasoning } from "@/modules/catalog";
+import { findRecipe, findSupply, seasoningBonus, type RecipeKey, type Seasoning, withTip } from "@/modules/catalog";
 import { DomainError, ensure } from "@/shared/kernel";
 import { takeServings, type Counter } from "./counter";
 
@@ -28,10 +28,10 @@ export function seasoningOn(counter: SeasonableCounter): { seasoning: Seasoning;
   return seasoning?.kind === "seasoning" ? { seasoning, bonus: bonusFor(counter, seasoning) } : null;
 }
 
-/** Coins the customers pay for everything on the counter, each serving rounded as in a sale. Also used by the client. */
-export function counterWorth(counter: SeasonableCounter & Pick<Counter, "pricePerServing">, roomFactor: number): number {
+/** Coins the customers leave for everything on the counter, tip included. Also used by the client. */
+export function counterWorth(counter: SeasonableCounter & Pick<Counter, "pricePerServing">, tipFactor: number): number {
   const { servings, seasonedServings, pricePerServing } = counter;
-  const paid = (price: number) => Math.round(price * roomFactor);
+  const paid = (price: number) => withTip({ pricePerServing: price, xpPerServing: 0 }, tipFactor).pricePerServing;
   return (servings - seasonedServings) * paid(pricePerServing) + seasonedServings * paid(pricePerServing + (seasoningOn(counter)?.bonus ?? 0));
 }
 

@@ -12,7 +12,7 @@ export const GARDEN: Resident = {
   level: 33,
   address: 1,
   expansionTier: 4,
-  comfortLevel: 1,
+  comfortLevel: 7,
   floorKey: "piso_lajota_areia",
   wallKey: "parede_ipes",
   doorKey: "porta_jardim",

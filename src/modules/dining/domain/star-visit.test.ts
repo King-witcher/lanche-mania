@@ -1,75 +1,56 @@
-import { describe, expect, it } from "vitest";
-import { STAR_VISIT } from "@/modules/catalog";
+import { dishesForStars, HIGH_RATING_STARS, STAR_VISIT } from "@/modules/catalog";
 import { DAY, HOUR, MINUTE } from "@/shared/kernel";
-import { ALWAYS_OPEN } from "./opening";
+import { describe, expect, it } from "vitest";
+import { menuReputation } from "./reputation";
 import { simulateDining, type DiningSimulationInput } from "./simulate";
 import { visitDueAtMs } from "./star-visit";
 
 const GOAL = STAR_VISIT.streakMinutes;
-// 14 seats at 5 stars: 84 customers an hour.
+/** Plenty of these many different dishes. */
+const menu = (dishes: number) =>
+  Array.from({ length: dishes }, (_, i) => ({ counterId: `c${i}`, recipeKey: `dish-${i}`, servings: 10_000 }));
+
 const hall: DiningSimulationInput = {
   fromMs: 0,
-  toMs: 7 * HOUR,
+  toMs: HOUR,
   reputation: 100,
-  reputationFloor: null,
   streakMinutes: 0,
   arrivalCarry: 0,
   customersServedTotal: 1_000,
-  forgivesNoFood: false,
   seats: 14,
-  decorScore: 0,
   waiters: 2,
+  decorPoints: 0,
   comfortLevel: 0,
-  opening: ALWAYS_OPEN,
-  counters: [{ counterId: "c", servings: 2_000 }],
+  counters: menu(5),
 };
-const foodFor = (hours: number) => [{ counterId: "c", servings: 84 * hours }];
-const minutesAfter = (input: Partial<DiningSimulationInput>) => simulateDining({ ...hall, ...input }).streakMinutes;
+const minutesAfter = (change: Partial<DiningSimulationInput>) => simulateDining({ ...hall, ...change }).streakMinutes;
+const ENOUGH = dishesForStars(HIGH_RATING_STARS);
+/** The lowest rating that counts, with the dishes that keep it there. */
+const AT_THE_LIMIT = { reputation: menuReputation(ENOUGH), counters: menu(ENOUGH) };
 
-describe("the visit earned with 5 stars", () => {
-  it("counts the minutes open with 5 stars, and stops at the goal", () => {
+describe("star visit", () => {
+  it("conta os minutos atendendo com nota alta, e para na meta", () => {
     expect(minutesAfter({ toMs: 4 * HOUR })).toBe(4 * 60);
-    expect(minutesAfter({ toMs: 7 * HOUR })).toBe(GOAL);
-    expect(minutesAfter({ toMs: 7 * HOUR, reputation: 90 })).toBe(0);
+    expect(minutesAfter({ ...AT_THE_LIMIT, toMs: 4 * HOUR })).toBe(4 * 60);
+    expect(minutesAfter({ toMs: (GOAL + 60) * MINUTE })).toBe(GOAL);
   });
 
-  it("starts over when somebody finds no food or the café closes", () => {
-    expect(minutesAfter({ counters: foodFor(5) })).toBe(0);
-    const scheduled = { ...ALWAYS_OPEN, closesWhenEmpty: true };
-    expect(minutesAfter({ counters: foodFor(5), opening: scheduled })).toBe(0);
+  it("recomeça quando a nota deixa de ser alta", () => {
+    expect(minutesAfter({ ...AT_THE_LIMIT, streakMinutes: GOAL - 1, counters: menu(1), toMs: MINUTE })).toBe(0);
   });
 
-  it("is not lost once earned, whatever happens next", () => {
-    expect(minutesAfter({ counters: foodFor(6.5), toMs: 12 * HOUR })).toBe(GOAL);
-    expect(minutesAfter({ counters: [], streakMinutes: GOAL, toMs: 2 * DAY })).toBe(GOAL);
+  it("com o balcão vazio, o tempo não conta nem zera a contagem", () => {
+    expect(minutesAfter({ streakMinutes: 100, counters: [], toMs: DAY })).toBe(100);
+    expect(minutesAfter({ streakMinutes: 100, toMs: HOUR })).toBe(160);
   });
 
-  it("only waits while there are no seats, as in the middle of a remodel", () => {
-    expect(minutesAfter({ seats: 0, streakMinutes: 100 })).toBe(100);
+  it("não se perde depois de garantida, mesmo que a nota caia", () => {
+    expect(minutesAfter({ streakMinutes: GOAL, counters: menu(1), toMs: 2 * DAY })).toBe(GOAL);
   });
 
-  it("counts the same in one call or in many", () => {
-    // 4.9 stars at first, and the food runs out long before the end.
-    const start = { ...hall, reputation: 99.9, counters: foodFor(4) };
-    const toMs = 5 * HOUR;
-    const checkpoints: number[] = [];
-    let input = start;
-    for (let at = 7 * MINUTE; at <= toMs; at += 7 * MINUTE) {
-      const part = simulateDining({ ...input, toMs: at });
-      const eaten = part.consumption[0]?.count ?? 0;
-      const counters = input.counters.map((c) => ({ ...c, servings: c.servings - eaten }));
-      const { reputation, reputationFloor, arrivalCarry, streakMinutes } = part;
-      input = { ...input, fromMs: part.simulatedUntilMs, reputation, reputationFloor, arrivalCarry, streakMinutes, counters };
-      checkpoints.push(streakMinutes);
-      expect(streakMinutes).toBe(simulateDining({ ...start, toMs: at }).streakMinutes);
-    }
-    expect(Math.max(...checkpoints)).toBeGreaterThan(60);
-    expect(checkpoints.at(-1)).toBe(0);
-  });
-
-  it("comes at once the first time, then at most once every 3 days", () => {
+  it("vem na hora na primeira vez, e depois respeita o intervalo entre uma e outra", () => {
     expect(visitDueAtMs({ streakMinutes: GOAL - 1, lastAtMs: null })).toBeNull();
     expect(visitDueAtMs({ streakMinutes: GOAL, lastAtMs: null })).toBe(0);
-    expect(visitDueAtMs({ streakMinutes: GOAL, lastAtMs: 5 * DAY })).toBe(8 * DAY);
+    expect(visitDueAtMs({ streakMinutes: GOAL, lastAtMs: 5 * DAY })).toBe(5 * DAY + STAR_VISIT.everyMs);
   });
 });

@@ -64,6 +64,6 @@ export async function openChallenges(
     const challenge = specialFor(special, player, random(special.key));
     if (challenge) opened.push({ ...challenge, track: "special", endsAt: new Date(special.endsAt) });
   }
-  const started = opened.map((c) => ({ ...c, ...startingState(c.goal, player.furnitureKeys) }));
+  const started = opened.map((c) => ({ ...c, ...startingState(c.goal, player.ownedKeys) }));
   await challenges.add(playerId, started, now);
 }

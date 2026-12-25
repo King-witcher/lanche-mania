@@ -12,7 +12,7 @@ export const BISTRO: Resident = {
   level: 26,
   address: 0,
   expansionTier: 3,
-  comfortLevel: 0,
+  comfortLevel: 5,
   floorKey: "piso_taco",
   wallKey: "parede_boiserie_salvia",
   doorKey: "porta_vitral",

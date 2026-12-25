@@ -14,7 +14,6 @@ import { id, invalidInput, tile } from "../action-input";
  * player's own actions.
  */
 const target = z.discriminatedUnion("to", [
-  z.object({ to: z.literal("door") }),
   z.object({ to: z.literal("inside") }),
   z.object({ to: z.literal("cell"), x: tile, y: tile }),
   z.object({ to: z.literal("item"), itemId: id }),

@@ -12,6 +12,13 @@ export const tile = z.number().int().min(0).max(100);
 export const letter = z.object({ letterId: id, neighborId: id, text: z.string().max(5_000) });
 export type LetterInput = z.infer<typeof letter>;
 
+/** A catalog key. */
+export const key = z.string().min(1).max(64);
+
+/** Pieces to swap for another model; only a sanity limit on how many: more than the biggest room holds. */
+export const swap = z.object({ itemId: id, fromKey: key, toKey: key, quantity: z.int().min(1).max(400) });
+export type SwapInput = z.infer<typeof swap>;
+
 export const invalidInput = (): Failure => ({
   ok: false,
   code: PlayError.invalidInput,

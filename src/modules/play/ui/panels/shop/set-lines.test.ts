@@ -6,10 +6,10 @@ const room = (...keys: string[]) => ({ items: keys.map((furnitureKey) => ({ furn
 describe("setLines", () => {
   it("says what else the set takes, until the room has it all", () => {
     expect(setLines("estante_livros", room())).toEqual([
-      { key: "cantinho_da_leitura", text: "Cantinho da leitura, com Luminária de piso: +4", complete: false },
+      { key: "cantinho_da_leitura", text: "Cantinho da leitura, com Luminária de piso: vale mais um enfeite", complete: false },
     ]);
     expect(setLines("estante_livros", room("estante_livros", "luminaria_piso"))).toEqual([
-      { key: "cantinho_da_leitura", text: "Cantinho da leitura: +4", complete: true },
+      { key: "cantinho_da_leitura", text: "Cantinho da leitura: vale mais um enfeite", complete: true },
     ]);
   });
 

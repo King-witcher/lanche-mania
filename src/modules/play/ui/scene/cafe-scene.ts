@@ -6,7 +6,8 @@
 import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
 import { MAX_CAFE_SIZE } from "@/modules/catalog";
-import { decorFactor, reputationStars } from "@/modules/dining/client";
+import { crowdAt, reputationStars } from "@/modules/dining/client";
+import { servingsOnCounters } from "../../application/servings";
 import { ActorLayer } from "./actors/actor-layer";
 import { hallLayout, type HallLayout } from "./actors/hall-layout";
 import { Backdrop } from "./backdrop/backdrop";
@@ -30,7 +31,6 @@ import { ItemLayer } from "./item-layer";
 import { Mailbox } from "./mailbox";
 import { MessLayer } from "./mess-layer";
 import { RoomArt } from "./room-art";
-import { RoomLights } from "./room-lights";
 import { SceneInput } from "./scene-input";
 import { loadSprites } from "./sprites";
 import {
@@ -48,7 +48,6 @@ import {
 const TONE_COLORS: Record<FloatTone, number> = {
   good: SCENE_COLORS.ready,
   info: SCENE_COLORS.terracotta,
-  bad: SCENE_COLORS.ghostBad,
 };
 
 const roomBounds = (size: number) => {
@@ -72,7 +71,6 @@ export class CafeScene implements SceneHandle {
   private readonly doorSign = new DoorSign();
   private readonly expansionLot = new ExpansionLot();
   private readonly mailbox = new Mailbox(this.backdrop.layer);
-  private readonly lights = new RoomLights([this.room, this.roomArt.container, this.doorView.frame, this.messes.floor, this.objects]);
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
   private readonly speech = new SpeechLayer();
@@ -86,8 +84,7 @@ export class CafeScene implements SceneHandle {
   private highlightKey = "";
   private destroyed = false;
 
-  /** `missedShown`: the `missed` total an earlier scene of this screen already acted out. */
-  static async create(host: HTMLElement, callbacks: SceneCallbacks, missedShown: number): Promise<CafeScene> {
+  static async create(host: HTMLElement, callbacks: SceneCallbacks): Promise<CafeScene> {
     const app = new Application();
     await Promise.all([
       loadSprites(),
@@ -101,13 +98,12 @@ export class CafeScene implements SceneHandle {
     ]);
     app.canvas.style.display = "block";
     host.appendChild(app.canvas);
-    return new CafeScene(app, callbacks, missedShown);
+    return new CafeScene(app, callbacks);
   }
 
   private constructor(
     private readonly app: Application,
     callbacks: SceneCallbacks,
-    missedShown: number,
   ) {
     this.objects.addChild(this.ghost.container);
     this.backdrop.marks.addChild(this.expansionLot.container);
@@ -125,21 +121,13 @@ export class CafeScene implements SceneHandle {
       this.floaters.container,
     );
     app.stage.addChild(this.world);
-    this.actors = new ActorLayer(
-      this.objects,
-      this.backdrop,
-      this.door,
-      this.speech,
-      {
-        onPaid: (reward, at) => {
-          this.floaters.spawnReward(at, reward);
-          callbacks.onGuestPaid?.();
-        },
-        onNoFood: (at) => this.floaters.spawn(at, "Sem comida!", TONE_COLORS.bad),
-        onSettled: (guestId) => callbacks.onGuestSettled?.(guestId),
+    this.actors = new ActorLayer(this.objects, this.backdrop, this.door, this.speech, {
+      onPaid: (reward, at) => {
+        this.floaters.spawnReward(at, reward);
+        callbacks.onGuestPaid?.();
       },
-      missedShown,
-    );
+      onSettled: (guestId) => callbacks.onGuestSettled?.(guestId),
+    });
     this.input = new SceneInput(
       {
         view: () => this.view,
@@ -236,11 +224,12 @@ export class CafeScene implements SceneHandle {
     return { x: at.x, top: at.y, bottom: this.camera.toScreen({ x: box.x, y: box.bottom }).y };
   }
 
+  /** The sign is part of it: what is shown above the door goes above the sign too. */
   private doorScreenBox(): ItemScreenBox | null {
     if (this.destroyed || this.size === 0) return null;
     const foot = tileToWorld(0, doorCell(this.size).y + 0.5);
     const { x, y } = this.camera.toScreen(foot);
-    return { x, top: this.camera.toScreen({ x: foot.x, y: foot.y - FRAME.height }).y, bottom: y };
+    return { x, top: this.camera.toScreen({ x: foot.x, y: this.doorSign.top ?? foot.y - FRAME.height }).y, bottom: y };
   }
 
   fitToScreen = (): void => {
@@ -287,7 +276,8 @@ export class CafeScene implements SceneHandle {
   /** Bubbles and the door's sign: they would cover the furniture being edited. */
   private updateOverlay({ kitchen, dining }: SceneSnapshot, nowMs: number, view: SceneView): void {
     this.overlay.visible = view.mode === "play";
-    this.doorSign.show(dining.opening);
+    // Before the first customer ever, the café is only about to open.
+    this.doorSign.show(servingsOnCounters(kitchen) === 0 && dining.customersServedTotal > 0);
     this.items.updateBubbles(kitchen, nowMs, view);
   }
 
@@ -301,19 +291,17 @@ export class CafeScene implements SceneHandle {
   private updateActors(snapshot: SceneSnapshot): void {
     if (!this.hall) return;
     this.actors.setHidden(this.view?.mode !== "play");
-    const { cafe, kitchen, dining, guests, missed, people } = snapshot;
-    const filled = kitchen.counters.filter((c) => c.servings > 0 && c.recipeKey);
+    const { cafe, kitchen, dining, guests, people } = snapshot;
     this.actors.setMood({
       layout: this.hall,
       door: doorCell(cafe.size),
-      isOpen: dining.opening.isOpen,
       stars: reputationStars(dining.reputation),
-      charm: decorFactor(cafe.decorScore) - 1,
+      charm: cafe.decor.points / 1_000,
       waiters: dining.waiters,
-      dishKeys: filled.flatMap((c) => (c.recipeKey ? [c.recipeKey] : [])),
+      dishKeys: kitchen.counters.flatMap(({ recipeKey, servings }) => (recipeKey && servings > 0 ? [recipeKey] : [])),
+      isBrandNew: crowdAt(dining.customersServedTotal) === crowdAt(0),
     });
     this.actors.queueGuests(guests);
-    this.actors.queueMissed(missed);
     this.actors.setPeople(people);
   }
 
@@ -327,8 +315,6 @@ export class CafeScene implements SceneHandle {
     this.actors.tick(delta);
     // The character may walk under the mouse, or away from it.
     if (this.actors.me?.walker.arrived === false) this.input.refresh();
-    // Editing needs to show the real colors.
-    if (this.view) this.lights.step(this.view.mode !== "play" || this.actors.needsLight, delta);
     this.speech.tick(this.world.scale.x, delta);
     // While editing, the people are away and the leaf would cover the floor.
     this.doorView.setOpenness(this.view?.mode === "play" ? this.door.openness : 0);

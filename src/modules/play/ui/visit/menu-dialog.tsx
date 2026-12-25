@@ -8,7 +8,7 @@ import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { PriceTag } from "../hud/currency";
 import { PanelShell } from "../panels/panel-shell";
 import { cx, ui } from "../theme";
-import { blockText, dishesOnCounters, type OrderBlock, orderBlock } from "./order-limit";
+import { blockText, menuOf, type OrderBlock, orderBlock } from "./order-limit";
 
 type MenuDialogProps = {
   snapshot: VisitSnapshot;
@@ -22,9 +22,9 @@ type MenuDialogProps = {
 /** The menu at the table: a card for every dish on the neighbor's counters. Clicking on one orders it, one serving at a time. */
 export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuDialogProps) {
   const { host, visitor, allowance, kitchen } = snapshot;
-  const dishes = dishesOnCounters(kitchen.counters).map((counter) => ({ counter, block: orderBlock(counter, snapshot) }));
+  const dishes = menuOf(kitchen.counters).map((counter) => ({ counter, block: orderBlock(counter, snapshot) }));
   // The same for every dish: said once, over the cards.
-  const noDish = dishes.map(({ block }) => block).find((block) => block === "closed" || block === "appetite");
+  const isFull = dishes.some(({ block }) => block === "appetite");
 
   return (
     <PanelShell title="Cardápio" onClose={onClose}>
@@ -32,8 +32,8 @@ export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuD
         <p className="gm-note p-3 text-sm">Os balcões estão vazios. Volte quando {host.displayName} servir um prato.</p>
       ) : (
         <>
-          {noDish ? (
-            <p className="gm-note p-3 text-sm">{blockText(noDish, snapshot, nowMs)}</p>
+          {isFull ? (
+            <p className="gm-note p-3 text-sm">{blockText("appetite", snapshot, nowMs)}</p>
           ) : (
             <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-sm font-semibold">
               <span aria-hidden className="gm-icon gm-icon-appetite size-6" />
