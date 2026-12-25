@@ -31,13 +31,6 @@ describe("applyLayoutOps", () => {
   });
 });
 
-describe("painting", () => {
-  it("changes only the chosen pieces, and leaves them where they are", () => {
-    const after = applyLayoutOps(cafe(chair("a", 0, 0), chair("b", 1, 0)), [{ opId: 1, type: "paint", itemIds: ["b"], furnitureKey: "cadeira_estofada_azul" }]);
-    expect(after.items).toEqual([chair("a", 0, 0), { ...chair("b", 1, 0), furnitureKey: "cadeira_estofada_azul" }]);
-  });
-});
-
 describe("the chest", () => {
   const store: LayoutOp = { opId: 1, type: "store", itemId: "a" };
   const takeOut: LayoutOp = { opId: 2, type: "take-out", furnitureKey: "cadeira_madeira", x: 7, y: 0, rotation: 0 };
@@ -55,6 +48,14 @@ describe("the chest", () => {
   it("does not count twice what the server already answered", () => {
     const saved = { ...cafe(chair("real", 7, 0)), stored: [{ furnitureKey: "cadeira_madeira", quantity: 1 }] };
     expect(applyLayoutOps(saved, [store, takeOut])).toEqual(saved);
+  });
+
+  it("sells from the chest once, even when the server already answered", () => {
+    const withChairs = (quantity: number) => ({ ...cafe(), stored: [{ furnitureKey: "cadeira_madeira", quantity }] });
+    const sell: LayoutOp = { opId: 1, type: "sell-stored", furnitureKey: "cadeira_madeira", count: 2, inChest: 3 };
+    expect(applyLayoutOps(withChairs(3), [sell]).stored).toEqual([{ furnitureKey: "cadeira_madeira", quantity: 1 }]);
+    expect(applyLayoutOps(withChairs(1), [sell]).stored).toEqual([{ furnitureKey: "cadeira_madeira", quantity: 1 }]);
+    expect(applyLayoutOps(withChairs(3), [{ ...sell, count: 3 }]).stored).toEqual([]);
   });
 
   it("costs nothing to take out", () => {

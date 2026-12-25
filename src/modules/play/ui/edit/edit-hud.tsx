@@ -53,8 +53,6 @@ export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, o
         idleSeats={Math.max(0, countSeats(cafe) - seatsForWaiters(waiters))}
         onRotate={() => selected && layout.rotateItem(selected.id)}
         onStore={() => selected && layout.storeItem(selected.id)}
-        onPaint={(furnitureKey) => selected && layout.paintItem(selected.id, furnitureKey)}
-        onPaintAll={() => selected && layout.paintAllLike(selected.furnitureKey)}
         onSell={() => selected && onSell(selected.id)}
         onShop={onShop}
         onChest={onChest}

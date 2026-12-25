@@ -602,7 +602,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   de edição ou pela seção "Baú" da loja, e não ocupa piso. O que está
   guardado não conta como lugar nem decoração. Colocar de volta é grátis, não exige
   nível e não conta para missões. Como na venda, fogão e balcão precisam estar vazios, e o
-  último de cada fica na sala.
+  último de cada fica na sala. Também se vende direto do baú, uma peça ou todas as iguais, pela mesma metade
+  do preço (§3).
 - Balcão extra libera no nível 2, junto com o terceiro prato, e fogão extra no nível 4: antes disso, o
   que aumenta a renda são lugares, decoração e o segundo garçom (§7).
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
@@ -610,8 +611,10 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   creme (+0); os outros somam mais quanto mais custam (piso de +1 a +109, parede de +3 a +154). Até o nível 20
   são baratos, porque as moedas vão para fogões e ampliações; depois, nenhum piso ou parede custa mais do que o nível dele rende.
 - **Cores**: a cadeira e a mesa de madeira, as cadeiras de plástico e estofada, nove pisos e onze paredes vêm em mais de uma cor. É um card só na loja, com uma bolinha por cor, e
-  o nível, o preço e os pontos são os mesmos. Quem compra um piso ou uma parede fica com **todas as cores**. Cadeira e mesa se compram na cor
-  escolhida e se **pinta de graça** no editor, uma ou todas as iguais de uma vez. A madeira já vem em cinco cores no nível 1. Enfeite não tem cores: cada uma contaria como peça diferente.
+  o nível, o preço e os pontos são os mesmos. Piso e parede se compram **uma cor de
+  cada vez**: a primeira pelo preço cheio, as outras por 20% dele. Cor comprada fica para sempre, e trocar entre elas é grátis. Outra cor não conta como
+  piso ou parede nova para missões. A loja não explica o desconto: o jogador percebe pelo preço. A cor da cadeira e da mesa
+  se escolhe na compra e **não muda depois**: para ter outra, é preciso comprar outra. A madeira já vem em cinco cores no nível 1. Enfeite não tem cores: cada uma contaria como peça diferente.
 - **Porta**: é a primeira coisa que o cliente vê, então a que está em uso soma
   bastante decoração (de +6 a +183) sem ocupar
   piso. Em troca, custa mais que móveis com a mesma pontuação. Todos começam

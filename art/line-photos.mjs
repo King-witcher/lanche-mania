@@ -31,7 +31,7 @@ const REPEATS = [0, 1, 2, 3];
  */
 const PHOTOS = {
   caseira: {
-    paint: ["piso_madeira", "parede_raminhos_madeira"],
+    paint: ["piso_madeira", "parede_raminhos_creme"],
     table: "mesa_quadrada_branco",
     chair: ["cadeira_madeira", "_verde"],
     counter: "balcao_madeira",

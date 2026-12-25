@@ -161,6 +161,9 @@ export function priceAt({ key, price }: Furniture | Surface, playerLevel: number
   if (price.currency !== "coins" || !eventCollectionOf(key)) return price;
   return { currency: price.currency, amount: Math.round((price.amount * eventGrowth(playerLevel)) / PRICE_STEP) * PRICE_STEP };
 }
+/** Only one floor and one wall show at a time, and they are not resold: whoever has one gets its other colors for a part of the price. */
+const OTHER_COLOR_SHARE = 0.2;
+export const otherColorPrice = ({ currency, amount }: Price): Price => ({ currency, amount: Math.round(amount * OTHER_COLOR_SHARE) });
 /** Whether every copy counts, and not only the first ones. A piece of an event loses that with it. */
 export function stacksAt({ key, stacks = false }: Furniture, nowMs: number): boolean {
   const event = eventCollectionOf(key);

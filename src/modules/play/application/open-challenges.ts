@@ -21,6 +21,6 @@ async function describePlayer(ctx: PlayContext) {
     level: await playerLevel(ctx),
     hasNeighbors: (await ctx.progression.listLevels(others)).length > 0,
     furnitureKeys,
-    ownedKeys: [...furnitureKeys, ...stored.map((piece) => shopKeyOf(piece.furnitureKey)), ...ownedSurfaceKeys],
+    ownedKeys: [...furnitureKeys, ...stored.map((piece) => shopKeyOf(piece.furnitureKey)), ...ownedSurfaceKeys.map(shopKeyOf)],
   };
 }

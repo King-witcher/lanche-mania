@@ -30,12 +30,14 @@ export {
   onOtherWall,
   orthogonalNeighbors,
   ownsSurface,
+  ownsSurfaceInSomeColor,
   reachableCells,
   seating,
   seatSpots,
   shortestPath,
   sitPath,
   streetCell,
+  surfacePriceFor,
   walkPath,
 } from "./domain";
 export type { WalkableRoom } from "./domain";

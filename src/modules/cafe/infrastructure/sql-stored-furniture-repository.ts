@@ -36,4 +36,15 @@ export class SqlStoredFurnitureRepository implements StoredFurnitureRepository {
     this.stored.forget(playerId);
     return rows.length > 0;
   }
+
+  async takeMany(playerId: string, furnitureKey: string, { count, inChest }: { count: number; inChest: number }): Promise<boolean> {
+    const rows = await this.db`
+      update cafe.stored_furniture
+      set quantity = quantity - ${count}
+      where player_id = ${playerId} and furniture_key = ${furnitureKey}
+        and quantity = ${inChest} and quantity >= ${count}
+      returning quantity`;
+    this.stored.forget(playerId);
+    return rows.length > 0;
+  }
 }

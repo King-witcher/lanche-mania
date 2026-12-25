@@ -1,5 +1,5 @@
-import { priceAt, shopKeyOf, type Price } from "@/modules/catalog";
-import { ensureCanAcquireSurface, ensureEventOpen, requireSurface } from "../domain";
+import type { Price } from "@/modules/catalog";
+import { ensureCanAcquireSurface, ensureEventOpen, ownsSurfaceInSomeColor, requireSurface, surfacePriceFor } from "../domain";
 import { requireCafe } from "./load-cafe";
 import type { CafeDeps } from "./ports";
 
@@ -10,9 +10,10 @@ export type AcquireSurfaceInput = {
   now: Date;
 };
 
-/** Adds the surface to the player's collection, in every color; does not apply it. */
-export type AcquireSurfaceResult = { price: Price };
+/** `isNewPiece`: false when the player already had it in another color. */
+export type AcquireSurfaceResult = { price: Price; isNewPiece: boolean };
 
+/** Adds the surface, in this color, to the player's collection; does not apply it. */
 export async function acquireSurface(
   deps: CafeDeps,
   input: AcquireSurfaceInput,
@@ -21,8 +22,12 @@ export async function acquireSurface(
   await requireCafe(deps, playerId);
   const surface = requireSurface(surfaceKey);
   ensureEventOpen(surface, now);
-  ensureCanAcquireSurface(surface, await deps.surfaces.listKeys(playerId), playerLevel);
+  const ownedKeys = await deps.surfaces.listKeys(playerId);
+  ensureCanAcquireSurface(surface, ownedKeys, playerLevel);
 
-  await deps.surfaces.add(playerId, [shopKeyOf(surface.key)], now);
-  return { price: priceAt(surface, playerLevel) };
+  await deps.surfaces.add(playerId, [surface.key], now);
+  return {
+    price: surfacePriceFor(surface, ownedKeys, playerLevel),
+    isNewPiece: !ownsSurfaceInSomeColor(surface.key, ownedKeys),
+  };
 }

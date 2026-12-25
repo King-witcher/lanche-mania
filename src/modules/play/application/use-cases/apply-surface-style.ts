@@ -13,7 +13,7 @@ export async function applySurfaceStyle(ctx: PlayContext, { surfaceKey }: ApplyS
 
   if (!ownsSurface(surfaceKey, ownedSurfaceKeys)) {
     const level = await playerLevel(ctx);
-    const { price } = await ctx.cafe.acquireSurface({ playerId, surfaceKey, playerLevel: level, now });
+    const { price, isNewPiece } = await ctx.cafe.acquireSurface({ playerId, surfaceKey, playerLevel: level, now });
     await ctx.economy.debit({
       playerId,
       currency: price.currency,
@@ -22,7 +22,8 @@ export async function applySurfaceStyle(ctx: PlayContext, { surfaceKey }: ApplyS
       ref: surfaceKey,
       now,
     });
-    await recordProgress(ctx, [{ type: "item_bought", itemKey: shopKeyOf(surfaceKey) }]);
+    // Another color is not another piece: it would be a cheap way to finish a mission.
+    if (isNewPiece) await recordProgress(ctx, [{ type: "item_bought", itemKey: shopKeyOf(surfaceKey) }]);
   }
   await ctx.cafe.applySurface({ playerId, surfaceKey, now });
 }

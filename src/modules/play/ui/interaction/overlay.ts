@@ -1,6 +1,7 @@
 import type { CafeView } from "@/modules/cafe/client";
 import { findFurniture, type FurnitureKind, type StyleLineKey, type SupplyKind, type SurfaceKind } from "@/modules/catalog";
 import type { LetterView } from "@/modules/social/client";
+import { storedCount } from "./layout-ops";
 import { canOffer, type PieceOffer } from "./piece-offer";
 
 export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
@@ -37,6 +38,8 @@ export type Overlay =
   /** What each level gives, up to the next one. */
   | { kind: "levels" }
   | { kind: "sell"; itemId: string }
+  /** Sells pieces straight from the chest. */
+  | { kind: "sell-stored"; furnitureKey: string }
   /** Offers the next level of a stove, or other models in place of the plain one or of a counter. */
   | { kind: PieceOffer; itemId: string }
   /** Confirms throwing away the food on a stove or counter. */
@@ -44,8 +47,9 @@ export type Overlay =
   | null;
 
 /** The item was sold, the stove already improved or the room already expanded, on another device: the dialog about it shows nothing. */
-export function isMoot(overlay: NonNullable<Overlay>, { items, tier }: Pick<CafeView, "items" | "tier">): boolean {
+export function isMoot(overlay: NonNullable<Overlay>, { items, tier, stored }: Pick<CafeView, "items" | "tier" | "stored">): boolean {
   if (overlay.kind === "expansion") return tier >= overlay.toTier;
+  if (overlay.kind === "sell-stored") return storedCount(stored, overlay.furnitureKey) === 0;
   if (overlay.kind === "sell" || overlay.kind === "item-menu") return !items.some((item) => item.id === overlay.itemId);
   if (overlay.kind !== "upgrade" && overlay.kind !== "swap") return false;
   const piece = findFurniture(items.find((item) => item.id === overlay.itemId)?.furnitureKey ?? "");

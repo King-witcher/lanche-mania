@@ -73,7 +73,6 @@ export function FurnitureDetails({ furniture, room, nowMs, ownerLevel }: Furnitu
       <p>{decorText(decorPoints(furniture, room, nowMs, ownerLevel))}</p>
       {isBig && <p>{kind === "wall_decor" ? `Ocupa ${size.width} casas` : `Ocupa ${size.width}×${size.depth}`}</p>}
       {stoveUpgradeOf(furniture) && <p>Evolui até o nível 3</p>}
-      {furniture.color && <p>Dá para mudar a cor depois, de graça, em “Editar móvel”</p>}
       <SetList sets={setLines(key, room)} />
     </>
   );

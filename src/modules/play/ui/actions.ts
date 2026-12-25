@@ -24,12 +24,12 @@ import { discardServings as discardServingsUseCase } from "../application/use-ca
 import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
 import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
-import { paintFurniture as paintFurnitureUseCase } from "../application/use-cases/paint-furniture";
 import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
 import { readLetter as readLetterUseCase } from "../application/use-cases/read-letter";
 import { rushCooking as rushCookingUseCase, type RushArgs } from "../application/use-cases/rush-cooking";
 import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
+import { sellStoredFurniture as sellStoredFurnitureUseCase } from "../application/use-cases/sell-stored-furniture";
 import { sendLetter as sendLetterUseCase } from "../application/use-cases/send-letter";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
@@ -49,7 +49,7 @@ const key = z.string().min(1).max(64);
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
 const MAX_SUPPLIES_AT_ONCE = 100;
-const MAX_PIECES_AT_ONCE = 400;
+const chestCount = z.int().min(1).max(1_000_000);
 const rotation = z.literal([0, 90, 180, 270]);
 
 const noArgs = z.object({});
@@ -155,15 +155,6 @@ export async function sellFurniture(itemId: string): Promise<ActionResult> {
   return perform(z.object({ itemId: id }), { itemId }, (args) => (ctx) => sellFurnitureUseCase(ctx, args));
 }
 
-/** Gives placed pieces another of the colors they come in. */
-export async function paintFurniture(itemIds: string[], furnitureKey: string): Promise<ActionResult> {
-  return perform(
-    z.object({ itemIds: z.array(id).min(1).max(MAX_PIECES_AT_ONCE), furnitureKey: key }),
-    { itemIds, furnitureKey },
-    (args) => (ctx) => paintFurnitureUseCase(ctx, args),
-  );
-}
-
 /** Keeps an item in the chest. */
 export async function storeFurniture(itemId: string): Promise<ActionResult> {
   return perform(z.object({ itemId: id }), { itemId }, (args) => (ctx) => storeFurnitureUseCase(ctx, args));
@@ -179,6 +170,15 @@ export async function placeStoredFurniture(
     z.object({ furnitureKey: key, ...placementArgs }),
     { furnitureKey, x, y, rotation },
     (args) => (ctx) => placeStoredFurnitureUseCase(ctx, args),
+  );
+}
+
+/** Sells `count` of the `inChest` equal pieces the player saw in the chest. */
+export async function sellStoredFurniture(furnitureKey: string, count: number, inChest: number): Promise<ActionResult> {
+  return perform(
+    z.object({ furnitureKey: key, count: chestCount, inChest: chestCount }),
+    { furnitureKey, count, inChest },
+    (args) => (ctx) => sellStoredFurnitureUseCase(ctx, args),
   );
 }
 

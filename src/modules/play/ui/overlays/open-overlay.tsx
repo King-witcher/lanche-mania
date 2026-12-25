@@ -9,6 +9,7 @@ import { CounterCard } from "../hud/counter-card";
 import { DoorTooltip } from "../hud/door-tooltip";
 import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
+import { storedCount } from "../interaction/layout-ops";
 import { offerFor } from "../interaction/piece-offer";
 import { LetterOverlay } from "../letters/letter-overlay";
 import { alreadyHasIn } from "../../application/level-unlocks";
@@ -202,6 +203,18 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
       );
     }
 
+    case "sell-stored": {
+      const { furnitureKey } = overlay;
+      const quantity = storedCount(cafe.stored, furnitureKey);
+      if (quantity === 0) return null;
+      const backToChest = () => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" });
+      const sell = (count: number) => {
+        layout.sellStored(furnitureKey, count);
+        backToChest();
+      };
+      return <SellDialog furnitureKey={furnitureKey} quantity={quantity} playerLevel={snapshot.progress.level} onClose={backToChest} onConfirm={sell} />;
+    }
+
     case "sell": {
       const item = cafe.items.find((i) => i.id === overlay.itemId);
       if (!item) return null;
@@ -209,7 +222,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
         layout.sellItem(item.id);
         close();
       };
-      return <SellDialog item={item} playerLevel={snapshot.progress.level} onClose={close} onConfirm={sell} />;
+      return <SellDialog furnitureKey={item.furnitureKey} playerLevel={snapshot.progress.level} onClose={close} onConfirm={sell} />;
     }
   }
 }

@@ -8,7 +8,6 @@ import { getRoomView } from "./application/get-room-view";
 import { improveComfort, type ImproveComfortInput } from "./application/improve-comfort";
 import { lockCafe } from "./application/lock-cafe";
 import { moveItem, type MoveItemInput } from "./application/move-item";
-import { paintItems, type PaintItemsInput } from "./application/paint-items";
 import { placeItem, type PlaceItemInput } from "./application/place-item";
 import { placeStoredItem, type PlaceStoredItemInput } from "./application/place-stored-item";
 import type { CafeDeps } from "./application/ports";
@@ -16,6 +15,7 @@ import { removeItem, type RemoveItemInput } from "./application/remove-item";
 import { renameCafe, type RenameCafeInput } from "./application/rename-cafe";
 import { storeItem, type StoreItemInput } from "./application/store-item";
 import { swapAppliance, type SwapApplianceInput } from "./application/swap-appliance";
+import { takeStoredItems, type TakeStoredItemsInput } from "./application/take-stored-items";
 import { upgradeStove, type UpgradeStoveInput } from "./application/upgrade-stove";
 import { SqlCafeRepository } from "./infrastructure/sql-cafe-repository";
 import { SqlOwnedSurfaceRepository } from "./infrastructure/sql-owned-surface-repository";
@@ -35,10 +35,10 @@ export function cafe(db: Db) {
     lockCafe: (playerId: string) => lockCafe(deps, playerId),
     placeItem: (input: PlaceItemInput) => placeItem(deps, input),
     moveItem: (input: MoveItemInput) => moveItem(deps, input),
-    paintItems: (input: PaintItemsInput) => paintItems(deps, input),
     removeItem: (input: RemoveItemInput) => removeItem(deps, input),
     storeItem: (input: StoreItemInput) => storeItem(deps, input),
     placeStoredItem: (input: PlaceStoredItemInput) => placeStoredItem(deps, input),
+    takeStoredItems: (input: TakeStoredItemsInput) => takeStoredItems(deps, input),
     swapAppliance: (input: SwapApplianceInput) => swapAppliance(deps, input),
     upgradeStove: (input: UpgradeStoveInput) => upgradeStove(deps, input),
     expand: (input: ExpandCafeInput) => expandCafe(deps, input),
@@ -57,10 +57,10 @@ export type { CafeView, PlacedItemView, RoomView } from "./application/views";
 export type { CreateCafeInput, CreateCafeResult } from "./application/create-cafe";
 export type { PlaceItemInput } from "./application/place-item";
 export type { MoveItemInput } from "./application/move-item";
-export type { PaintItemsInput } from "./application/paint-items";
 export type { RemoveItemInput } from "./application/remove-item";
 export type { StoreItemInput } from "./application/store-item";
 export type { PlaceStoredItemInput } from "./application/place-stored-item";
+export type { TakeStoredItemsInput } from "./application/take-stored-items";
 export type { SwapApplianceInput, SwapApplianceResult } from "./application/swap-appliance";
 export type { UpgradeStoveInput, UpgradeStoveResult } from "./application/upgrade-stove";
 export type { ExpandCafeInput, ExpandCafeResult } from "./application/expand-cafe";

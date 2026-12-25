@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ALL_SURFACES, colorsOf, eventCollectionOf, priceAt, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
-import { ownsSurface } from "@/modules/cafe/client";
+import { ALL_SURFACES, colorsOf, eventCollectionOf, shopKeyOf, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { ownsSurface, surfacePriceFor } from "@/modules/cafe/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { ColorSwatches } from "../../color-swatches";
 import { canAfford } from "./afford";
@@ -21,8 +21,9 @@ type SurfacesTabProps = {
 export function SurfacesTab({ kind, ...card }: SurfacesTabProps) {
   const { progress, cafe } = card.snapshot;
   // The one of an event is only sold in its own section, but whoever has it changes back to it here.
-  const pieces = ALL_SURFACES.filter((s) => s.kind === kind && (SURFACES.includes(s) || cafe.ownedSurfaceKeys.includes(s.key)));
-  const shelf = shopShelf(pieces, progress.level, cafe.ownedSurfaceKeys);
+  const ownedKeys = cafe.ownedSurfaceKeys.map(shopKeyOf);
+  const pieces = ALL_SURFACES.filter((s) => s.kind === kind && (SURFACES.includes(s) || ownedKeys.includes(s.key)));
+  const shelf = shopShelf(pieces, progress.level, ownedKeys);
   return (
     <ShopGrid>
       {shelf.map((surface) => (
@@ -37,11 +38,12 @@ type SurfaceCardProps = Omit<SurfacesTabProps, "kind"> & { surface: Surface };
 export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, surface: piece, pending, onUse }: SurfaceCardProps) {
   const applied = [cafe.floorKey, cafe.wallKey, cafe.doorKey];
   const colors = colorsOf(piece);
-  const [surface, setSurface] = useState(() => colors.find(({ key }) => applied.includes(key)) ?? piece);
-  const isOwned = ownsSurface(surface.key, cafe.ownedSurfaceKeys);
+  const isMine = ({ key }: Surface) => ownsSurface(key, cafe.ownedSurfaceKeys);
+  const [surface, setSurface] = useState(() => colors.find(({ key }) => applied.includes(key)) ?? colors.find(isMine) ?? piece);
+  const isOwned = isMine(surface);
   const inUse = applied.includes(surface.key);
   const points = decorPoints(surface, cafe, serverNow, progress.level);
-  const price = priceAt(surface, progress.level);
+  const price = surfacePriceFor(surface, cafe.ownedSurfaceKeys, progress.level);
   const event = eventCollectionOf(surface.key);
   return (
     <ShopCard
@@ -52,7 +54,6 @@ export function SurfaceCard({ snapshot: { cafe, wallet, progress, serverNow }, s
           {surface.line && <p>{styleLine(surface.line).name}</p>}
           {event && <p>{event.name}</p>}
           <p>{decorText(points)}</p>
-          {colors.length > 0 && <p>Vem com as {colors.length} cores.</p>}
         </>
       }
       art={<SurfaceArt surface={surface} />}

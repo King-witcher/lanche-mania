@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { StoredFurniture } from "@/modules/cafe/client";
+import { ownsSurfaceInSomeColor, type StoredFurniture } from "@/modules/cafe/client";
 import { COMFORT_LEVELS, EXPANSIONS, FURNITURE, SUPPLIES, SURFACES, XP_BOOST_PACKS, type StyleLineKey } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { GameSnapshot } from "../../application/snapshot";
@@ -44,6 +44,7 @@ type ShopPanelProps = {
   onBuySupply: (supplyKey: string, count: number) => void;
   onBuyXpBoost: (packKey: string) => void;
   onPlaceStored: (furnitureKey: string) => void;
+  onSellStored: (furnitureKey: string) => void;
 };
 
 /** The shop front: groups on the side (on top on phones), their sections in tabs, one at a time. */
@@ -64,6 +65,7 @@ export function ShopPanel({
   onBuySupply,
   onBuyXpBoost,
   onPlaceStored,
+  onSellStored,
 }: ShopPanelProps) {
   const news = sectionsWithNews(snapshot);
   const events = eventGroup(snapshot.progress.level, nowMs);
@@ -137,6 +139,7 @@ export function ShopPanel({
                 nowMs={snapshot.serverNow}
                 ownerLevel={snapshot.progress.level}
                 onPlace={onPlaceStored}
+                onSell={onSellStored}
               />
             )}
             {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
@@ -153,7 +156,7 @@ export function ShopPanel({
 
 /** Sections with something the current level unlocked (styles already bought do not count). */
 function sectionsWithNews({ progress: { level }, cafe }: GameSnapshot): ReadonlySet<ShopSection> {
-  const surfaces = SURFACES.filter((s) => !cafe.ownedSurfaceKeys.includes(s.key));
+  const surfaces = SURFACES.filter((s) => !ownsSurfaceInSomeColor(s.key, cafe.ownedSurfaceKeys));
   const fresh = [...FURNITURE, ...surfaces].filter((item) => isNewAt(level, item.unlockLevel));
   const news = new Set<ShopSection>(fresh.map((item) => item.kind));
   for (const supply of SUPPLIES) if (isNewAt(level, supply.unlockLevel)) news.add(supply.kind);

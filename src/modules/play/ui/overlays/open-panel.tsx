@@ -66,6 +66,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
           onImproveComfort={(toLevel) => void run(() => improveComfort(toLevel))}
           onBuySupply={(supplyKey, count) => void run(() => buySupply(supplyKey, count))}
           onBuyXpBoost={(packKey) => void run(() => buyXpBoost(packKey))}
+          onSellStored={(furnitureKey) => setOverlay({ kind: "sell-stored", furnitureKey })}
           onPlaceStored={(furnitureKey) => place(furnitureKey, { fromChest: true })}
         />
       );

@@ -14,7 +14,7 @@ export const BISTRO: Resident = {
   expansionTier: 3,
   comfortLevel: 0,
   floorKey: "piso_taco",
-  wallKey: "parede_boiserie",
+  wallKey: "parede_boiserie_salvia",
   doorKey: "porta_vitral",
   menu: ["torta_de_limao", "quindim", "picanha_na_chapa", "estrogonofe", "bobo_de_camarao"],
   pieces: [

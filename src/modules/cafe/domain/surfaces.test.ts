@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applySurfaceTo, ensureCanAcquireSurface, ensureSurfaceOwned, requireSurface } from "./surfaces";
+import { applySurfaceTo, ensureCanAcquireSurface, ensureSurfaceOwned, requireSurface, surfacePriceFor } from "./surfaces";
 
 const applied = { floorKey: "piso_xadrez", wallKey: "parede_creme", doorKey: "porta_simples" };
 
@@ -24,9 +24,17 @@ describe("doors", () => {
 describe("colors", () => {
   const green = requireSurface("piso_xadrez_verde");
 
-  it("come all with the surface, so none is paid for twice", () => {
-    expect(() => ensureSurfaceOwned(green, ["piso_xadrez"])).not.toThrow();
-    expect(() => ensureCanAcquireSurface(green, ["piso_xadrez"], 30)).toThrow(expect.objectContaining({ code: "cafe.surface_owned" }));
-    expect(() => ensureSurfaceOwned(green, ["piso_xadrez_miudo"])).toThrow(expect.objectContaining({ code: "cafe.surface_not_owned" }));
+  it("are bought one by one, and none is paid for twice", () => {
+    expect(() => ensureSurfaceOwned(green, ["piso_xadrez"])).toThrow(expect.objectContaining({ code: "cafe.surface_not_owned" }));
+    expect(() => ensureCanAcquireSurface(green, ["piso_xadrez"], 30)).not.toThrow();
+    expect(() => ensureCanAcquireSurface(green, ["piso_xadrez_verde"], 30)).toThrow(expect.objectContaining({ code: "cafe.surface_owned" }));
+  });
+
+  it("cost a fifth once the player has the surface in any other color", () => {
+    const amount = (ownedKeys: string[], key = green.key) => surfacePriceFor(requireSurface(key), ownedKeys, 30).amount;
+    expect(amount([])).toBe(3_000);
+    expect(amount(["piso_xadrez_miudo"])).toBe(3_000);
+    expect(amount(["piso_xadrez"])).toBe(600);
+    expect(amount(["piso_xadrez_azul"], "piso_xadrez")).toBe(600);
   });
 });

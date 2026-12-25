@@ -12,8 +12,8 @@ export type LayoutChange =
   | { type: "buy"; furnitureKey: string; x: number; y: number; rotation: Rotation }
   | { type: "sell"; itemId: string }
   | { type: "store"; itemId: string }
-  /** The same pieces in another color. */
-  | { type: "paint"; itemIds: string[]; furnitureKey: string }
+  /** Straight from the chest; `inChest` is how many were there. */
+  | { type: "sell-stored"; furnitureKey: string; count: number; inChest: number }
   /** From the chest back to the room. */
   | { type: "take-out"; furnitureKey: string; x: number; y: number; rotation: Rotation };
 
@@ -36,11 +36,6 @@ function applyOp(cafe: CafeView, op: LayoutOp): CafeView {
         ...cafe,
         items: items.map((item) => (item.id === op.itemId ? { ...item, x: op.x, y: op.y, rotation: op.rotation } : item)),
       };
-    case "paint":
-      return {
-        ...cafe,
-        items: items.map((item) => (op.itemIds.includes(item.id) ? { ...item, furnitureKey: op.furnitureKey } : item)),
-      };
     case "sell":
     case "store": {
       const gone = items.find((item) => item.id === op.itemId);
@@ -48,6 +43,10 @@ function applyOp(cafe: CafeView, op: LayoutOp): CafeView {
       const left = { ...cafe, items: items.filter((item) => item !== gone) };
       return op.type === "store" ? { ...left, stored: withStored(cafe.stored, gone.furnitureKey, 1) } : left;
     }
+    case "sell-stored":
+      // Another quantity: the snapshot after the sale arrived first, or the server will refuse it.
+      if (storedCount(cafe.stored, op.furnitureKey) !== op.inChest) return cafe;
+      return { ...cafe, stored: withStored(cafe.stored, op.furnitureKey, -op.count) };
     case "buy":
     case "take-out": {
       const { furnitureKey, x, y, rotation } = op;

@@ -14,16 +14,24 @@ function polkaDots([paper, dot, foot]) {
   return band(0, PAPER, paper) + dots + skirting(foot);
 }
 
-/** A raised frame: light on the edges facing the top left, shade on the others. */
-function molding(x, y, w, h, wall, thick = 9) {
-  const light = mix(wall, LIGHT, 0.45), dark = mix(wall, INK, 0.28);
-  const frame = (inset, a, b) => `<path d="M${x + inset},${y + h - inset}V${y + inset}H${x + w - inset}" stroke="${a}"/><path d="M${x + w - inset},${y + inset}V${y + h - inset}H${x + inset}" stroke="${b}"/>`;
+/** A raised frame with its corners scooped in: light on the edges facing the top left, shade on the others. */
+function molding(x, y, w, h, wall, { thick = 9, scoop = 0 } = {}) {
+  const light = mix(wall, LIGHT, 0.6), dark = mix(wall, INK, 0.3);
+  const frame = (inset, a, b) => {
+    const [l, t, r, d] = [x + inset, y + inset, x + w - inset, y + h - inset], arc = (px, py) => (scoop ? `A${scoop},${scoop} 0 0 0 ${px},${py}` : "");
+    const lit = `M${l + scoop},${d}${arc(l, d - scoop)}V${t + scoop}${arc(l + scoop, t)}H${r - scoop}`, shaded = `M${r - scoop},${t}${arc(r, t + scoop)}V${d - scoop}${arc(r - scoop, d)}H${l + scoop}`;
+    return `<path d="${lit}" stroke="${a}"/><path d="${shaded}" stroke="${b}"/>`;
+  };
   return `<g fill="none" stroke-width="${thick / 2}" stroke-linecap="square">${frame(0, light, dark)}${frame(thick / 2, dark, light)}</g>`;
 }
+/** French panels under a crown with teeth, one to a tile: what hangs on the wall falls in the middle of a frame. The wall and its woodwork are close in color. */
 function boiserie([wall, trim]) {
-  const rail = 312, panels = [0, 1].map((i) => molding(i * 256 + 30, 52, 196, rail - 84, wall) + molding(i * 256 + 48, 70, 160, rail - 120, wall, 5) + molding(i * 256 + 30, rail + 40, 196, PAPER - rail - 66, wall)).join("");
-  const strip = (y, h) => band(y, h, trim) + band(y, 4, mix(trim, LIGHT, 0.5)) + band(y + h - 4, 4, mix(trim, INK, 0.3));
-  return band(0, PAPER, wall) + panels + strip(0, 24) + strip(rail, 18) + skirting(trim);
+  const rail = 318, field = mix(wall, LIGHT, 0.16), low = PAPER - rail - 56;
+  const panel = (x, w) => block(x, 64, w, rail - 88, field) + molding(x, 64, w, rail - 88, wall) + molding(x + 19, 83, w - 38, rail - 126, wall, { thick: 5, scoop: 18 }) + block(x, rail + 36, w, low, field) + molding(x, rail + 36, w, low, wall);
+  const strip = (y, h) => band(y, h, trim) + band(y, 4, mix(trim, LIGHT, 0.6)) + band(y + h - 5, 5, mix(trim, INK, 0.3));
+  const teeth = Array.from({ length: 16 }, (_, i) => block(i * 32 + 7, 22, 18, 13, trim) + block(i * 32 + 21, 22, 4, 13, mix(trim, INK, 0.18))).join("");
+  const crown = strip(0, 22) + band(22, 14, mix(trim, INK, 0.24)) + teeth + band(36, 6, trim) + band(42, 4, mix(wall, INK, 0.22));
+  return band(0, PAPER, wall) + [0, 256].map((x) => panel(x + 24, 208)).join("") + crown + strip(rail, 20) + skirting(trim);
 }
 
 function subwayTiles([tile, accent, grout, foot]) {
@@ -131,11 +139,11 @@ function ipeCrown([sky, green, wood, foot, ...blooms]) {
 
 export const PATTERNS = {
   parede_mdf: { name: "Parede com MDF", draw: mdf, colors: { branco: ["#f1eee7", "#d3a877", "#e4dfd5"], cinza: ["#c4c2be", "#d3a877", "#b3b0ab"], grafite: ["#6a6b70", "#c49a69", "#4a4b50"], cimento: ["#aeaca8", "#d3a877", "#96938f", "cimento"] } },
-  parede_raminhos: { name: "Papel de raminhos", draw: sprigs, colors: { madeira: ["#f7efdc", "#b9c4a0", "#d9a867", "#c08d4e"], branco: ["#f7efdc", "#b9c4a0", "#f4eee0", "#e6dcc6"] } },
+  parede_raminhos: { name: "Papel de raminhos", draw: sprigs, colors: { creme: ["#f7efdc", "#b9c4a0", "#d9a867", "#c08d4e"], branco: ["#f8f7f2", "#b4c1a0", "#d9a867", "#c08d4e"] } },
   parede_jardim_vertical: { name: "Jardim vertical", draw: greenWall, colors: { madeira: ["#2b5f3b", "#c08a55", "#8a5830", "#3a7a4a", "#4f9058", "#6fa766", "#93bd7c"], branco: ["#2b5f3b", "#f1ece0", "#ddd5c4", "#3a7a4a", "#4f9058", "#6fa766", "#93bd7c"] } },
   parede_ipes: { name: "Ipês em flor", draw: ipeCrown, colors: { amarelo: ["#cfe3dc", "#5d9159", "#f1ece0", "#ddd5c4", "#eab61f", "#f4cb3c", "#fbe07a"] } },
   parede_poa: { name: "Papel de bolinhas", draw: polkaDots, colors: { verde: ["#f6eed8", "#9db58a", "#fbf6e8"], azul: ["#eef3f3", "#8fb4cf", "#fbfaf4"], coral: ["#fbeee2", "#e79a86", "#fdf7ee"] } },
-  parede_boiserie: { name: "Parede com molduras", draw: boiserie, colors: { salvia: ["#a9bda4", "#f1ead8"], azul: ["#8ba6bd", "#f3efe4"], rose: ["#d9aba4", "#f7ecdf"], grafite: ["#5b616d", "#d9d3c6"] } },
+  parede_boiserie: { name: "Parede com molduras", draw: boiserie, colors: { offwhite: ["#eee9db", "#faf7ee"], marfim: ["#ead9b4", "#f7ecd2"], salvia: ["#9dab90", "#ede6d2"], azul: ["#8398aa", "#ece8dc"], grafite: ["#545a63", "#d6cfc0"] } },
   parede_metro: { name: "Azulejo de metrô", draw: subwayTiles, colors: { branco: ["#f2f0e9", "#454a57", "#a9a6a0", "#3f424b"], verde: ["#3f7f68", "#f0ead8", "#c5c9b4", "#2f4f45"], preto: ["#474b56", "#d9a441", "#7d808a", "#2b2e36"] } },
   parede_arcos: { name: "Arcos anos 70", draw: arches, colors: { laranja: ["#f3dfb8", "#dd8a45", "#b5523c", "#f0b858", "#8a5230"], turquesa: ["#f4ecd6", "#5fbab0", "#2f7f80", "#efb36a", "#3d6f70"], oliva: ["#f1e6c6", "#a3a65a", "#6b7440", "#d9914f", "#5f5a34"] } },
   parede_ripada: { name: "Painel ripado", draw: slats, colors: { natural: ["#c98f55", "#5a3823", "#8a5830"], nogueira: ["#86553a", "#38221a", "#573425"], preto: ["#4b4d55", "#1f2025", "#2f3138"] } },

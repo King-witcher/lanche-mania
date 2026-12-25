@@ -2,6 +2,36 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-24 — A cor se escolhe na compra
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pintar cadeira e mesa | Sai do jogo. Quem quer outra cor compra outra peça, e pode vender a antiga por metade | Pedido do usuário: a cor é uma escolha da compra. Substitui "Cor da cadeira" em [Mais pisos, cores para escolher](#2026-12-23--mais-pisos-cores-para-escolher-e-a-revisão-dos-preços) e a pintura grátis da madeira |
+| Quem já pintou | Fica com as peças na cor em que estão | A sala de ninguém muda sozinha |
+| Piso e parede | Compra uma cor de cada vez: a primeira pelo preço cheio, cada outra por 20%. Substitui "Comprou uma, tem todas" | Ideia do usuário: só se usa uma por vez. E, ao contrário da cadeira, não se revende: preço cheio seria dinheiro perdido para ganhar zero pontos |
+| Avisar o jogador | Nem o desconto nem a cor fixa aparecem em texto | Pedido do usuário: ele percebe na hora que ficou mais barato |
+| Missões | Outra cor não conta como compra de piso ou parede | Seria um jeito barato de cumprir |
+| Quem já tinha comprado | Fica com todas as cores, por migração | A nota da versão prometia que o piso "já vem com todas" |
+
+## 2026-12-24 — A parede com molduras fica clássica, e o papel de raminhos muda só o fundo
+
+**Problema** (levantado pelo usuário): o lambri é mais bonito que a parede com molduras, que custava e valia mais, e nenhuma das cores dela parecia clássica.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Preço e pontos | Trocam entre si: o lambri (nível 14) passa a 20.000 moedas e +16, e as molduras (nível 13), a 15.000 e +13 | O mais bonito, que também chega depois, é o que vale mais |
+| Desenho das molduras | Continua um painel por casa, agora com cantos recortados e friso no alto | O quadro cai no meio da moldura. Folhas de gesso no topo do painel, testadas e tiradas a pedido do usuário. Painel largo e estreito alternados, testado e descartado: o quadro ficava em cima da borda |
+| Cores das molduras | Entram Off-white (a de fábrica) e Marfim; sai o Rosé; Sálvia, Azul e Grafite ficam mais acinzentadas | Pedido do usuário para as duas claras e o rosé. Tons acinzentados são os de parede antiga |
+| Quem já usa | A sálvia continua sálvia, e o rosé vira marfim, por migração | O marfim é a mais próxima das que ficaram |
+| Papel de raminhos | Creme (o de sempre) ou Off-white no fundo, sempre com lambri de madeira. Sai a versão de lambri branco | Pedido do usuário. Quem usava a de lambri branco passa para o fundo off-white, porque a chave é a mesma |
+
+## 2026-12-24 — Vender direto do baú
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Venda | O card do baú ganha "Vender", com a mesma confirmação e a mesma metade do preço da venda na sala | Pedido do usuário. Antes era preciso pôr a peça de volta na sala, com espaço livre, só para vender |
+| Várias iguais | A confirmação oferece "Vender 1" ou "Vender todas" | O baú junta as iguais em um card: vender dez cadeiras uma a uma cansaria |
+
 ## 2026-12-24 — A parede de palácio deixa o vinho: champanhe e verde-escuro
 
 **Problema** (levantado pelo usuário): com o piso já claro, os painéis vinho da parede repetiam o veludo das cadeiras, e a sala Clássica ficava monótona.

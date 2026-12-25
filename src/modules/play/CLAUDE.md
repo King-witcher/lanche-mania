@@ -148,7 +148,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. Ações de `useLayoutActions`
   podem rodar nos dois modos: só mexem na seleção quando o modo é a edição.
 - **Fila otimista** (`ui/interaction/use-layout-queue.ts`): só mover, comprar,
-  pintar, vender, guardar e tirar móveis do baú aparecem antes da resposta. A tela de edição usa o `cafe` da
+  vender (também direto do baú), guardar e tirar móveis do baú aparecem antes da resposta. A tela de edição usa o `cafe` da
   fila, nunca o `snapshot.cafe`; `unsaved-*` é compra (ou peça do baú) ainda sem id real, não
   pode ser movida, guardada nem vendida. Handlers de gesto leem o modo por `current()`:
   um gesto rápido termina antes de o React renderizar.

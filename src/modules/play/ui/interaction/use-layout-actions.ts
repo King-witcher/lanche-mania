@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { findFurniture, priceAt, shopKeyOf } from "@/modules/catalog";
+import { findFurniture, priceAt } from "@/modules/catalog";
 import { isWallPiece } from "@/modules/cafe/client";
 import type { WalletView } from "@/modules/economy/client";
 import { applySurface, expandCafe } from "../actions";
@@ -14,9 +14,6 @@ import type { ScreenModeApi } from "./use-screen-mode";
 
 /** A double tap must not place the copy offered right after another one. */
 const DOUBLE_TAP_MS = 400;
-
-/** The same piece, but painted differently. */
-export const isInAnotherColor = (key: string, than: string): boolean => key !== than && shopKeyOf(key) === shopKeyOf(than);
 
 type Deps = {
   run: RunAction;
@@ -159,20 +156,12 @@ export function useLayoutActions({ run, queue, wallet, playerLevel, modeApi, not
     [current, push, select],
   );
 
-  const paintItem = useCallback(
-    (itemId: string, furnitureKey: string) => {
-      if (!isUnsaved(itemId)) push({ type: "paint", itemIds: [itemId], furnitureKey });
+  const sellStored = useCallback(
+    (furnitureKey: string, count: number) => {
+      const inChest = storedCount(cafe.stored, furnitureKey);
+      if (inChest >= count) push({ type: "sell-stored", furnitureKey, count, inChest });
     },
-    [push],
-  );
-
-  /** Every piece of this model in the room gets the color of this one. */
-  const paintAllLike = useCallback(
-    (furnitureKey: string) => {
-      const itemIds = cafe.items.filter((item) => isInAnotherColor(item.furnitureKey, furnitureKey) && !isUnsaved(item.id)).map(({ id }) => id);
-      if (itemIds.length > 0) push({ type: "paint", itemIds, furnitureKey });
-    },
-    [cafe.items, push],
+    [cafe.stored, push],
   );
 
   const undo = useCallback(() => {
@@ -199,8 +188,7 @@ export function useLayoutActions({ run, queue, wallet, playerLevel, modeApi, not
     rotateItem,
     sellItem,
     storeItem,
-    paintItem,
-    paintAllLike,
+    sellStored,
     undo,
     clearHistory,
     canUndo: undoStep(cafe, history) !== null,

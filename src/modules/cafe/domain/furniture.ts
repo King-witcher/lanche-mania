@@ -1,4 +1,4 @@
-import { findFurniture, shopKeyOf, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
+import { findFurniture, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireFurniture(key: string): Furniture {
@@ -46,11 +46,4 @@ export function requireSwap(furniture: Furniture, { fromKey, toKey }: SwapReques
   if (!swap) throw new DomainError("cafe.not_for_sale", undefined, { key: toKey });
   ensureFurnitureUnlocked(swap.to, playerLevel);
   return swap;
-}
-
-/** Paint is free, but only turns a piece into the same one in another color. */
-export function ensureSamePiece(furniture: Furniture, painted: Furniture): void {
-  if (!painted.color || shopKeyOf(furniture.key) !== shopKeyOf(painted.key)) {
-    throw new DomainError("cafe.not_a_color", undefined, { key: furniture.key, toKey: painted.key });
-  }
 }

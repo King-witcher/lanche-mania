@@ -35,8 +35,6 @@ export interface PlacedItemRepository {
   findById(playerId: string, itemId: string): Promise<PlacedItem | null>;
   insertMany(playerId: string, items: readonly PlacementCandidate[], now: Date): Promise<PlacedItem[]>;
   update(playerId: string, item: PlacedItem): Promise<void>;
-  /** Many at once: turns them into another piece, on the spot. */
-  changeFurniture(playerId: string, itemIds: readonly string[], furnitureKey: string): Promise<void>;
   delete(playerId: string, itemId: string): Promise<void>;
 }
 
@@ -46,6 +44,8 @@ export interface StoredFurnitureRepository {
   addOne(playerId: string, furnitureKey: string): Promise<void>;
   /** Returns false when there was none to take. */
   takeOne(playerId: string, furnitureKey: string): Promise<boolean>;
+  /** Takes several at once. Returns false, taking none, unless the chest has exactly `inChest` of them. */
+  takeMany(playerId: string, furnitureKey: string, amount: { count: number; inChest: number }): Promise<boolean>;
 }
 
 export interface OwnedSurfaceRepository {

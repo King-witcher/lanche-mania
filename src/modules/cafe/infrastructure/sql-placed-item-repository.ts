@@ -59,14 +59,6 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
     this.items.forget(playerId);
   }
 
-  async changeFurniture(playerId: string, itemIds: readonly string[], furnitureKey: string): Promise<void> {
-    await this.db`
-      update cafe.placed_items
-      set furniture_key = ${furnitureKey}
-      where player_id = ${playerId} and id in ${this.db([...itemIds])}`;
-    this.items.forget(playerId);
-  }
-
   async delete(playerId: string, itemId: string): Promise<void> {
     await this.db`delete from cafe.placed_items where player_id = ${playerId} and id = ${itemId}`;
     this.items.forget(playerId);
