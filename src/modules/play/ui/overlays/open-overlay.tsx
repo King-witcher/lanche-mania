@@ -1,6 +1,6 @@
 "use client";
 
-import { findFurniture, RELEASES } from "@/modules/catalog";
+import { findFurniture } from "@/modules/catalog";
 import { sendGift, sendLetter, updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
 import { GiftOverlay } from "../gifts/gift-overlay";
@@ -183,7 +183,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
     }
 
     case "whats-new":
-      return <WhatsNewDialog releases={RELEASES.slice(0, 1)} playerLevel={snapshot.progress.level} onClose={close} />;
+      return <WhatsNewDialog playerLevel={snapshot.progress.level} onClose={close} />;
 
     case "levels":
       return <LevelsDialog progress={snapshot.progress} xpBoost={snapshot.xpBoost} has={alreadyHasIn(snapshot)} onClose={close} />;

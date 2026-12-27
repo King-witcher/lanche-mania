@@ -18,7 +18,7 @@ import { SceneHints } from "./hud/scene-hints";
 import { ToastStack } from "./hud/toast-stack";
 import { TopBar } from "./hud/top-bar";
 import { useSpeechBar } from "./hud/use-speech-bar";
-import { isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
+import { coversRoom, isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
 import { useKitchenQueue } from "./interaction/use-kitchen-queue";
@@ -97,8 +97,9 @@ function Game({ initialSnapshot }: GameScreenProps) {
   // What is open, by the player's hand or by itself.
   // The panel it came from stays open behind it: Esc goes back there.
   useOverlayDismiss(tryOn ?? overlay, tryOn ? fittingRoom.back : closeOverlay, TOOLTIP_MS);
-  const wasOpenAtPress = useOpenAtPress(overlay !== null);
   const isPlaying = mode.kind === "play";
+  const speech = useSpeechBar(isPlaying);
+  const wasOpenAtPress = useOpenAtPress(overlay !== null || speech.isOpen);
   const nothingOpen = overlay === null || isMoot(overlay, cafe);
   const isIdle = isPlaying && nothingOpen;
   const opening = useSelfOpening({ run, snapshot, isIdle, isGuided: tutorial !== "free" || Boolean(guide?.pointing && guide.step.target) });
@@ -114,8 +115,7 @@ function Game({ initialSnapshot }: GameScreenProps) {
   // Other people. A beginner has no neighbors yet: nobody to write to, or to speak to.
   const isFree = tutorial === "free";
   const mail = useMail({ snapshot, enabled: isFree, isClear, pushToast, setOverlay });
-  const { people, walkTo, say } = useOwnStroll({ playerId: snapshot.player.id, cafe: snapshot.cafe, isPlaying, notify });
-  const speech = useSpeechBar(isPlaying);
+  const { people, walkTo, say, markRead } = useOwnStroll({ playerId: snapshot.player.id, cafe: snapshot.cafe, isPlaying, notify });
   const visit = (neighborId: string) => {
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
     if (!neighbor) return;
@@ -133,6 +133,7 @@ function Game({ initialSnapshot }: GameScreenProps) {
     modeApi,
     offers: inHand?.targets,
     isSociable: isPlaying && isFree,
+    isCovered: Boolean(opening.open) || (tryOn === null && !nothingOpen && coversRoom(overlay)),
   });
   const handlers = useSceneHandlers({
     snapshot,
@@ -176,6 +177,7 @@ function Game({ initialSnapshot }: GameScreenProps) {
         onReady={onSceneReady}
         onGuestSettled={settleGuest}
         onGuestPaid={playCash}
+        onWordsRead={markRead}
         {...handlers}
       />
       <SceneHints

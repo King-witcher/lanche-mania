@@ -24,6 +24,8 @@ export class Visitors {
   private everyone: Visitor[] = [];
   private mood: HallMood | null = null;
   private hidden = false;
+  /** Lines already shown: the presence repeats them for a while. */
+  private readonly shownLines = new Set<string>();
 
   constructor(
     private readonly room: Container,
@@ -71,8 +73,12 @@ export class Visitors {
     }
     for (const visitor of this.everyone) {
       if (visitor.person.meal) visitor.order(visitor.person.meal);
-      const text = visitor.takeWords();
-      if (text) this.speech.playerSays(visitor.sprite, visitor.person.name, text);
+      this.speech.setAsleep(visitor.sprite, visitor.person.isAway && !visitor.leaving);
+      for (const line of visitor.person.words) {
+        if (this.shownLines.has(line.id)) continue;
+        this.shownLines.add(line.id);
+        this.speech.playerSays(visitor.sprite, visitor.person, line);
+      }
     }
     const present = new Set(people.map(({ id }) => id));
     for (const visitor of this.everyone) if (!visitor.leaving && !present.has(visitor.person.id)) this.sayGoodbye(visitor, mood);
@@ -141,7 +147,8 @@ export class Visitors {
 
   private remove(visitor: Visitor): void {
     this.door.done(visitor);
-    this.speech.removePlayer(visitor.sprite);
+    // Unread, they show again if this player comes back.
+    for (const lineId of this.speech.removePlayer(visitor.sprite)) this.shownLines.delete(lineId);
     visitor.destroy();
     this.everyone = this.everyone.filter((other) => other !== visitor);
   }

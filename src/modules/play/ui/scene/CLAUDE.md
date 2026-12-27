@@ -44,4 +44,5 @@ própria mesa. Porta, caixa e personagem só recebem clique quando a `SceneView`
 
 - Par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo.
 - As falas de evento chegam por `HallMood.eventTalk`, pela hora do servidor.
-- Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
+- Fala de jogador não passa por `Chat`: tem balões próprios (`SpeechLayer.playerSays`), empilhados. Quando cada um some é regra pura, em `player-words.ts`;
+  `word-stack.ts` anima: o balão é o mesmo do começo ao fim e desliza até o lugar, nunca é trocado por outro igual em outra posição.

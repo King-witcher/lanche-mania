@@ -24,12 +24,14 @@ A tela da visita: [ui/visit](../../ui/visit/CLAUDE.md). Limites e registro: mód
 
 - `runPresence` responde a cada segundo quem está na lanchonete, o dono inclusive. Sem transação nem lock, porque só escreve a linha do próprio jogador em `social.visits`:
   nada nela pode gravar o jogo de alguém.
-- O servidor calcula o caminho (`findWay`) e guarda a hora de início; a posição sai dessa conta em qualquer lado. A tela usa o mesmo `findWay` nos vizinhos do jogo.
+- O servidor calcula o caminho (`findWay`) e guarda a hora de início; a posição sai dessa conta em qualquer lado.
 - **O dono que não está jogando** (`domain/owner-spot.ts`) fica parado: andar pareceria que ele está jogando agora. Não tem linha em `social.visits`: só
   a tela da visita e a foto do link o põem ali. `PresenceView.isHostOut`: ele está em outra lanchonete.
 
+- `listPeople` só devolve frases de quem está lá. As que o dono ainda não leu, só ele recebe, por mais antigas que sejam.
+
 ## Vizinhos do jogo (`../residents/`)
 
-- `NeighborView.isResident`: o `id` não é uuid e não existe no banco, então nenhuma ação os aceita, menos `orderAtResident`. Só o visitante é gravado.
+- `NeighborView.isResident`: o `id` não é uuid e não existe no banco, então nenhuma ação os aceita, menos `orderAtResident` e a presença (andar e falar). Só o visitante é gravado.
 - A cozinha e o salão saem do relógio (`domain/resident-day.ts`): todos veem o mesmo, e nada é simulado.
 - O `cityLot` deles começa em `CITY_LOTS`, depois dos lotes dos jogadores.

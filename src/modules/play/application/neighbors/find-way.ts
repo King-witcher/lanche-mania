@@ -15,7 +15,7 @@ import { destinationOf, type Stroll, tileAt } from "@/modules/social/client";
 import { DomainError, ensure } from "@/shared/kernel";
 import type { StrollTarget } from "../contracts/presence";
 
-/** The way from where somebody is, or from the street, to where they want to go. Pure: the server decides with it and, at a resident's café, the screen. */
+/** The way from where somebody is, or from the street, to where they want to go. Pure. */
 export function findWay(cafe: RoomView, visit: Stroll | null, target: StrollTarget, others: readonly Stroll[], nowMs: number): Cell[] {
   const room = { size: cafe.size, blocked: blockedCells(cafe.items) };
   if (target.to === "seat") return findSeat(cafe, room, visit, target, others, nowMs);

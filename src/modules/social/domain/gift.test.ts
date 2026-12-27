@@ -1,4 +1,4 @@
-import { GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS, KEEPSAKES, TROPHIES } from "@/modules/catalog";
+import { GIFT_SAME_NEIGHBOR_MS, KEEPSAKES, TROPHIES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { assertMayGive, giftWait, requireKeepsake, type SentGift } from "./gift";
 
@@ -10,14 +10,9 @@ describe("giftWait", () => {
     expect(giftWait([], "ana", NOW)).toBeNull();
   });
 
-  it("holds every present for a while after the last one, whoever got it", () => {
-    expect(giftWait([gift("bia", 1_000)], "ana", NOW)).toEqual({ because: "too_soon", until: NOW - 1_000 + GIFT_EVERY_MS });
-    expect(giftWait([gift("bia", GIFT_EVERY_MS)], "ana", NOW)).toBeNull();
-  });
-
-  it("holds the same neighbor for longer than the others", () => {
-    const sent = [gift("ana", GIFT_EVERY_MS)];
-    expect(giftWait(sent, "ana", NOW)).toEqual({ because: "same_neighbor", until: NOW - GIFT_EVERY_MS + GIFT_SAME_NEIGHBOR_MS });
+  it("holds only the neighbor who just got one", () => {
+    const sent = [gift("ana", 1_000)];
+    expect(giftWait(sent, "ana", NOW)).toEqual({ because: "same_neighbor", until: NOW - 1_000 + GIFT_SAME_NEIGHBOR_MS });
     expect(giftWait(sent, "bia", NOW)).toBeNull();
     expect(giftWait([gift("ana", GIFT_SAME_NEIGHBOR_MS)], "ana", NOW)).toBeNull();
   });

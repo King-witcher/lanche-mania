@@ -20,8 +20,6 @@ export class Visitor implements Diner {
   private plate: Container | null = null;
   /** The presence repeats an order for a while: it is served once. */
   private lastOrderedAt = 0;
-  /** The same goes for what they said. */
-  private lastSaidAt = 0;
 
   constructor(
     public person: ScenePerson,
@@ -42,14 +40,6 @@ export class Visitor implements Diner {
   /** From the order to the last bite. */
   get isDining(): boolean {
     return this.meal !== null && this.meal.phase !== "happy" && this.seat !== null;
-  }
-
-  /** What they just said, once. */
-  takeWords(): string | null {
-    const { words } = this.person;
-    if (!words || words.saidAt <= this.lastSaidAt) return null;
-    this.lastSaidAt = words.saidAt;
-    return words.text;
   }
 
   order({ recipeKey, orderedAt }: NonNullable<ScenePerson["meal"]>): void {

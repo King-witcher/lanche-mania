@@ -17,5 +17,6 @@ export function scenePeople({ people, serverNow }: PresenceView, playerId: strin
     isFresh: serverNow - person.startedAt < FRESH_MS,
     meal: person.meal,
     words: person.words,
+    isAway: person.isAway && person.id !== playerId,
   }));
 }

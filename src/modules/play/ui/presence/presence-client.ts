@@ -4,8 +4,8 @@ const URL = "/play/presence";
 /** A request lost in a network change must not stop the next ones. */
 const TIMEOUT_MS = 5_000;
 
-/** Nothing new: they are still there. */
-export type PlayerNews = { target?: StrollTarget } | { say: string };
+/** Without a `target`, they are still there. `heard`: the lines they read since the last news. */
+export type PlayerNews = { target?: StrollTarget; isAway?: boolean; heard?: readonly string[] } | { say: string; lineId: string };
 
 /** Who keeps track of the people at a café. */
 export type PresenceLink = {
@@ -13,13 +13,18 @@ export type PresenceLink = {
   send: (news: PlayerNews) => Promise<PresenceResult | null>;
   /** Works also while the page is being closed. */
   leave: () => void;
+  /** They went to another tab: nobody is looking at the game. */
+  lookAway: () => void;
 };
 
-/** The server, at the café of a player. */
 export const serverPresence = (hostId: string): PresenceLink => ({
   send: (news) => request({ method: "POST", body: JSON.stringify({ hostId, ...news }) }),
-  leave: () => void fetch(URL, { method: "POST", body: JSON.stringify({ hostId, leaving: true }), keepalive: true }).catch(() => null),
+  leave: () => tell({ hostId, leaving: true }),
+  lookAway: () => tell({ hostId, isAway: true, hasJustLeft: true }),
 });
+
+/** Nobody waits for the answer: the page may be gone by then. */
+const tell = (news: object): void => void fetch(URL, { method: "POST", body: JSON.stringify(news), keepalive: true }).catch(() => null);
 
 async function request(init: RequestInit): Promise<PresenceResult | null> {
   try {

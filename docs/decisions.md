@@ -25,6 +25,9 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-27 | [As novidades das versões anteriores](decisions/interface.md#2026-12-27--as-novidades-das-versões-anteriores) | Interface |
+| 2026-12-27 | [Visitar junto, também nos vizinhos do jogo](decisions/vizinhos.md#2026-12-27--visitar-junto-também-nos-vizinhos-do-jogo) | Vizinhos |
+| 2026-12-27 | [Mensagens que esperam ser lidas, e quem dorme](decisions/vizinhos.md#2026-12-27--mensagens-que-esperam-ser-lidas-e-quem-dorme) | Vizinhos |
 | 2026-12-27 | [Clientes/h sai do topo e vai para o card da nota](decisions/interface.md#2026-12-27--clientesh-sai-do-topo-e-vai-para-o-card-da-nota) | Interface |
 | 2026-12-27 | [Um dia de folga na raspadinha](decisions/economia.md#2026-12-27--um-dia-de-folga-na-raspadinha) | Economia e balanceamento |
 | 2026-12-27 | [Relógio da cozinha no topo](decisions/interface.md#2026-12-27--relógio-da-cozinha-no-topo) | Interface |
@@ -34,6 +37,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 | 2026-12-27 | [Com o mouse em cima de alguém, só o nome da pessoa](decisions/interface.md#2026-12-27--com-o-mouse-em-cima-de-alguém-só-o-nome-da-pessoa) | Interface |
 | 2026-12-27 | [Menos idas ao banco e pastas do play](decisions/fundacao.md#2026-12-27--menos-idas-ao-banco-e-pastas-do-play) | Fundação e organização |
 | 2026-12-27 | [O jogo lê WebP e só carrega o que está na sala](decisions/arte.md#2026-12-27--o-jogo-lê-webp-e-só-carrega-o-que-está-na-sala) | Arte |
+| 2026-12-27 | [Presente: só o limite por vizinho](decisions/vizinhos.md#2026-12-27--presente-só-o-limite-por-vizinho) | Vizinhos |
 | 2026-12-27 | [Presente que não passa batido, e abrir com surpresa](decisions/vizinhos.md#2026-12-27--presente-que-não-passa-batido-e-abrir-com-surpresa) | Vizinhos |
 | 2026-12-27 | [Uma folha, uma carta](decisions/vizinhos.md#2026-12-27--uma-folha-uma-carta) | Vizinhos |
 | 2026-12-27 | [Falas de Natal, só enquanto ele dura](decisions/personagens.md#2026-12-27--falas-de-natal-só-enquanto-ele-dura) | Personagens |

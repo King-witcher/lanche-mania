@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COMFORT_LEVELS, findCustomer, findFurniture, findRecipe, findSupply, findSurface, RELEASES } from "..";
 
 describe("releases", () => {
-  it("count down to 1, newest first", () => {
-    expect(RELEASES.map(({ version }) => version)).toEqual(RELEASES.map((_, i) => RELEASES.length - i));
+  it("count down one by one, newest first, to the early ones", () => {
+    const [latest] = RELEASES;
+    expect(RELEASES.map(({ version }) => version)).toEqual(RELEASES.map((_, i) => latest.version - i));
+    expect(RELEASES.at(-1)?.version).toBe(-3);
     const dates = RELEASES.map(({ date }) => date);
     expect(dates).toEqual(dates.toSorted().toReversed());
   });
@@ -25,6 +28,12 @@ describe("releases", () => {
   it("only show characters of the cast", () => {
     const characters = RELEASES.flatMap(({ notes }) => notes.flatMap(({ character }) => character ?? []));
     expect(characters.filter((key) => !findCustomer(key))).toEqual([]);
+  });
+
+  it("only show icons that exist", () => {
+    const css = readFileSync("src/shared/theme/game-ui/icons.css", "utf8");
+    const icons = RELEASES.flatMap(({ notes }) => notes.flatMap(({ icon }) => icon ?? []));
+    expect(icons.filter((icon) => !css.includes(`.${icon} {`))).toEqual([]);
   });
 
   it("are short enough to be read", () => {

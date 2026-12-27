@@ -36,13 +36,14 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
   linha fica lá (quem sai fica com `seen_at` em 1970), então leia sempre por `getVisit`/`listVisits`. Não precisa do lock da lanchonete: pedidos fora de ordem se
   resolvem pelo `started_at`, e o mais antigo não muda nada. O caminho vem pronto do `play`.
   `listVisits` traz também o prato pedido há pouco (`meal`), lido de `neighbor_actions`; quem andou depois de pedir não tem.
-- **Falas** (`domain/speech.ts`): só a última de cada um, na linha da visita; `listVisits` a traz por 10 s (`words`). Mudar de lanchonete ou sair apaga. Na de um vizinho, `speak` exige `NEIGHBOR_TALK_LEVEL` (`domain/neighbor-talk.ts`), o mesmo nível das cartas; em casa, não.
+- **Falas** (`domain/speech.ts`): `listSpokenLines` traz as dos últimos 10 s e, com `forHost`, também as que o dono ainda não leu (`heard_at` nulo). A do próprio dono já nasce lida.
+  `hearLines` marca e apaga as lidas; quem fala ou chega também limpa as lidas e as de quem já foi (`forgetOldLines`). `speak` guarda só as últimas 3 não lidas de cada pessoa (`LINES_PER_SPEAKER`), as mesmas que cabem na tela; o id nasce na tela, e reenviar não duplica. `isAway` na visita: o jogo está aberto, mas ninguém mexe nele. Na de um vizinho, `speak` exige `NEIGHBOR_TALK_LEVEL` (`domain/neighbor-talk.ts`), o mesmo nível das cartas; em casa, não.
 
 - **Cartas** (`domain/letter.ts`): `sendLetter` exige o nível de quem envia (`NEIGHBOR_TALK_LEVEL`, no catálogo; ler não exige), arruma o texto e aplica os dois limites (não lidas por remetente na caixa e `LETTERS_PER_DAY` somando todos os vizinhos); o chamador precisa do lock da
   lanchonete de quem **envia**. O id da carta nasce na tela, um por folha: reenviar depois de uma resposta perdida não duplica. `listLetters` devolve as 30 da caixa, não lidas primeiro; as outras ficam no banco. `readLetter` só mexe
   em carta do próprio jogador, e repetir não muda nada. Não há "resposta a", nem lista das enviadas.
 
-- **Presentes** (`domain/gift.ts`): `giftWait` diz por que ainda não dá para presentear (pacote fechado, mesmo vizinho, cedo demais), e servidor e tela usam a mesma conta.
+- **Presentes** (`domain/gift.ts`): `giftWait` diz por que ainda não dá para presentear (pacote fechado ou menos de 7 dias, sempre por vizinho), e servidor e tela usam a mesma conta.
   `sendGift` só aceita lembranças (`KEEPSAKES`, no catálogo), devolve a peça para o `play` cobrar, ou `null` se aquele id já tinha sido enviado; pede o lock da lanchonete de quem **dá**.
   `openGift` devolve a chave uma vez só, para o `play` pôr no baú. `GiftView.opened` é `null` até lá: **o que há no pacote fechado nunca vai para o navegador**, só o embrulho.
   **Presente do próprio jogo**: `sender_id` nulo e `signature` no lugar (uma ou outro, nunca os dois), com `piece_name` opcional. Só entra à mão, direto no banco; `sendGift` nunca
@@ -57,7 +58,12 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
 
 `social.favorites` (jogador, vizinho, `created_at`), chave primária no par.
 
-`social.visits` (visitante, dono, `path` em jsonb, `started_at`, `seen_at`, `said`, `said_at`), chave primária no visitante.
+`social.visits` (visitante, dono, `path` em jsonb, `started_at`, `seen_at`, `is_away`), chave primária no visitante. `said` e `said_at` estão sem uso: podem sair em uma migração depois que a versão
+de 2026-12-27 estiver no ar.
+
+Nas duas tabelas, a lanchonete é `host_id` ou, em um vizinho do jogo, `resident_key` (`placeColumns`). Procure sempre por `place`, que junta os dois: em TypeScript, é o `hostId`.
+
+`social.spoken_lines` (dono da lanchonete, quem falou, `body`, `said_at`, `heard_at`). Índices por dono+data e por quem falou.
 
 `social.letters` (remetente, destinatário, `body`, `sent_at`, `read_at`). Índices por destinatário+data e por remetente+destinatário.
 
@@ -67,11 +73,11 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
   `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `readLetter`, `sendGift`, `listGifts`, `listKeepsakes`, `listSentGifts`, `openGift`, `takeOpenedGifts`, `getVisit`, `listVisits`, `startStroll`,
-  `renewVisit`, `endVisit`, `speak`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
+  `renewVisit`, `endVisit`, `speak`, `listSpokenLines`, `hearLines`, `forgetOldLines`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
 - Client `@/modules/social/client`: views, `messages`, `canTalkToNeighbors`, `giftWait`, `LETTER_MAX_LENGTH`, `SPEECH_MAX_LENGTH`.
 
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`, `not_a_gift`, `gift_locked`, `gift_still_wrapped`, `gift_same_neighbor`, `gift_too_soon`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`, `not_a_gift`, `gift_locked`, `gift_still_wrapped`, `gift_same_neighbor`.

@@ -9,5 +9,5 @@ export type StartStrollInput = VisitInput & { path: readonly Tile[] };
  * arrival, and ends a visit somewhere else. Needs no café lock: it touches nobody's game.
  */
 export async function startStroll({ visits }: Pick<SocialDeps, "visits">, { visitorId, hostId, path, now }: StartStrollInput): Promise<void> {
-  await visits.save({ visitorId, hostId, path, startedAt: now, seenAt: now });
+  await visits.save({ visitorId, hostId, path, startedAt: now, seenAt: now, isAway: false });
 }

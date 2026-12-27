@@ -11,7 +11,7 @@ import { ClockProvider, useNowValue } from "../clock/use-clock";
 import { SpeechBar } from "../hud/speech-bar";
 import { ToastStack } from "../hud/toast-stack";
 import { useSpeechBar } from "../hud/use-speech-bar";
-import { isDraft } from "../interaction/overlay";
+import { coversRoom, isDraft } from "../interaction/overlay";
 import { useOpenAtPress } from "../interaction/use-open-at-press";
 import { useOverlayDismiss } from "../interaction/use-overlay-dismiss";
 import { DraftOverlay } from "../letters/draft-overlay";
@@ -21,7 +21,6 @@ import { TickingScene } from "../ticking-scene";
 import { NeighborsPanel } from "../panels/neighbors-panel";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle, SceneView } from "../scene/types";
-import { shareCafe } from "../share/share-cafe";
 import { createStore } from "../kit/store";
 import { cx } from "../theme";
 import { visitHref } from "../visit-href";
@@ -68,7 +67,7 @@ function Visit({ initialSnapshot }: VisitScreenProps) {
   const closeOverlay = useCallback(() => setOverlay(null), []);
   const notify = useCallback((text: string) => pushToast(text, "info"), [pushToast]);
   const actions = useVisitActions({ run, snapshot, latest, scene: sceneRef });
-  const { people, walkTo, say, onOrdered } = useVisitStroll({ snapshot, notify });
+  const { people, walkTo, say } = useVisitStroll({ snapshot, notify });
   const sceneSnapshot = useMemo(() => ({ ...scene, people }), [scene, people]);
   const router = useRouter();
   const meal = useMeal({ visitorId: snapshot.visitor.player.id, scene: sceneRef, notify });
@@ -81,14 +80,14 @@ function Visit({ initialSnapshot }: VisitScreenProps) {
     router.push(neighbor ? visitHref(neighbor.username) : "/play");
   };
   const goHome = () => goTo(snapshot.visitor.player.id);
-  const table = useTable({ snapshot, people, walkTo, actions, meal, scene: sceneRef, onOrdered });
+  const table = useTable({ snapshot, people, walkTo, actions, meal, scene: sceneRef });
   const onItemHover = (itemId: string | null) => {
     hovered.set(itemId);
     // What a click left open must not sit next to the tooltip of another piece.
     if (itemId) setOverlay((open) => (open?.kind === "item-tip" && open.itemId !== itemId ? null : open));
   };
   const speech = useSpeechBar();
-  const wasOpenAtPress = useOpenAtPress(overlay !== null);
+  const wasOpenAtPress = useOpenAtPress(overlay !== null || speech.isOpen);
   const handlers = useVisitHandlers({ snapshot, actions, walkTo, table, meal, setOverlay, speak: speech.open, onItemHover, notify, goTo, goHome, wasOpenAtPress });
   const onSceneReady = useCallback((handle: SceneHandle | null) => {
     sceneRef.current = handle;
@@ -96,12 +95,23 @@ function Visit({ initialSnapshot }: VisitScreenProps) {
   useOverlayDismiss(overlay, closeOverlay, TOOLTIP_MS);
   const { levelUp, dismiss: dismissLevelUp } = useLevelUp(snapshot.visitor.player.id, snapshot.visitor.level);
 
+  const { host } = snapshot;
+  const hostThere = people.find(({ id }) => id === host.id);
+  // A resident takes no letters.
+  const absentHost =
+    host.isResident || (hostThere && !hostThere.isAway)
+      ? undefined
+      : {
+          why: hostThere ? `${host.displayName} está dormindo.` : `${host.displayName} não está aqui.`,
+          onWrite: (text: string) => setOverlay({ kind: "write-letter", toId: host.id, text }),
+        };
   const canTalk = canTalkToNeighbors(snapshot.visitor.level);
   // Without helps left, the stoves show their plain status: a call would only lead to a refusal.
   const canHelp = snapshot.allowance.helpsLeft > 0;
   const stoveCalls = useNowValue((nowMs) => (canHelp ? stoveCallsAt(snapshot.kitchen.stoves, nowMs) : undefined), sameContent);
   const quietView = snapshot.host.isResident ? RESIDENT_VIEW : VISIT_VIEW;
-  const view = useMemo((): SceneView => (stoveCalls ? { ...VISIT_VIEW, stoveCalls } : quietView), [stoveCalls, quietView]);
+  const isCovered = coversRoom(overlay) || Boolean(levelUp);
+  const view = useMemo((): SceneView => ({ ...(stoveCalls ? { ...VISIT_VIEW, stoveCalls } : quietView), isCovered }), [stoveCalls, quietView, isCovered]);
 
   return (
     <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && "cursor-progress")}>
@@ -111,11 +121,10 @@ function Visit({ initialSnapshot }: VisitScreenProps) {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-2 sm:p-3">
         <div className="relative flex justify-center">
-          <SpeechBar bar={speech} onSay={say} shortcut={canTalk && overlay === null && !levelUp} />
+          <SpeechBar bar={speech} onSay={say} shortcut={canTalk && overlay === null && !levelUp} absentHost={absentHost} />
           <VisitBottomBar
             neighborsOpen={overlay?.kind === "neighbors"}
             onHome={goHome}
-            onShare={() => void shareCafe(snapshot.host).then((text) => text && notify(text))}
             onToggleNeighbors={() => !meal.holds() && setOverlay(overlay?.kind === "neighbors" ? null : { kind: "neighbors" })}
           />
         </div>

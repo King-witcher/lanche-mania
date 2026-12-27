@@ -27,7 +27,6 @@ export const SocialError = {
   giftLocked: "social.gift_locked",
   giftStillWrapped: "social.gift_still_wrapped",
   giftSameNeighbor: "social.gift_same_neighbor",
-  giftTooSoon: "social.gift_too_soon",
 } as const;
 
 export type SocialErrorCode = (typeof SocialError)[keyof typeof SocialError];

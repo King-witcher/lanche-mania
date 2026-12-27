@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — As novidades das versões anteriores
+
+**Problema** (levantado pelo usuário): às vezes saem várias versões no mesmo dia, e quem joga pode não acompanhar tudo. Um popup
+depois do outro sobrecarregaria.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Janela | Uma só, com a versão mais nova. O botão "Versões anteriores" troca o conteúdo pela lista de títulos e dias, e tocar em uma abre só ela | Pedido do usuário: não poluir. Descartados: tudo aberto, uma linha por versão embaixo da mais nova (a lista só cresce) e janela sobre janela |
+| Quem perdeu mais de uma | O botão diz "Você perdeu mais 3 versões", e elas têm o selo "Nova" na lista | Sem o aviso, a pessoa clicaria em "Continuar" sem saber que houve mais |
+| No perfil | "Novidades" abre a mesma janela, sem o aviso. Antes, só a última versão | Quem fechou sem ler não tinha como voltar |
+| Antes das notas | Quatro versões escritas depois, de 21 e 22/12, com números de 0 para trás (`early-releases.ts`) | O registro de decisões daqueles dias permite contar o principal. Com número até 0, ninguém as recebe como novidade |
+| Notas antigas | Ficam como foram escritas, mesmo que a regra já tenha mudado | É histórico, e o dia está em cada versão |
+
+Quem vê o quê ao entrar continua como em [Notas de versão em um modal](#2026-12-23--notas-de-versão-em-um-modal-ao-abrir-o-jogo).
+
 ## 2026-12-27 — Clientes/h sai do topo e vai para o card da nota
 
 **Problema** (levantado pelo usuário): com o relógio, o topo tinha 9 coisas e começava a ficar poluído.

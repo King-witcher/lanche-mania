@@ -119,7 +119,8 @@ uma transação só de leitura, sem lock, que calcula a sync sem gravar
 a única rota HTTP do jogo além das imagens de link, fora das server actions porque o Next as roda uma por vez e ela é chamada a cada
 segundo. O jogador, na própria lanchonete ou em visita, manda para onde quer ir (`walk-at-cafe.ts`) ou o que fala; o servidor calcula o caminho e o
 guarda em `social.visits` com a hora de início, e a posição sai dessa conta em qualquer lado. Sem transação
-nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o dono inclusive.
+nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o dono inclusive, e o que
+foi dito (`social.spoken_lines`). O pedido também conta se há alguém na tela (`isAway`) e quais frases o dono já leu. As lidas e as de quem foi embora são apagadas.
 
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
@@ -134,7 +135,8 @@ com `sharp`, e o letreiro por `next/og`. A do próprio jogo (`src/app/opengraph-
 disco: arte de uma pasta nova precisa entrar em `PICTURE_FILES` (`next.config.ts`), senão falta na foto em produção.
 
 **Os vizinhos do jogo** (GDD §12) não existem no banco: a sala vem do catálogo (`content/residents/`) e o movimento sai do relógio
-(`play/domain/resident-*.ts`, montado em `play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita. Só o pedido de comida é gravado, do lado do visitante (`neighbor_actions` sem dono).
+(`play/domain/resident-*.ts`, montado em `play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`. Do visitante se grava o pedido de comida (`neighbor_actions` sem dono) e onde ele está e o que fala, com a chave do catálogo no lugar do dono
+(`resident_key`): dois amigos lá se veem.
 
 ## Banco de dados
 

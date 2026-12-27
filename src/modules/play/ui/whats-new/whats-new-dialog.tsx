@@ -1,102 +1,90 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
-import { type CharacterKey, PATCH_NOTE_KINDS, type PatchNoteKind, type Release } from "@/modules/catalog";
+import { useEffect, useRef, useState } from "react";
+import { RELEASES, type Release } from "@/modules/catalog";
 import { PanelShell } from "../kit/panel-shell";
 import { useSelfOpenedDialog } from "../kit/use-self-opened-dialog";
-import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
-import { NoteItems, NotePictures } from "./note-items";
+import { ReleaseList } from "./release-list";
+import { ReleaseNotes } from "./release-notes";
 
-const KIND_TITLE: Record<PatchNoteKind, string> = {
-  new: "Novidades",
-  balance: "Balanceamento",
-  improvement: "Melhorias",
+const [LATEST, ...OLDER] = RELEASES;
+
+/** The dialog shows one thing at a time; `lastRead` is the version the player came back to the list from. */
+type Page = { kind: "latest" } | { kind: "list"; lastRead?: number } | { kind: "older"; release: Release };
+
+type WhatsNewDialogProps = {
+  /** What the player has not seen yet: none when they open it themselves. */
+  unseen?: readonly Release[];
+  playerLevel: number;
+  onClose: () => void;
 };
 
-/** A note with more art than this takes the whole row. */
-const ITEMS_PER_HALF_ROW = 3;
+/**
+ * Opens by itself when there is a new version, and from the profile. Only the
+ * newest one shows; the others are a list behind a button, which tells how many
+ * of them the player missed.
+ */
+export function WhatsNewDialog({ unseen = [], playerLevel, onClose }: WhatsNewDialogProps) {
+  const { ready, close } = useSelfOpenedDialog(onClose);
+  const [page, setPage] = useState<Page>({ kind: "latest" });
+  const goTo = (next: Page) => ready && setPage(next);
 
-/** The date is a day, not a moment: UTC on both sides keeps it the same everywhere. */
-const dayFormat = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" });
-const formatDay = (date: string) => dayFormat.format(new Date(`${date}T00:00Z`));
+  const top = useRef<HTMLDivElement>(null);
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const lastReadRow = useRef<HTMLButtonElement>(null);
 
-type WhatsNewDialogProps = { releases: readonly Release[]; playerLevel: number; onClose: () => void };
-
-/** Opens by itself with what changed since the last version the player saw, and from the profile with the latest one. */
-export function WhatsNewDialog({ releases, playerLevel, onClose }: WhatsNewDialogProps) {
-  const { close } = useSelfOpenedDialog(onClose);
-  const continueButton = useRef<HTMLButtonElement>(null);
-
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each page starts from its top, or from the row the player left.
   useEffect(() => {
+    const row = lastReadRow.current;
+    (row ?? top.current)?.scrollIntoView({ block: row ? "center" : "start" });
     // Not autoFocus: it would scroll the notes to the end.
-    continueButton.current?.focus({ preventScroll: true });
-  }, []);
+    (row ?? mainButton.current)?.focus({ preventScroll: true });
+  }, [page]);
+
+  const missed = unseen.filter(({ version }) => version !== LATEST.version);
+  const button = cx(ui.button, "flex-1 py-2 text-base");
 
   return (
     <PanelShell title="O que mudou" onClose={close} wide>
-      <div className="flex flex-col gap-6">
-        {releases.map((release) => (
-          <ReleaseNotes key={release.version} release={release} playerLevel={playerLevel} />
-        ))}
+      <div ref={top} className="scroll-mt-7">
+        {page.kind === "latest" && <ReleaseNotes release={LATEST} playerLevel={playerLevel} />}
+        {page.kind === "older" && <ReleaseNotes release={page.release} playerLevel={playerLevel} />}
+        {page.kind === "list" && (
+          <ReleaseList
+            releases={OLDER}
+            unseen={new Set(missed.map(({ version }) => version))}
+            lastRead={page.lastRead}
+            lastReadRow={lastReadRow}
+            onOpen={(release) => goTo({ kind: "older", release })}
+          />
+        )}
       </div>
-      {/* Below the panel's own padding, or the notes would show under the button while scrolling. */}
-      <div className="sticky -bottom-2 -mb-2 bg-[#fdf3e0] pt-4 pb-3">
-        <button ref={continueButton} type="button" onClick={close} className={cx(ui.button, ui.primary, "w-full py-2 text-base")}>
-          Continuar
-        </button>
+      {/* Below the panel's own padding, or the notes would show under the buttons while scrolling. */}
+      <div className="sticky -bottom-2 -mb-2 flex flex-wrap gap-2 bg-[#fdf3e0] pt-4 pb-3">
+        {page.kind === "latest" && (
+          <>
+            <button type="button" onClick={() => goTo({ kind: "list" })} className={button}>
+              {missed.length > 0 ? missedText(missed.length) : "Versões anteriores"}
+            </button>
+            <button ref={mainButton} type="button" onClick={close} className={cx(button, ui.primary)}>
+              Continuar
+            </button>
+          </>
+        )}
+        {page.kind === "list" && (
+          <button ref={mainButton} type="button" onClick={() => goTo({ kind: "latest" })} className={button}>
+            Voltar
+          </button>
+        )}
+        {page.kind === "older" && (
+          <button ref={mainButton} type="button" onClick={() => goTo({ kind: "list", lastRead: page.release.version })} className={button}>
+            Voltar
+          </button>
+        )}
       </div>
     </PanelShell>
   );
 }
 
-function ReleaseNotes({ release: { date, title, notes }, playerLevel }: { release: Release; playerLevel: number }) {
-  return (
-    <article>
-      <header className="text-center">
-        <h3 className="gm-title text-2xl leading-tight">{title}</h3>
-        <p className={cx(ui.muted, "text-sm font-semibold")}>{formatDay(date)}</p>
-      </header>
-      {PATCH_NOTE_KINDS.map((kind) => {
-        const ofKind = notes.filter((note) => note.kind === kind);
-        if (ofKind.length === 0) return null;
-        return (
-          <section key={kind} className="mt-3">
-            <h4 className="gm-title mb-1.5 text-lg leading-tight">{KIND_TITLE[kind]}</h4>
-            {/* Two notes side by side where they fit; one left alone takes the whole row. */}
-            <ul className="flex flex-wrap gap-2">
-              {ofKind.map((note) => (
-                <li
-                  key={note.title}
-                  className={cx(
-                    "gm-slot flex grow flex-col px-3 pt-2 pb-3",
-                    (note.items?.length ?? 0) > ITEMS_PER_HALF_ROW ? "basis-full" : "basis-72",
-                  )}
-                >
-                  <p className="leading-tight font-bold">{note.title}</p>
-                  <p className="mt-1 text-sm leading-snug">{note.text}</p>
-                  {note.character && <NoteCharacter characterKey={note.character} />}
-                  {note.pictures && <NotePictures itemKeys={note.pictures} />}
-                  {note.items && <NoteItems itemKeys={note.items} playerLevel={playerLevel} />}
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </article>
-  );
-}
-
-/** Who the note is about, below the text like the dishes and pieces of the other notes: beside it, they would take the width from the words. */
-const NoteCharacter = ({ characterKey }: { characterKey: CharacterKey }) => (
-  <Image
-    src={avatarArt(characterKey).front.idle}
-    alt=""
-    width={336}
-    height={390}
-    unoptimized
-    className="mx-auto mt-auto box-content h-24 w-auto pt-2"
-  />
-);
+const missedText = (count: number) => `Você perdeu mais ${count} ${count === 1 ? "versão" : "versões"}`;

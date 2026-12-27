@@ -20,6 +20,7 @@ type LetterWriterProps = {
   to: NeighborView;
   /** The letter being answered: one click away, never on the same paper. */
   replyTo?: LetterView;
+  initialText?: string;
   pending: boolean;
   /** Answers whether the server took it. */
   onSend: (letter: LetterInput) => Promise<boolean>;
@@ -30,8 +31,8 @@ type LetterWriterProps = {
 };
 
 /** A blank letter to a neighbor. An answer may turn back to the letter it is for, and what was written waits. Until the server takes it, only the close button throws away what was written. */
-export function LetterWriter({ to, replyTo, pending, onSend, onGift, notify, onClose }: LetterWriterProps) {
-  const [text, setText] = useState("");
+export function LetterWriter({ to, replyTo, initialText = "", pending, onSend, onGift, notify, onClose }: LetterWriterProps) {
+  const [text, setText] = useState(initialText);
   const [letterId] = useState(newMailId);
   const [isRereading, setIsRereading] = useState(false);
   const backToWriting = useCallback(() => setIsRereading(false), []);

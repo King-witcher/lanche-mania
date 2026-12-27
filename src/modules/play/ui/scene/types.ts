@@ -40,8 +40,10 @@ export type ScenePerson = {
   isFresh: boolean;
   /** What they ordered moments ago, for a waiter to bring. */
   meal: MealView | null;
-  /** What they said moments ago. */
-  words: WordsView | null;
+  /** What they said and may still be news here, oldest first. */
+  words: readonly WordsView[];
+  /** Nobody is playing them right now. Never the one playing on this screen. */
+  isAway: boolean;
 };
 
 export type SceneNeighbor = {
@@ -90,6 +92,8 @@ export type SceneView = {
   mode: SceneMode;
   /** Nothing in it answers the pointer: only the camera moves. */
   lookOnly?: boolean;
+  /** Something big is open over the room: what players say there waits to be read. */
+  isCovered?: boolean;
   ghost: SceneGhost | null;
   selectedItemId: string | null;
   /** Item drawn faded because its ghost is being moved around. */
@@ -142,6 +146,8 @@ export type SceneCallbacks = {
   onGuestSettled?: (guestId: string) => void;
   /** The money rises from a customer who has just eaten. */
   onGuestPaid?: () => void;
+  /** What another player said had all its time on the screen, with somebody here to read it. */
+  onWordsRead?: (lineId: string) => void;
   /** Absent in read-only scenes (a visit). */
   onEdit?: (event: SceneEditEvent) => void;
 };

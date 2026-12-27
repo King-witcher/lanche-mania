@@ -32,6 +32,7 @@ Todo modelo já cozinha em 10% menos tempo e rende 15% mais que o simples.
   ainda não chegou lá, o nível. Até 3 cabem em uma linha no celular.
 - `pictures` (opcional): as mesmas chaves, só para ilustrar o texto, sem nome nem nível. `items` é para o que é novo no jogo; o resto vai aqui.
 - `character` (opcional): chave de um cliente do elenco. A figura dele aparece embaixo do texto, sem o nome.
+- `icon` (opcional): classe `gm-icon-*` de `src/shared/theme/game-ui/icons.css`, para a nota que não tem nada do catálogo para mostrar (`gm-icon-scratch-card`).
 - Título com até 50 letras, sem Markdown. Texto de uma ou duas frases curtas, com até 120 letras: desperte a vontade de
   experimentar. Regra, limite e passo a passo o jogo já explica na hora (o teste aceita até 240 por causa das versões antigas).
 - Fale com o jogador, em pt-BR, com as palavras que ele vê na tela: o que mudou e o que ele ganha ou precisa

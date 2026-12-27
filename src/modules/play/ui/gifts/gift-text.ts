@@ -1,5 +1,5 @@
 import { findFurniture, type Furniture, type GiftWrapping } from "@/modules/catalog";
-import { type GiftView, type GiftWait, type KeepsakeView, messages } from "@/modules/social/client";
+import type { GiftView, GiftWait, KeepsakeView } from "@/modules/social/client";
 import { DAY, HOUR } from "@/shared/kernel/time";
 import type { NeighborView } from "../../application/contracts/snapshot";
 import { senderName } from "../letters/letter-text";
@@ -32,8 +32,6 @@ export function giftWaitText(wait: GiftWait, name: string, nowMs: number): strin
       return `${name} ainda não abriu o seu último presente. Depois disso, dá para mandar outro.`;
     case "same_neighbor":
       return `${name} ganhou um presente seu há pouco. Você pode dar outro ${waitText(wait.until - nowMs)}.`;
-    case "too_soon":
-      return `${messages["social.gift_too_soon"]} O próximo, ${waitText(wait.until - nowMs)}.`;
   }
 }
 

@@ -3,26 +3,23 @@ import type { ActorSprite } from "../actors/actor-sprite";
 import { SCENE_COLORS } from "../colors";
 import { sceneText } from "../text-style";
 import type { ScenePerson } from "../types";
-import { type Balloon, type ChatPerson, readingMs } from "./chat";
+import { lastInputAt } from "../../presence/attention";
+import { balloonView, PADDING, paper, TAIL } from "./balloon-view";
+import type { Balloon, ChatPerson } from "./chat";
+import { addLine, type PlayerLine, readLines } from "./player-words";
+import { SleepSign } from "./sleep-sign";
+import { WordStack } from "./word-stack";
 
-const TEXT_WIDTH = 150;
-const PADDING = 8;
-const TAIL = 7;
 /** Balloons grow as the camera moves away, up to this much, so they stay readable. */
 const READABLE_ZOOM = 1.15;
 const MAX_SCALE = 2;
-/** Said low: a little see-through, still easy to read. */
-const WHISPER_ALPHA = 0.85;
-
-/** What a player says stays longer than small talk: whoever it is for may be looking elsewhere. */
-const playersReadingMs = (text: string) => 2_500 + readingMs(text);
 
 /** A player's name goes under their feet, on a dark tag without a tail: a balloon over the head is only for who is talking. */
 const NAME_TAG = { height: 13, padding: 5, belowFeet: 5, alpha: 0.62 };
 const NAME_COLORS = { me: 0xffd66b, others: 0xfff8ec };
 
 type Tag = { view: Container; sprite: ActorSprite };
-type PlayerWords = Tag & { leftMs: number };
+type PlayerWords = Tag & { player: PlayerTag; lines: readonly PlayerLine[]; stack: WordStack };
 type PlayerTag = Pick<ScenePerson, "name" | "isMe">;
 
 /** What people say, the names of the players and of who is under the mouse, above everything else in the scene. */
@@ -37,10 +34,17 @@ export class SpeechLayer {
   /** Real people talking: over the small talk, and each with a balloon of their own. */
   private readonly playerWords = this.container.addChild(new Container());
   private words: PlayerWords[] = [];
+  private asleep: (Tag & { sign: SleepSign })[] = [];
+
+  /** Something is open over the room: nobody can read what is said in it. */
+  isCovered = false;
+
+  /** `onRead`: these words of another player had all their time on the screen. */
+  constructor(private readonly onRead: (lineId: string) => void) {}
 
   say = (balloon: Balloon | null): void => {
     this.balloon?.view.destroy({ children: true });
-    this.balloon = balloon && { view: this.cast.addChild(balloonView(balloon.who.character.name, balloon)), sprite: balloon.who.sprite };
+    this.balloon = balloon && { view: this.cast.addChild(balloonView(balloon.who.character.name, balloon).view), sprite: balloon.who.sprite };
   };
 
   showName(person: ChatPerson | null): void {
@@ -55,15 +59,31 @@ export class SpeechLayer {
     this.names.push({ view: this.playerNames.addChild(playerNameView(player)), sprite });
   }
 
-  /** Their new words take the place of the last ones. */
-  playerSays(sprite: ActorSprite, name: string, text: string): void {
-    this.words = without(this.words, sprite);
-    this.words.push({ view: this.playerWords.addChild(balloonView(name, { text })), sprite, leftMs: playersReadingMs(text) });
+  /** Their new words go under the last ones, closer to the head. */
+  playerSays(sprite: ActorSprite, player: PlayerTag, line: Pick<PlayerLine, "id" | "text">): void {
+    const words = this.wordsOf(sprite, player);
+    words.lines = addLine(words.lines, line, performance.now());
+    words.stack.show(player.name, words.lines);
   }
 
-  removePlayer(sprite: ActorSprite): void {
+  /** Nobody is playing them: a sign over the head, while they have nothing said there. */
+  setAsleep(sprite: ActorSprite, isAsleep: boolean): void {
+    if (isAsleep === this.asleep.some((tag) => tag.sprite === sprite)) return;
+    if (!isAsleep) {
+      this.asleep = without(this.asleep, sprite);
+      return;
+    }
+    const sign = new SleepSign();
+    this.asleep.push({ view: this.playerNames.addChild(sign.container), sprite, sign });
+  }
+
+  /** Answers which of their words did not have all their time. */
+  removePlayer(sprite: ActorSprite): string[] {
+    const unread = this.words.find((words) => words.sprite === sprite)?.lines ?? [];
     this.names = without(this.names, sprite);
     this.words = without(this.words, sprite);
+    this.asleep = without(this.asleep, sprite);
+    return unread.map(({ id }) => id);
   }
 
   setPlayersVisible(visible: boolean): void {
@@ -72,8 +92,12 @@ export class SpeechLayer {
   }
 
   tick(zoom: number, deltaMs: number): void {
-    for (const words of this.words) words.leftMs -= deltaMs;
-    for (const { sprite } of this.words.filter(({ leftMs }) => leftMs <= 0)) this.words = without(this.words, sprite);
+    const canBeRead = this.playerWords.visible && !this.isCovered;
+    for (const words of [...this.words]) {
+      if (canBeRead) this.read(words, deltaMs);
+      words.stack.tick(deltaMs);
+      if (words.stack.isGone) this.words = without(this.words, words.sprite);
+    }
 
     const scale = Math.min(MAX_SCALE, Math.max(1, READABLE_ZOOM / zoom));
     for (const tag of [this.balloon, this.name, ...this.words]) {
@@ -85,6 +109,32 @@ export class SpeechLayer {
       view.scale.set(scale);
       view.position.copyFrom(sprite.feet);
     }
+    for (const { view, sprite, sign } of this.asleep) {
+      sign.tick(deltaMs);
+      view.visible = !this.words.some((words) => words.sprite === sprite && words.lines.length > 0);
+      view.alpha = sprite.container.alpha;
+      view.scale.set(scale);
+      view.position.copyFrom(sprite.speechSpot);
+    }
+  }
+
+  private read(words: PlayerWords, deltaMs: number): void {
+    const { player, stack } = words;
+    // Their own words need no proof that they are here.
+    const { lines, read } = readLines(words.lines, deltaMs, player.isMe ? Number.POSITIVE_INFINITY : lastInputAt());
+    words.lines = lines;
+    if (!read) return;
+    stack.show(player.name, lines);
+    if (!player.isMe) this.onRead(read.id);
+  }
+
+  private wordsOf(sprite: ActorSprite, player: PlayerTag): PlayerWords {
+    const known = this.words.find((words) => words.sprite === sprite);
+    if (known) return known;
+    const stack = new WordStack();
+    const words = { view: this.playerWords.addChild(stack.container), sprite, player, lines: [], stack };
+    this.words.push(words);
+    return words;
   }
 }
 
@@ -92,29 +142,6 @@ export class SpeechLayer {
 function without<T extends Tag>(tags: readonly T[], sprite: ActorSprite): T[] {
   for (const tag of tags) if (tag.sprite === sprite) tag.view.destroy({ children: true });
   return tags.filter((tag) => tag.sprite !== sprite);
-}
-
-/** Name and text on white paper; the tail's tip is the origin. */
-function balloonView(speaker: string, { text, tone }: Pick<Balloon, "text" | "tone">): Container {
-  const feud = tone === "feud";
-  const whisper = tone === "whisper";
-  const color = feud ? SCENE_COLORS.ghostBad : SCENE_COLORS.text;
-  const name = sceneText(speaker, 9, feud ? SCENE_COLORS.ghostBad : SCENE_COLORS.terracotta);
-  const words = sceneText(text, whisper ? 9.5 : 11);
-  words.style.fontWeight = "500";
-  if (whisper) words.style.fontStyle = "italic";
-  words.style.align = "center";
-  words.style.wordWrap = true;
-  // Players may write anything, even one endless word.
-  words.style.breakWords = true;
-  words.style.wordWrapWidth = TEXT_WIDTH;
-  for (const label of [name, words]) label.resolution = 4;
-  const width = Math.max(name.width, words.width) + PADDING * 2;
-  const height = name.height + words.height + PADDING * 1.5;
-  const top = -TAIL - height;
-  name.position.set(0, top + PADDING * 0.75 + name.height / 2);
-  words.position.set(0, top + PADDING * 0.75 + name.height + words.height / 2);
-  return new Container({ children: [paper(width, height, color), name, words], alpha: whisper ? WHISPER_ALPHA : 1 });
 }
 
 /** Hangs from its origin, the feet. */
@@ -136,17 +163,4 @@ function nameView(name: string): Container {
   const height = label.height + 6;
   label.position.set(0, -TAIL - height / 2);
   return new Container({ children: [paper(label.width + PADDING * 2, height, color), label] });
-}
-
-function paper(width: number, height: number, color: number): Graphics {
-  return new Graphics()
-    .roundRect(-width / 2, -TAIL - height, width, height, 8)
-    .fill(0xffffff)
-    .stroke({ width: 1.5, color })
-    .poly([-5, -TAIL - 1, 5, -TAIL - 1, 0, 0])
-    .fill(0xffffff)
-    .moveTo(-5, -TAIL)
-    .lineTo(0, 0)
-    .lineTo(5, -TAIL)
-    .stroke({ width: 1.5, color });
 }

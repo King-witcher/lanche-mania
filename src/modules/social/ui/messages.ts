@@ -1,4 +1,4 @@
-import { CITY_LOTS, GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS, NEIGHBOR_TALK_LEVEL } from "@/modules/catalog";
+import { CITY_LOTS, GIFT_SAME_NEIGHBOR_MS, NEIGHBOR_TALK_LEVEL } from "@/modules/catalog";
 import { DAY } from "@/shared/kernel/time";
 import type { SocialErrorCode } from "../domain/errors";
 import { LETTER_MAX_LENGTH, LETTERS_PER_DAY, MAX_UNREAD_PER_SENDER } from "../domain/letter";
@@ -33,5 +33,4 @@ export const messages = {
   "social.gift_locked": "Esse presente libera em um nível mais alto.",
   "social.gift_still_wrapped": "Seu último presente ainda está embrulhado na caixa de correio desse vizinho. Espere ele ser aberto.",
   "social.gift_same_neighbor": `Dá para presentear o mesmo vizinho uma vez a cada ${GIFT_SAME_NEIGHBOR_MS / DAY} dias.`,
-  "social.gift_too_soon": `Dá para dar um presente a cada ${GIFT_EVERY_MS / DAY} dias.`,
 } as const satisfies Record<SocialErrorCode, string>;

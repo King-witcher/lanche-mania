@@ -22,29 +22,43 @@ export interface FavoriteRepository {
   remove(playerId: string, neighborId: string): Promise<void>;
 }
 
-export type VisitRecord = { visitorId: string; hostId: string; path: readonly Tile[]; startedAt: Date; seenAt: Date };
+/** `isAway`: the game is open, but nobody has touched it for a while. */
+export type VisitRecord = { visitorId: string; hostId: string; path: readonly Tile[]; startedAt: Date; seenAt: Date; isAway: boolean };
 
 export type MealRecord = { recipeKey: string; orderedAt: Date };
 
-/** The last thing somebody said out loud. */
-export type WordsRecord = { text: string; saidAt: Date };
-
-export type GuestRecord = VisitRecord & { meal: MealRecord | null; words: WordsRecord | null };
+export type GuestRecord = VisitRecord & { meal: MealRecord | null };
 
 export interface VisitRepository {
   find(visitorId: string): Promise<VisitRecord | null>;
-  /** Those seen after `seenSince`, each with the last dish ordered from where they are now, if after `mealsSince`, and the last thing they said there. */
+  /** Those seen after `seenSince`, each with the last dish ordered from where they are now, if after `mealsSince`. */
   listByHost(hostId: string, seenSince: Date, mealsSince: Date): Promise<GuestRecord[]>;
   /*
    * Requests of the same visitor may arrive out of order: in all of these, one
    * older than the last walk (or than the leaving) changes nothing.
    */
   save(visit: VisitRecord): Promise<void>;
-  /** Marks the visitor as seen now. */
-  renew(visitorId: string, hostId: string, now: Date): Promise<void>;
+  /** Marks the visitor as seen now, awake or away. */
+  renew(visitorId: string, hostId: string, now: Date, isAway: boolean): Promise<void>;
   end(visitorId: string, hostId: string, now: Date): Promise<void>;
-  /** Also marks them as seen. False when they were not seen at this host's café after `seenSince`. */
-  say(visitorId: string, hostId: string, words: WordsRecord, seenSince: Date): Promise<boolean>;
+}
+
+export type NewSpokenLine = { id: string; speakerId: string; hostId: string; text: string; saidAt: Date };
+export type SpokenLineRecord = { id: string; speakerId: string; text: string; saidAt: Date };
+
+export interface SpeechRepository {
+  /** Also marks the speaker as seen and awake. The same id again adds nothing. False when they were not seen at this host's café after `seenSince`. */
+  say(line: NewSpokenLine, seenSince: Date): Promise<boolean>;
+  /** Said there after `since`, oldest first. */
+  listRecent(hostId: string, since: Date): Promise<SpokenLineRecord[]>;
+  /** The same, and what the owner has not heard yet, however old. */
+  listForHost(hostId: string, since: Date): Promise<SpokenLineRecord[]>;
+  /** The owner heard these; ids of other cafés change nothing. */
+  markHeard(hostId: string, ids: readonly string[], now: Date): Promise<void>;
+  /** Of what was said until `before`, deletes what the owner heard and what is from who was not seen there after `seenSince`: words last while who said them stays. */
+  forgetOld(hostId: string, before: Date, seenSince: Date): Promise<void>;
+  /** Of what the owner has not heard from this speaker, keeps only the last `count` lines and those after `before`. */
+  keepLastUnheard(hostId: string, speakerId: string, count: number, before: Date): Promise<void>;
 }
 
 export type NewLetter = { id: string; senderId: string; recipientId: string; body: string; sentAt: Date };
@@ -93,5 +107,6 @@ export type SocialDeps = {
   favorites: FavoriteRepository;
   gifts: GiftRepository;
   letters: LetterRepository;
+  speech: SpeechRepository;
   visits: VisitRepository;
 };

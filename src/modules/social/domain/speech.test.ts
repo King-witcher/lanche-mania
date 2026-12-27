@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStillHeard, normalizeSpeech, SPEECH_MAX_LENGTH } from "./speech";
+import { newsSince, normalizeSpeech, SPEECH_MAX_LENGTH } from "./speech";
 
 describe("speech", () => {
   it("is one paragraph, without the blank space around it", () => {
@@ -14,7 +14,8 @@ describe("speech", () => {
 
   it("is news only for a moment", () => {
     const saidAt = new Date("2026-12-24T12:00:00Z");
-    expect(isStillHeard(saidAt, new Date("2026-12-24T12:00:04Z"))).toBe(true);
-    expect(isStillHeard(saidAt, new Date("2026-12-24T12:01:00Z"))).toBe(false);
+    const soon = new Date("2026-12-24T12:00:04Z");
+    const later = new Date("2026-12-24T12:01:00Z");
+    expect([saidAt > newsSince(soon), saidAt > newsSince(later)]).toEqual([true, false]);
   });
 });

@@ -16,7 +16,7 @@ export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "
 /** What the player is writing to a neighbor: there may be something to lose in it. */
 export type Draft =
   /** `replyTo`: the letter being answered, if any. */
-  | { kind: "write-letter"; toId: string; replyTo?: LetterView }
+  | { kind: "write-letter"; toId: string; replyTo?: LetterView; /** What was already written to them. */ text?: string }
   /** `note`: what was already written to them. */
   | { kind: "give-gift"; toId: string; note?: string };
 
@@ -54,6 +54,10 @@ export type Overlay =
 
 const DRAFTS: ReadonlySet<string> = new Set<Draft["kind"]>(["write-letter", "give-gift"]);
 export const isDraft = (overlay: { kind: string } | null): overlay is Draft => overlay !== null && DRAFTS.has(overlay.kind);
+
+const BESIDE_ITEM: ReadonlySet<string> = new Set<NonNullable<Overlay>["kind"]>(["item-tip", "item-menu"]);
+/** Covers the room, unlike the cards that stand next to an item. */
+export const coversRoom = (overlay: { kind: string } | null): boolean => overlay !== null && !BESIDE_ITEM.has(overlay.kind);
 
 /** The item was sold, the stove already improved or the room already expanded, on another device: the dialog about it shows nothing. */
 export function isMoot(overlay: NonNullable<Overlay>, { items, tier, stored }: Pick<CafeView, "items" | "tier" | "stored">): boolean {

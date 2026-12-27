@@ -1,4 +1,5 @@
 import type { PatchNoteKind, Release } from "../release-types";
+import { EARLY_RELEASES } from "./early-releases";
 
 export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "improvement"];
 
@@ -14,6 +15,37 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  *   },
  */
 export const RELEASES: readonly Release[] = [
+  {
+    version: 14,
+    date: "2026-12-27",
+    title: "Boa conversa, boa companhia",
+    notes: [
+      {
+        kind: "new",
+        title: "Conversar ficou mais gostoso",
+        text: "As falas esperam você ler antes de sumir. E, quando um vizinho não está jogando, você vê: o personagem dele dorme.",
+        icon: "gm-icon-send",
+      },
+      {
+        kind: "new",
+        title: "Passeie com um amigo",
+        text: "Combinem de ir à lanchonete de qualquer vizinho: lá, vocês se veem andar, conversar e comer.",
+        icon: "gm-icon-customers",
+      },
+      {
+        kind: "balance",
+        title: "Presentes para todos no mesmo dia",
+        text: "Acabou a espera de 3 dias entre um presente e outro. Só para o mesmo vizinho é que continua 1 por semana.",
+        pictures: ["buque_na_lata", "globo_de_neve", "caixa_de_bombons"],
+      },
+      {
+        kind: "balance",
+        title: "Um dia de folga na raspadinha",
+        text: "Faltou um dia? O cartão espera por você. Ele só volta ao começo se você faltar dois seguidos.",
+        icon: "gm-icon-scratch-card",
+      },
+    ],
+  },
   {
     version: 13,
     date: "2026-12-27",
@@ -389,4 +421,5 @@ export const RELEASES: readonly Release[] = [
       },
     ],
   },
+  ...EARLY_RELEASES,
 ];

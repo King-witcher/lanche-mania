@@ -2,6 +2,39 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Visitar junto, também nos vizinhos do jogo
+
+**Pedido do usuário:** ir com um amigo à lanchonete de alguém e ver que ele está mesmo lá; se possível, ver também os mesmos clientes. E repensar "Compartilhar" e o ícone
+de voltar na barra da visita.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Lanchonetes de jogadores | Já era assim | O servidor sempre disse quem está lá |
+| Vizinhos do jogo | O servidor passa a guardar quem está lá, como nas outras. **Substitui** "Andar na sala" (só na tela do visitante) de "Vizinhos do jogo no lugar do Claude" | Eram as únicas lanchonetes em que dois amigos não se viam |
+| Os mesmos clientes para todos | Não, por enquanto | O servidor só sabe quantos comeram; quem veio, onde sentou e o que disse é sorteado em cada tela. Igualar tudo pede levar a encenação para o servidor. Meio-termo possível: sortear só o personagem pelo número do cliente, igual em todas as telas |
+| "Compartilhar" na visita | Sai. No perfil, para a própria lanchonete, continua. **Substitui**, só nisso, [Compartilhar uma lanchonete](#2026-12-24--compartilhar-uma-lanchonete) | Quase ninguém divulga a dos outros, e o endereço da visita, copiado do navegador, já leva à página pública |
+| Ícone de voltar | A porta com a seta, que já existia no botão de sair da conta | Mais simples que a casinha, e clicar na porta da sala já volta para casa |
+
+## 2026-12-27 — Mensagens que esperam ser lidas, e quem dorme
+
+**Problema** (levantado pelo usuário): a frase some antes de ser lida, uma nova apaga a longa que veio antes, e ninguém sabe se o outro está mesmo
+diante da tela. Substitui, em [O jogador anda e fala na própria lanchonete](#2026-12-24--o-jogador-anda-e-fala-na-própria-lanchonete), a decisão "Fala" (só a última frase, contada por 10 s).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Duas frases seguidas | Empilham, até 3 por pessoa, cada uma com o seu tempo | A anterior sumia sem ser lida, e com duas rápidas a primeira nem chegava |
+| Tempo | Pelo número de letras, como antes | Contar sílabas daria quase o mesmo |
+| Quando o tempo corre | Só com sinal de alguém na tela e a sala à vista | O navegador não sabe se a pessoa leu. Na dúvida, o balão fica: esperar demais incomoda menos que perder a frase |
+| Ausência | "zzz" na hora ao trocar de aba ou fechar o jogo, e depois de 2 minutos sem mexer, tudo igual | Avisa quem fala sem dizer se o outro fechou o jogo ou só saiu de perto. Uma bolinha de "online" descartada por isso |
+| Vizinhos do jogo | Também dormem | Se ficassem acordados, revelariam que não são jogadores |
+| Personagem sair da lanchonete ao fechar o jogo | Não: fica dormindo, confirmado pelo usuário | A visita voltaria a parecer a uma casa vazia, porque quase nunca os dois jogam ao mesmo tempo, e sair pela porta diria que a pessoa fechou o jogo |
+| Quem vê se o outro está acordado | Todos, por enquanto. Ideia do usuário para o futuro: só vizinhos que "se aceitarem"; para os demais, sempre dormindo | Com poucos jogadores, que já se conhecem, ainda não faz falta |
+| Quem falou e foi embora | A frase vai junto. Uma lista "Conversas", com o que foi dito na ausência do dono, chegou a ser feita e foi descartada antes de sair | Mostrava ao dono a conversa dos outros, e era um segundo correio, pior que a cartinha: quem falou não escolheu deixar recado |
+| Dono dormindo ou fora | O campo de falar sugere deixar uma cartinha e leva junto o que já foi escrito | A cartinha é o recado para quem não está |
+| Campo de falar | Fecha ao enviar, sem botão de fechar; enviar é um ícone; as letras que faltam só aparecem perto do limite de 120 | Pedido do usuário |
+
+**A observar:** se 2 minutos é pouco para quem só assiste ao salão.
+
 ## 2026-12-27 — Uma folha, uma carta
 
 **Pedido do usuário:** tirar o histórico do papel, que virou um app de chat e perdeu a graça. No máximo, uma referência à carta que está sendo
@@ -13,6 +46,16 @@ respondida. Substitui [A conversa na folha da cartinha](#2026-12-24--a-conversa-
 | Ao responder | Papel em branco, com "Reler a carta que chegou" embaixo do nome | Quem esqueceu o que leu não precisa largar a resposta |
 | Reler | A mesma folha vira para a carta original; fechar volta à resposta, com o texto guardado | Duas folhas lado a lado não cabem no celular |
 | Cartas enviadas | Não aparecem mais em lugar nenhum | Só o histórico as mostrava. A consulta saiu do código; as cartas seguem no banco |
+
+## 2026-12-27 — Presente: só o limite por vizinho
+
+**Pedido do usuário:** diminuir a espera entre presentes, ou tirar o limite geral, já que existe o limite por pessoa.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Limite geral (1 a cada 3 dias) | Sai | Só impedia presentear dois amigos no mesmo dia. 1 por dia foi descartado: ainda atrapalharia no Natal, por exemplo |
+| Limite por vizinho | Fica: 1 a cada 7 dias, e 1 pacote fechado por vez | É ele que mantém o presente especial e a caixa de correio de cada um sem acúmulo |
+| Contra abuso | Nada novo | Cada presente é pago, e não vale nada para quem dá |
 
 ## 2026-12-27 — Presente que não passa batido, e abrir com surpresa
 
@@ -35,7 +78,7 @@ respondida. Substitui [A conversa na folha da cartinha](#2026-12-24--a-conversa-
 |---|---|---|
 | Contra abuso | O presente não vale nada para quem usa duas contas: não se vende, decora como um vaso de 600 moedas e não dá XP nem missão | O cadastro é aberto: não dá para impedir contas falsas, só tirar a vantagem delas |
 | O que se dá | Só lembranças, enfeites que não estão na loja | Moedas, Diamantes, poções e temperos passariam valor entre contas. Peças da loja pulariam o nível de quem recebe e poderiam ser revendidas, porque o baú só guarda tipo e quantidade |
-| Frequência | 1 a cada 3 dias, 1 a cada 7 para o mesmo vizinho, 1 pacote fechado por par | Raro o bastante para ser especial. São janelas móveis, como as do apetite |
+| Frequência | 1 a cada 3 dias (saiu, veja "Presente: só o limite por vizinho"), 1 a cada 7 para o mesmo vizinho, 1 pacote fechado por par | Raro o bastante para ser especial. São janelas móveis, como as do apetite |
 | Nível | O da peça vale para quem dá, a partir do 5 | Quem recebe não escolheu: ganhar nunca é barrado |
 | Níveis do começo | Quatro lembranças até o nível 8: buquê no 6 e rosas no 8 (na proposta, 8 e 12) | Com duas ou três opções, quem presenteia mais de uma pessoa logo repetiria, e a primeira romântica demorava a chegar |
 | Preços | De 1.500 a 1 milhão, do nível 5 ao 54. Substitui a primeira proposta, de 1.500 a 15 mil até o 33 | Pedido do usuário: alguns bem mais caros, para mostrar valor. Calibrados pelos preços da loja em cada nível, **sem simulação** |
@@ -46,7 +89,7 @@ respondida. Substitui [A conversa na folha da cartinha](#2026-12-24--a-conversa-
 | Urso gigante | 2×2 casas | É o mais caro, e em uma casa não parecia gigante |
 | Aviso a quem deu | Fica sabendo quando o pacote é aberto | Diferente da cartinha, que nunca diz se foi lida: ver a reação é parte da graça de dar |
 
-**A observar:** se as lembranças caras saem mesmo, já que não rendem nada, e se 3 e 7 dias são raros demais em uma casa com poucos jogadores.
+**A observar:** se as lembranças caras saem mesmo, já que não rendem nada, e se 7 dias por vizinho é raro demais em uma casa com poucos jogadores.
 
 ## 2026-12-24 — Compartilhar uma lanchonete
 

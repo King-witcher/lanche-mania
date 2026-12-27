@@ -73,7 +73,7 @@ export class CafeScene implements SceneHandle {
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
   private readonly flying = new FlyingDishes();
-  private readonly speech = new SpeechLayer();
+  private readonly speech: SpeechLayer;
   private readonly actors: ActorLayer;
   private readonly camera: Camera;
 
@@ -112,6 +112,7 @@ export class CafeScene implements SceneHandle {
     private readonly app: Application,
     callbacks: SceneCallbacks,
   ) {
+    this.speech = new SpeechLayer((lineId) => callbacks.onWordsRead?.(lineId));
     this.objects.addChild(this.ghost.container);
     this.backdrop.marks.addChild(this.expansionLot.container);
     this.overlay.addChild(this.doorSign.container);
@@ -196,6 +197,7 @@ export class CafeScene implements SceneHandle {
 
   private show(snapshot: SceneSnapshot, view: SceneView): void {
     this.view = view;
+    this.speech.isCovered = view.isCovered ?? false;
     this.kitchen = snapshot.kitchen;
     this.backdrop.setNeighbors(snapshot.city);
     this.updateRoom(snapshot);

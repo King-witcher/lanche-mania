@@ -59,6 +59,7 @@ function LiveScene({ snapshot, nowMs, view, onReady, onFailed, ...callbacks }: S
       onExpansionClick: () => latest.current.callbacks.onExpansionClick?.(),
       onGuestSettled: (id) => latest.current.callbacks.onGuestSettled?.(id),
       onGuestPaid: () => latest.current.callbacks.onGuestPaid?.(),
+      onWordsRead: (id) => latest.current.callbacks.onWordsRead?.(id),
       onEdit: (event) => latest.current.callbacks.onEdit?.(event),
     };
 

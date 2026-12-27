@@ -61,6 +61,13 @@ nova que abre sozinha entra nessa lista, nunca por conta própria. Usa `useSelfO
 
 Nenhuma ação da própria lanchonete espera o personagem nem olha onde ele está. Móvel posto em cima dele na edição: `stepAside` o tira de lá ao voltar a jogar.
 
+## Falar e ouvir (`presence/`, `hud/speech-bar.tsx`)
+
+- `attention.ts` é o único lugar que diz se há alguém na tela. Ler não deixa sinal: a falta de mouse e tecla segura o balão, nunca prova que a pessoa saiu.
+- A cena avisa a frase lida (`onWordsRead`); `markRead` a manda no próximo pedido de presença. Trocar de aba avisa o servidor na hora (`lookAway`).
+- Painel aberto (`coversRoom`) ou edição param o tempo dos balões. Overlay novo que não cobre a sala entra em `BESIDE_ITEM`.
+- O rascunho da fala fica em um `Store`, para a tela toda não redesenhar a cada letra.
+
 ## Foto e som
 
 - **Foto do salão** (`picture/`, no servidor): usa as medidas da cena que não dependem do Pixi. Veja [cena](scene/CLAUDE.md).

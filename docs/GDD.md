@@ -720,7 +720,7 @@ jogo, não no cadastro.
 ## 10. Contas
 
 - v1: usuário + senha, cadastro aberto, sessão em cookie httpOnly.
-- **Perfil** (clicando no avatar, no canto da tela), que também tem o botão de sair e o de rever as novidades da última versão. Livre para mudar quando quiser e sem custo:
+- **Perfil** (clicando no avatar, no canto da tela), que também tem o botão de sair e o de rever as novidades de todas as versões. Livre para mudar quando quiser e sem custo:
   - **Nome da lanchonete**, até 30 caracteres. É o que aparece no topo, na cidade e no painel de vizinhos.
     Sem nome, é "Lanchonete de <nome do jogador>"; na placa da cidade, só o nome do jogador.
   - **Nome do jogador**: como os vizinhos o veem quando ele visita, pede ou ajuda. Não é o usuário, que serve
@@ -749,9 +749,15 @@ jogo, não no cadastro.
   leva até lá, e clicar em uma cadeira livre senta nela, sem abrir nada na frente (o cartão da cadeira abre clicando de novo). **Nenhum outro clique o move**,
   nem o que fecha um cartão ou menu aberto, e nada espera por ele. Quando o jogador visita alguém, ele sai da própria sala. É só presença: não atende, não limpa nem muda vendas.
 - **Falar**: clicar no próprio personagem (ou Enter) abre um campo de até **120 letras**, e a frase aparece em um balão sobre a cabeça dele,
-  na própria lanchonete e nas visitas. Todos os jogadores que estão ali leem. Só a última frase de cada um
-  aparece, por alguns segundos, e nada vira histórico: para deixar recado há as cartinhas. O iniciante (§7) fala a partir do nível 2
+  na própria lanchonete e nas visitas. Todos os jogadores que estão ali leem. Enviar fecha o campo; Esc, clicar fora ou enviar vazio também, e o que
+  foi escrito e não enviado espera a próxima vez. O iniciante (§7) fala a partir do nível 2
   **na própria lanchonete**, e **na dos outros a partir do nível 5**, junto com as cartinhas. Antes disso ele lê os balões, e o jogo diz em que nível libera.
+- **Uma frase só some depois que deu tempo de ler**: a nova empilha embaixo da anterior, até 3 por pessoa. O tempo depende do tamanho, corre para
+  uma de cada vez, da mais antiga para a mais nova, e só quando há sinal de alguém na tela (mouse, toque ou tecla) e nada cobrindo a sala.
+- **"zzz"** sobre a cabeça: ninguém está jogando com aquele personagem. Aparece na hora ao trocar de aba ou fechar o jogo, e depois de 2 minutos sem mexer em nada,
+  sem dizer qual dos três. Os vizinhos do jogo também dormem.
+- **A frase existe enquanto quem falou está na sala.** O dono que volta para a tela ainda vê os balões de quem continua lá; quem já foi levou as frases junto, e nada fica
+  guardado. Para falar com o dono dormindo ou fora, o campo sugere **deixar uma cartinha**, com o que já foi escrito.
 - **Quem é jogador**: tem sempre o nome em uma plaquinha escura e discreta **sob os pés**; o do próprio jogador, em dourado. Balão branco sobre
   a cabeça é só de quem está falando (ou o nome de um cliente ou garçom sob o mouse).
 - **Todo jogador é vizinho de todos** (jogo caseiro, sem convites). O painel
@@ -763,7 +769,7 @@ jogo, não no cadastro.
 - **Favoritos** (estrela no painel, até 8): têm lote garantido, nos lugares
   mais próximos. Os lotes que sobram vão para quem jogou por último.
   Favoritar é particular (o vizinho não fica sabendo) e não dá bônus.
-- **Compartilhar** (na barra da visita e no perfil): entrega o link `/cafe/<usuário>`, uma página pública com a foto do salão, o nome, o dono, o
+- **Compartilhar** (no perfil, só a própria lanchonete): entrega o link `/cafe/<usuário>`, uma página pública com a foto do salão, o nome, o dono, o
   nível e a nota. A foto aparece também na conversa onde o link é colado. Quem tem conta entra dali na lanchonete; quem não tem é convidado
   a montar a sua. A foto mostra os móveis, os pratos dos balcões e o dono de verdade; os clientes nas mesas são só enfeite.
 - **Visitar** (`/play/visit/<usuário>`): mostra a lanchonete do vizinho como
@@ -773,12 +779,14 @@ jogo, não no cadastro.
   por segundo, desviando dos móveis). **Pedir e ajudar exigem ir até lá**: a mesa para pedir, uma casa livre ao lado do fogão
   ou da mesa (ou das cadeiras dela) para limpar, a própria casa da sujeira no chão. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
   Clicar no que não tem ação só mostra o que é, sem andar até lá.
+- **Visitar junto**: dois jogadores na mesma lanchonete se veem andar, falar e comer, também nas dos vizinhos do jogo. Só os jogadores são os mesmos para todos: os clientes são encenados
+  em cada tela.
 - **Voltar para casa**: clicar na porta, no botão "Voltar" ou no próprio café na cidade.
 - **O que se vê do vizinho**: nível e XP, nota da casa e decoração, no mesmo lugar da própria tela.
 - **O dono vê a visita acontecer**: com o jogo aberto, recebe um aviso e vê o avatar, com o nome do jogador,
   andando de verdade pela sala. Quem fecha a página ou fica 12 s sem dar notícia vai embora.
 - **O dono está sempre lá**: com o jogo aberto, o visitante vê os passos dele de verdade, e os dos outros visitantes. Sem jogar, o personagem dele
-  fica **parado**, perto dos fogões ou das mesas (ou onde estava, se parou de jogar durante a visita): só anda quando é ele mesmo jogando. Só não aparece enquanto visita outra. É só presença: não fala, não cozinha nem limpa. Vale também para os vizinhos do jogo.
+  fica **parado**, perto dos fogões ou das mesas (ou onde estava, se parou de jogar durante a visita): só anda quando é ele mesmo jogando, e dorme ("zzz"). Só não aparece enquanto visita outra. É só presença: não fala, não cozinha nem limpa. Vale também para os vizinhos do jogo.
 - **Pedir comida**: o visitante clica numa cadeira ou mesa, senta e vê o cardápio, com um card para cada prato dos balcões;
   clicar num card pede 1 porção. Clicar direto num balcão faz tudo sozinho: senta no lugar livre mais perto e pede 1 porção. Um garçom
   leva o prato à mesa, à vista do dono e dos outros visitantes (só na cena: a venda vale na hora do pedido). A cadeira do
@@ -838,8 +846,8 @@ jogo, não no cadastro.
     | Caixinha de música | 45 | 600.000 |
     | Urso gigante (2×2 casas) | 54 | 1.000.000 |
 
-  - **De vez em quando**: 1 presente a cada **3 dias**, e 1 a cada **7 dias** para o mesmo vizinho. Enquanto ele não abre o último, não dá para
-    mandar outro. A tela diz quando dá.
+  - **De vez em quando**: 1 presente a cada **7 dias** para o mesmo vizinho, sem limite somando os vizinhos. Enquanto ele não abre o último,
+    não dá para mandar outro a ele. A tela diz quando dá.
   - **Abrir**: o pacote chega fechado na caixa de correio e só diz de quem é. As lembranças de 150.000 moedas em diante vêm em **embrulho dourado**;
     o preço nunca aparece para quem ganha. Aberto, vai para o baú (§8), e dali para a sala. Dá para agradecer com uma cartinha.
   - **Difícil de perder**: enquanto houver pacote fechado, o embrulho dele fica no canto inferior direito da tela, e um clique leva direto a ele.

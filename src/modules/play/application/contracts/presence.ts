@@ -17,8 +17,10 @@ export type PersonView = {
   startedAt: number;
   /** Ordered moments ago at the table where they are: a waiter brings it. */
   meal: MealView | null;
-  /** Said out loud moments ago. */
-  words: WordsView | null;
+  /** Said out loud moments ago, oldest first. In the player's own café, also what they have not heard yet from who is still there. */
+  words: readonly WordsView[];
+  /** Nobody is playing them right now: the game is closed, or untouched for a while. Which one, it does not say. */
+  isAway: boolean;
 };
 
 export type PresenceView = {

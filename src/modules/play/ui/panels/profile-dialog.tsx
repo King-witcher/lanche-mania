@@ -21,7 +21,7 @@ type ProfileDialogProps = {
   onSave: (changes: ProfileChanges) => void;
   /** Hands over the link to this café. */
   onShare: () => void;
-  /** Shows the latest release notes again. */
+  /** Shows what changed in each release. */
   onNews: () => void;
   onClose: () => void;
 };

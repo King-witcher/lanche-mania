@@ -1,10 +1,10 @@
 import { findKeepsake, type GiftWrapping, isTrophy } from "@/modules/catalog";
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
-import type { GiftRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
+import type { GiftRecord, GuestRecord, LetterRecord, SpokenLineRecord, VisitRecord } from "./ports";
 
-/** Somebody at a host's café (or the host), and their last walk there. */
-export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
+/** Somebody at a host's café (or the host), and their last walk there. `isAway`: the game is open, but nobody has touched it for a while. */
+export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number; isAway: boolean };
 
 export const toVisitView = ({ startedAt, seenAt, ...visit }: VisitRecord): VisitView => ({
   ...visit,
@@ -14,14 +14,16 @@ export const toVisitView = ({ startedAt, seenAt, ...visit }: VisitRecord): Visit
 
 /** What somebody ordered at their table moments ago. */
 export type MealView = { recipeKey: string; orderedAt: number };
-/** What somebody said out loud moments ago. */
-export type WordsView = { text: string; saidAt: number };
-export type GuestView = VisitView & { meal: MealView | null; words: WordsView | null };
+/** Something said out loud. */
+export type WordsView = { id: string; text: string; saidAt: number };
+export type SpokenLineView = WordsView & { speakerId: string };
+export type GuestView = VisitView & { meal: MealView | null };
 
-export const toGuestView = ({ meal, words, ...visit }: GuestRecord): GuestView => ({
+export const toSpokenLineView = ({ saidAt, ...line }: SpokenLineRecord): SpokenLineView => ({ ...line, saidAt: saidAt.getTime() });
+
+export const toGuestView = ({ meal, ...visit }: GuestRecord): GuestView => ({
   ...toVisitView(visit),
   meal: meal && { recipeKey: meal.recipeKey, orderedAt: meal.orderedAt.getTime() },
-  words: words && { text: words.text, saidAt: words.saidAt.getTime() },
 });
 
 /** What the visitor may still do, over the rolling windows. Timestamps in ms epoch. */

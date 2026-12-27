@@ -28,7 +28,7 @@ export function SelfOpenedDialog({ opening: { open, closers }, snapshot, loyalty
     case "refund":
       return <RefundDialog amount={open.amount} onClose={close} />;
     case "whats-new":
-      return <WhatsNewDialog releases={open.releases} playerLevel={snapshot.progress.level} onClose={close} />;
+      return <WhatsNewDialog unseen={open.releases} playerLevel={snapshot.progress.level} onClose={close} />;
     case "scratch-card":
       return <LoyaltyDialog {...loyaltyCard} onClose={close} />;
     case "farewell":

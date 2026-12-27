@@ -7,6 +7,6 @@ O servidor: [application/neighbors](../../application/neighbors/CLAUDE.md). `vis
   dinheiro é do dono, e o `lastSync` dele nunca vira aviso.
 - **Comendo** (`useMeal`): quem segura o visitante à mesa até terminar é a tela, porque só a cena sabe quanto o garçom demora. A venda já foi feita.
 - **O dono parado** entra pelo `alsoThere` do `useStroll`. Quando o de verdade chega, a cena segue com o mesmo `id`; quando ele para de jogar, fica onde estava.
-- **Vizinho do jogo** (`host.isResident`): esconda o que depende do dono (ajuda, avaliação, carta, presente, favorito). `residentPresence` faz o papel do servidor para andar e falar, com o
-  mesmo `useStroll`, e é por `ResidentPresence.serve` que o prato pedido chega à cena.
+- **Vizinho do jogo** (`host.isResident`): esconda o que depende do dono (ajuda, avaliação, carta, presente, favorito). Andar, falar e o prato servido vêm do servidor, como em
+  qualquer lanchonete: quem visita junto se vê.
 - Clique repetido em ajudar, limpar ou avaliar leva `stillApplies`: o segundo não faz nada.

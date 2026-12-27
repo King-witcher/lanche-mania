@@ -14,10 +14,12 @@ export type PatchNote = {
   pictures?: readonly string[];
   /** The customer the note is about, to show their picture. */
   character?: CharacterKey;
+  /** `gm-icon-*` class of the button or panel the note is about, when nothing of the catalog illustrates it. */
+  icon?: string;
 };
 
 export type Release = {
-  /** 1, 2, 3... Each browser remembers the last one it showed: never renumber. */
+  /** 1, 2, 3... (0 and below: `early-releases.ts`). Each browser remembers the last one it showed: never renumber. */
   version: number;
   /** Day it was released: "2026-12-23". */
   date: string;

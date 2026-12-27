@@ -1,13 +1,16 @@
 import "server-only";
 import type { Db } from "@/shared/db";
 import { endVisit } from "./application/end-visit";
+import { forgetOldLines, type ForgetOldLinesInput } from "./application/forget-old-lines";
 import { getAllowance, type GetAllowanceInput } from "./application/get-allowance";
+import { hearLines, type HearLinesInput } from "./application/hear-lines";
 import { getVisit, type GetVisitInput } from "./application/get-visit";
 import { listGifts } from "./application/list-gifts";
 import { listKeepsakes } from "./application/list-keepsakes";
 import { listLetters } from "./application/list-letters";
 import { listMesses, type ListMessesInput } from "./application/list-messes";
 import { listSentGifts, type ListSentGiftsInput } from "./application/list-sent-gifts";
+import { listSpokenLines, type ListSpokenLinesInput } from "./application/list-spoken-lines";
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
 import { openGift, type OpenGiftInput } from "./application/open-gift";
 import { readLetter, type ReadLetterInput } from "./application/read-letter";
@@ -26,6 +29,7 @@ import { SqlFavoriteRepository } from "./infrastructure/sql-favorite-repository"
 import { SqlGiftRepository } from "./infrastructure/sql-gift-repository";
 import { SqlLetterRepository } from "./infrastructure/sql-letter-repository";
 import { SqlNeighborActionRepository } from "./infrastructure/sql-neighbor-action-repository";
+import { SqlSpeechRepository } from "./infrastructure/sql-speech-repository";
 import { SqlVisitRepository } from "./infrastructure/sql-visit-repository";
 
 /** Server API of the neighbors' limits and log. Pass the action's transaction as `db`. */
@@ -35,6 +39,7 @@ export function social(db: Db) {
     favorites: new SqlFavoriteRepository(db),
     gifts: new SqlGiftRepository(db),
     letters: new SqlLetterRepository(db),
+    speech: new SqlSpeechRepository(db),
     visits: new SqlVisitRepository(db),
   };
   return {
@@ -57,6 +62,9 @@ export function social(db: Db) {
     getVisit: (input: GetVisitInput) => getVisit(deps, input),
     listVisits: (input: ListVisitsInput) => listVisits(deps, input),
     startStroll: (input: StartStrollInput) => startStroll(deps, input),
+    listSpokenLines: (input: ListSpokenLinesInput) => listSpokenLines(deps, input),
+    hearLines: (input: HearLinesInput) => hearLines(deps, input),
+    forgetOldLines: (input: ForgetOldLinesInput) => forgetOldLines(deps, input),
     speak: (input: SpeakInput) => speak(deps, input),
     renewVisit: (input: RenewVisitInput) => renewVisit(deps, input),
     endVisit: (input: VisitInput) => endVisit(deps, input),
@@ -74,6 +82,7 @@ export type {
   LetterView,
   MealView,
   NeighborActionView,
+  SpokenLineView,
   VisitView,
   WordsView,
 } from "./application/views";

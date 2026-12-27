@@ -21,8 +21,8 @@ const counterNotFound: KitchenErrorCode = "kitchen.counter_not_found";
 /**
  * One serving at a resident's café (GDD §12), out of the same appetite as
  * everywhere else. Only the visitor is saved, and what they pay goes to no
- * one. Whether they are sitting is up to their screen, the only one that
- * knows where they are: nothing is gained by ordering while standing.
+ * one. Whether they are sitting is up to their screen: nothing is gained by
+ * ordering while standing.
  */
 export async function orderAtResident(
   user: CurrentUser,

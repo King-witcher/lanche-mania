@@ -32,6 +32,7 @@ export function DraftOverlay({ draft, neighbors, sender, pending, sendLetter, se
       <LetterWriter
         {...common}
         replyTo={draft.replyTo}
+        initialText={draft.text}
         onSend={sendLetter}
         onGift={(note) => setDraft({ kind: "give-gift", toId: to.id, note })}
       />

@@ -5,7 +5,7 @@ export type { AllowanceView, GiftView, KeepsakeView, LetterView, MealView, Neigh
 export { giftWait, type GiftWait, type SentGift } from "./domain/gift";
 export { LETTER_MAX_LENGTH, letterLength } from "./domain/letter";
 export { canTalkToNeighbors } from "./domain/neighbor-talk";
-export { isStillHeard, normalizeSpeech, SPEECH_MAX_LENGTH } from "./domain/speech";
+export { LINES_PER_SPEAKER, SPEECH_MAX_LENGTH, speechLength } from "./domain/speech";
 export type { Mess } from "./domain/messes";
 export type { NeighborActionKind } from "./domain/neighbor-action";
 export type { SocialErrorCode } from "./domain/errors";

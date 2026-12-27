@@ -1,4 +1,4 @@
-import { findKeepsake, GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS, type Keepsake } from "@/modules/catalog";
+import { findKeepsake, GIFT_SAME_NEIGHBOR_MS, type Keepsake } from "@/modules/catalog";
 import { DomainError, ensure } from "@/shared/kernel";
 import { SocialError } from "./errors";
 
@@ -9,27 +9,23 @@ export type SentGift = { recipientId: string; sentAt: number; isOpened: boolean 
 export type GiftWait =
   /** The last one is still wrapped: nobody piles presents up in a mailbox. */
   | { because: "still_wrapped" }
-  /** `same_neighbor`: they got one a few days ago; somebody else may be free sooner. */
-  | { because: "same_neighbor" | "too_soon"; until: number };
+  /** They got one a few days ago. Nobody else has to wait for that. */
+  | { because: "same_neighbor"; until: number };
 
-/** Presents sent after this still count, whoever got them. */
-export const giftsSince = (now: Date): Date => new Date(now.getTime() - Math.max(GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS));
+/** Presents sent after this still count. */
+export const giftsSince = (now: Date): Date => new Date(now.getTime() - GIFT_SAME_NEIGHBOR_MS);
 
 /** null when the player may give one. The screen uses the same rule, to say it before the player chooses. */
 export function giftWait(sent: readonly SentGift[], recipientId: string, nowMs: number): GiftWait | null {
   const toThem = sent.filter((gift) => gift.recipientId === recipientId);
   if (toThem.some(({ isOpened }) => !isOpened)) return { because: "still_wrapped" };
-  const freeAt = (gifts: readonly SentGift[], everyMs: number) => Math.max(0, ...gifts.map(({ sentAt }) => sentAt + everyMs));
-  const anybodyAt = freeAt(sent, GIFT_EVERY_MS);
-  const themAt = freeAt(toThem, GIFT_SAME_NEIGHBOR_MS);
-  if (Math.max(anybodyAt, themAt) <= nowMs) return null;
-  return themAt > anybodyAt ? { because: "same_neighbor", until: themAt } : { because: "too_soon", until: anybodyAt };
+  const until = Math.max(0, ...toThem.map(({ sentAt }) => sentAt + GIFT_SAME_NEIGHBOR_MS));
+  return until > nowMs ? { because: "same_neighbor", until } : null;
 }
 
 const WAIT_ERRORS = {
   still_wrapped: SocialError.giftStillWrapped,
   same_neighbor: SocialError.giftSameNeighbor,
-  too_soon: SocialError.giftTooSoon,
 } as const satisfies Record<GiftWait["because"], string>;
 
 export function assertMayGive(sent: readonly SentGift[], recipientId: string, nowMs: number): void {

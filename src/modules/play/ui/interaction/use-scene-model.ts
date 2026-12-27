@@ -26,11 +26,13 @@ type Options = {
   offers?: SupplyTargets;
   /** Past the tutorial and playing: there is somebody to write to, and to speak to. */
   isSociable: boolean;
+  /** A panel or a dialog is open over the room. */
+  isCovered: boolean;
 };
 
 /** What the scene draws and what answers the pointer in it. The same objects until something in them changes: each new one makes the scene look at everything again. */
 export function useSceneModel(options: Options): { sceneSnapshot: SceneSnapshot; sceneView: SceneView } {
-  const { snapshot, cafe, tryOn, guests, people, hasMail, modeApi, offers, isSociable } = options;
+  const { snapshot, cafe, tryOn, guests, people, hasMail, modeApi, offers, isSociable, isCovered } = options;
   const sceneSnapshot = useMemo(
     () => ({
       ...snapshot,
@@ -55,8 +57,9 @@ export function useSceneModel(options: Options): { sceneSnapshot: SceneSnapshot;
       sweepable: new Set(sweepableIds.split(",")),
       mailboxIsButton: isSociable,
       meIsButton: isSociable,
+      isCovered,
     }),
-    [modeApi.sceneView, offers, sweepableIds, isSociable],
+    [modeApi.sceneView, offers, sweepableIds, isSociable, isCovered],
   );
   return { sceneSnapshot, sceneView };
 }
