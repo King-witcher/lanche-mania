@@ -1,12 +1,15 @@
 "use client";
 
 import { findFurniture } from "@/modules/catalog";
+import type { KeepsakeView } from "@/modules/social/client";
+import { pieceNameOf } from "../gifts/gift-text";
 import { PriceTag } from "../hud/currency";
 import type { Placement } from "../interaction/screen-mode";
 import { cx, ui } from "../theme";
 
 type PlacementBarProps = {
   placement: Placement;
+  keepsakes: readonly KeepsakeView[];
   /** Being dragged: releasing the pointer places it, so there is nothing to click. */
   held: boolean;
   valid: boolean;
@@ -22,7 +25,7 @@ type PlacementBarProps = {
 };
 
 /** Little here depends on the tile: the ghost and the floor already show whether it fits and counts as a seat. */
-export function PlacementBar({ placement, held, valid, replacing, inChest, warning, onRotate, onConfirm, onCancel }: PlacementBarProps) {
+export function PlacementBar({ placement, keepsakes, held, valid, replacing, inChest, warning, onRotate, onConfirm, onCancel }: PlacementBarProps) {
   const furniture = findFurniture(placement.furnitureKey);
   const { fromChest, onlyReplacing } = placement;
   const buying = placement.movingItemId === null && !fromChest;
@@ -32,7 +35,7 @@ export function PlacementBar({ placement, held, valid, replacing, inChest, warni
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
       <span className="gm-title text-base">
-        {buying ? "Comprando" : fromChest ? "Do baú" : "Movendo"}: {furniture?.name}
+        {buying ? "Comprando" : fromChest ? "Do baú" : "Movendo"}: {furniture && pieceNameOf(furniture, keepsakes)}
         {fromChest && inChest > 1 && ` (${inChest})`}
         {buying && furniture && (
           <>

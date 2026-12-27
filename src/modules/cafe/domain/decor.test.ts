@@ -1,6 +1,6 @@
-import { DECOR_SETS, EVENT_COLLECTIONS, FURNITURE, isStartingPiece, STARTING_STATE, SURFACES } from "@/modules/catalog";
+import { DECOR_SETS, EVENT_COLLECTIONS, FURNITURE, isStartingPiece, STARTING_STATE, SURFACES, TROPHIES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { DECOR_GROUPS, DECOR_POINTS, decorLimits, EVENT_POINTS, roomDecor } from "./decor";
+import { DECOR_GROUPS, DECOR_POINTS, decorLimits, EVENT_POINTS, roomDecor, TROPHY_POINTS } from "./decor";
 import type { RoomPieces } from "./room-pieces";
 
 const { floorKey, wallKey, doorKey } = STARTING_STATE;
@@ -59,6 +59,12 @@ describe("roomDecor", () => {
     expect(decorIn(set.slice(1))).toBe(keys.length - 1);
     expect(decorIn(set)).toBe(keys.length + 1);
     expect(decorIn([...set, ...set])).toBe(2 * keys.length + 1);
+  });
+
+  it("soma cada troféu além do limite, sempre e uma vez por modelo", () => {
+    const full = pieces("vaso_planta", decorLimits(10).decor);
+    const [{ key }] = TROPHIES;
+    expect(decorOf([...full, ...pieces(key, 2)]).points).toBe(decorOf(full).points + TROPHY_POINTS);
   });
 
   it("soma as peças de evento além do limite, uma vez por modelo e só enquanto ele dura", () => {

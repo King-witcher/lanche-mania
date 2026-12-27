@@ -1,11 +1,12 @@
 import Image from "next/image";
-import type { Furniture, PaintSurface, Surface } from "@/modules/catalog";
+import { type Furniture, isTrophy, type PaintSurface, type Surface } from "@/modules/catalog";
 import { toCssColor } from "../../scene/colors";
+import { cx } from "../../theme";
 import { DoorArt } from "./door-art";
 
 export function FurnitureArt({ furniture }: { furniture: Furniture }) {
   const sprite = furniture.visual.sprite?.front;
-  if (sprite) return <Image src={sprite} alt="" width={96} height={96} unoptimized className="size-24 object-contain" />;
+  if (sprite) return <Image src={sprite} alt="" width={96} height={96} unoptimized className={cx("size-24 object-contain", isTrophy(furniture.key) && "gm-trophy")} />;
   return <span className="size-20 rounded-xl border-2 border-[#3b2414]" style={{ backgroundColor: toCssColor(furniture.visual.color) }} />;
 }
 

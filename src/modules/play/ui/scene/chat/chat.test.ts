@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CUSTOMERS, DIALOGUES, WAITERS } from "@/modules/catalog";
+import { CUSTOMERS, DIALOGUES, EVENT_COLLECTIONS, WAITERS } from "@/modules/catalog";
 import type { ActorSprite } from "../actors/actor-sprite";
 import { Chat, readingMs, type Balloon, type ChatPerson } from "./chat";
 import { pickDialogue } from "./pick-dialogue";
@@ -95,7 +95,9 @@ describe("pickDialogue", () => {
     const [bia, joana, tiao] = [person("bia"), person("joana", { tableId: "a", x: 9 }), person("tiao", { tableId: "b", x: 15 })];
     const random = seeded();
     for (let i = 0; i < 50; i++) {
-      expect(pickDialogue({ present: [bia, tiao, joana], including: [bia], farewell: true, isResting: nobodyRests, random })!.speakers).toEqual([bia, joana]);
+      expect(
+        pickDialogue({ present: [bia, tiao, joana], including: [bia], farewell: true, isResting: nobodyRests, random })!.speakers,
+      ).toEqual([bia, joana]);
     }
   });
 
@@ -201,6 +203,55 @@ describe("Chat", () => {
     expect(share(short, "Só um prato hoje?")).toBeGreaterThan(0.1);
     expect(share(short, "Oi!")).toBeGreaterThan(share(short, "Só um prato hoje?"));
     expect(share(short)).toBeCloseTo(share(varied), 1);
+  });
+
+  describe("while it is Christmas", () => {
+    const talk = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!.talk!;
+    const openings = new Set(talk.dialogues.filter(({ farewell }) => farewell).map(({ turns }) => turns[0].split("{outro}")[0]));
+    const isFestive = (text: string) => [...openings].some((opening) => text.startsWith(opening));
+    const [dudu, joana] = ["dudu", "joana"].map((key) => person(key));
+    const firstWords = (act: (chat: Chat) => void, eventTalk = [talk]) => {
+      const random = seeded();
+      return Array.from({ length: 1_000 }, () => {
+        const { chat, said, run } = hall([dudu, joana], random);
+        chat.setEventTalk(eventTalk);
+        run(3_000);
+        act(chat);
+        return said[0]?.text;
+      }).filter((text) => text !== undefined);
+    };
+    const share = (said: string[], test: (text: string) => boolean) => said.filter(test).length / said.length;
+
+    it("has most of those who leave say so, and the usual goodbyes too", () => {
+      const goodbyes = firstWords((chat) => chat.leaving(dudu));
+      expect(share(goodbyes, isFestive)).toBeGreaterThan(0.5);
+      expect(share(goodbyes, isFestive)).toBeLessThan(0.8);
+    });
+
+    it("gives people something else to think out loud", () => {
+      const lines = talk.lines.dudu.arrive!;
+      expect(
+        share(
+          firstWords((chat) => chat.remark(dudu, "arrive")),
+          (text) => lines.includes(text),
+        ),
+      ).toBeGreaterThan(0.25);
+    });
+
+    it("is never mentioned once it is over", () => {
+      expect(
+        share(
+          firstWords((chat) => chat.leaving(dudu), []),
+          isFestive,
+        ),
+      ).toBe(0);
+      expect(
+        share(
+          firstWords((chat) => chat.remark(dudu, "arrive"), []),
+          (text) => talk.lines.dudu.arrive!.includes(text),
+        ),
+      ).toBe(0);
+    });
   });
 
   it("always lets who came because of the high rating say so, after whoever is talking", () => {

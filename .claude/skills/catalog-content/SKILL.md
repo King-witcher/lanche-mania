@@ -18,6 +18,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
 | `content/decor-sets.ts` | `DECOR_SETS`: conjuntos de enfeites que valem mais juntos |
 | `content/event-collections.ts` | `EVENT_COLLECTIONS`: peças à venda só durante um evento, um arquivo por evento em `content/events/` |
 | `content/keepsakes.ts` | `KEEPSAKES`: enfeites que só existem como presente entre vizinhos |
+| `content/trophies.ts` | `TROPHIES`: peças raras que só o jogo dá, à mão. O jogo desenha a borda dourada: a arte vem sem ela. Nada pessoal aqui: o repositório é público |
 | `content/doors.ts` | `DOORS` (com `PAINTS`, formam `SURFACES`) |
 | `content/comfort.ts` | `COMFORT_LEVELS`: conforto da casa, em níveis comprados em ordem |
 | `content/progression.ts` | `EXPANSIONS`, fórmulas de XP/nível/garçom |
@@ -71,7 +72,7 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       `FURNITURE`/`SURFACES`. O preço é o mesmo em qualquer nível. Níveis variados a partir do 7, com uma ou duas peças
       mais caras em níveis altos, para quem está na frente também ter o que comprar.
       Enquanto o evento dura, cada peça diferente soma 2% além do limite da sala: conte as peças antes de criar uma coleção grande. Acabou? Não
-      remova: os jogadores têm as peças.
+      remova: os jogadores têm as peças. As falas do elenco durante ele vão em `talk` (exemplo: `events/christmas-talk.ts`).
 - [ ] Lembrança (presente): algo que ninguém compraria para mobiliar uma lanchonete, de chão e com `line: null`. Poucas românticas (coração só nelas):
       a maioria é para irmão e amigo. O nível é o de quem dá; espalhe também depois do último de hoje. As mais caras vêm em `wrapping: "golden"`.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de

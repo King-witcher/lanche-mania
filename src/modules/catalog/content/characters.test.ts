@@ -4,13 +4,16 @@ import { describe, expect, it } from "vitest";
 import { CUSTOMERS_AWAITING_ART, DIALOGUES_AWAITING_ART } from "./cast-awaiting-art";
 import { CUSTOMERS, WAITERS } from "./characters";
 import { DIALOGUES } from "./dialogues";
+import { EVENT_COLLECTIONS } from "./event-collections";
 import { maxWaitersForLevel } from "./progression";
 import { RECIPES } from "./recipes";
 
 // Who only waits for their art follows the same rules, so moving them in is safe.
 const customers = [...CUSTOMERS, ...CUSTOMERS_AWAITING_ART];
 const cast = [...customers, ...WAITERS];
-const dialogues = [...DIALOGUES, ...DIALOGUES_AWAITING_ART];
+const eventTalk = EVENT_COLLECTIONS.flatMap(({ talk }) => talk ?? []);
+const eventDialogues = eventTalk.flatMap((talk) => talk.dialogues);
+const dialogues = [...DIALOGUES, ...DIALOGUES_AWAITING_ART, ...eventDialogues];
 const isUnique = (values: string[]) => new Set(values).size === values.length;
 
 describe("characters and dialogues", () => {
@@ -44,6 +47,9 @@ describe("characters and dialogues", () => {
     const strangers = (list: typeof DIALOGUES, known: Set<string>) =>
       list.filter(({ between }) => !between.every((who) => known.has(who))).map((d) => d.key);
     expect(strangers(DIALOGUES, speakersIn([...CUSTOMERS, ...WAITERS]))).toEqual([]);
+    expect(strangers(eventDialogues, speakersIn([...CUSTOMERS, ...WAITERS]))).toEqual([]);
+    const known = new Set(cast.map((c) => c.key));
+    expect(eventTalk.flatMap(({ lines }) => Object.keys(lines)).filter((key) => !known.has(key))).toEqual([]);
     expect(strangers(DIALOGUES_AWAITING_ART, speakersIn(cast))).toEqual([]);
     expect(isUnique(dialogues.map((d) => d.key))).toBe(true);
   });
@@ -64,7 +70,8 @@ describe("characters and dialogues", () => {
   });
 
   it("fits every line in a balloon", () => {
-    const lines = [...cast.flatMap((c) => Object.values(c.lines).flat()), ...dialogues.flatMap((d) => d.turns)];
+    const eventLines = eventTalk.flatMap(({ lines }) => Object.values(lines).flatMap((moments) => Object.values(moments).flat()));
+    const lines = [...cast.flatMap((c) => Object.values(c.lines).flat()), ...eventLines, ...dialogues.flatMap((d) => d.turns)];
     for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(80);
     for (const { key, turns } of dialogues) {
       expect(turns.length, key).toBeGreaterThanOrEqual(2);

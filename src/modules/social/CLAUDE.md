@@ -46,6 +46,8 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
 - **Presentes** (`domain/gift.ts`): `giftWait` diz por que ainda não dá para presentear (pacote fechado, mesmo vizinho, cedo demais), e servidor e tela usam a mesma conta.
   `sendGift` só aceita lembranças (`KEEPSAKES`, no catálogo), devolve a peça para o `play` cobrar, ou `null` se aquele id já tinha sido enviado; pede o lock da lanchonete de quem **dá**.
   `openGift` devolve a chave uma vez só, para o `play` pôr no baú. `GiftView.opened` é `null` até lá: **o que há no pacote fechado nunca vai para o navegador**, só o embrulho.
+  **Presente do próprio jogo**: `sender_id` nulo e `signature` no lugar (uma ou outro, nunca os dois), com `piece_name` opcional. Só entra à mão, direto no banco; `sendGift` nunca
+  o cria, e recusa troféus. A assinatura e o nome aparecem também para as visitas (`KeepsakeView`); o recado, só para quem ganhou.
   A linha nunca é apagada: é ela que diz de quem veio cada lembrança (`listKeepsakes`).
 
 ## Tabelas
@@ -60,7 +62,7 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
 
 `social.letters` (remetente, destinatário, `body`, `sent_at`, `read_at`). Índices por destinatário+data e por remetente+destinatário.
 
-`social.gifts` (remetente, destinatário, `furniture_key`, `note`, `sent_at`, `opened_at`, `sender_told_at`). Índices por destinatário, por remetente e único por par enquanto fechado.
+`social.gifts` (remetente ou `signature`, destinatário, `furniture_key`, `piece_name`, `note`, `sent_at`, `opened_at`, `sender_told_at`). Índices por destinatário, por remetente e único por par enquanto fechado.
 
 ## API
 

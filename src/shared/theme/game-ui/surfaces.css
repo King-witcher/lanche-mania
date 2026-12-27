@@ -190,4 +190,9 @@
     background: #fff;
     box-shadow: 0 0 0 3px #f2a541;
   }
+
+  /* The golden outline of a trophy, like the one of the scene (play/ui/scene/trophy-rim.ts). */
+  .gm-trophy {
+    filter: drop-shadow(1.5px 0 #ffcd3c) drop-shadow(-1.5px 0 #ffcd3c) drop-shadow(0 1.5px #ffcd3c) drop-shadow(0 -1.5px #ffcd3c);
+  }
 }

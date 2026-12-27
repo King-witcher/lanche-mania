@@ -2,6 +2,19 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Troféus: peças raras que o jogo dá
+
+**Pedido do usuário:** peças raras, dadas pelo jogo a poucas pessoas, que ninguém perca por acidente.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Troféu e presente | São coisas separadas. Troféu é o que a peça é (`content/trophies.ts`); presente é um dos jeitos de ela chegar | Um troféu de conquista, no futuro, usa as mesmas regras e só chega de outro jeito |
+| Perder | Não se vende nem se joga fora, e quem recusa é o servidor | Pedido do usuário: sem risco de acidente. Zerar o preço, como nas lembranças, ainda deixaria jogar fora |
+| Decoração | 20 pontos além do limite da sala, para sempre | Sempre vale a pena expor, sem desequilibrar: são 2% de popularidade por troféu. A conta é a das peças de evento |
+| Borda dourada | Só em troféu, desenhada pelo jogo, e engrossa com o mouse em cima | Nas lembranças tinha sido descartada para guardar o destaque. Dentro do PNG, primeira versão, descartada (usuário): não engrossaria. A cena usa o mesmo contorno de quando o mouse passa em uma peça; a loja e a foto da lanchonete desenham o delas |
+| Entrega | À mão, no banco, como presente com assinatura no lugar do remetente | São poucos: não paga uma tela. Uma conta falsa para o jogo apareceria entre os vizinhos |
+| Nome, assinatura e recado | Só no banco | O repositório é público, e isso é de quem ganha |
+
 ## 2026-12-26 — Quantos móveis cabem na sala, e comprar um de cada vez
 
 **Problema** (levantado pelo usuário): a compra em série deixava comprar sem querer mais do que se precisa, e nada impedia uma sala só de cadeiras.

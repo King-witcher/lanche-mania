@@ -436,6 +436,7 @@ Com uma conversa em `FRIENDS` ou `FAITH`, dois clientes também chegam, sentam e
 | Bênção ou saudação ao chegar | `BLESSINGS` | personagem + `waiter` |
 | Agradecimento na saída | `FAREWELLS` | quem vai embora fala primeiro |
 | Fé, entre Teresa e Dalva | `FAITH` | com `rare: true` |
+| Só durante um evento | `talk` do evento, em `content/events/` (Natal: `christmas-talk.ts`) | `lines` (`arrive`, `enjoy`) e `dialogues`; valem em qualquer dia dele, então nada de "amanhã é Natal" |
 
 - Até **80 letras** por fala e de **2 a 4 turnos**. Quem está em primeiro no
   `between` começa, e os dois se alternam.

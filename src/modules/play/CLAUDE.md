@@ -146,7 +146,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Andar em casa** (`useOwnStroll`): nenhuma ação da própria lanchonete espera o personagem nem olha onde ele está. `ScenePerson.isMe` é quem joga nesta tela. Móvel posto em cima dele na edição: `stepAside` o tira de lá ao voltar a jogar.
 - **Foto do salão** (`ui/picture/`): usa as medidas da cena que não dependem do Pixi (`iso`, `wall-line`, `furniture-stance`, `door-shape`, `hall-layout`). Mudou onde algo é desenhado?
   Mude ali, e a cena e a foto seguem juntas. Esses arquivos não podem importar `pixi.js`: rodam no servidor.
-- **Conversas da cena**: par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo. Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
+- **Conversas da cena**: par novo só entre quem está perto (`earshot.ts`); de longe, só quem tem `loud` no catálogo. As falas de evento chegam por `HallMood.eventTalk`, pela hora do servidor. Fala de jogador não passa por `Chat`: tem balão próprio (`SpeechLayer.playerSays`).
 - **Vizinhos do jogo** (`NeighborView.isResident`): o `id` não é uuid e não existe no banco, então nenhuma ação os aceita, menos `orderAtResident`: esconda o que
   depende do dono (`host.isResident`). A leitura (`visitInTransaction` sem `work`) também os conhece. O prato pedido lá chega à cena por `ResidentPresence.serve`. `cityLot` deles começa em `CITY_LOTS`
   (`cafe-lots.ts`). Andar e falar usam o mesmo `useStroll`, com `residentPresence` no lugar do servidor; o caminho é o mesmo `findWay`.

@@ -1,15 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { findFurniture } from "@/modules/catalog";
+import { findFurniture, isTrophy } from "@/modules/catalog";
 import { seating, type CafeView, type PlacedItemView } from "@/modules/cafe/client";
+import type { KeepsakeView } from "@/modules/social/client";
 import { SEAT_PROBLEM_TEXT } from "../format";
+import { pieceNameOf } from "../gifts/gift-text";
 import { cx, ui } from "../theme";
 import { sellVerb } from "./sell-verb";
 
 type EditBarProps = {
   cafe: CafeView;
   selected: PlacedItemView | null;
+  /** A piece may have the name that whoever gave it chose. */
+  keepsakes: readonly KeepsakeView[];
   /** Right after a purchase, one more of the same, or why the room takes no more. */
   buyAnother?: ReactNode;
   /** Out of the way while another copy is on offer. */
@@ -30,14 +34,14 @@ type EditBarProps = {
  * The only controls of the editor, off the room so they never cover the furniture.
  * With an item selected, its actions take the place of the shop and the chest.
  */
-export function EditBar({ cafe, selected, buyAnother, showChest, canUndo, onUndo, idleSeats, onDone, ...on }: EditBarProps) {
+export function EditBar({ cafe, selected, keepsakes, buyAnother, showChest, canUndo, onUndo, idleSeats, onDone, ...on }: EditBarProps) {
   const furniture = selected ? findFurniture(selected.furnitureKey) : undefined;
   const chair = selected?.kind === "chair" ? seating(cafe).chairs.get(selected.id) : undefined;
   const inChest = cafe.stored.reduce((sum, { quantity }) => sum + quantity, 0);
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
       <p className="pr-3 text-sm leading-tight">
-        <span className="gm-title block text-base">{furniture?.name ?? "Modo edição"}</span>
+        <span className="gm-title block text-base">{furniture ? pieceNameOf(furniture, keepsakes) : "Modo edição"}</span>
         {chair && !chair.seat ? (
           <span className="font-bold text-[#c2403c]">{SEAT_PROBLEM_TEXT[chair.problem]}</span>
         ) : (
@@ -66,9 +70,11 @@ export function EditBar({ cafe, selected, buyAnother, showChest, canUndo, onUndo
             Guardar
           </button>
           {/* With a mouse, the right-click menu sells without coming here; fingers have no such menu. */}
-          <button type="button" onClick={on.onSell} className={cx(ui.button, ui.danger, "hidden any-pointer-coarse:inline-flex")}>
-            {sellVerb(furniture.key)}
-          </button>
+          {!isTrophy(furniture.key) && (
+            <button type="button" onClick={on.onSell} className={cx(ui.button, ui.danger, "hidden any-pointer-coarse:inline-flex")}>
+              {sellVerb(furniture.key)}
+            </button>
+          )}
         </>
       ) : (
         <>

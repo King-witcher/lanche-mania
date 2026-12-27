@@ -259,6 +259,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - **Conjuntos**: 2 ou 3 enfeites que contam uma historinha juntos (estante + luminária = "Cantinho da leitura") valem **mais um enfeite**, uma vez, dentro
     do mesmo limite. Lista em `catalog/content/decor-sets.ts`.
   - **Peça de evento** (§8): enquanto ele dura, cada peça diferente soma mais 20 pontos **além dos limites**. Depois, conta como as outras.
+  - **Troféu** (§8): cada um diferente soma 20 pontos **além dos limites**, sempre.
   - A loja mostra os pontos de toda peça, para dar para comparar. O número fica apagado quando a sala já tem todas as que contam, e os detalhes dizem isso. A troca e o
     provador (§8) mostram quanto a sala ganha ou perde.
   - Na cena, quanto mais bonita a sala, mais gente termina de comer com corações e às vezes a elogia. É só enfeite, não paga nada.
@@ -359,6 +360,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   garçom responde. Dona Teresa abençoa ("Que Deus esteja com vocês!") e Dalva
   deseja axé ou saúda com "Saravá"; os garçons respondem às duas com o mesmo
   carinho, cada uma na sua fé.
+- **Falas de evento**: enquanto um evento (§8) dura, o elenco também fala dele: ao chegar, ao comer, nas conversas e, principalmente, na
+  despedida ("Feliz Natal!"). Elas se misturam às de sempre, sem mais balões na tela, e somem no fim do evento.
 - **Seu Osvaldo vem de bicicleta**: deixa a Filomena parada perto da porta e
   volta pedalando.
 - Personagens, favoritos e conversas são cosméticos: não mudam fluxo, vendas, preço nem
@@ -621,6 +624,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   nível e não conta para missões. Como na venda, fogão e balcão precisam estar vazios, e o
   último de cada fica na sala. Também se vende direto do baú, uma peça ou todas as iguais, pela mesma metade
   do preço (§3). O que se ganha de presente (§12) chega por ele, e não se vende.
+- **Troféus**: as peças mais raras, com **borda dourada**, que engrossa com o mouse em cima. O jogo os dá a pouquíssimas lanchonetes: a loja não vende, e vizinho não pode dar. Por
+  enquanto chegam como presente (§12), entregues à mão. Não se vendem **nem se jogam fora**: só vão para a sala ou para o baú. Cada troféu
+  diferente na sala soma 20 pontos de decoração **além do limite** (§6). Lista em `catalog/content/trophies.ts`.
 - Balcão extra libera no nível 2, junto com o terceiro prato, e fogão extra no nível 4: antes disso, o
   que aumenta a renda são lugares, decoração e o segundo garçom (§7).
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
@@ -680,6 +686,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     conta como qualquer enfeite, e a porta, como qualquer porta. A tooltip diz até quando.
   - **O preço é o mesmo para todos**, em qualquer nível, como no resto da loja. A venda devolve metade dele (§3).
   - Não entram nos parabéns de nível nem nos desafios sorteados.
+  - Os clientes e garçons falam do evento enquanto ele dura (§6).
   - Podem voltar: basta mudar as datas.
 
   **Natal** (até 6 de janeiro de 2027), com uma missão especial (§7) que paga os Diamantes do trenó:
@@ -833,6 +840,8 @@ jogo, não no cadastro.
     o preço nunca aparece para quem ganha. Aberto, vai para o baú (§8), e dali para a sala. Dá para agradecer com uma cartinha.
   - **De quem veio**: com o mouse na peça (ou tocando nela), a sala mostra "Presente de Ana", também para quem visita. Quem deu recebe um aviso
     quando o pacote é aberto.
+  - **Do próprio jogo**: raro e entregue à mão, vem em um embrulho perolado. No lugar de quem deu, tem uma **assinatura** (é ela que aparece na
+    caixa de correio, no aviso e na peça), e pode dar à peça um nome só daquela lanchonete. Não há a quem agradecer. O recado, só quem ganhou lê.
   - Dar e receber não rende XP, moedas nem missão. Vizinhos do jogo não dão nem recebem.
 - **Avisos ao dono**: na próxima vez que o dono abre ou sincroniza o jogo,
   vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui", "Ana limpou 6 sujeiras na sua lanchonete").

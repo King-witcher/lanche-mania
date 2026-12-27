@@ -1,14 +1,15 @@
 import type { CafeShowcase } from "../../application/showcase/cafe-showcase";
 import { footprint } from "@/modules/cafe/client";
-import { CUSTOMERS, findFurniture, findRecipe } from "@/modules/catalog";
+import { CUSTOMERS, findFurniture, findRecipe, isTrophy } from "@/modules/catalog";
 import { stableRoll } from "@/shared/kernel";
 import { artOf, avatarArt, SOLES } from "../scene/actor-art";
 import { facesViewer, hallLayout, PLATE_WIDTH, plateSpot, SEATED_LIFT, type Seat } from "../scene/actors/hall-layout";
 import { furnitureStance } from "../scene/furniture-stance";
 import { SPRITE_SCALE, tileToWorld, zIndexAt, zIndexOf, type Point } from "../scene/iso";
+import { TROPHY_RIM } from "../scene/trophy-rim";
 import { hangingMatrix, IN_SHADE, wallLine } from "../scene/wall-line";
 import type { ArtLoader } from "./art-files";
-import { image, standingImage } from "./svg";
+import { image, rim, standingImage } from "./svg";
 
 /** Painter's order: the lowest `z` is drawn first. */
 type Drawn = { z: number; svg: string };
@@ -46,8 +47,11 @@ async function piece(item: CafeShowcase["room"]["items"][number], load: ArtLoade
     return [{ z: WALL_Z, svg: image(art, hangingMatrix(art, wallLine(item, width), width, furniture.visual.height)) }];
   }
   const { art: url, foot, mirrored, depth } = furnitureStance(item, furniture);
-  const art = await load(url);
-  return art ? [{ z: zIndexOf(depth), svg: standingImage(art, foot, { scale: SPRITE_SCALE, mirrored }) }] : [];
+  const [art, shape] = await Promise.all([load(url), isTrophy(furniture.key) ? load(url, { fill: TROPHY_RIM.color }) : null]);
+  if (!art) return [];
+  const stand = { scale: SPRITE_SCALE, mirrored };
+  const outline = shape ? rim(`rim-${item.x}-${item.y}`, standingImage(shape, foot, stand), TROPHY_RIM.width) : "";
+  return [{ z: zIndexOf(depth), svg: outline + standingImage(art, foot, stand) }];
 }
 
 async function counterDish(

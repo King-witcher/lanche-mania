@@ -4,7 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import type { SeatSpot } from "@/modules/cafe/client";
 import { findFurniture, findRecipe, type HelpReward, messHelpReward, stoveHelpReward, visitorServingXp } from "@/modules/catalog";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
-import { plaqueText } from "../gifts/gift-text";
+import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { COUNTER_BADGE_CLEARANCE, STOVE_BUBBLE_CLEARANCE } from "../guide/guide-balloon";
 import { PriceTag } from "../hud/currency";
 import { FollowItem } from "../scene/follow-item";
@@ -99,7 +99,7 @@ function tipText(itemId: string, snapshot: VisitSnapshot, seat: SeatSpot | null,
     case "look": {
       const piece = findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "");
       const plaque = piece && plaqueText(piece.key, snapshot.keepsakes, { neighbors: snapshot.neighbors, myId: visitor.player.id });
-      return plaque ? { title: piece.name, detail: plaque } : null;
+      return plaque ? { title: pieceNameOf(piece, snapshot.keepsakes), detail: plaque } : null;
     }
   }
 }

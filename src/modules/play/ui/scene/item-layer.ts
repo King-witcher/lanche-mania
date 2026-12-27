@@ -1,5 +1,6 @@
 import { Sprite, type Container } from "pixi.js";
 import type { CafeView } from "@/modules/cafe/client";
+import { isTrophy } from "@/modules/catalog";
 import type { KitchenView } from "@/modules/kitchen/client";
 import { blinkOf } from "./blink";
 import { SCENE_COLORS } from "./colors";
@@ -8,6 +9,7 @@ import { buildItemViews, type ItemView } from "./item-views";
 import { OfferPill, offerSpot } from "./offer-pill";
 import { outlineSprite } from "./sprites";
 import { StoveIndicator } from "./stove-indicator";
+import { TROPHY_RIM } from "./trophy-rim";
 import type { SceneView } from "./types";
 
 /** The placed furniture: its art, the bubbles over stoves and counters, the offers of what the player holds, and the outline of the ones that stand out. */
@@ -112,7 +114,7 @@ export class ItemLayer {
     this.bubbles.addChild(bubble.container);
   }
 
-  /** Right behind the art of the item under the mouse, of the selected one and of those with an offer. */
+  /** Right behind the art of the item under the mouse, of the selected one and of those with an offer; and, always, of every trophy. */
   private updateOutlines(): void {
     const key = JSON.stringify([this.drawnKey, this.hoveredId, this.selectedId, [...this.offers.keys()]]);
     if (key === this.outlineKey) return;
@@ -120,9 +122,15 @@ export class ItemLayer {
     this.outlineKey = key;
     for (const { item, display } of this.views) {
       const isMarked = item.id === this.selectedId || this.offers.has(item.id);
-      if (!(display instanceof Sprite) || (!isMarked && item.id !== this.hoveredId)) continue;
-      const outline = outlineSprite(display, isMarked ? SCENE_COLORS.selection : SCENE_COLORS.hover);
+      const standsOut = isMarked || item.id === this.hoveredId;
+      const isPrize = isTrophy(item.furnitureKey);
+      if (!(display instanceof Sprite) || !(standsOut || isPrize)) continue;
+      const outline = isPrize
+        ? outlineSprite(display, TROPHY_RIM.color, standsOut ? TROPHY_RIM.hoverWidth : TROPHY_RIM.width)
+        : outlineSprite(display, isMarked ? SCENE_COLORS.selection : SCENE_COLORS.hover);
       if (!outline) continue;
+      // Faded while it is being moved: the ghost shows where it goes.
+      outline.alpha = display.alpha;
       outline.zIndex = display.zIndex - 0.5;
       this.objects.addChild(outline);
       this.outlines.push(outline);

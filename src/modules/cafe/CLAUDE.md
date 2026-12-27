@@ -33,6 +33,8 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - **Limite por sala** (`domain/room-limits.ts`): `placeItem` e `placeStoredItem` recusam mais um (`cafe.too_many_*`) contando só a sala, nunca o baú. Recebem `maxChairs`, que
   depende dos garçons. Com `replacesId` (cadeira ou mesa solta em cima de outra, `replacedBy`), a antiga vai para o baú e o limite não vale, porque a sala não cresce.
 - **Lembrança** (presente de um vizinho, GDD §12): nunca é comprada (`ensureForSale`). Entra só no baú, por `addToChest`, em qualquer nível.
+- **Troféu** (`TROPHIES`, GDD §8): também nunca é comprado, e `ensureMayLeaveForGood` recusa vender ou jogar fora (`removeItem` e `takeStoredItems`). `storeItem` pode.
+  Cada um diferente decora além do limite (`TROPHY_POINTS`).
 - Superfície é comprada uma vez (`cafe.owned_surfaces`) e aplicada à
   vontade; aplicar exige posse e troca o piso, a parede ou a porta conforme o `kind`.
 - **Cores** (`color` no catálogo): cada cor tem chave própria, que é a gravada no móvel ou como piso/parede em uso. `cafe.owned_surfaces` guarda a chave
@@ -66,7 +68,7 @@ Server (`@/modules/cafe`): `cafe(db)` →
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `roomLimitOf`, `isRoomFullOf`, `replacedBy`, `seating` (status de cada cadeira e motivo), `roomDecor`, `DECOR_GROUPS`, `DECOR_POINTS`, `decorGroupOf`, `EVENT_POINTS`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `ownsSurfaceInSomeColor`, `surfacePriceFor`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `streetCell`, `CAFE_NAME_MAX_LENGTH`, tipos de
+`canPlace`, `countSeats`, `roomLimitOf`, `isRoomFullOf`, `replacedBy`, `seating` (status de cada cadeira e motivo), `roomDecor`, `DECOR_GROUPS`, `DECOR_POINTS`, `decorGroupOf`, `EVENT_POINTS`, `TROPHY_POINTS`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `ownsSurfaceInSomeColor`, `surfacePriceFor`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `streetCell`, `CAFE_NAME_MAX_LENGTH`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
@@ -75,7 +77,7 @@ view e `messages` (pt-BR por código de erro).
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
 `cafe.overlap`, `cafe.too_many_chairs`, `cafe.too_many_tables`, `cafe.too_many_counters`, `cafe.too_many_stoves`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`, `cafe.max_comfort`, `cafe.comfort_changed`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
-`cafe.last_counter`, `cafe.not_in_chest`, `cafe.chest_changed`, `cafe.not_for_sale`, `cafe.event_over`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
+`cafe.last_counter`, `cafe.not_in_chest`, `cafe.chest_changed`, `cafe.not_for_sale`, `cafe.stays_forever`, `cafe.event_over`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.
 
 ## O que este módulo NÃO faz (é do `play`)

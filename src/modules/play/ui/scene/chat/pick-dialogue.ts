@@ -13,6 +13,8 @@ type Request<T> = {
   farewell?: boolean;
   /** Only whispers about this person, who just left; otherwise, never those. */
   about?: CharacterKey;
+  /** Only heard while an event lasts: they often come before the usual ones. */
+  eventDialogues?: readonly Dialogue[];
   isResting: (dialogue: Dialogue) => boolean;
   random: () => number;
 };
@@ -21,6 +23,8 @@ type Request<T> = {
 const RARE_CHANCE = 0.6;
 /** Lines written for someone in particular come before small talk. */
 const PERSONAL_SHARE = 0.65;
+/** How often people speak of the event going on, when they have something to say about it: above all to say goodbye. */
+const EVENT_SHARE = { farewell: 0.65, conversation: 0.35 };
 /** With people sharing a table, they are who talks, almost always. */
 const SAME_TABLE_SHARE = 0.8;
 /** How often somebody loud talks to a person across the room instead. */
@@ -30,8 +34,18 @@ type Option<T> = { dialogue: Dialogue; pairs: (readonly [T, T])[] };
 type PairFilter<T> = (pair: readonly [T, T], dialogue: Dialogue) => boolean;
 
 /** A conversation for the people present, or null when nobody close enough to somebody else has anything new to say. */
-export function pickDialogue<T extends Talker>({ present, including = [], farewell = false, about, isResting, random }: Request<T>): Casting<T> | null {
-  const options = DIALOGUES.filter((dialogue) => (dialogue.farewell ?? false) === farewell && dialogue.about === about && !isResting(dialogue))
+export function pickDialogue<T extends Talker>({ eventDialogues = [], ...request }: Request<T>): Casting<T> | null {
+  const { farewell, about, random } = request;
+  const isFestive = !about && eventDialogues.length > 0 && random() < EVENT_SHARE[farewell ? "farewell" : "conversation"];
+  return (isFestive ? pickAmong(eventDialogues, request) : null) ?? pickAmong(DIALOGUES, request);
+}
+
+function pickAmong<T extends Talker>(
+  dialogues: readonly Dialogue[],
+  { present, including = [], farewell = false, about, isResting, random }: Omit<Request<T>, "eventDialogues">,
+): Casting<T> | null {
+  const options = dialogues
+    .filter((dialogue) => (dialogue.farewell ?? false) === farewell && dialogue.about === about && !isResting(dialogue))
     .map((dialogue) => ({ dialogue, pairs: pairsFor(dialogue, present, including) }));
   if (including.length === 2) return pickFrom(options, random);
   // On the way out the thanks go to the closest waiter, even one across the room.

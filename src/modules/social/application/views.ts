@@ -1,4 +1,4 @@
-import { findKeepsake, type GiftWrapping } from "@/modules/catalog";
+import { findKeepsake, type GiftWrapping, isTrophy } from "@/modules/catalog";
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
 import type { CorrespondenceLetterRecord, GiftRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
@@ -75,15 +75,27 @@ export const toCorrespondenceLetterView = ({ id, senderId, body, sentAt }: Corre
 });
 
 /** A present in the player's mailbox. What it is stays out of the browser until it is opened. */
-export type GiftView = { id: string; senderId: string; sentAt: number; wrapping: GiftWrapping; opened: { furnitureKey: string; note: string } | null };
+export type GiftView = {
+  id: string;
+  /** null when the game gave it: then there is a `signature`. */
+  senderId: string | null;
+  signature: string | null;
+  sentAt: number;
+  wrapping: GiftWrapping;
+  /** `name`: what whoever gave it called the piece, when it is not the one of the catalog. */
+  opened: { furnitureKey: string; name: string | null; note: string } | null;
+};
 
-export const toGiftView = ({ id, senderId, furnitureKey, note, sentAt, openedAt }: GiftRecord): GiftView => ({
+const wrappingOf = (furnitureKey: string): GiftWrapping => (isTrophy(furnitureKey) ? "pearl" : (findKeepsake(furnitureKey)?.wrapping ?? "plain"));
+
+export const toGiftView = ({ id, senderId, signature, furnitureKey, pieceName, note, sentAt, openedAt }: GiftRecord): GiftView => ({
   id,
   senderId,
+  signature,
   sentAt: sentAt.getTime(),
-  wrapping: findKeepsake(furnitureKey)?.wrapping ?? "plain",
-  opened: openedAt && { furnitureKey, note },
+  wrapping: wrappingOf(furnitureKey),
+  opened: openedAt && { furnitureKey, name: pieceName, note },
 });
 
-/** Who gave a player this keepsake, for its little plaque. */
-export type KeepsakeView = { furnitureKey: string; senderIds: string[] };
+/** Who gave a player this piece, for its little plaque. `signature` and `name` are those of a present from the game. */
+export type KeepsakeView = { furnitureKey: string; senderIds: string[]; signature: string | null; name: string | null };

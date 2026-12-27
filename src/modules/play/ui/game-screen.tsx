@@ -271,6 +271,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       ) : (
         <EditHud
           cafe={cafe}
+          keepsakes={snapshot.gifts.keepsakes}
           waiters={snapshot.dining.waiters.length}
           playerLevel={snapshot.progress.level}
           modeApi={modeApi}

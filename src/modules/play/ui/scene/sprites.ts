@@ -48,12 +48,13 @@ export async function loadSprites(): Promise<void> {
   );
 }
 
-/** Width of the outline drawn around a hovered or selected piece, in world px. */
+/** Usual width of the outline drawn around a hovered or selected piece, in world px. */
 const OUTLINE = 2.5;
 
 type Mask = { width: number; height: number; alpha: Uint8ClampedArray };
 const masks = new Map<Texture, Mask | null>();
-const outlines = new Map<Texture, Texture | null>();
+/** By art and by how thick it is, in px of the file. */
+const outlines = new Map<Texture, Map<number, Texture | null>>();
 
 function drawToCanvas(texture: Texture, width: number, height: number, draw: (g: CanvasRenderingContext2D, art: CanvasImageSource) => void) {
   const canvas = document.createElement("canvas");
@@ -95,11 +96,12 @@ export function isOnSprite(sprite: Sprite, point: { x: number; y: number }): boo
   return mask.alpha[Math.floor(v * mask.height) * mask.width + Math.floor(u * mask.width)] > 60;
 }
 
-/** A white silhouette slightly larger than the art: tinted and drawn behind it, it is an outline. One art, one scale. */
-function outlineTexture(texture: Texture, scale: number): Texture | null {
-  const known = outlines.get(texture);
+/** A white silhouette slightly larger than the art: tinted and drawn behind it, it is an outline. */
+function outlineTexture(texture: Texture, pad: number): Texture | null {
+  const ofArt = outlines.get(texture) ?? new Map<number, Texture | null>();
+  outlines.set(texture, ofArt);
+  const known = ofArt.get(pad);
   if (known !== undefined) return known;
-  const pad = Math.round(OUTLINE / scale);
   const drawn = drawToCanvas(texture, texture.width + pad * 2, texture.height + pad * 2, (g, art) => {
     for (let step = 0; step < 24; step++) {
       const angle = (step / 24) * Math.PI * 2;
@@ -110,12 +112,13 @@ function outlineTexture(texture: Texture, scale: number): Texture | null {
     g.fillRect(0, 0, g.canvas.width, g.canvas.height);
   });
   const outline = drawn && Texture.from(drawn.canvas);
-  outlines.set(texture, outline);
+  ofArt.set(pad, outline);
   return outline;
 }
 
-export function outlineSprite(sprite: Sprite, color: number): Sprite | null {
-  const texture = outlineTexture(sprite.texture, Math.abs(sprite.scale.x));
+/** `width`: in world px. */
+export function outlineSprite(sprite: Sprite, color: number, width = OUTLINE): Sprite | null {
+  const texture = outlineTexture(sprite.texture, Math.round(width / Math.abs(sprite.scale.x)));
   if (!texture) return null;
   const outline = new Sprite({ texture, anchor: 0.5, tint: color });
   // The same transform (scale, mirror, skew), around the center of the art.

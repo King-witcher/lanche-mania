@@ -1,5 +1,5 @@
-import { DECOR_POINTS, decorGroupOf, EVENT_POINTS, type DecorCount, type DecorGroup, type RoomDecor } from "@/modules/cafe/client";
-import { eventCollectionOf, isEventOpen, isStartingPiece, type Furniture, type Surface } from "@/modules/catalog";
+import { DECOR_POINTS, decorGroupOf, EVENT_POINTS, TROPHY_POINTS, type DecorCount, type DecorGroup, type RoomDecor } from "@/modules/cafe/client";
+import { eventCollectionOf, isEventOpen, isStartingPiece, isTrophy, type Furniture, type Surface } from "@/modules/catalog";
 import { DECOR_NOUNS } from "../../decor-nouns";
 import { lastDayOf } from "./event-dates";
 
@@ -18,6 +18,7 @@ const AFTER_EVENT = "Depois, conta como as outras peças.";
 /** `inRoom`: this very piece is already in the room. */
 export function decorGain(piece: Furniture | Surface, decor: RoomDecor, inRoom: boolean, nowMs: number): DecorGain {
   const group = decorGroupOf(piece.kind);
+  if (isTrophy(piece.key) && !inRoom) return { points: TROPHY_POINTS, isFull: false, text: `Decoração: ${TROPHY_POINTS}, além do limite da sala.` };
   const event = eventCollectionOf(piece.key);
   const lastDay = event && isEventOpen(event, nowMs) ? lastDayOf(event) : null;
   // The first of each piece of an event counts apart from the others.

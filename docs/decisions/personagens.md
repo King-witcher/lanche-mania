@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Falas de Natal, só enquanto ele dura
+
+Pedido do usuário: falas especiais, com uma chance boa de aparecer, sobretudo nas despedidas.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Até quando | As datas da coleção de Natal, até 6 de janeiro | Uma data só para loja, decoração e falas: elas somem e voltam juntas. Só até o dia 25 descartado: já tinha passado |
+| Onde ficam | `talk`, dentro do evento | Qualquer evento futuro pode ter as suas. Ficam fora de `DIALOGUES`, que também diz quem é amigo de quem |
+| Chance | 65% nas despedidas, 40% ao chegar e ao comer, 35% nas conversas | O resto continua sendo a fala de sempre, para ninguém virar disco riscado |
+| Quem | Os 32 clientes têm fala e despedida próprias; os garçons respondem | A graça é cada um viver o Natal do seu jeito |
+| Fé | Dona Teresa, Dalva e Dona Amarela têm uma bênção de Natal cada. Samir e Farid desejam boas festas | Mantém a reciprocidade, sem supor a fé de ninguém |
+
+**Simulado** (modelo simplificado do salão, 10 h por caso, de 60 a 400 clientes/h): cerca de 70% das despedidas e 40% de todos os
+balões são de Natal. O total de balões por hora quase não muda (397 → 410 com 240 clientes/h).
+
 ## 2026-12-24 — Conversa é com quem está perto
 
 **Problema** (levantado pelo usuário): os personagens conversavam com gente muito distante. O par era sorteado no salão inteiro.

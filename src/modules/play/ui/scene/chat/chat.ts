@@ -1,4 +1,12 @@
-import { CHARMED_LINES, DIALOGUES, type Character, type CharacterKey, type CharacterMoment, type Dialogue } from "@/modules/catalog";
+import {
+  CHARMED_LINES,
+  DIALOGUES,
+  type Character,
+  type CharacterKey,
+  type CharacterMoment,
+  type Dialogue,
+  type EventTalk,
+} from "@/modules/catalog";
 import type { ActorSprite } from "../actors/actor-sprite";
 import { areFriends } from "../actors/friends";
 import { FRIENDS_REACH, type TalkSpot, tilesApart } from "./earshot";
@@ -38,6 +46,8 @@ type Remark = Exclude<CharacterMoment, "visit">;
 const REMARK_CHANCE: Record<Remark, number> = { arrive: 0.6, enjoy: 0.35, shortMenu: 0.6 };
 /** With a single dish to choose from, how often that is what they remark on when they sit down: no more than anything else they say then. */
 const SHORT_MENU_SHARE = 0.35;
+/** While an event lasts, how often what they think out loud is about it. */
+const EVENT_LINE_SHARE = 0.4;
 
 /** People whose silence is news. */
 const MISSED_IN_SILENCE: ReadonlySet<CharacterKey> = new Set(DIALOGUES.flatMap(({ about }) => about ?? []));
@@ -63,11 +73,17 @@ export class Chat {
   private silentExit: { key: CharacterKey; atMs: number } | null = null;
   private wereInside: readonly ChatPerson[] = [];
   private audience: Audience = { around: [], chatty: [] };
+  private eventTalk: readonly EventTalk[] = [];
 
   constructor(
     private readonly show: (balloon: Balloon | null) => void,
     private readonly random: () => number = Math.random,
   ) {}
+
+  /** What the events of now add to the usual talk; nothing once they are over. */
+  setEventTalk(eventTalk: readonly EventTalk[]): void {
+    this.eventTalk = eventTalk;
+  }
 
   tick(deltaMs: number, audience: Audience): void {
     this.clockMs += deltaMs;
@@ -131,7 +147,9 @@ export class Chat {
   }
 
   private lineOf({ character }: ChatPerson, moment: CharacterMoment): string | undefined {
-    const lines = character.lines[moment] ?? [];
+    const aboutEvent =
+      moment === "arrive" || moment === "enjoy" ? this.eventTalk.flatMap(({ lines }) => lines[character.key]?.[moment] ?? []) : [];
+    const lines = aboutEvent.length > 0 && this.random() < EVENT_LINE_SHARE ? aboutEvent : (character.lines[moment] ?? []);
     return lines[Math.floor(this.random() * lines.length)];
   }
 
@@ -185,7 +203,8 @@ export class Chat {
     const isResting = (dialogue: Dialogue) => (this.restsUntil.get(restKey(dialogue)) ?? 0) > this.clockMs;
     // Whoever just sat down is not in the audience of the last tick yet.
     const present = [...new Set([...this.audience.chatty, ...including])];
-    const casting = pickDialogue({ present, including, farewell, about, isResting, random: this.random });
+    const eventDialogues = this.eventTalk.flatMap(({ dialogues }) => dialogues);
+    const casting = pickDialogue({ present, including, farewell, about, eventDialogues, isResting, random: this.random });
     if (!casting) return false;
     const { dialogue, speakers } = casting;
     this.restsUntil.set(restKey(dialogue), this.clockMs + (dialogue.rare || dialogue.about ? RARE_REST_MS : REST_MS));

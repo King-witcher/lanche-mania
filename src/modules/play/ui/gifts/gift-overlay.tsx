@@ -36,7 +36,7 @@ export function GiftOverlay({ overlay, snapshot, cafe, nowMs, pending, run, layo
   const gift = gifts.received.find(({ id }) => id === overlay.giftId);
   if (!gift) return null;
   const { opened } = gift;
-  const canThank = canTalkToNeighbors(progress.level) && senderOf(gift, neighbors) !== undefined;
+  const giver = canTalkToNeighbors(progress.level) ? senderOf(gift, neighbors) : undefined;
   const place = (furnitureKey: string) => {
     close();
     layout.takeInHand(furnitureKey, { fromChest: true });
@@ -49,7 +49,7 @@ export function GiftOverlay({ overlay, snapshot, cafe, nowMs, pending, run, layo
       pending={pending}
       onOpen={() => void run(() => openGift(gift.id))}
       onPlace={opened && storedCount(cafe.stored, opened.furnitureKey) > 0 ? () => place(opened.furnitureKey) : undefined}
-      onThank={canThank ? () => setOverlay({ kind: "write-letter", toId: gift.senderId }) : undefined}
+      onThank={giver && (() => setOverlay({ kind: "write-letter", toId: giver.id }))}
       onClose={close}
     />
   );

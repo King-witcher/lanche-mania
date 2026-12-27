@@ -1,6 +1,6 @@
-import { ALL_FURNITURE, eventCollectionOf, findFurniture, KEEPSAKES, resaleOf } from "@/modules/catalog";
+import { ALL_FURNITURE, eventCollectionOf, findFurniture, KEEPSAKES, resaleOf, TROPHIES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { ensureForSale, requireStoveUpgrade, requireSwap } from "./furniture";
+import { ensureForSale, ensureMayLeaveForGood, requireStoveUpgrade, requireSwap } from "./furniture";
 
 const piece = (key: string) => findFurniture(key)!;
 const code = (expected: string) => expect.objectContaining({ code: expected });
@@ -92,5 +92,15 @@ describe("colors", () => {
 describe("keepsakes", () => {
   it("are never bought, only given", () => {
     for (const { key } of KEEPSAKES) expect(() => ensureForSale(piece(key)), key).toThrow(code("cafe.not_for_sale"));
+  });
+});
+
+describe("trophies", () => {
+  it("are never bought, and never leave for good", () => {
+    for (const { key } of TROPHIES) {
+      expect(() => ensureForSale(piece(key)), key).toThrow(code("cafe.not_for_sale"));
+      expect(() => ensureMayLeaveForGood(key), key).toThrow(code("cafe.stays_forever"));
+    }
+    expect(() => ensureMayLeaveForGood(KEEPSAKES[0].key)).not.toThrow();
   });
 });

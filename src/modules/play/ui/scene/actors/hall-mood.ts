@@ -1,3 +1,4 @@
+import type { EventTalk } from "@/modules/catalog";
 import type { Payment } from "../../state/hall-guests";
 import { cellKey, isInsideGrid, type Cell, type Point } from "../iso";
 import type { HallLayout } from "./hall-layout";
@@ -15,6 +16,8 @@ export type HallMood = {
   dishKeys: string[];
   /** Still in the first rush of the grand opening. */
   isBrandNew: boolean;
+  /** What the events of now give people to say. */
+  eventTalk: readonly EventTalk[];
 };
 
 export type HallEvents = {

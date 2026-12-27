@@ -19,6 +19,7 @@ import { STARTING_STATE } from "./content/starting-state";
 import { STYLE_LINES } from "./content/style-lines";
 import { SUPPLIES } from "./content/supplies";
 import { XP_BOOST_PACKS } from "./content/xp-boost";
+import { TROPHIES } from "./content/trophies";
 import type { ChallengeTemplate, SpecialChallenge } from "./challenge-types";
 import type { Resident } from "./resident-types";
 import type { Supply } from "./supply-types";
@@ -52,6 +53,7 @@ export { DOORS } from "./content/doors";
 export { EVENT_COLLECTIONS } from "./content/event-collections";
 export { ALL_FURNITURE, FURNITURE } from "./content/furniture";
 export { KEEPSAKES } from "./content/keepsakes";
+export { TROPHIES } from "./content/trophies";
 export {
   CHALLENGE_EFFORT,
   CHALLENGES,
@@ -151,6 +153,9 @@ const keepsakesByKey = indexBy(KEEPSAKES);
 export const findKeepsake = (key: string): Keepsake | undefined => keepsakesByKey.get(key);
 /** It only comes as a present from a neighbor (GDD §12). */
 export const isKeepsake = (key: string): boolean => keepsakesByKey.has(key);
+const trophyKeys: ReadonlySet<string> = new Set(TROPHIES.map(({ key }) => key));
+/** One of the rarest pieces, that only the game gives and that never leaves for good (GDD §8). */
+export const isTrophy = (key: string): boolean => trophyKeys.has(key);
 /** What the player gets for a piece that leaves for good. Nothing for a present: otherwise it would carry coins from one account to another. */
 export const resaleOf = ({ key, price }: Furniture): Price => (isKeepsake(key) ? { ...price, amount: 0 } : furnitureRefund(price));
 const startingKeys: ReadonlySet<string> = new Set([

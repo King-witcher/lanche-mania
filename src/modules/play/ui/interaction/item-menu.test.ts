@@ -40,6 +40,11 @@ describe("itemMenu", () => {
     expect(menuOf(plainStove, { stoves, counters }).enabled).not.toContain("serve");
   });
 
+  it("offers no way to get rid of a trophy", () => {
+    const { enabled } = menuOf(placed("decor-0", "dois_gatos", "decor"), {});
+    expect(enabled).toEqual(["edit", "move", "rotate", "store"]);
+  });
+
   it("cleans a spoiled dish instead of throwing it away", () => {
     const { enabled } = menuOf(plainStove, { stoves: [cookingUntil(NOW - 2 * MINUTE, NOW - MINUTE)] });
     expect(enabled).toContain("clean");

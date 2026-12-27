@@ -20,6 +20,7 @@ export {
   doorCell,
   entranceCells,
   EVENT_POINTS,
+  TROPHY_POINTS,
   footprint,
   isInside,
   isRoomFullOf,

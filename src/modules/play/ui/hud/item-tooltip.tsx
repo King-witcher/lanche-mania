@@ -4,7 +4,7 @@ import { seating } from "@/modules/cafe/client";
 import { findFurniture, type Furniture } from "@/modules/catalog";
 import type { GameSnapshot } from "../../application/snapshot";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { plaqueText } from "../gifts/gift-text";
+import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { offerLabel } from "../interaction/piece-offer";
 import { setLines } from "../panels/shop/set-lines";
 import { SetList } from "../panels/shop/set-list";
@@ -32,7 +32,7 @@ export function ItemTooltip({ snapshot, itemId, onEdit, onSwap }: ItemTooltipPro
       role="status"
       className={cx(ui.tip, "pointer-events-none w-72 p-1.5 text-sm")}
     >
-      <p className="gm-title text-base">{furniture.name}</p>
+      <p className="gm-title text-base">{pieceNameOf(furniture, snapshot.gifts.keepsakes)}</p>
       {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
       {item.kind === "counter" && <EmptyCounterLines snapshot={snapshot} />}
       {item.kind === "chair" && <ChairLines snapshot={snapshot} chairId={item.id} />}

@@ -5,6 +5,7 @@
  */
 import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
+import { openEvents } from "@/modules/catalog";
 import { crowdAt, reputationStars } from "@/modules/dining/client";
 import { servingsOnCounters } from "../../application/servings";
 import { ActorLayer } from "./actors/actor-layer";
@@ -173,7 +174,7 @@ export class CafeScene implements SceneHandle {
     this.updateOverlay(snapshot, nowMs, view);
     this.updateFloorMarks(view);
     this.ghost.draw(view.ghost);
-    this.updateActors(snapshot);
+    this.updateActors(snapshot, nowMs);
     this.input.refresh();
     this.items.setSelected(view.selectedItemId);
   }
@@ -306,7 +307,7 @@ export class CafeScene implements SceneHandle {
     drawFloorMarks(this.highlight, this.size, view, this.items.find(view.selectedItemId)?.item ?? null);
   }
 
-  private updateActors(snapshot: SceneSnapshot): void {
+  private updateActors(snapshot: SceneSnapshot, nowMs: number): void {
     if (!this.hall) return;
     this.actors.setHidden(this.view?.mode !== "play");
     const { cafe, kitchen, dining, guests, people } = snapshot;
@@ -318,6 +319,7 @@ export class CafeScene implements SceneHandle {
       waiters: dining.waiters,
       dishKeys: kitchen.counters.flatMap(({ recipeKey, servings }) => (recipeKey && servings > 0 ? [recipeKey] : [])),
       isBrandNew: crowdAt(dining.customersServedTotal) === crowdAt(0),
+      eventTalk: openEvents(nowMs).flatMap(({ talk }) => talk ?? []),
     });
     this.actors.queueGuests(guests);
     this.actors.setPeople(people);

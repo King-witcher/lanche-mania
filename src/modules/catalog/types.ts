@@ -111,10 +111,10 @@ export type Furniture = {
   visual: { color: number; height: number; sprite?: FurnitureSprite };
 };
 
-/** `golden`: for the dearest ones. Whoever gets it sees that it is special, and never what it cost. */
-export type GiftWrapping = "plain" | "golden";
+/** `golden`: for the dearest ones. Whoever gets it sees that it is special, and never what it cost. `pearl`: only for trophies. */
+export type GiftWrapping = "plain" | "golden" | "pearl";
 /** Decor that only comes as a present from a neighbor (GDD §12). */
-export type Keepsake = Furniture & { wrapping: GiftWrapping };
+export type Keepsake = Furniture & { wrapping: Exclude<GiftWrapping, "pearl"> };
 
 /**
  * Isometric art under /public, drawn at 6x the scene scale. The image is as
@@ -191,6 +191,8 @@ export type EventCollection = {
   endsAt: string;
   furniture: readonly Furniture[];
   surfaces: readonly Surface[];
+  /** What people say in the hall only while it lasts. */
+  talk?: EventTalk;
 };
 
 // ------------------------------------------------------------ progression
@@ -307,6 +309,12 @@ export type CustomerCharacter = Character & {
 
 /** When a character may say something on their own. `shortMenu`: there is a single dish to choose from; `visit`: who comes because of the high rating (`STAR_VISIT`). */
 export type CharacterMoment = "arrive" | "enjoy" | "shortMenu" | "visit";
+
+/** Said besides the usual lines and conversations while an event lasts (GDD §6). */
+export type EventTalk = {
+  lines: Readonly<Record<CharacterKey, Partial<Record<"arrive" | "enjoy", readonly string[]>>>>;
+  dialogues: readonly Dialogue[];
+};
 
 /** A character, or anybody with that role. */
 export type DialogueSpeaker = CharacterKey | "customer" | "waiter";

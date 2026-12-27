@@ -1,5 +1,5 @@
-import { DECOR_POINTS, decorGroupOf, type CafeView } from "@/modules/cafe/client";
-import { eventCollectionOf, isEventOpen, isStartingPiece, type Furniture } from "@/modules/catalog";
+import { DECOR_POINTS, decorGroupOf, TROPHY_POINTS, type CafeView } from "@/modules/cafe/client";
+import { eventCollectionOf, isEventOpen, isStartingPiece, isTrophy, type Furniture } from "@/modules/catalog";
 import { DECOR_NOUNS } from "../decor-nouns";
 import { swapModelsOf } from "../interaction/piece-offer";
 import { lastDayOf } from "../panels/shop/event-dates";
@@ -12,6 +12,7 @@ import { lastDayOf } from "../panels/shop/event-dates";
 export function decorInRoomText(piece: Furniture, { decor, items }: Pick<CafeView, "decor" | "items">, nowMs: number): string {
   const group = decorGroupOf(piece.kind);
   if (group !== "decor" && isStartingPiece(piece.key)) return "Peça simples: não conta na decoração.";
+  if (isTrophy(piece.key)) return `Soma ${TROPHY_POINTS} de decoração, além do limite da sala.`;
   const event = eventCollectionOf(piece.key);
   if (event && isEventOpen(event, nowMs)) {
     // Its copies are decor like any other.

@@ -140,6 +140,7 @@ export function ShopPanel({
             {section.type === "chest" && (
               <ChestTab
                 stored={stored}
+                keepsakes={snapshot.gifts.keepsakes}
                 room={snapshot.cafe}
                 waiters={snapshot.dining.waiters.length}
                 playerLevel={snapshot.progress.level}

@@ -25,6 +25,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-27 | [Falas de Natal, só enquanto ele dura](decisions/personagens.md#2026-12-27--falas-de-natal-só-enquanto-ele-dura) | Personagens |
+| 2026-12-27 | [Troféus: peças raras que o jogo dá](decisions/decoracao.md#2026-12-27--troféus-peças-raras-que-o-jogo-dá) | Móveis |
 | 2026-12-27 | [Presentes entre vizinhos](decisions/vizinhos.md#2026-12-27--presentes-entre-vizinhos) | Vizinhos |
 | 2026-12-27 | [Sala grande não encolhe os móveis ao abrir](decisions/cena.md#2026-12-27--sala-grande-não-encolhe-os-móveis-ao-abrir) | Cena |
 | 2026-12-27 | [Tudo que é caixa segue o ângulo exato da grade](decisions/arte.md#2026-12-27--tudo-que-é-caixa-segue-o-ângulo-exato-da-grade) | Arte |

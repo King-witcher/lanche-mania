@@ -44,6 +44,7 @@ export class ActorLayer {
   setMood(mood: HallMood): void {
     const resized = this.mood !== null && this.mood.layout.size !== mood.layout.size;
     this.mood = mood;
+    this.chat.setEventTalk(mood.eventTalk);
     this.customers.setMood(mood, resized);
     this.crew.setMood(mood);
     this.visitors.setMood(mood);

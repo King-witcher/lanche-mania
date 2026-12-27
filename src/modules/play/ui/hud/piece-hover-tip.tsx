@@ -3,7 +3,7 @@
 import type { RefObject } from "react";
 import { type PlacedItemView, seating } from "@/modules/cafe/client";
 import { findFurniture } from "@/modules/catalog";
-import { plaqueText } from "../gifts/gift-text";
+import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import type { GameSnapshot } from "../../application/snapshot";
 import { SEAT_PROBLEM_TEXT } from "../format";
 import { FollowItem } from "../scene/follow-item";
@@ -30,7 +30,7 @@ export function PieceHoverTip({ snapshot, itemId, hasMenu, scene }: PieceHoverTi
     <FollowItem key={itemId} scene={scene} itemId={itemId} avoidHud>
       {/* No `gm-pop`: it would bounce at every piece the mouse goes over. */}
       <div role="tooltip" className="gm-frame-wood gm-frame-thin max-w-60 px-1 text-center text-sm">
-        <p className="gm-title text-base leading-tight">{furniture.name}</p>
+        <p className="gm-title text-base leading-tight">{pieceNameOf(furniture, gifts.keepsakes)}</p>
         {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
         <SeatLine cafe={cafe} item={item} />
         {canLookBetter(furniture, progress.level) && <p className={ui.muted}>{decorInRoomText(furniture, cafe, serverNow)}</p>}

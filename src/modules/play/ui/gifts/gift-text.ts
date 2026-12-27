@@ -1,10 +1,17 @@
-import { findFurniture } from "@/modules/catalog";
+import { findFurniture, type Furniture } from "@/modules/catalog";
 import { type GiftView, type GiftWait, type KeepsakeView, messages } from "@/modules/social/client";
 import { DAY, HOUR } from "@/shared/kernel/time";
 import type { NeighborView } from "../../application/snapshot";
 import { senderName } from "../letters/letter-text";
 
 export const wrappedGifts = (gifts: readonly GiftView[]): GiftView[] => gifts.filter(({ opened }) => opened === null);
+
+/** Who it is from, or how the game signed it. */
+export const giverText = (gift: GiftView, neighbors: readonly NeighborView[]): string => gift.signature ?? `De ${senderName(gift, neighbors)}`;
+
+/** What whoever gave it called this piece, or its name in the catalog. */
+export const pieceNameOf = ({ key, name }: Furniture, keepsakes: readonly KeepsakeView[]): string =>
+  keepsakes.find(({ furnitureKey }) => furnitureKey === key)?.name ?? name;
 
 /** In days while it is far: the exact hour of next week helps nobody. */
 function waitText(ms: number): string {
@@ -28,7 +35,8 @@ export function giftWaitText(wait: GiftWait, name: string, nowMs: number): strin
 export function giftNewsText(fresh: readonly GiftView[], neighbors: readonly NeighborView[]): string | null {
   if (fresh.length === 0) return null;
   if (fresh.length > 1) return `Chegaram ${fresh.length} presentes na sua caixa de correio!`;
-  return `Chegou um presente de ${senderName(fresh[0], neighbors)}!`;
+  const [{ signature }] = fresh;
+  return signature ? `${signature} na sua caixa de correio!` : `Chegou um presente de ${senderName(fresh[0], neighbors)}!`;
 }
 
 const plural = (count: number, one: string, many: string) => (count > 0 ? [`${count} ${count === 1 ? one : many}`] : []);
@@ -41,13 +49,15 @@ const listFormat = new Intl.ListFormat("pt-BR", { type: "conjunction" });
 /** A plaque has little room. */
 const NAMES_ON_PLAQUE = 3;
 
-/** "Presente de Ana e Bia", from whoever gave this piece; null for a piece nobody gave. `myId`: whoever is looking. */
+/** "Presente de Ana e Bia", from whoever gave this piece, or how the game signed it; null for a piece nobody gave. `myId`: whoever is looking. */
 export function plaqueText(
   furnitureKey: string,
   keepsakes: readonly KeepsakeView[],
   { neighbors, myId }: { neighbors: readonly NeighborView[]; myId: string },
 ): string | null {
-  const senderIds = keepsakes.find((keepsake) => keepsake.furnitureKey === furnitureKey)?.senderIds ?? [];
+  const keepsake = keepsakes.find((candidate) => candidate.furnitureKey === furnitureKey);
+  if (keepsake?.signature) return keepsake.signature;
+  const senderIds = keepsake?.senderIds ?? [];
   if (senderIds.length === 0) return null;
   if (senderIds.every((id) => id === myId)) return "Presente seu";
   const names = senderIds.map((id) => (id === myId ? "você" : (neighbors.find((neighbor) => neighbor.id === id)?.displayName ?? "um vizinho")));

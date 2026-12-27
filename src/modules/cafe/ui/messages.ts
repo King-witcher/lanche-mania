@@ -23,6 +23,7 @@ export const messages: Record<string, string> = {
   "cafe.not_in_chest": "Esse móvel não está mais no baú.",
   "cafe.chest_changed": "O baú mudou. Confira de novo antes de vender.",
   "cafe.not_for_sale": "Esse modelo não está à venda.",
+  "cafe.stays_forever": "Essa peça é única: não dá para vender nem jogar fora. Se quiser, guarde no baú.",
   "cafe.event_over": "Essa peça era por tempo limitado e já saiu da loja.",
   "cafe.stove_changed": "Esse fogão já mudou de nível. Confira de novo antes de evoluir.",
   "cafe.not_upgradable": "Isso não dá para evoluir mais.",

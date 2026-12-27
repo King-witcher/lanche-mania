@@ -3,6 +3,7 @@
 import { findFurniture } from "@/modules/catalog";
 import { countSeats, type CafeView } from "@/modules/cafe/client";
 import { seatsForWaiters } from "@/modules/dining/client";
+import type { KeepsakeView } from "@/modules/social/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
 import { roomSpaceFor } from "../interaction/room-space";
 import type { LayoutActions } from "../interaction/use-layout-actions";
@@ -16,6 +17,7 @@ import { PlacementBar } from "./placement-bar";
 
 type EditHudProps = {
   cafe: CafeView;
+  keepsakes: readonly KeepsakeView[];
   waiters: number;
   playerLevel: number;
   modeApi: ScreenModeApi;
@@ -26,7 +28,7 @@ type EditHudProps = {
 };
 
 /** Controls of the layout editor: one bar at the bottom, for what is in hand or for the room. */
-export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, onChest, onSell }: EditHudProps) {
+export function EditHud({ cafe, keepsakes, waiters, playerLevel, modeApi, layout, onShop, onChest, onSell }: EditHudProps) {
   const { mode } = modeApi;
   if (mode.kind !== "edit" && mode.kind !== "place") return null;
 
@@ -38,6 +40,7 @@ export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, o
       <BottomBar>
         <PlacementBar
           placement={mode.placement}
+          keepsakes={keepsakes}
           held={mode.held}
           valid={modeApi.placementValid}
           replacing={replacing}
@@ -60,6 +63,7 @@ export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, o
       <EditBar
         cafe={cafe}
         selected={selected ?? null}
+        keepsakes={keepsakes}
         buyAnother={
           bought &&
           boughtPiece && (

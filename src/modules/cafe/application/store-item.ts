@@ -1,12 +1,12 @@
 import type { CafeDeps } from "./ports";
-import { removeItem, type RemoveItemInput } from "./remove-item";
+import { takeFromRoom, type TakeFromRoomInput } from "./take-from-room";
 import type { PlacedItemView } from "./views";
 
-export type StoreItemInput = RemoveItemInput;
+export type StoreItemInput = TakeFromRoomInput;
 
-/** Moves an item from the room to the chest. Same rules as `removeItem`. */
+/** Moves an item from the room to the chest. */
 export async function storeItem(deps: CafeDeps, input: StoreItemInput): Promise<PlacedItemView> {
-  const item = await removeItem(deps, input);
+  const item = await takeFromRoom(deps, input);
   await deps.stored.addOne(input.playerId, item.furnitureKey);
   return item;
 }

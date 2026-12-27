@@ -16,9 +16,9 @@ export function GiftRow({ gift, neighbors, nowMs, onOpen }: GiftRowProps) {
     <button type="button" onClick={onOpen} className={cx("gm-slot gm-letter-row", !opened && "bg-[#fff1c4]!")}>
       {giver && <Portrait art={avatarArt(giver.avatarKey)} />}
       <span className="min-w-0 flex-1 leading-tight">
-        <span className="gm-title block truncate">{senderName(gift, neighbors)}</span>
+        <span className="gm-title block truncate">{gift.signature ?? senderName(gift, neighbors)}</span>
         <span className={cx("block truncate text-sm", opened ? ui.muted : "font-bold")}>
-          {opened ? `Presente: ${findFurniture(opened.furnitureKey)?.name ?? "uma lembrança"}` : "Um presente para você!"}
+          {opened ? `Presente: ${opened.name ?? findFurniture(opened.furnitureKey)?.name ?? "uma lembrança"}` : "Um presente para você!"}
         </span>
       </span>
       <span className={cx("shrink-0 text-xs", ui.muted)}>{sentAgoText(gift.sentAt, nowMs)}</span>

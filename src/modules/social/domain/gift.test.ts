@@ -1,4 +1,4 @@
-import { GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS, KEEPSAKES } from "@/modules/catalog";
+import { GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS, KEEPSAKES, TROPHIES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { assertMayGive, giftWait, requireKeepsake, type SentGift } from "./gift";
 
@@ -34,6 +34,10 @@ describe("requireKeepsake", () => {
   it("never lets anything from the shop be given", () => {
     expect(() => requireKeepsake("vaso_planta", 99)).toThrow("social.not_a_gift");
     expect(() => requireKeepsake("nada", 99)).toThrow("social.not_a_gift");
+  });
+
+  it("never lets a trophy be given by a player", () => {
+    for (const { key } of TROPHIES) expect(() => requireKeepsake(key, 99), key).toThrow("social.not_a_gift");
   });
 
   it("asks whoever gives for the level of the piece", () => {

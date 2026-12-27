@@ -1,4 +1,4 @@
-import { eventCollectionOf, isEventOpen, isStartingPiece, type FurnitureKind, type SurfaceKind } from "@/modules/catalog";
+import { eventCollectionOf, isEventOpen, isStartingPiece, isTrophy, type FurnitureKind, type SurfaceKind } from "@/modules/catalog";
 import { completeSets } from "./decor-sets";
 import { requireFurniture } from "./furniture";
 import type { RoomPieces } from "./room-pieces";
@@ -26,6 +26,8 @@ export const DECOR_POINTS: Readonly<Record<DecorGroup, number>> = {
 export const DECOR_GROUPS = Object.keys(DECOR_POINTS) as DecorGroup[];
 /** Each different piece of an event also adds this while it is on, beyond every limit. */
 export const EVENT_POINTS = DECOR_POINTS.decor;
+/** Each different trophy adds this, always beyond the limit: whoever has one never has to choose between it and the rest. */
+export const TROPHY_POINTS = DECOR_POINTS.decor;
 
 /** Enough for a kitchen and a hall of any style: few big tables or many small ones, a lot of stoves or just some. */
 const FURNISHED = 5;
@@ -74,9 +76,10 @@ export function roomDecor(room: RoomPieces, nowMs: number): RoomDecor {
     return { pieces: keys.length - plain, limit: limits[group], plain };
   };
   const fromEvent = new Set(all.map(({ key }) => key).filter((key) => isInEvent(key, nowMs)));
-  // The first of each decor piece of the event counts there, beyond the limit; its copies are decor like any other.
+  const trophies = new Set(all.map(({ key }) => key).filter(isTrophy));
+  // The first of each trophy and of each decor piece of the event counts there, beyond the limit; its copies are decor like any other.
   const decor = keysOf("decor");
-  const usualDecor = decor.length - new Set(decor.filter((key) => fromEvent.has(key))).size + completeSets(room).length;
+  const usualDecor = decor.length - new Set(decor.filter((key) => fromEvent.has(key) || trophies.has(key))).size + completeSets(room).length;
   const groups: RoomDecor["groups"] = {
     chair: count("chair"),
     table: count("table"),
@@ -90,7 +93,7 @@ export function roomDecor(room: RoomPieces, nowMs: number): RoomDecor {
   };
 
   const usual = DECOR_GROUPS.reduce((sum, group) => sum + Math.min(groups[group].pieces, groups[group].limit) * DECOR_POINTS[group], 0);
-  return { groups, points: usual + fromEvent.size * EVENT_POINTS };
+  return { groups, points: usual + fromEvent.size * EVENT_POINTS + trophies.size * TROPHY_POINTS };
 }
 
 function isInEvent(key: string, nowMs: number): boolean {

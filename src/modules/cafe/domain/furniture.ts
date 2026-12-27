@@ -1,4 +1,4 @@
-import { findFurniture, isKeepsake, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
+import { findFurniture, isKeepsake, isTrophy, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireFurniture(key: string): Furniture {
@@ -16,9 +16,14 @@ export function ensureFurnitureUnlocked(furniture: Furniture, playerLevel: numbe
   }
 }
 
-/** An improved stove is never bought ready: it comes from one the player has. A keepsake only comes from a neighbor. */
+/** An improved stove is never bought ready: it comes from one the player has. A keepsake only comes from a neighbor, and a trophy from the game. */
 export function ensureForSale({ key, stove }: Furniture): void {
-  if (isKeepsake(key) || (stove && stove.modelKey !== key)) throw new DomainError("cafe.not_for_sale", undefined, { key });
+  if (isKeepsake(key) || isTrophy(key) || (stove && stove.modelKey !== key)) throw new DomainError("cafe.not_for_sale", undefined, { key });
+}
+
+/** Whoever has a trophy cannot get another: it is neither sold nor thrown away, only stored. */
+export function ensureMayLeaveForGood(key: string): void {
+  if (isTrophy(key)) throw new DomainError("cafe.stays_forever", undefined, { key });
 }
 
 /**

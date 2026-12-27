@@ -6,8 +6,8 @@ export const LETTERS_LOCKED_TEXT = messages["social.letters_locked"];
 
 export const unreadLetters = (letters: readonly LetterView[]): LetterView[] => letters.filter(({ isRead }) => !isRead);
 
-/** A letter or a present. */
-type Mail = { senderId: string };
+/** A letter or a present. Without a sender when the game gave it. */
+type Mail = { senderId: string | null };
 
 /** Whoever sent it is a neighbor, unless their account is gone. */
 export const senderOf = ({ senderId }: Mail, neighbors: readonly NeighborView[]): NeighborView | undefined =>

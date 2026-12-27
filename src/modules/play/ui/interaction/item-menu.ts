@@ -1,8 +1,9 @@
 import type { PlacedItemView } from "@/modules/cafe/client";
-import { findFurniture } from "@/modules/catalog";
+import { findFurniture, isTrophy } from "@/modules/catalog";
 import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { sellVerb } from "../edit/sell-verb";
+import { pieceNameOf } from "../gifts/gift-text";
 import { suppliesIn, supplyTargets } from "./supply-targets";
 import { offerLabel, offersFor, type PieceOffer } from "./piece-offer";
 
@@ -32,13 +33,14 @@ export type ItemMenu = {
 /** What the right click offers for an item while playing: first what it is for, then what to do with the piece. */
 export function itemMenu(
   item: PlacedItemView,
-  { kitchen, pantry, progress }: Pick<GameSnapshot, "kitchen" | "pantry" | "progress">,
+  { kitchen, pantry, progress, gifts }: Pick<GameSnapshot, "kitchen" | "pantry" | "progress" | "gifts">,
   nowMs: number,
   /** The tutorial keeps the first pieces where they are. */
   canEdit = true,
 ): ItemMenu | null {
   const furniture = findFurniture(item.furnitureKey);
   if (!furniture) return null;
+  const title = pieceNameOf(furniture, gifts.keepsakes);
   const stove = kitchen.stoves.find(({ id }) => id === item.id);
   const servings = kitchen.counters.find(({ id }) => id === item.id)?.servings ?? 0;
   const hasFood = servings > 0 || (stove !== undefined && stove.recipeKey !== null);
@@ -64,13 +66,13 @@ export function itemMenu(
     if (servings > 0) entries.push({ action: "discard", label: "Jogar comida fora" });
   }
 
-  if (!canEdit) return entries.length > 0 ? { title: furniture.name, entries, hasFood: false } : null;
+  if (!canEdit) return entries.length > 0 ? { title, entries, hasFood: false } : null;
   entries.push(
     { action: "edit", label: "Editar móvel" },
     { action: "move", label: "Mover" },
     { action: "rotate", label: furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar" },
     { action: "store", label: "Guardar", disabled: hasFood },
-    { action: "sell", label: sellVerb(furniture.key), disabled: hasFood },
   );
-  return { title: furniture.name, entries, hasFood };
+  if (!isTrophy(furniture.key)) entries.push({ action: "sell", label: sellVerb(furniture.key), disabled: hasFood });
+  return { title, entries, hasFood };
 }

@@ -68,7 +68,14 @@ export interface LetterRepository {
 }
 
 export type NewGift = { id: string; senderId: string; recipientId: string; furnitureKey: string; note: string; sentAt: Date };
-export type GiftRecord = Omit<NewGift, "recipientId"> & { openedAt: Date | null };
+/** `signature`: in place of the sender, on a present from the game, which may also name the piece. */
+export type GiftRecord = Omit<NewGift, "senderId" | "recipientId"> & {
+  senderId: string | null;
+  signature: string | null;
+  pieceName: string | null;
+  openedAt: Date | null;
+};
+export type GiverRecord = Pick<GiftRecord, "furnitureKey" | "senderId" | "signature" | "pieceName">;
 export type OpenedGiftRecord = { recipientId: string; furnitureKey: string };
 
 export interface GiftRepository {
@@ -79,7 +86,7 @@ export interface GiftRepository {
   /** Still wrapped first, then the last opened. */
   listByRecipient(recipientId: string, limit: number): Promise<GiftRecord[]>;
   /** Who gave the player each keepsake, once each, the first in front. */
-  listGivers(recipientId: string): Promise<{ furnitureKey: string; senderId: string }[]>;
+  listGivers(recipientId: string): Promise<GiverRecord[]>;
   /** The key of what was inside; null when it was already open, or is not this player's. */
   open(id: string, recipientId: string, now: Date): Promise<string | null>;
   /** Presents of this player that were opened and they do not know yet; marks them told. */

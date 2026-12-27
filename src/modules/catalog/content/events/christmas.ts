@@ -1,5 +1,6 @@
 import type { EventCollection } from "../../types";
 import { doorArt } from "../doors";
+import { CHRISTMAS_TALK } from "./christmas-talk";
 
 /**
  * From level 7 on, once the lessons and the first expansion are behind: before that, decor would take the coins of what
@@ -14,6 +15,7 @@ export const CHRISTMAS: EventCollection = {
   startsAt: "2026-12-23T04:00-03:00",
   // The end of January 6th, when the trees come down: the player's day turns at 4 am.
   endsAt: "2027-01-07T04:00-03:00",
+  talk: CHRISTMAS_TALK,
   furniture: [
     {
       key: "pilha_presentes",
