@@ -7,24 +7,23 @@ import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { formatDecimal } from "../../format";
 import { hallFacts } from "../../state/hall-facts";
 import { cx, ui } from "../../theme";
-import { ExplainRow, ExplainText, ExplainTip, ExplainTitle } from "./explain-parts";
-import { KitchenTimers } from "./kitchen-timers";
+import { ExplainRow, ExplainTip, ExplainTitle } from "./explain-parts";
 import { missingDecorText } from "./missing-decor";
 import { moreText } from "./more-text";
 
-/** What brings customers and what each one leaves on top (GDD §6), with the player's own numbers, and how long the kitchen can be left alone. */
+/** What brings customers and what each one leaves on top (GDD §6), with the player's own numbers. */
 export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
   const facts = hallFacts(snapshot);
-  const { cafe, dining, kitchen, progress } = snapshot;
+  const { cafe, dining, progress } = snapshot;
   const missingDecor = missingDecorText(cafe.decor);
   const nextComfort = findComfort(cafe.comfortLevel + 1);
   const comfortForSale = nextComfort && nextComfort.unlockLevel <= progress.level ? nextComfort : null;
 
   return (
-    <>
-      <ExplainTitle>Clientes por hora</ExplainTitle>
+    <section className="mt-3 border-t-2 border-dashed border-[#c99a62] pt-2">
+      <ExplainTitle>Clientes: {formatCoins(Math.round(facts.comingPerHour))}/h</ExplainTitle>
       {facts.servingsOnCounters === 0 && <ExplainTip tone="warning">Balcões vazios: ninguém vem até ter comida.</ExplainTip>}
-      <div className="mt-2">
+      <div className="mt-1">
         <ExplainRow
           icon={<PieceIcon furnitureKey="cadeira_madeira" />}
           amount={seatsText(facts)}
@@ -45,17 +44,9 @@ export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
           {comfortForSale && <Hint>À venda na Loja: {comfortForSale.name}.</Hint>}
         </div>
         {facts.crowd > 1 && <ExplainRow icon={<Icon name="gm-icon-customers" />} amount="Inauguração" value={moreText(facts.crowd)} />}
-        <ExplainRow
-          icon={<Icon name="gm-icon-customers" />}
-          amount="Clientes"
-          value={`${formatCoins(Math.round(facts.comingPerHour))}/h`}
-          strong
-        />
         <ExplainRow icon={<Icon name="gm-icon-coin" />} amount="Gorjeta" value={`${moreText(facts.tipFactor)} em moedas e XP`} />
       </div>
-      <ExplainText>A popularidade traz mais clientes e aumenta a gorjeta de cada um.</ExplainText>
-      <KitchenTimers facts={facts} kitchen={kitchen} />
-    </>
+    </section>
   );
 }
 

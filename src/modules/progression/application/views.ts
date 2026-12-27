@@ -30,7 +30,7 @@ export type LoyaltyView = {
   stamps: number;
   /** Today's place is still to be scratched. */
   canStamp: boolean;
-  /** A missed day sent the card back to its first place, and it was not scratched again yet. */
+  /** More missed days than the days off sent the card back to its first place, and it was not scratched again yet. */
   restarted: boolean;
   /** What each place already scratched on the card in sight paid. */
   cardRewards: LevelReward[];

@@ -42,7 +42,7 @@ catálogo `MISSIONS`) e da **raspadinha** do dia (`loyalty` no código: já foi 
   (`stamps`), o instante da última e o que as do último cartão pagaram (`card_rewards`, porque
   o prêmio segue o nível do dia); cartão, posição e prêmio da próxima saem do total
   (`stampPlace`, `loyaltyReward` do catálogo). Sem linha = nada raspado. Um
-  por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); pular um dia volta o
+  por dia, que vira às 4 h de Brasília (`domain/loyalty.ts`); um dia de folga não muda nada (`LOYALTY_DAYS_OFF`), e dois seguidos voltam o
   cartão em andamento à casa 1 (`stampsKept`), sem mexer nos completos. A linha só muda na próxima raspada: leia sempre por `stampsKept`. `stampLoyaltyCard` lê e grava sem trava própria: exige o lock da
   lanchonete.
 - **Boost de XP** (`domain/xp-boost.ts`, tabela `progression.xp_boosts`): conta **porções**, não tempo, então a sync

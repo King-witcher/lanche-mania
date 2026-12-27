@@ -8,18 +8,17 @@ import { formatDecimal } from "../../format";
 import { hallFacts } from "../../state/hall-facts";
 import { cx } from "../../theme";
 import { ExplainRow, ExplainText, ExplainTip, ExplainTitle } from "./explain-parts";
-import { moreText } from "./more-text";
 import { starVisitText } from "./star-visit-text";
 
-/** What moves the rating, where it goes with the menu of now, what it is good for and who comes to see a high one (GDD §6). */
+/** What moves the rating, where it goes with the menu of now and who comes to see a high one (GDD §6). What it is good for comes right after, in `CustomersExplainer`. */
 export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
   const { reputation, starVisit } = snapshot.dining;
   const visitText = useNowValue((nowMs) => starVisitText(starVisit, nowMs));
-  const { dishesOnCounters, starFactor } = hallFacts(snapshot);
+  const { dishesOnCounters } = hallFacts(snapshot);
   return (
     <>
       <ExplainTitle>Nota da casa: {formatStars(reputation)} ★</ExplainTitle>
-      <ExplainText>Os clientes avaliam quantos pratos diferentes há no balcão. A nota sobe em algumas horas e cai mais devagar.</ExplainText>
+      <ExplainText>Quanto mais pratos diferentes no balcão, maior a nota. Ela sobe em algumas horas e cai mais devagar.</ExplainText>
       <StarLadder dishes={dishesOnCounters} />
       <div className="mt-1">
         <ExplainRow
@@ -27,7 +26,6 @@ export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
           amount={menuText(dishesOnCounters)}
           value={goalText(reputation, dishesOnCounters)}
         />
-        <ExplainRow icon={<span className="gm-icon gm-icon-home size-6" />} amount="Soma na popularidade" value={moreText(starFactor)} />
       </div>
       <ExplainTip>{visitText}</ExplainTip>
     </>

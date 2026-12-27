@@ -1,11 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { findFurniture, isTrophy } from "@/modules/catalog";
+import { findFurniture, isKeepsake, isTrophy } from "@/modules/catalog";
 import { seating, type CafeView, type PlacedItemView } from "@/modules/cafe/client";
 import type { KeepsakeView } from "@/modules/social/client";
 import { SEAT_PROBLEM_TEXT } from "../format";
 import { pieceNameOf } from "../gifts/gift-text";
+import { ActionIcon } from "../kit/action-tile";
 import { cx, ui } from "../theme";
 import { sellVerb } from "./sell-verb";
 
@@ -64,14 +65,17 @@ export function EditBar({ cafe, selected, keepsakes, buyAnother, showChest, canU
       {furniture ? (
         <>
           <button type="button" onClick={on.onRotate} title="Atalho: R ou botão direito" className={cx(ui.button, ui.mint)}>
+            <ActionIcon action="rotate" />
             {furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar"}
           </button>
           <button type="button" onClick={on.onStore} title="Tira da sala sem vender. Atalho: G" className={cx(ui.button, ui.mint)}>
+            <ActionIcon action="store" />
             Guardar
           </button>
           {/* With a mouse, the right-click menu sells without coming here; fingers have no such menu. */}
           {!isTrophy(furniture.key) && (
             <button type="button" onClick={on.onSell} className={cx(ui.button, ui.danger, "hidden any-pointer-coarse:inline-flex")}>
+              <ActionIcon action={isKeepsake(furniture.key) ? "discard" : "sell"} />
               {sellVerb(furniture.key)}
             </button>
           )}
@@ -79,11 +83,13 @@ export function EditBar({ cafe, selected, keepsakes, buyAnother, showChest, canU
       ) : (
         <>
           <button type="button" onClick={on.onShop} className={cx(ui.button, ui.wood)}>
+            <span aria-hidden className="gm-icon gm-icon-shop size-5" />
             Loja
           </button>
           {buyAnother}
           {showChest && (
             <button type="button" onClick={on.onChest} title="Móveis guardados" className={cx(ui.button, ui.wood)}>
+              <ActionIcon action="store" />
               Baú{inChest > 0 && ` (${inChest})`}
             </button>
           )}

@@ -4,6 +4,7 @@ import type { LoyaltyCardProps } from "@/modules/progression/client";
 import { alreadyHasIn } from "../../application/level-unlocks";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { Overlay } from "../interaction/overlay";
+import { FarewellDialog } from "../farewell/farewell-dialog";
 import { LevelUpDialog } from "../level-up/level-up-dialog";
 import { LoyaltyDialog } from "../panels/loyalty-dialog";
 import { RefundDialog } from "../refund/refund-dialog";
@@ -30,5 +31,7 @@ export function SelfOpenedDialog({ opening: { open, closers }, snapshot, loyalty
       return <WhatsNewDialog releases={open.releases} playerLevel={snapshot.progress.level} onClose={close} />;
     case "scratch-card":
       return <LoyaltyDialog {...loyaltyCard} onClose={close} />;
+    case "farewell":
+      return <FarewellDialog farewell={open.farewell} waiters={snapshot.dining.waiters} onClose={close} />;
   }
 }

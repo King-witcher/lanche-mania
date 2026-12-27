@@ -42,12 +42,12 @@ export function TryOnBar({ tryOn, snapshot, pending, onTake, onBack }: TryOnBarP
         </span>
         {problem ? <span className="font-bold text-[#c2403c]">{problem}</span> : "Nada foi comprado ainda."}
       </p>
-      <BuyButton price={price} affordable={!problem} disabled={pending} label={label} className="w-auto!" onBuy={onTake}>
-        {verb}
-      </BuyButton>
       <button type="button" onClick={onBack} title="Atalho: Esc" className={cx(ui.button, ui.wood)}>
         Voltar
       </button>
+      <BuyButton price={price} affordable={!problem} disabled={pending} label={label} className="w-auto!" onBuy={onTake}>
+        {verb}
+      </BuyButton>
     </div>
   );
 }

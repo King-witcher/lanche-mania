@@ -2,6 +2,7 @@
 
 import { findFurniture, stoveUpgradeOf, type Furniture } from "@/modules/catalog";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { ActionIcon } from "../kit/action-tile";
 import { PriceTag } from "../kit/currency";
 import { cx, ui } from "../theme";
 import { DialogCard, Modal } from "../kit/panel-shell";
@@ -48,6 +49,7 @@ export function UpgradeDialog({ snapshot, stoveId, pending, onConfirm, onSwap, o
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {onSwap && (
             <button type="button" onClick={onSwap} className={cx(ui.button, ui.wood)}>
+              <ActionIcon action="swap" />
               Trocar de modelo
             </button>
           )}

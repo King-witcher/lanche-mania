@@ -3,6 +3,9 @@ import type { LevelReward } from "../types";
 /** One place of the scratch card a day; each pays more than the one before (GDD §7). */
 export const STAMPS_PER_CARD = 7;
 
+/** Days in a row the player may miss and find the card as it was: the game asks for patience, and there are dishes that take that long. */
+export const LOYALTY_DAYS_OFF = 1;
+
 /**
  * Each finished card makes the next one pay more coins, up to this one. From here on
  * they all pay the same: growing forever would double the coins of whoever

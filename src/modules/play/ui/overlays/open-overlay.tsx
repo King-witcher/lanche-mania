@@ -10,7 +10,8 @@ import { CounterCard } from "../hud/counter-card";
 import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
 import { storedCount } from "../interaction/layout-ops";
-import { offerFor, offerLabel, offersFor } from "../interaction/piece-offer";
+import { canOffer, offerFor, offerLabel, offersFor } from "../interaction/piece-offer";
+import { ACTION_ICONS } from "../kit/action-tile";
 import { DraftOverlay } from "../letters/draft-overlay";
 import { LetterOverlay } from "../letters/letter-overlay";
 import { alreadyHasIn } from "../../application/level-unlocks";
@@ -52,7 +53,11 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
   const improveOf = (itemId: string) => {
     const piece = pieceOf(itemId);
     const offer = piece && offerFor(piece, snapshot.progress.level);
-    return offer ? { label: offerLabel(piece, offer), onClick: () => setOverlay({ kind: offer, itemId }) } : undefined;
+    return offer ? { label: offerLabel(piece, offer), icon: ACTION_ICONS[offer], onClick: () => setOverlay({ kind: offer, itemId }) } : undefined;
+  };
+  const upgradeOf = (itemId: string) => {
+    const piece = pieceOf(itemId);
+    return piece && canOffer(piece, "upgrade") ? () => setOverlay({ kind: "upgrade", itemId }) : undefined;
   };
   const swapOf = (itemId: string) => {
     const piece = pieceOf(itemId);
@@ -95,7 +100,8 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={editOf(stoveId)}
-          improve={improveOf(stoveId)}
+          onUpgrade={upgradeOf(stoveId)}
+          onSwap={swapOf(stoveId)}
           onBuyPotions={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "potion" })}
           onClose={close}
         />

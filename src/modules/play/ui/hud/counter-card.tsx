@@ -1,31 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { findFurniture, findRecipe } from "@/modules/catalog";
+import { findRecipe } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { type CounterView, counterWorth, SeasoningRow, seasoningOn } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { type SeasonAmount, useSeasonAmount } from "../interaction/use-season-amount";
 import { foodLastsText, hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
+import { ActionTile } from "../kit/action-tile";
 import { CurrencyIcon, PriceTag } from "../kit/currency";
 import { ExplainRow } from "./explain/explain-parts";
 import { moreText } from "./explain/more-text";
 
 type CounterNumbersProps = { snapshot: GameSnapshot; counter: CounterView };
 
-/** A counter in numbers: its servings, the seasoned ones, what it all pays and how long the food of the café lasts. */
+/** A counter with food in numbers: its servings, the seasoned ones, what it all pays and how long the food of the café lasts. */
 export function CounterNumbers({ snapshot, counter }: CounterNumbersProps) {
   const dish = counter.recipeKey ? findRecipe(counter.recipeKey) : undefined;
-  if (!dish || counter.servings === 0) {
-    const item = snapshot.cafe.items.find(({ id }) => id === counter.id);
-    return (
-      <>
-        <p className="gm-title text-base leading-tight">{item && findFurniture(item.furnitureKey)?.name}</p>
-        <p className="font-semibold">Vazio</p>
-      </>
-    );
-  }
+  if (!dish) return null;
   const seasoned = seasoningOn(counter);
   const { foodLastsMs, tipFactor } = hallFacts(snapshot);
   const tip = moreText(tipFactor);
@@ -94,20 +87,10 @@ export function CounterCard({ snapshot, counter, pending, onSeason, onEdit, onSw
     <div role="status" className={cx(ui.tip, "pointer-events-auto w-68 p-1.5 text-sm")}>
       <CounterNumbers snapshot={snapshot} counter={counter} />
       <SeasoningRow counter={counter} pantry={snapshot.pantry} amount={amount} pending={pending} onSeason={(key) => onSeason(key, amount)} />
-      <div className="mt-1.5 flex gap-1.5">
-        {onEdit && (
-          <button type="button" onClick={onEdit} aria-label="Editar móvel" className={cx(ui.button, ui.wood, "flex-1 px-1!")}>
-            Editar
-          </button>
-        )}
-        {onSwap && (
-          <button type="button" onClick={onSwap} aria-label="Trocar balcão" className={cx(ui.button, ui.wood, "flex-1 px-1!")}>
-            Trocar
-          </button>
-        )}
-        <button type="button" onClick={onDiscard} aria-label="Jogar comida fora" className={cx(ui.button, ui.wood, "flex-1 px-1! whitespace-nowrap")}>
-          Jogar fora
-        </button>
+      <div className="mt-1 flex justify-center">
+        {onSwap && <ActionTile icon="swap" label="Trocar" name="Trocar balcão" onClick={onSwap} />}
+        {onEdit && <ActionTile icon="edit" label="Editar" name="Editar móvel" onClick={onEdit} />}
+        <ActionTile icon="discard" label="Jogar fora" name="Jogar fora a comida" onClick={onDiscard} />
       </div>
     </div>
   );

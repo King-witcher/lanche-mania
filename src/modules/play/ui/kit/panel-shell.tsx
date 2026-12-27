@@ -36,8 +36,16 @@ export function ShopFront({ title, onClose, children }: PanelProps) {
   );
 }
 
-/** Backdrop that centers a dialog (bottom aligned on phones). */
-export function Modal({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
+type ModalProps = {
+  title?: string;
+  onClose: () => void;
+  /** In the middle on phones too. */
+  centered?: boolean;
+  children: ReactNode;
+};
+
+/** Backdrop that centers a dialog (bottom aligned on phones, unless told otherwise). */
+export function Modal({ title, onClose, centered = false, children }: ModalProps) {
   // A drag that starts inside (selecting text) and ends outside also clicks the backdrop: only a press that began there closes.
   const pressedBackdrop = useRef(false);
 
@@ -46,7 +54,7 @@ export function Modal({ title, onClose, children }: { title?: string; onClose: (
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-40 flex items-end justify-center bg-[#3b2414]/45 p-3 sm:items-center"
+      className={cx("fixed inset-0 z-40 flex justify-center bg-[#3b2414]/45 p-3 sm:items-center", centered ? "items-center" : "items-end")}
       onPointerDown={(event) => {
         pressedBackdrop.current = event.target === event.currentTarget;
       }}

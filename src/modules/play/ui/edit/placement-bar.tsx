@@ -3,6 +3,7 @@
 import { findFurniture } from "@/modules/catalog";
 import type { KeepsakeView } from "@/modules/social/client";
 import { pieceNameOf } from "../gifts/gift-text";
+import { ActionIcon } from "../kit/action-tile";
 import { PriceTag } from "../kit/currency";
 import type { Placement } from "../interaction/screen-mode";
 import { cx, ui } from "../theme";
@@ -59,7 +60,11 @@ export function PlacementBar({ placement, keepsakes, held, valid, replacing, inC
             // The mouse already picks the wall by pointing at it.
             className={cx(ui.button, ui.wood, onWall && "hidden any-pointer-coarse:inline-flex")}
           >
+            <ActionIcon action="rotate" />
             {onWall ? "Trocar de parede" : "Girar"}
+          </button>
+          <button type="button" onClick={onCancel} title="Atalho: Esc" className={cx(ui.button, ui.wood)}>
+            {fromChest ? "Parar" : "Cancelar"}
           </button>
           {/* With a mouse the ghost follows the pointer here, so the click on the floor is the confirmation. */}
           <button
@@ -69,9 +74,6 @@ export function PlacementBar({ placement, keepsakes, held, valid, replacing, inC
             className={cx(ui.button, ui.primary, "hidden any-pointer-coarse:inline-flex")}
           >
             {replacing ? "Trocar aqui" : buying ? "Comprar aqui" : "Colocar aqui"}
-          </button>
-          <button type="button" onClick={onCancel} title="Atalho: Esc" className={cx(ui.button, ui.wood)}>
-            {fromChest ? "Parar" : "Cancelar"}
           </button>
         </>
       )}

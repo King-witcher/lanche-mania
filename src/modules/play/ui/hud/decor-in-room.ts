@@ -1,28 +1,32 @@
 import { decorWorth, type CafeView } from "@/modules/cafe/client";
-import { isStartingPiece, type Furniture } from "@/modules/catalog";
+import type { Furniture } from "@/modules/catalog";
 import { DECOR_NOUNS } from "../decor-nouns";
-import { swapModelsOf } from "../interaction/piece-offer";
 import { lastDayOf } from "../panels/shop/event-dates";
+
+export type DecorInRoom = {
+  /** What it adds; 0 when it adds nothing, or when that depends on which of the pieces is counted. */
+  points: number;
+  /** Only what the number does not say. */
+  note?: string;
+};
 
 /**
  * What a piece that is already in the room adds to its looks (GDD §6). The shop
  * says what one more would add; here the question is whether to change this one,
  * or to take it out.
  */
-export function decorInRoomText(piece: Furniture, { decor, items }: Pick<CafeView, "decor" | "items">, nowMs: number): string {
+export function decorInRoom(piece: Furniture, { decor, items }: Pick<CafeView, "decor" | "items">, nowMs: number): DecorInRoom {
   const { group, isPlain, withinLimit, beyondLimit, event } = decorWorth(piece, true, nowMs);
-  if (isPlain) return "Peça simples: não conta na decoração.";
+  if (isPlain) return { points: 0, note: "Peça simples: não conta na decoração." };
+  const { pieces, limit } = decor.groups[group];
+  const isOverLimit = pieces > limit;
+  const points = beyondLimit + (isOverLimit ? 0 : withinLimit);
   if (event) {
     // Its copies are decor like any other.
     const hasCopies = items.filter(({ furnitureKey }) => furnitureKey === piece.key).length > 1;
-    return `Até ${lastDayOf(event)}, ${hasCopies ? "uma destas conta" : "conta"} além do limite da sala.`;
+    if (hasCopies) return { points: 0, note: `Até ${lastDayOf(event)}, uma destas conta além do limite da sala.` };
+    return { points, note: `Até ${lastDayOf(event)}.` };
   }
-  if (beyondLimit > 0) return `Soma ${beyondLimit} de decoração, além do limite da sala.`;
-  const { pieces, limit } = decor.groups[group];
-  if (pieces > limit) return `Na decoração desta sala contam ${limit} ${DECOR_NOUNS[group].noun}, e você tem ${pieces}.`;
-  return `Soma ${withinLimit} de decoração.`;
+  if (isOverLimit && beyondLimit === 0) return { points: 0, note: `Na decoração contam ${limit} ${DECOR_NOUNS[group].noun}, e você tem ${pieces}.` };
+  return { points };
 }
-
-/** A plain piece, once the player has the level for one that counts. The other colors of the plain one do not. */
-export const canLookBetter = (piece: Furniture, playerLevel: number): boolean =>
-  isStartingPiece(piece.key) && swapModelsOf(piece, playerLevel).some(([model]) => !isStartingPiece(model.key));

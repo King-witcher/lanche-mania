@@ -26,12 +26,12 @@ describe("canStamp", () => {
 describe("stampsKept", () => {
   const lastStampedAt = at("2026-12-22T23:00:00Z");
 
-  it("keeps the card until the end of the next day, at 4 am", () => {
-    expect(stampsKept({ stamps: 5, lastStampedAt }, at("2026-12-24T06:59:59Z"))).toBe(5);
-    expect(stampsKept({ stamps: 5, lastStampedAt }, at("2026-12-24T07:00:00Z"))).toBe(0);
+  it("forgives one missed day, until 4 am of the one after it", () => {
+    expect(stampsKept({ stamps: 5, lastStampedAt }, at("2026-12-25T06:59:59Z"))).toBe(5);
+    expect(stampsKept({ stamps: 5, lastStampedAt }, at("2026-12-25T07:00:00Z"))).toBe(0);
   });
 
-  it("starts the same card again after a missed day, never an earlier one", () => {
+  it("starts the same card again after a longer absence, never an earlier one", () => {
     const late = at("2026-12-30T12:00:00Z");
     expect(stampsKept({ stamps: 2 * STAMPS_PER_CARD + 5, lastStampedAt }, late)).toBe(2 * STAMPS_PER_CARD);
     expect(stampsKept({ stamps: STAMPS_PER_CARD, lastStampedAt }, late)).toBe(STAMPS_PER_CARD);

@@ -1,78 +1,61 @@
 import type { PlacedItemView } from "@/modules/cafe/client";
-import { findFurniture, isTrophy } from "@/modules/catalog";
-import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
+import { findFurniture, isKeepsake, isTrophy } from "@/modules/catalog";
+import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { sellVerb } from "../edit/sell-verb";
 import { pieceNameOf } from "../gifts/gift-text";
-import { suppliesIn, supplyTargets } from "./supply-targets";
 import { offerLabel, offersFor, type PieceOffer } from "./piece-offer";
 
-export type ItemMenuAction =
-  | "recipes"
-  | "details"
-  | "serve"
-  | "clean"
-  | "season"
-  | PieceOffer
-  | "discard"
-  | "edit"
-  | "move"
-  | "rotate"
-  | "store"
-  | "sell";
+export type ItemMenuAction = PieceOffer | "discard" | "move" | "rotate" | "store" | "sell";
 
-export type ItemMenuEntry = { action: ItemMenuAction; label: string; disabled?: boolean };
+export type ItemMenuEntry = {
+  action: ItemMenuAction;
+  /** When it is not the usual one of the action. */
+  icon?: ItemMenuAction;
+  /** Under the icon: short. */
+  label: string;
+  /** The whole name, for who cannot see the piece next to it. */
+  name?: string;
+  disabled?: boolean;
+};
 
 export type ItemMenu = {
   title: string;
-  entries: ItemMenuEntry[];
+  /** What changes the piece itself, or what is on it. */
+  changes: ItemMenuEntry[];
+  /** Where it goes: the same for every piece, always in this order, so that each is found by its place. */
+  layout: ItemMenuEntry[];
   /** It holds a dish, so it cannot leave the room (GDD §8). */
   hasFood: boolean;
 };
 
-/** What the right click offers for an item while playing: first what it is for, then what to do with the piece. */
+const OFFER_LABELS: Record<PieceOffer, string> = { upgrade: "Evoluir", swap: "Trocar" };
+
+/** What the right click offers for an item while playing: only what the click on it does not do right away. Cooking, serving and seasoning are a click. */
 export function itemMenu(
   item: PlacedItemView,
-  { kitchen, pantry, progress, gifts }: Pick<GameSnapshot, "kitchen" | "pantry" | "progress" | "gifts">,
+  { kitchen, progress, gifts }: Pick<GameSnapshot, "kitchen" | "progress" | "gifts">,
   nowMs: number,
-  /** The tutorial keeps the first pieces where they are. */
-  canEdit = true,
 ): ItemMenu | null {
   const furniture = findFurniture(item.furnitureKey);
   if (!furniture) return null;
-  const title = pieceNameOf(furniture, gifts.keepsakes);
   const stove = kitchen.stoves.find(({ id }) => id === item.id);
   const servings = kitchen.counters.find(({ id }) => id === item.id)?.servings ?? 0;
   const hasFood = servings > 0 || (stove !== undefined && stove.recipeKey !== null);
-  const offers = canEdit ? offersFor(furniture, progress.level) : [];
-  const offerEntries: ItemMenuEntry[] = offers.map((offer) => ({ action: offer, label: offerLabel(furniture, offer) }));
+  const canDiscard = stove ? isDiscardable(stoveStatusAt(stove, nowMs)) : servings > 0;
 
-  const entries: ItemMenuEntry[] = [];
-  if (stove) {
-    const status = stoveStatusAt(stove, nowMs);
-    if (status === "empty") entries.push({ action: "recipes", label: "Escolher receita" });
-    if (status === "cooking") entries.push({ action: "details", label: "Ver o prato" });
-    if (status === "ready") {
-      const disabled = !stove.recipeKey || !hasCounterFor(kitchen.counters, stove.recipeKey);
-      entries.push({ action: "serve", label: disabled ? "Sem balcão livre" : "Servir no balcão", disabled });
-    }
-    if (status === "spoiled") entries.push({ action: "clean", label: "Limpar fogão" });
-    entries.push(...offerEntries);
-    if (isDiscardable(status)) entries.push({ action: "discard", label: "Jogar comida fora" });
-  } else {
-    const canSeason = servings > 0 && suppliesIn(pantry).some((supply) => item.id in supplyTargets(supply, kitchen, nowMs));
-    if (canSeason) entries.push({ action: "season", label: "Temperar" });
-    entries.push(...offerEntries);
-    if (servings > 0) entries.push({ action: "discard", label: "Jogar comida fora" });
-  }
+  const changes: ItemMenuEntry[] = offersFor(furniture, progress.level).map((offer) => ({
+    action: offer,
+    label: OFFER_LABELS[offer],
+    name: offerLabel(furniture, offer),
+  }));
+  if (canDiscard) changes.push({ action: "discard", label: "Jogar fora", name: "Jogar fora a comida" });
 
-  if (!canEdit) return entries.length > 0 ? { title, entries, hasFood: false } : null;
-  entries.push(
-    { action: "edit", label: "Editar móvel" },
+  const layout: ItemMenuEntry[] = [
     { action: "move", label: "Mover" },
-    { action: "rotate", label: furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar" },
+    furniture.kind === "wall_decor" ? { action: "rotate", label: "Virar", name: "Virar para a outra parede" } : { action: "rotate", label: "Girar" },
     { action: "store", label: "Guardar", disabled: hasFood },
-  );
-  if (!isTrophy(furniture.key)) entries.push({ action: "sell", label: sellVerb(furniture.key), disabled: hasFood });
-  return { title, entries, hasFood };
+  ];
+  if (!isTrophy(furniture.key)) layout.push({ action: "sell", icon: isKeepsake(furniture.key) ? "discard" : undefined, label: sellVerb(furniture.key), disabled: hasFood });
+  return { title: pieceNameOf(furniture, gifts.keepsakes), changes, layout, hasFood };
 }

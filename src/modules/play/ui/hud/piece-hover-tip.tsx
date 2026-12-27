@@ -3,55 +3,36 @@
 import type { RefObject } from "react";
 import { type PlacedItemView, seating } from "@/modules/cafe/client";
 import { findFurniture } from "@/modules/catalog";
-import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { SEAT_PROBLEM_TEXT } from "../format";
-import { FollowItem } from "../scene/follow-item";
+import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import type { SceneHandle } from "../scene/types";
-import { cx, ui } from "../theme";
-import { canLookBetter, decorInRoomText } from "./decor-in-room";
+import { HoverTag } from "./hover-tag";
 
 type PieceHoverTipProps = {
   snapshot: GameSnapshot;
   itemId: string;
-  /** The right click has something to offer there. */
-  hasMenu: boolean;
   scene: RefObject<SceneHandle | null>;
 };
 
-/** What a piece that neither cooks nor serves is for, while the mouse is on it: the short version of `ItemTooltip`. Of its looks, only that it could be better. */
-export function PieceHoverTip({ snapshot, itemId, hasMenu, scene }: PieceHoverTipProps) {
+/** The name of a piece that neither cooks nor serves, while the mouse is on it, and what cannot be seen in it: who gave it, or why a chair is no seat. The rest is in `ItemTooltip`. */
+export function PieceHoverTip({ snapshot, itemId, scene }: PieceHoverTipProps) {
   const item = snapshot.cafe.items.find(({ id }) => id === itemId);
   const furniture = item && findFurniture(item.furnitureKey);
   if (!item || !furniture) return null;
-  const { cafe, progress, serverNow, gifts, neighbors, player } = snapshot;
+  const { cafe, gifts, neighbors, player } = snapshot;
   const plaque = plaqueText(furniture.key, gifts.keepsakes, { neighbors, myId: player.id });
   return (
-    <FollowItem key={itemId} scene={scene} itemId={itemId} avoidHud>
-      {/* No `gm-pop`: it would bounce at every piece the mouse goes over. */}
-      <div role="tooltip" className="gm-frame-wood gm-frame-thin max-w-60 px-1 text-center text-sm">
-        <p className="gm-title text-base leading-tight">{pieceNameOf(furniture, gifts.keepsakes)}</p>
-        {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
-        <SeatLine cafe={cafe} item={item} />
-        {canLookBetter(furniture, progress.level) && <p className={ui.muted}>{decorInRoomText(furniture, cafe, serverNow)}</p>}
-        {hasMenu && <p className={cx("text-xs", ui.muted)}>Botão direito: mais opções</p>}
-      </div>
-    </FollowItem>
+    <HoverTag scene={scene} itemId={itemId} title={pieceNameOf(furniture, gifts.keepsakes)}>
+      {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
+      {item.kind === "chair" && <SeatProblemLine cafe={cafe} chair={item} />}
+    </HoverTag>
   );
 }
 
-function SeatLine({ cafe, item }: { cafe: GameSnapshot["cafe"]; item: PlacedItemView }) {
-  if (item.kind !== "chair" && item.kind !== "table") return null;
-  const { chairs } = seating(cafe);
-  if (item.kind === "table") {
-    const seats = [...chairs.values()].filter((chair) => chair.seat && chair.tableId === item.id).length;
-    return <p className="font-semibold">{seats === 1 ? "1 lugar" : `${seats} lugares`}</p>;
-  }
-  const chair = chairs.get(item.id);
-  if (!chair) return null;
-  return chair.seat ? (
-    <p className="font-semibold">Conta como lugar</p>
-  ) : (
-    <p className="text-[#8a2a24]">{SEAT_PROBLEM_TEXT[chair.problem]}</p>
-  );
+/** Being a seat is what is expected of a chair: only the ones that are not have something to say. */
+function SeatProblemLine({ cafe, chair }: { cafe: GameSnapshot["cafe"]; chair: PlacedItemView }) {
+  const status = seating(cafe).chairs.get(chair.id);
+  if (!status || status.seat) return null;
+  return <p className="font-semibold text-[#ffb9a8]">{SEAT_PROBLEM_TEXT[status.problem]}</p>;
 }

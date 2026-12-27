@@ -2,6 +2,17 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Um dia de folga na raspadinha
+
+**Decisão do usuário:** a raspadinha existe para ninguém esquecer do jogo, mas o jogo é de paciência: "podem descansar, mas não se esqueçam". Substitui "O que se perde" de
+[Pular um dia recomeça a raspadinha](#2026-12-24--pular-um-dia-recomeça-a-raspadinha).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Faltar um dia | Não muda nada: o cartão espera (`LOYALTY_DAYS_OFF`) | O castigo batia de frente com pratos longos, de 1 a 2 dias, que estão nos planos |
+| Faltar dois seguidos | O cartão em andamento volta ao dia 1, sem cair de valor | Continua havendo motivo para voltar logo. Nunca recomeçar descartado: o cartão deixaria de lembrar alguém |
+| Folgas | Sem limite, uma de cada vez | Contar folgas pediria mais uma regra na tela. Quem entra dia sim, dia não completa o cartão em 13 dias, em vez de 7 |
+
 ## 2026-12-24 — Apressar de hora em hora
 
 **Problema** (levantado pelo usuário): o custo de apressar arredonda para cima, e o último Diamante quase sempre pagava só alguns minutos.

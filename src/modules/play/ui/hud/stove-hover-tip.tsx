@@ -6,9 +6,8 @@ import { formatDuration, hasCounterFor, msUntilReady, msUntilSpoiled, stoveStatu
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { useNowValue } from "../clock/use-clock";
 import { STOVE_BUBBLE_CLEARANCE } from "../guide/guide-balloon";
-import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";
-import { cx, ui } from "../theme";
+import { HoverTag } from "./hover-tag";
 
 type StoveHoverTipProps = {
   snapshot: Pick<GameSnapshot, "cafe" | "kitchen">;
@@ -24,14 +23,14 @@ export function StoveHoverTip({ snapshot: { cafe, kitchen }, itemId, scene }: St
   const dish = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
 
   return (
-    <FollowItem key={itemId} scene={scene} itemId={itemId} clearance={STOVE_BUBBLE_CLEARANCE} avoidHud>
-      {/* No `gm-pop`: it would bounce at every stove the mouse goes over. */}
-      <div role="tooltip" className="gm-frame-wood gm-frame-thin max-w-60 px-1 text-center text-sm">
-        <p className="gm-title text-base leading-tight">{dish?.name ?? findFurniture(item.furnitureKey)?.name}</p>
-        <StatusLine stove={stove} kitchen={kitchen} />
-        <p className={cx("text-xs", ui.muted)}>Botão direito: mais opções</p>
-      </div>
-    </FollowItem>
+    <HoverTag
+      scene={scene}
+      itemId={itemId}
+      clearance={STOVE_BUBBLE_CLEARANCE}
+      title={dish?.name ?? findFurniture(item.furnitureKey)?.name}
+    >
+      <StatusLine stove={stove} kitchen={kitchen} />
+    </HoverTag>
   );
 }
 

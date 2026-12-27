@@ -1,8 +1,8 @@
 import type { SetLine } from "./set-lines";
 
 /** The sets of a piece, in its details: a check marks the ones the room already has. */
-export function SetList({ sets }: { sets: readonly SetLine[] }) {
-  return sets.map(({ key, text, complete }) => (
+export function SetList({ sets, isShort = false }: { sets: readonly SetLine[]; isShort?: boolean }) {
+  return sets.map(({ key, text, short, complete }) => (
     <span key={key} className="block font-bold text-[#1f7a55]">
       {complete && (
         <>
@@ -10,7 +10,7 @@ export function SetList({ sets }: { sets: readonly SetLine[] }) {
           <span className="sr-only">Conjunto completo: </span>
         </>
       )}
-      {text}
+      {isShort ? short : text}
     </span>
   ));
 }

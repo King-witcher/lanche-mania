@@ -25,6 +25,13 @@
     background: var(--gm-text);
     color: var(--gm-chalk);
   }
+  /* What the mouse is on in the scene, in a few words: dark like the name tag of a player (play/ui/scene/chat). */
+  .gm-hover-tag {
+    border-radius: 14px;
+    background: rgb(59 36 20 / 0.84);
+    padding: 0.25rem 0.75rem;
+    color: var(--gm-chalk);
+  }
   /* A native popover: undo the browser's centered white box. */
   .gm-tip {
     inset: auto;

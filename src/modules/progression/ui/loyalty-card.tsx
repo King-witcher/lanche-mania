@@ -52,7 +52,7 @@ export function LoyaltyCard({ loyalty, level, disabled, onStamp }: LoyaltyCardPr
         })}
       </ol>
       <p className="mt-2 text-center text-sm leading-snug text-[#4a2e1b]/75">
-        {loyalty.restarted ? "Você pulou um dia, e o cartão recomeçou." : "Se pular um dia, o cartão recomeça."}
+        {loyalty.restarted ? "Você faltou mais de um dia, e o cartão recomeçou." : "Pode folgar um dia. Se faltar dois seguidos, o cartão recomeça."}
       </p>
     </section>
   );

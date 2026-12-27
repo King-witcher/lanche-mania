@@ -25,7 +25,7 @@ type MenuModalProps = {
   /** Missing while the tutorial keeps the stove where it is. */
   onEditStove?: () => void;
   /** How the clicked stove can get better. */
-  improveStove?: { label: string; onClick: () => void };
+  improveStove?: { label: string; icon: string; onClick: () => void };
   onClose: () => void;
 };
 

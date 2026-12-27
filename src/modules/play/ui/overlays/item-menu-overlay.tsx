@@ -13,25 +13,19 @@ type ItemMenuOverlayProps = OverlayContext & { itemId: string };
 
 /** The right-click menu next to its item, and what each entry does. */
 export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
-  const { snapshot, cafe, tutorial, pending, scene, modeApi, cooking, layout, setOverlay, close } = context;
+  const { snapshot, cafe, tutorial, pending, scene, modeApi, layout, setOverlay, close } = context;
   const item = cafe.items.find(({ id }) => id === itemId);
+  // The tutorial keeps the first pieces as they are.
   const menu = useNowValue(
-    (nowMs) => (item && !isUnsaved(itemId) ? itemMenu(item, snapshot, nowMs, canEditPiece(tutorial, item.kind)) : null),
+    (nowMs) => (item && !isUnsaved(itemId) && canEditPiece(tutorial, item.kind) ? itemMenu(item, snapshot, nowMs) : null),
     sameContent,
   );
   if (!menu) return null;
 
   const pick = (action: ItemMenuAction) => {
     switch (action) {
-      case "recipes":
-        return setOverlay({ kind: "recipes", stoveId: itemId });
-      case "details":
-        return setOverlay({ kind: "stove", stoveId: itemId });
-      case "season":
-        return setOverlay({ kind: "item-tip", itemId });
       case "upgrade":
       case "swap":
-        return setOverlay({ kind: action, itemId });
       case "discard":
       case "sell":
         return setOverlay({ kind: action, itemId });
@@ -40,11 +34,6 @@ export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
         return layout.rotateItem(itemId);
     }
     close();
-    if (action === "serve" || action === "clean") cooking.empty(itemId);
-    if (action === "edit") {
-      layout.clearHistory();
-      modeApi.select(itemId);
-    }
     if (action === "move") modeApi.startMove(itemId, { held: false });
     if (action === "store") layout.storeItem(itemId);
   };

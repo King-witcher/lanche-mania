@@ -85,11 +85,11 @@ export function LetterWriter({ to, replyTo, pending, onSend, onGift, notify, onC
       keepOpen={!isBlank}
       footer={
         <>
-          <button type="submit" form={FORM_ID} disabled={pending || isBlank || left < 0} className={cx(ui.button, ui.primary, "flex-1")}>
-            Enviar cartinha
-          </button>
           <button type="button" onClick={() => onGift(text)} aria-label="Dar um presente" title="Dar um presente" className="gm-icon-btn shrink-0">
             <span aria-hidden className="gm-icon gm-icon-gift block size-9" />
+          </button>
+          <button type="submit" form={FORM_ID} disabled={pending || isBlank || left < 0} className={cx(ui.button, ui.primary, "flex-1")}>
+            Enviar cartinha
           </button>
           {left <= COUNT_FROM && (
             <span className={cx("text-sm font-bold tabular-nums", left < 0 && "text-[#a5352b]")}>

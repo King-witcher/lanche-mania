@@ -75,7 +75,7 @@ export {
   waiterHirePrice,
   xpToReachLevel,
 } from "./content/progression";
-export { BEST_LOYALTY_CARD, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
+export { BEST_LOYALTY_CARD, LOYALTY_DAYS_OFF, loyaltyReward, STAMPS_PER_CARD } from "./content/loyalty";
 export { PATCH_NOTE_KINDS, RELEASES } from "./content/releases";
 export { RESIDENTS, RESIDENTS_AHEAD, RESIDENTS_IN_CITY } from "./content/residents";
 export { dishesForStars, STAR_STEPS } from "./content/star-steps";

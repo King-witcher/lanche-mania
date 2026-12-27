@@ -148,6 +148,8 @@ export class CafeScene implements SceneHandle {
           const sprite = this.actors.me?.sprite;
           return sprite?.isWithinReach(point) ? sprite.container : null;
         },
+        isOnPerson: (point) => this.actors.isAnyoneAt(point),
+        isSeatTaken: (chairId) => this.actors.isSeatTaken(chairId),
         isOnDoor: (point) => isOnDoor(point, doorCell(this.size)) || this.doorSign.contains(point),
         isOnMailbox: (point) => this.mailbox.contains(point),
         isOnExpansion: (point) => this.expansionLot.contains(point),
@@ -366,6 +368,7 @@ export class CafeScene implements SceneHandle {
     this.actors.tick(delta);
     // The character may walk under the mouse, or away from it.
     if (this.actors.me?.walker.arrived === false) this.input.refresh();
+    this.input.followPeople();
     this.speech.tick(this.world.scale.x, delta);
     // While editing, the people are away and the leaf would cover the floor.
     this.doorView.setOpenness(this.view?.mode === "play" ? this.door.openness : 0);

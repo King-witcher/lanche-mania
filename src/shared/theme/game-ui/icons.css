@@ -41,6 +41,12 @@
   .gm-icon-wrapped-plain { background-image: url("/ui/gift_wrapped.png"); }
   .gm-icon-wrapped-golden { background-image: url("/ui/gift_wrapped_gold.png"); }
   .gm-icon-wrapped-pearl { background-image: url("/ui/gift_wrapped_pearl.png"); }
+  .gm-icon-upgrade { background-image: url("/ui/icon_upgrade.png"); }
+  .gm-icon-swap { background-image: url("/ui/icon_swap.png"); }
+  .gm-icon-move { background-image: url("/ui/icon_move.png"); }
+  .gm-icon-rotate { background-image: url("/ui/icon_rotate.png"); }
+  .gm-icon-trash { background-image: url("/ui/icon_trash.png"); }
+  .gm-icon-edit { background-image: url("/ui/icon_edit.png"); }
   .gm-icon-chest { background-image: url("/ui/icon_chest.png"); }
   .gm-icon-share { background-image: url("/ui/icon_share.png"); }
   .gm-icon-scratch-card { background-image: url("/ui/icon_scratch_card.png"); }

@@ -5,7 +5,6 @@ import { destinationOf } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { mailText } from "../gifts/gift-text";
 import { GuideBalloon } from "../guide/guide-balloon";
-import { canEditPiece, type TutorialStage } from "../guide/tutorial";
 import type { Mail } from "../letters/use-mail";
 import { MAILBOX_ID, ME_ID, type SceneHandle, type ScenePerson } from "../scene/types";
 import { type Store, useStore } from "../kit/store";
@@ -24,13 +23,12 @@ type SceneHintsProps = {
   isIdle: boolean;
   /** What the mission points at, if it is in the scene. */
   balloon: { itemId: string; text: string } | null;
-  tutorial: TutorialStage;
   mail: Mail;
   isSpeaking: boolean;
 };
 
 /** What shows next to the things of the scene without a click: the balloon of the mission and what is under the mouse. */
-export function SceneHints({ scene, snapshot, hovered, people, isIdle, balloon, tutorial, mail, isSpeaking }: SceneHintsProps) {
+export function SceneHints({ scene, snapshot, hovered, people, isIdle, balloon, mail, isSpeaking }: SceneHintsProps) {
   const hoveredId = useStore(hovered);
   const piece = snapshot.cafe.items.find(({ id }) => id === hoveredId);
   const me = people.find(({ isMe }) => isMe);
@@ -43,7 +41,7 @@ export function SceneHints({ scene, snapshot, hovered, people, isIdle, balloon, 
     if (snapshot.kitchen.stoves.some(({ id }) => id === tipAt)) return <StoveHoverTip snapshot={snapshot} itemId={tipAt} scene={scene} />;
     if (snapshot.kitchen.counters.some(({ id }) => id === tipAt))
       return <CounterHoverTip snapshot={snapshot} itemId={tipAt} scene={scene} />;
-    return <PieceHoverTip snapshot={snapshot} itemId={tipAt} hasMenu={canEditPiece(tutorial, piece?.kind)} scene={scene} />;
+    return <PieceHoverTip snapshot={snapshot} itemId={tipAt} scene={scene} />;
   }
   return (
     <>

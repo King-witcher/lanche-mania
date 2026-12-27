@@ -35,7 +35,7 @@ export type RecipePickerProps = {
   /** Leaves the board to move, rotate or sell the stove it was opened from. */
   onEditStove?: () => void;
   /** Leaves the board to see how the stove it was opened from can get better. */
-  improveStove?: { label: string; onClick: () => void };
+  improveStove?: { label: string; icon: string; onClick: () => void };
   /** Takes the place of the text under "Todos", e.g. to say which stove the dish goes to. */
   hint?: string;
   onClose: () => void;
@@ -145,11 +145,13 @@ export function RecipePicker({
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 py-1.5">
           {improveStove && (
             <button type="button" onClick={improveStove.onClick} className="gm-btn gm-btn-gold text-sm">
+              <span aria-hidden className={`gm-icon ${improveStove.icon} size-5`} />
               {improveStove.label}
             </button>
           )}
           {onEditStove && (
-            <button type="button" onClick={onEditStove} className="gm-board-tab px-3 py-1 text-sm">
+            <button type="button" onClick={onEditStove} className="gm-board-tab flex items-center gap-1.5 px-3 py-1 text-sm">
+              <span aria-hidden className="gm-icon gm-icon-edit size-5" />
               Editar este fogão
             </button>
           )}

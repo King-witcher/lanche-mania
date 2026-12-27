@@ -91,6 +91,9 @@ function Game({ initialSnapshot }: GameScreenProps) {
   const fittingRoom = useTryOn({ modeApi, kitchen, layout, closePanel: closeOverlay, notify: pushToast });
   const { tryOn } = fittingRoom;
 
+  const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
+  const guide = useGuide(snapshot, tutorial);
+
   // What is open, by the player's hand or by itself.
   // The panel it came from stays open behind it: Esc goes back there.
   useOverlayDismiss(tryOn ?? overlay, tryOn ? fittingRoom.back : closeOverlay, TOOLTIP_MS);
@@ -98,15 +101,13 @@ function Game({ initialSnapshot }: GameScreenProps) {
   const isPlaying = mode.kind === "play";
   const nothingOpen = overlay === null || isMoot(overlay, cafe);
   const isIdle = isPlaying && nothingOpen;
-  const opening = useSelfOpening({ run, snapshot, isIdle });
+  const opening = useSelfOpening({ run, snapshot, isIdle, isGuided: tutorial !== "free" || Boolean(guide?.pointing && guide.step.target) });
   /** Nothing over the scene, not even what opens by itself. */
   const isClear = isIdle && !opening.open;
   const askToSell = useCallback((itemId: string) => setOverlay({ kind: "sell", itemId }), []);
   useEditKeys({ enabled: nothingOpen, modeApi, layout, askToSell });
 
   // While a panel is open or the layout is being edited, nothing points at the scene.
-  const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
-  const guide = useGuide(snapshot, tutorial);
   const pointedAt = guide?.pointing && isClear ? guide.step.target : null;
   const balloonAt = guideItemId(pointedAt);
 
@@ -184,13 +185,14 @@ function Game({ initialSnapshot }: GameScreenProps) {
         people={people}
         isIdle={isIdle}
         balloon={guide && balloonAt ? { itemId: balloonAt, text: guide.step.text } : null}
-        tutorial={tutorial}
         mail={mail}
         isSpeaking={speech.isOpen}
       />
-      <div inert={tryOn !== null} className="pointer-events-none absolute inset-x-0 top-0 z-20">
+      {/* Over the toolbar: on a phone lying down, the cards of the top bar reach it. */}
+      <div inert={tryOn !== null} className="pointer-events-none absolute inset-x-0 top-0 z-30">
         <TopBar
           snapshot={snapshot}
+          hasClock={isFree}
           pending={pending}
           sound={sound}
           onProfile={() => setOverlay({ kind: "profile" })}

@@ -87,6 +87,20 @@ export class ActorLayer {
     return this.hidden ? null : this.visitors.me;
   }
 
+  /** Whether a customer, a waiter or a player is drawn at a world point. */
+  isAnyoneAt(point: Point): boolean {
+    return !this.hidden && [...this.customers.all, ...this.crew.all, ...this.visitors.all].some(({ sprite }) => sprite.contains(point));
+  }
+
+  /** Whether somebody is sitting on this chair now, not only on the way to it. */
+  isSeatTaken(chairId: string): boolean {
+    if (this.hidden) return false;
+    return (
+      this.customers.all.some(({ seat, isAtTable }) => isAtTable && seat?.id === chairId) ||
+      this.visitors.all.some(({ seat }) => seat?.id === chairId)
+    );
+  }
+
   /** This player ordered and has not finished eating. */
   isDining(personId: string): boolean {
     return this.visitors.all.some(({ person, isDining }) => person.id === personId && isDining);

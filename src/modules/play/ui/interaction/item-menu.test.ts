@@ -17,44 +17,36 @@ const cookingUntil = (readyAt: number, spoilsAt = readyAt + 60 * MINUTE): Partia
 
 function menuOf(item: PlacedItemView, setup: Setup) {
   const menu = itemMenu(item, snapshotWith(setup), NOW)!;
-  const enabled = menu.entries.filter(({ disabled }) => !disabled).map(({ action }) => action);
+  const enabled = [...menu.changes, ...menu.layout].filter(({ disabled }) => !disabled).map(({ action }) => action);
   return { ...menu, enabled };
 }
 
 describe("itemMenu", () => {
   it("improves, stores or sells an empty stove without cooking first", () => {
     const { enabled } = menuOf(plainStove, { level: 30 });
-    expect(enabled).toEqual(["recipes", "swap", "edit", "move", "rotate", "store", "sell"]);
+    expect(enabled).toEqual(["swap", "move", "rotate", "store", "sell"]);
   });
 
   it("keeps a stove with a dish in the room, but still lets it be improved", () => {
     const { enabled, hasFood } = menuOf(plainStove, { level: 30, stoves: [cookingUntil(NOW + MINUTE)] });
     expect(hasFood).toBe(true);
-    expect(enabled).toEqual(["details", "swap", "discard", "edit", "move", "rotate"]);
-  });
-
-  it("serves a ready dish only when a counter can take it", () => {
-    const stoves = [cookingUntil(NOW - MINUTE)];
-    expect(menuOf(plainStove, { stoves }).enabled).toContain("serve");
-    const counters = [{ recipeKey: "pao_de_queijo", servings: 3 }];
-    expect(menuOf(plainStove, { stoves, counters }).enabled).not.toContain("serve");
+    expect(enabled).toEqual(["swap", "discard", "move", "rotate"]);
   });
 
   it("offers no way to get rid of a trophy", () => {
     const { enabled } = menuOf(placed("decor-0", "dois_gatos", "decor"), {});
-    expect(enabled).toEqual(["edit", "move", "rotate", "store"]);
+    expect(enabled).toEqual(["move", "rotate", "store"]);
   });
 
-  it("cleans a spoiled dish instead of throwing it away", () => {
+  it("does not throw away a spoiled dish: a click cleans it", () => {
     const { enabled } = menuOf(plainStove, { stoves: [cookingUntil(NOW - 2 * MINUTE, NOW - MINUTE)] });
-    expect(enabled).toContain("clean");
     expect(enabled).not.toContain("discard");
   });
 
   it("swaps a counter for another model even with food on it, once there is one for the level", () => {
     const counter = placed("counter-0", "balcao_madeira", "counter");
     const counters = [{ recipeKey: "pao_de_queijo", servings: 3 }];
-    expect(menuOf(counter, { level: 8, counters }).enabled).toEqual(["swap", "discard", "edit", "move", "rotate"]);
+    expect(menuOf(counter, { level: 8, counters }).enabled).toEqual(["swap", "discard", "move", "rotate"]);
     expect(menuOf(counter, { level: 8 }).enabled).toContain("swap");
     expect(menuOf(counter, { level: 4 }).enabled).not.toContain("swap");
   });
@@ -67,12 +59,7 @@ describe("itemMenu", () => {
   });
 
   it("does not offer the kitchen actions for other furniture", () => {
-    expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["swap", "edit", "move", "rotate", "store", "sell"]);
-    expect(menuOf(placed("plant", "vaso_planta", "decor"), {}).enabled).toEqual(["edit", "move", "rotate", "store", "sell"]);
-  });
-
-  it("keeps only what the piece is for while the tutorial holds the room still", () => {
-    expect(itemMenu(plainStove, snapshotWith({}), NOW, false)?.entries.map(({ action }) => action)).toEqual(["recipes"]);
-    expect(itemMenu(placed("table-0", "mesa_quadrada", "table"), snapshotWith({}), NOW, false)).toBeNull();
+    expect(menuOf(placed("table-0", "mesa_quadrada", "table"), {}).enabled).toEqual(["swap", "move", "rotate", "store", "sell"]);
+    expect(menuOf(placed("plant", "vaso_planta", "decor"), {}).enabled).toEqual(["move", "rotate", "store", "sell"]);
   });
 });

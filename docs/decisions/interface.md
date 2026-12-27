@@ -2,6 +2,81 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Clientes/h sai do topo e vai para o card da nota
+
+**Problema** (levantado pelo usuário): com o relógio, o topo tinha 9 coisas e começava a ficar poluído.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Clientes/h | Dentro do card da nota, logo abaixo dela, com tudo o que o faz subir | Muda devagar e quase nunca pede uma ação. "0/h" com o balcão vazio, o relógio já mostra em vermelho |
+| Estrelas | Ficam, as cinco | O usuário gosta delas, e resumem como vai a casa |
+| Ordem | Nível e XP, moedas, Diamantes, nota, relógio | Do que é do jogador ao que é da casa. O relógio no fim: o texto dele muda de tamanho e empurraria os outros |
+| Som e tela cheia | Ficam como estão | Juntar em um botão de ajustes descartado pelo usuário: tela cheia é natural de ter à mão, e o som espera a revisão da tela inteira |
+
+**Custo aceito:** quem gosta de ver o número subir ao decorar precisa abrir o card.
+
+## 2026-12-27 — A despedida: tudo no fogo, pode descansar
+
+**Problema** (de uma jogadora entre os níveis 7 e 10): "muito rápido fica sem nada para fazer". O jogo é de paciência: cozinhar, sair e voltar (usuário). Faltava ele
+dizer que está tudo certo e quando voltar.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quando | Ao ocupar o último fogão, com o próximo prato a 15 min ou mais | Com um prato rápido quase pronto, o jogador ainda está cozinhando. Não espera as missões acabarem: a jogadora ainda estava nelas |
+| Forma | Janela no centro, também no celular | Um cartão sobre a barra, que fechava sozinho, foi testado e ficou discreto demais (usuário) |
+| Ao abrir o jogo | Não aparece | É resposta a encher a cozinha. Ao abrir já há outras janelas, e o relógio diz o mesmo |
+| Repetir | No máximo uma por hora | Quem fica e continua cozinhando já ouviu |
+| Na fila | A última das que abrem sozinhas | O resto traz algo a ver ou a ganhar |
+| Limite de janelas ao abrir o jogo | Não há: todas aparecem, uma de cada vez | Uma só por abertura, com o resto em avisos, descartado pelo usuário |
+| Mecânica para prender na tela | Não | Iria contra a paciência, que é a ideia do jogo |
+
+## 2026-12-27 — Relógio da cozinha no topo
+
+**Pedido do usuário:** faltava ver quando o próximo prato fica pronto, quando a comida acaba e quando estraga. Dois desses tempos ficavam no fim do card de clientes/h, e o prazo, só com o
+mouse em cada fogão: no celular, tocar em um prato pronto já serve. Substitui os dois tempos de [Card de clientes/h com dois tempos](#2026-12-23--card-de-clientesh-com-dois-tempos-sem-dicas).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| No botão | Quanto falta para o próximo prato, em minutos inteiros | É a próxima vez que o jogo precisa do jogador. Com segundos, o topo não pararia quieto |
+| No cartão | Três horários, os mesmos da despedida | Hora do relógio diz quando voltar sem fazer conta |
+| Vermelho | Balcões vazios, prato estragado ou sem balcão, ou menos de 2 h para estragar | Só quando algo se perde: prato pronto com folga não apressa ninguém |
+| Nível 1 | Sem relógio | O cartão da missão já conta o tempo |
+
+## 2026-12-27 — Ações do móvel em ícones, e um menu mais curto
+
+**Pedido do usuário:** botão só com texto obriga a ler um por um, e o menu do botão direito tinha opções demais.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Forma | Ícones lado a lado com o nome embaixo, no menu do botão direito e nos cartões do balcão e do móvel. No painel do fogão, também. Nos botões da edição, o ícone vai antes do texto | Acha-se pelo desenho e pelo lugar. Ícone sem nome descartado: girar e trocar se confundem para quem está começando |
+| Ordem das ações do móvel | Primeiro o que melhora (evoluir, trocar), depois o lugar (editar, ou mover, girar e guardar), e por último o que destrói (jogar fora, vender) | O lugar se decora, e o clique sem querer não cai no que não volta |
+| Ordem nas barras e janelas | Sair ou cancelar vem antes, e o botão principal fica por último: também ao posicionar, ao provar e na cartinha, onde estava ao contrário | Era assim nas outras janelas |
+| Sem ícone | Confirmações de dois botões, "Desfazer", "Concluir", "Salvar" e "Cancelar" | São poucos e se leem de uma vez; ícone em tudo deixa de destacar |
+| Sai do menu | Escolher receita, ver o prato, servir, limpar e temperar. **Substitui** "o que ele faz agora" em [Botão direito abre o menu do móvel](#2026-12-23--botão-direito-abre-o-menu-do-móvel-e-o-balão-do-fogão-encolhe) | O clique normal já faz isso |
+| "Editar móvel" | Sai do menu e fica no cartão do clique e nos painéis do fogão. **Substitui** a linha dele em [O dono sempre em casa](vizinhos.md#2026-12-24--o-dono-sempre-em-casa-a-porta-que-volta-e-menos-passos-por-clique) | Mover, girar, guardar e vender já estão ali, sem entrar na edição |
+| Desenhos | Novos para evoluir (uma chama com a seta), trocar, mover, girar, jogar fora e editar. Guardar é o baú, e vender, a moeda | Pedido do usuário: aproveitar o que já existe. As setas verdes para evoluir, primeira versão, descartadas: já são o boost de XP |
+
+## 2026-12-27 — Etiqueta no lugar da madeira, e cartões de clique curtos
+
+**Pedido do usuário:** nem tudo precisa de borda de madeira, e o cartão de um móvel tinha texto demais.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Mouse em cima | Etiqueta escura, como a do nome dos jogadores. Madeira só com tabela de números (balcão com comida, peça de um vizinho do jogo) ou botões | Tapa menos a sala |
+| Nome dos móveis | Continua para todos | Serve para achar a peça na loja (usuário). Só o contorno, sem nome, descartado: em uma etiqueta pequena o nome não atrapalha |
+| Lugares da mesa e peça simples | Só no clique. **Substitui** "Atributos dos móveis" em [vizinhos](vizinhos.md) | A etiqueta diz o que é; o resto é para quem quer mexer |
+| Cartão do clique | "+10" com o ícone, "4 lugares", "Vazio". Frase só para problema, limite, peça que não conta, prazo de evento e conjunto | Regra explicada em cada móvel ninguém lê; a cadeira errada já avisa sozinha |
+
+## 2026-12-27 — Com o mouse em cima de alguém, só o nome da pessoa
+
+**Pedido do usuário:** a tooltip da cadeira tapava quem estava sentado, e dizia mais do que precisava.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Pessoa na frente de um móvel, ou sentada nele | O móvel não mostra tooltip. Fogão e balcão mostram | Quem está ali é o que se quer ver. Garçom passa toda hora pelo balcão, e os números piscariam |
+| Cadeira | Só avisa quando não conta como lugar | Contar é o normal |
+| "Botão direito: mais opções" | Sai de todas as tooltips. **Substitui** o lembrete em [Botão direito abre o menu do móvel](#2026-12-23--botão-direito-abre-o-menu-do-móvel-e-o-balão-do-fogão-encolhe) | Repetia a mesma frase em cada móvel, e tudo o que está no menu tem caminho pelo clique |
+
 ## 2026-12-26 — Servir passando o dedo pelos fogões
 
 **Problema** (levantado pelo usuário): com 12 fogões, servir pedia clique demais, e um clique dado antes da resposta se perdia. Substitui, para servir e limpar, o

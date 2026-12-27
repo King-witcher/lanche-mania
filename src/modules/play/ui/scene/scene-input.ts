@@ -20,6 +20,9 @@ export type InputTarget = {
   messAt: (point: Point) => string | null;
   /** The player's own character, when it is under a world point. */
   meAt: (point: Point) => { zIndex: number } | null;
+  /** Somebody is drawn under a world point. */
+  isOnPerson: (point: Point) => boolean;
+  isSeatTaken: (chairId: string) => boolean;
   isOnDoor: (point: Point) => boolean;
   isOnMailbox: (point: Point) => boolean;
   /** The ground of the expansion on offer; false when there is none. */
@@ -62,6 +65,7 @@ export class SceneInput implements CameraHandlers {
   private grabOffset: Point = { x: 0, y: 0 };
   private lastHover: Point | null = null;
   private hoveredId: string | null = null;
+  private hoveredItem: ItemView | null = null;
 
   constructor(
     private readonly target: InputTarget,
@@ -149,7 +153,7 @@ export class SceneInput implements CameraHandlers {
   /** Outline and cursor for what is under the mouse now; also called when the scene changes under it. */
   refresh = (): void => {
     if (this.grabbed || this.sweepingAt) return;
-    const at = this.isLookOnly ? null : this.lastHover;
+    const at = this.hoverPoint;
     const isOnMe = at !== null && this.isMeUnder(at);
     const messId = at && !isOnMe ? this.messUnder(at) : null;
     this.target.setHoveredMess(messId);
@@ -161,7 +165,8 @@ export class SceneInput implements CameraHandlers {
     const expansion = at !== null && !item && !door && !mailbox && this.target.isOnExpansion(at);
     const neighborId = at && !item && !door && !mailbox && !expansion ? this.neighborUnder(at) : null;
     this.target.setHovered(item?.item.id ?? null);
-    this.tellHovered(item?.item.id ?? (door ? DOOR_ID : mailbox ? MAILBOX_ID : null));
+    this.hoveredItem = item;
+    this.tellHovered(at && item ? this.toldOf(item, at) : door ? DOOR_ID : mailbox ? MAILBOX_ID : null);
     this.target.setHoveredNeighbor(neighborId);
     this.target.setDoorHovered(door);
     this.target.setMailboxHovered(mailbox);
@@ -170,6 +175,19 @@ export class SceneInput implements CameraHandlers {
     else if (!item) this.target.setCursor(neighborId || door || mailbox || expansion ? "pointer" : "");
     else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
   };
+
+  /** People come and go under a mouse that is still. */
+  followPeople(): void {
+    const at = this.hoverPoint;
+    if (this.grabbed || this.sweepingAt || !at || !this.hoveredItem) return;
+    this.tellHovered(this.toldOf(this.hoveredItem, at));
+  }
+
+  /** Nothing to say of a piece with somebody in front of it, or in it: the words would cover them. What cooks or serves never waits for people to pass. */
+  private toldOf({ item }: ItemView, at: Point): string | null {
+    if (item.kind === "stove" || item.kind === "counter") return item.id;
+    return this.target.isOnPerson(at) || (item.kind === "chair" && this.target.isSeatTaken(item.id)) ? null : item.id;
+  }
 
   /** Every stove between the last point and this one: a fast finger skips many pixels at a time. */
   private sweepTo(world: Point): void {
@@ -192,6 +210,7 @@ export class SceneInput implements CameraHandlers {
 
   /** What is not furniture and comes before everything around it. */
   private hoverOnly(sceneId: string): void {
+    this.hoveredItem = null;
     this.target.setHovered(null);
     this.tellHovered(sceneId);
     this.target.setHoveredNeighbor(null);
@@ -210,6 +229,10 @@ export class SceneInput implements CameraHandlers {
 
   private get mode() {
     return this.target.view()?.mode ?? "play";
+  }
+
+  private get hoverPoint(): Point | null {
+    return this.isLookOnly ? null : this.lastHover;
   }
 
   private get isLookOnly() {

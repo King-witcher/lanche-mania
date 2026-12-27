@@ -76,7 +76,7 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
       {open && (
         // Padding instead of margin: the pointer crosses the gap without closing the card.
         <div ref={keepOnScreen} className={cx("absolute top-full z-40 pt-2", align === "left" ? "left-0" : "right-0")}>
-          <div id={cardId} role="region" aria-label={label} className={cx(ui.tip, "max-w-[90vw] p-3 text-sm", fit ? "w-max" : "w-88")}>
+          <div id={cardId} role="region" aria-label={label} className={cx(ui.tip, "max-h-[calc(100dvh-9.5rem)] max-w-[90vw] overflow-y-auto p-3 text-sm", fit ? "w-max" : "w-88")}>
             {children}
           </div>
         </div>

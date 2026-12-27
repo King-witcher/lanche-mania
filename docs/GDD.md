@@ -93,6 +93,11 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   | De gala | 32.000 | 31.000 | 15.000 | 60.000 |
 - **Apressar**: com Diamantes, em um prato cozinhando. **−1 h** custa 1 e tira uma hora inteira, quantas vezes o jogador quiser;
   **Pronto agora** termina na hora e custa `max(1, ceil(horas restantes))`. Na última hora só há o segundo. Não muda por quanto tempo o prato pronto dura.
+- **Relógio da cozinha**: no topo, ao lado da nota da casa, do nível 2 em diante. Mostra quanto falta para o próximo prato, ou "Pronto!", "Estragou", "Sem balcão" e
+  "Vazio" (nada no fogo). Fica **vermelho** quando os balcões estão sem comida, há prato estragado ou sem balcão livre, ou falta menos de 2 h para um estragar. O cartão dele traz três
+  horários: o próximo prato, até quando dura a comida do balcão (estimativa no movimento normal) e até quando nada estraga.
+- **Despedida**: quando o jogador ocupa o último fogão e o próximo prato fica a 15 min ou mais, um garçom avisa "Tudo no fogo!" em uma janela no centro e diz
+  que ele pode descansar, com os três horários do relógio. No máximo uma por hora com o jogo aberto, e nunca ao abrir o jogo. Vale do nível 2 em diante.
 - **Jogar fora**: um prato cozinhando ou pronto pode ser descartado para
   liberar o fogão, sempre com confirmação. Não devolve moedas nem
   Diamantes e não conta para missões de cozinhar (que contam ao servir).
@@ -221,7 +226,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     deixa essas vezes as moedas e o XP do prato. Com +50%, vêm 22% mais clientes e cada um deixa 22% a mais. Assim ela também ajuda quem
     entra pouco e já vende tudo o que cozinha.
   - A gorjeta vale sobre o preço já com o tempero (§4) e arredonda por porção; o boost de XP (§7) dobra o resultado.
-  - O cardápio, o cartão do balcão e o card de clientes/h já mostram os números com a gorjeta de agora.
+  - O cardápio, o cartão do balcão e o card da nota já mostram os números com a gorjeta de agora.
   - Vizinho (§12) paga o preço de base do cardápio: a gorjeta é só dos clientes do salão.
 - **Nota da casa**: vai de 3 a **5 estrelas** (ex.: 4,6), e quem a dá são os clientes, **pelo cardápio**: quantos pratos **diferentes** há nos balcões. Cada degrau pede mais
   esforço que o anterior, e vale mais (`STAR_STEPS`, no catálogo):
@@ -287,7 +292,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Tapete vermelho | 58 | 9.000.000 | +80% |
 
   - **É o que mais aumenta a renda** depois da sala mobiliada: quem nunca compra leva uns 30% mais dias para subir. Por isso o jogo chama
-    para ele: duas missões (§7), a janela do nível que libera cada melhoria e o card de clientes/h, que diz qual está à venda.
+    para ele: duas missões (§7), a janela do nível que libera cada melhoria e o card da nota, que diz qual está à venda.
 - **Garçons**: cada um cuida de **7 lugares**. Cadeira além disso não traz
   ninguém, e a tela avisa.
 - **Fluxo** (clientes/hora) = `lugares com garçom × 5 × √popularidade × inauguração`, com `lugares com garçom = min(lugares, garçons × 7)`, no máximo 56.
@@ -374,10 +379,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   do que a cena encena, um aviso curto resume as vendas dos demais, que entram
   no saldo na hora.
 - A tela **explica os números que não são óbvios**: passar o mouse ou tocar na
-  nota da casa e em clientes/h abre um card curto, sem fórmulas. O da nota diz quantos pratos diferentes há no balcão e a que nota isso leva, quanto ela soma na
-  popularidade e quanto falta para a visita da Aurora. O de clientes/h mostra os lugares (e quantos têm garçom), a popularidade com as suas três fontes, a
-  gorjeta e o que ainda falta para a decoração ficar completa, e dois tempos: quanto a comida do balcão dura no movimento
-  normal e quanto falta para o próximo prato ficar pronto para servir. O de XP só diz quanto falta para o próximo nível; clicar abre a janela de níveis (§7).
+  nota da casa abre um card curto, sem fórmulas, em duas partes. A da nota diz quantos pratos diferentes há no balcão, a que nota isso leva e quanto falta para a
+  visita da Aurora. A dos clientes por hora mostra os lugares (e quantos têm garçom), a popularidade com as suas três fontes, a
+  gorjeta e o que ainda falta para a decoração ficar completa. Os tempos da cozinha ficam no relógio (§4). O de XP só diz quanto falta para o próximo nível; clicar abre a janela de níveis (§7).
   O de Moedas e o de Diamantes, uma frase com a principal forma de ganhar; clicar num móvel diz o que ele faz (cadeira que não conta como
   lugar aparece em vermelho).
 
@@ -534,8 +538,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   Cada cartão completo faz o próximo pagar mais **moedas**, até o 5º; daí em diante todos pagam como o 5º. A base é de 250, 300, 350, 400 e
   `450 × nível`. Os **Diamantes são sempre 9 por cartão**: eles são escassos, e o preço das coisas em Diamantes não sobe com o nível.
 
-  - **Pular um dia recomeça o cartão**: volta ao dia 1, e só 7 dias seguidos chegam ao prêmio grande. O que já foi pago
-    fica, e o cartão não cai de valor: quem estava no 4º recomeça o 4º. Pular depois de completar um não custa nada.
+  - **Um dia de folga não muda nada**: o cartão espera. Faltar **dois dias seguidos** recomeça o cartão, no dia 1. O que já foi pago
+    fica, e o cartão não cai de valor: quem estava no 4º recomeça o 4º. Faltar depois de completar um não custa nada.
   - O cartão não segue a semana: começa no dia em que se raspa a primeira casa, e o próximo vem logo no dia seguinte ao 7º.
   - O dia vira às **4 h da manhã** (horário de Brasília), para a madrugada
     contar como o mesmo dia.
@@ -583,11 +587,12 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
     `R` gira, `G` guarda, `Delete` vende, `Ctrl+Z` desfaz, `Esc` volta um passo.
   - Nada flutua sobre a sala: os botões ficam na barra de baixo. Com um móvel selecionado são Girar e Guardar
     (e Vender, só no toque); sem nenhum, Loja e Baú.
-  - **Botão direito fora da edição:** abre o menu do móvel: o que ele faz agora (no fogão: escolher
-    receita, servir, limpar, evoluir ou trocar, jogar a comida fora; no balcão: temperar, trocar, jogar a comida fora; na mesa e na cadeira: trocar) e editar, mover, girar, guardar e vender. É um atalho:
+  - **Botão direito fora da edição:** abre o menu do móvel, em ícones com o nome embaixo: mover, girar, guardar e vender, sempre nessa ordem,
+    e o que o muda (trocar, evoluir o fogão, jogar a comida fora). Só tem o que o clique não faz na hora: cozinhar, servir, limpar e temperar são do clique. É um atalho:
     tudo o que está nele também se faz pelo clique ou toque.
-  - **Mouse em cima, fora da edição:** o nome do móvel e, em mesa e cadeira, se conta como lugar. A explicação
-    completa fica no cartão que o clique abre.
+  - **Mouse em cima, fora da edição:** uma etiqueta com o nome do móvel, de quem veio o presente e, na cadeira, só o
+    problema de quando ela não conta como lugar. O clique abre o cartão: lugares da mesa, pontos de decoração e, em frase, só o que dá para mudar. Em cima de uma pessoa, só o nome dela:
+    o móvel atrás e a cadeira onde ela senta ficam quietos, menos fogão e balcão.
   - **Toque:** tocar seleciona e arrastar o selecionado move; arrastar fora
     dele move a câmera.
   - Soltar onde não cabe devolve o móvel ao lugar de antes.

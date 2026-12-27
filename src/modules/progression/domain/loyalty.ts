@@ -1,7 +1,7 @@
-import { type LevelReward, STAMPS_PER_CARD } from "@/modules/catalog";
+import { type LevelReward, LOYALTY_DAYS_OFF, STAMPS_PER_CARD } from "@/modules/catalog";
 import { gameDay } from "./game-day";
 
-/** `stamps` counts the finished cards and the one in progress, not what a missed day took; null `lastStampedAt` before the first one. */
+/** `stamps` counts the finished cards and the one in progress, not what a long absence took; null `lastStampedAt` before the first one. */
 export type LoyaltyState = {
   stamps: number;
   lastStampedAt: Date | null;
@@ -15,12 +15,12 @@ export function canStamp({ lastStampedAt }: Pick<LoyaltyState, "lastStampedAt">,
 }
 
 /**
- * The stamps that still count: a day missed sends the card in progress back to
- * its first place. The finished ones stay, and so does how much this one pays.
+ * The stamps that still count: more days missed in a row than the days off send
+ * the card in progress back to its first place. The finished ones stay, and so does how much this one pays.
  */
 export function stampsKept({ stamps, lastStampedAt }: Pick<LoyaltyState, "stamps" | "lastStampedAt">, now: Date): number {
-  const missedDay = lastStampedAt !== null && gameDay(now) - gameDay(lastStampedAt) > 1;
-  return missedDay ? stamps - (stamps % STAMPS_PER_CARD) : stamps;
+  const daysMissed = lastStampedAt === null ? 0 : gameDay(now) - gameDay(lastStampedAt) - 1;
+  return daysMissed > LOYALTY_DAYS_OFF ? stamps - (stamps % STAMPS_PER_CARD) : stamps;
 }
 
 /** Card (1, 2, 3...) and place on it (1..STAMPS_PER_CARD) of the player's `nth` stamp. */

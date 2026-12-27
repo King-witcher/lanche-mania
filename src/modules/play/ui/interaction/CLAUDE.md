@@ -19,7 +19,7 @@ nada. Só os móveis, os pratos escolhidos no Cardápio e os fogões servidos ou
 - Handler de gesto lê o modo por `modeApi.current()`, e o estado por `latest()`: um gesto rápido termina antes de o React renderizar.
 - **O que anda com um clique**: chão, cadeira e, na visita, o que tem ação. O clique que fecha algo aberto não anda (`useOpenAtPress`: o menu do botão direito já fechou quando a cena
   recebe o clique).
-- **Botão direito** (`item-menu.ts`): menu no modo jogar, girar na edição. É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. Ações de
+- **Botão direito** (`item-menu.ts`): menu no modo jogar, girar na edição. É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. O que o clique no móvel já faz na hora não entra. Ações de
   `useLayoutActions` rodam nos dois modos: só mexem na seleção quando o modo é a edição.
 - **Despensa na mão** (modo `use`): `supplyTargets` diz onde o item serve e o que dá ali; a cena só desenha. Toques seguidos entram na fila de `run`, cada um com
   `stillApplies`, porque o anterior pode ter gastado o resto. Quantas porções vão em cada balcão é do navegador (`useSeasonAmount`).

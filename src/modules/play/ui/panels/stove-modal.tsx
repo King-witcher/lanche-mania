@@ -1,10 +1,11 @@
 "use client";
 
 import { POTIONS } from "@/modules/catalog";
-import { hasCounterFor, StovePanel } from "@/modules/kitchen/client";
+import { hasCounterFor, isDiscardable, StovePanel, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { useNow } from "../clock/use-clock";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
+import { ActionTile } from "../kit/action-tile";
 import { Modal } from "../kit/panel-shell";
 
 type StoveModalProps = {
@@ -18,8 +19,9 @@ type StoveModalProps = {
   onDiscard: () => void;
   /** Missing while the tutorial keeps the stove where it is. */
   onEdit?: () => void;
-  /** How this stove can get better. */
-  improve?: { label: string; onClick: () => void };
+  /** Its next level, and another model in its place, while there are any. */
+  onUpgrade?: () => void;
+  onSwap?: () => void;
   /** Opens the shop where potions are sold. */
   onBuyPotions: () => void;
   onClose: () => void;
@@ -35,13 +37,15 @@ export function StoveModal({
   onShowRecipes,
   onDiscard,
   onEdit,
-  improve,
+  onUpgrade,
+  onSwap,
   onBuyPotions,
   onClose,
 }: StoveModalProps) {
   const nowMs = useNow();
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
   if (!stove) return null;
+  const canDiscard = isDiscardable(stoveStatusAt(stove, nowMs));
 
   return (
     <Modal title="Fogão" onClose={onClose}>
@@ -58,9 +62,16 @@ export function StoveModal({
         onBuyPotions={POTIONS.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level) ? onBuyPotions : undefined}
         onServe={onEmpty}
         onClean={onEmpty}
-        onDiscard={onDiscard}
-        onEdit={onEdit}
-        improve={improve}
+        tools={
+          (onUpgrade || onSwap || onEdit || canDiscard) && (
+            <>
+              {onUpgrade && <ActionTile icon="upgrade" label="Evoluir" name="Evoluir fogão" onClick={onUpgrade} />}
+              {onSwap && <ActionTile icon="swap" label="Trocar" name="Trocar fogão" onClick={onSwap} />}
+              {onEdit && <ActionTile icon="edit" label="Editar" name="Editar móvel" onClick={onEdit} />}
+              {canDiscard && <ActionTile icon="discard" label="Jogar fora" name="Jogar fora a comida" disabled={pending} onClick={onDiscard} />}
+            </>
+          )
+        }
         onClose={onClose}
       />
     </Modal>

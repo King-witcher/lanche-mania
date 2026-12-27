@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { findRecipe } from "@/modules/catalog";
 import type { StoveView } from "../application/views";
 import type { Pantry } from "../domain/pantry";
@@ -33,12 +34,8 @@ export type StovePanelProps = {
   onBuyPotions?: () => void;
   onServe: () => void;
   onClean: () => void;
-  /** Asks to throw the dish away; the screen confirms first. */
-  onDiscard: () => void;
-  /** Goes to the layout editor with this stove selected. */
-  onEdit?: () => void;
-  /** How this stove can get better. Without it, there is nothing better for now. */
-  improve?: { label: string; onClick: () => void };
+  /** What can be done with the stove itself, or to be rid of the dish, whatever its status: a row at the bottom. */
+  tools?: ReactNode;
   onClose: () => void;
 };
 
@@ -68,16 +65,7 @@ export function StovePanel(props: StovePanelProps) {
       </div>
       <div className="px-2 pb-2 text-center">
         <StoveBody {...props} status={status} />
-        {props.improve && (
-          <div className="mt-2">
-            <ActionButton {...props.improve} tone="muted" />
-          </div>
-        )}
-        {props.onEdit && (
-          <div className="mt-2">
-            <ActionButton label="Editar móvel" onClick={props.onEdit} tone="muted" />
-          </div>
-        )}
+        {props.tools && <div className="mt-2 flex justify-center">{props.tools}</div>}
       </div>
     </section>
   );
@@ -100,7 +88,6 @@ function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter,
           </p>
           <RushRow stove={stove} nowMs={nowMs} premium={premium} pending={pending} onRush={on.onRush} />
           <PotionRow stove={stove} nowMs={nowMs} pantry={pantry} pending={pending} onPotion={on.onPotion} onBuyPotions={on.onBuyPotions} />
-          <DiscardButton onClick={on.onDiscard} pending={pending} />
         </>
       );
 
@@ -116,7 +103,6 @@ function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter,
             </p>
           )}
           <ActionButton label="Servir no balcão" onClick={on.onServe} pending={pending} disabled={!hasCounter} />
-          <DiscardButton onClick={on.onDiscard} pending={pending} />
         </>
       );
 
@@ -128,14 +114,6 @@ function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter,
         </>
       );
   }
-}
-
-function DiscardButton({ onClick, pending }: Pick<ActionButtonProps, "onClick" | "pending">) {
-  return (
-    <div className="mt-2">
-      <ActionButton label="Jogar fora" onClick={onClick} pending={pending} tone="muted" />
-    </div>
-  );
 }
 
 function ProgressBar({ value }: { value: number }) {

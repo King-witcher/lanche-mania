@@ -95,6 +95,31 @@
     background: #f3d08e;
   }
 
+  /* The same on the card of a piece: smaller, and the paper answers the mouse. */
+  .gm-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    border-radius: 12px;
+    padding: 0.25rem 0.125rem;
+    color: var(--gm-text);
+    font-family: var(--font-display);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .gm-action:hover:enabled {
+    background: #f3d08e;
+  }
+  .gm-action:active:enabled .gm-icon {
+    transform: scale(0.92);
+  }
+  .gm-action:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.75);
+    opacity: 0.5;
+  }
+
   .gm-icon-btn {
     cursor: pointer;
     transition: transform 120ms;
@@ -103,7 +128,7 @@
     transform: scale(1.1);
   }
 
-  :is(.gm-btn, .gm-tool, .gm-icon-btn, .gm-chip, .gm-row, .gm-board-tab):focus-visible {
+  :is(.gm-btn, .gm-tool, .gm-action, .gm-icon-btn, .gm-chip, .gm-row, .gm-board-tab):focus-visible {
     outline: 3px solid #f2a541;
     outline-offset: 2px;
   }

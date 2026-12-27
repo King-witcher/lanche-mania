@@ -25,15 +25,23 @@ Mais perto do código: [cena](scene/CLAUDE.md), [cliques, modos e filas](interac
 
 ## O que abre sozinho (`self-opening/`)
 
-Um por vez, só no modo jogar e com nada aberto. A ordem está em `first-to-open.ts`: parabéns de nível → moedas devolvidas → "O que mudou" → raspadinha. Janela
+Um por vez, só no modo jogar e com nada aberto. A ordem está em `first-to-open.ts`: parabéns de nível → moedas devolvidas → "O que mudou" → raspadinha → despedida. Janela
 nova que abre sozinha entra nessa lista, nunca por conta própria. Usa `useSelfOpenedDialog`, que ignora o clique que era para a cena.
 
 - O último nível e a última versão vistos ficam no navegador (`browserStore`): a subida que veio com o jogo fechado também é comemorada. Quem chega no nível 1 começa da versão atual.
 - Moedas devolvidas: quem lembra é o servidor (`wallet.unseenRefund`). O motivo é um texto fixo, a trocar na próxima devolução.
 
+## Tempos da cozinha (`kitchen-times/`) e despedida (`farewell/`)
+
+- `kitchenTimesAt` devolve instantes, nunca "quanto falta": assim só muda quando algo acontece, e a tela não redesenha à toa. A comida do balcão conta a partir de `serverNow`.
+- Hora do relógio (`whenText`) é a do aparelho: nunca na página que vem do servidor, só em cartão ou janela que abre depois.
+- A despedida responde ao prato que encheu a cozinha (`filledAt`), por isso não aparece ao abrir o jogo.
+
 ## HUD e painéis
 
-- **Passar o mouse mostra, clicar age**: fogão, balcão e os outros móveis têm cartão ao passar o mouse. No toque só há o clique, então o cartão do balcão traz os mesmos números (`CounterNumbers`).
+- **Passar o mouse mostra, clicar age**: com o mouse em cima, poucas palavras em uma etiqueta (`HoverTag`); a madeira fica para tabela de números e botões. No toque só há o clique, então o cartão do balcão traz os mesmos números (`CounterNumbers`).
+- **Ação de móvel** tem sempre o mesmo ícone (`ACTION_ICONS`, em `kit/action-tile.tsx`): em cartão e menu, `ActionTile`; em botão com texto, `ActionIcon`.
+  Ordem: o que melhora, o lugar, e o que destrói por último. Em barra e janela, o botão principal é o último.
 - Números dos cards "como funciona" (`hud/explain/`) vêm das regras puras dos módulos, nunca digitados no texto.
 - O fluxo mostrado é `comingPerHour` (`hall-facts.ts`): zero sem comida. `dining.customersPerHour` é o fluxo com comida.
 - **Loja** (`panels/shop/`): `ShopSection` é sempre a aba, nunca o grupo. O que a peça soma vai no card; o resto, na tooltip.

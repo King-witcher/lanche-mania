@@ -7,6 +7,7 @@ import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { useNow } from "../clock/use-clock";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { COUNTER_BADGE_CLEARANCE, STOVE_BUBBLE_CLEARANCE } from "../guide/guide-balloon";
+import { HoverTag } from "../hud/hover-tag";
 import { PriceTag } from "../kit/currency";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";
@@ -33,31 +34,30 @@ export function VisitHoverTip({ snapshot, itemId, seat, scene }: VisitHoverTipPr
     ? findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "")
     : undefined;
   if (!tip && !piece) return null;
-  return (
-    <Tip scene={scene} itemId={itemId} clearance={tip?.clearance ?? (piece?.kind === "stove" ? STOVE_BUBBLE_CLEARANCE : undefined)}>
-      {tip && <p className="gm-title text-base leading-tight">{tip.title}</p>}
-      {tip?.detail && <p className="font-semibold tabular-nums">{tip.detail}</p>}
-      {piece && (
-        <div className={cx(tip && "mt-1 border-t border-current/20 pt-1")}>
-          <PieceCard
-            piece={piece}
-            recipeKey={snapshot.kitchen.stoves.find(({ id }) => id === itemId)?.recipeKey}
-            playerLevel={snapshot.visitor.level}
-          />
-        </div>
-      )}
-    </Tip>
-  );
-}
-
-type TipProps = Pick<VisitHoverTipProps, "scene" | "itemId"> & { clearance?: number; children: ReactNode };
-
-function Tip({ scene, itemId, clearance, children }: TipProps) {
+  const clearance = tip?.clearance ?? (piece?.kind === "stove" ? STOVE_BUBBLE_CLEARANCE : undefined);
+  const detail = tip?.detail && <p className="font-semibold tabular-nums">{tip.detail}</p>;
+  if (tip && !piece) {
+    return (
+      <HoverTag scene={scene} itemId={itemId} clearance={clearance} title={tip.title}>
+        {detail}
+      </HoverTag>
+    );
+  }
   return (
     <FollowItem key={itemId} scene={scene} itemId={itemId} clearance={clearance} avoidHud>
       {/* No `gm-pop`: it would bounce at every piece the mouse goes over. */}
       <div role="tooltip" className="gm-frame-wood gm-frame-thin max-w-60 px-1 text-center text-sm">
-        {children}
+        {tip && <p className="gm-title text-base leading-tight">{tip.title}</p>}
+        {detail}
+        {piece && (
+          <div className={cx(tip && "mt-1 border-t border-current/20 pt-1")}>
+            <PieceCard
+              piece={piece}
+              recipeKey={snapshot.kitchen.stoves.find(({ id }) => id === itemId)?.recipeKey}
+              playerLevel={snapshot.visitor.level}
+            />
+          </div>
+        )}
       </div>
     </FollowItem>
   );

@@ -31,7 +31,7 @@ export function ChestTab({ stored, keepsakes, room, waiters, playerLevel, nowMs,
   if (stored.length === 0) {
     return (
       <p className="py-10 text-center text-[#4a2e1b]/80">
-        O baú está vazio. Para guardar um móvel, clique nele, escolha “Editar móvel” e depois “Guardar”.
+        O baú está vazio. Para guardar um móvel, clique nele, escolha “Editar” e depois “Guardar”.
       </p>
     );
   }
