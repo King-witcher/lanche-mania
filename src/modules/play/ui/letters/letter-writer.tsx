@@ -1,15 +1,16 @@
 "use client";
 
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { type CorrespondenceLetterView, LETTER_MAX_LENGTH, letterLength } from "@/modules/social/client";
 import type { NeighborView } from "../../application/snapshot";
 import type { LetterInput } from "../action-input";
 import { cx, ui } from "../theme";
-import { newLetterId } from "./letter-id";
 import { LetterSheet } from "./letter-sheet";
 import { letterSentText } from "./letter-text";
+import { newMailId } from "./mail-id";
 import { PastLetters } from "./past-letters";
 import { useCorrespondence } from "./use-correspondence";
+import { useDraft } from "./use-draft";
 
 const FORM_ID = "letter-form";
 /** The count only shows up when the paper is ending. */
@@ -23,35 +24,23 @@ type LetterWriterProps = {
   pending: boolean;
   /** Answers whether the server took it. */
   onSend: (letter: LetterInput) => Promise<boolean>;
+  /** Sends a present instead, with what was already written. */
+  onGift: (note: string) => void;
   notify: (text: string) => void;
   onClose: () => void;
 };
 
 /** A blank letter to a neighbor, under the ones already exchanged with them. Until the server takes it, only the close button throws away what was written. */
-export function LetterWriter({ to, replyTo, nowMs, pending, onSend, notify, onClose }: LetterWriterProps) {
+export function LetterWriter({ to, replyTo, nowMs, pending, onSend, onGift, notify, onClose }: LetterWriterProps) {
   const [text, setText] = useState("");
-  const [letterId] = useState(newLetterId);
+  const [letterId] = useState(newMailId);
   const exchanged = useCorrespondence(to.id);
   const past = replyTo ? [replyTo, ...exchanged.filter(({ id }) => id !== replyTo.id)] : exchanged;
   const length = letterLength(text);
   const left = LETTER_MAX_LENGTH - length;
   const isBlank = length === 0;
 
-  const isOpen = useRef(true);
-  useEffect(() => {
-    isOpen.current = true;
-    return () => {
-      isOpen.current = false;
-    };
-  }, []);
-
-  // `useOverlayDismiss` leaves Esc to this sheet, which knows whether there is something to lose.
-  useEffect(() => {
-    if (!isBlank) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isBlank, onClose]);
+  const isOpen = useDraft(isBlank, onClose);
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
@@ -72,6 +61,9 @@ export function LetterWriter({ to, replyTo, nowMs, pending, onSend, notify, onCl
         <>
           <button type="submit" form={FORM_ID} disabled={pending || isBlank || left < 0} className={cx(ui.button, ui.primary, "flex-1")}>
             Enviar cartinha
+          </button>
+          <button type="button" onClick={() => onGift(text)} aria-label="Dar um presente" title="Dar um presente" className="gm-icon-btn shrink-0">
+            <span aria-hidden className="gm-icon gm-icon-gift block size-9" />
           </button>
           {left <= COUNT_FROM && (
             <span className={cx("text-sm font-bold tabular-nums", left < 0 && "text-[#a5352b]")}>

@@ -23,9 +23,13 @@ export const letterLength = (raw: string): number => [...tidy(raw)].length;
 
 /** The text as it is mailed. */
 export function normalizeLetter(raw: string): string {
-  const length = letterLength(raw);
-  ensure(length > 0, SocialError.letterEmpty);
-  ensure(length <= LETTER_MAX_LENGTH, SocialError.letterTooLong, { max: LETTER_MAX_LENGTH });
+  ensure(letterLength(raw) > 0, SocialError.letterEmpty);
+  return normalizeNote(raw);
+}
+
+/** The few words that go with a present, on the same paper. They may be none. */
+export function normalizeNote(raw: string): string {
+  ensure(letterLength(raw) <= LETTER_MAX_LENGTH, SocialError.letterTooLong, { max: LETTER_MAX_LENGTH });
   return tidy(raw);
 }
 

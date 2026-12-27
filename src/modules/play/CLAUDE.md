@@ -44,6 +44,7 @@ ui/picture/                 # a foto do salão no servidor (sem Pixi), para a pr
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, orderAtResident, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
+ui/gifts/                   # presentes: escolher, abrir, linha na caixa de correio, aviso e a plaquinha "Presente de Ana"
 ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-stroll (andar e falar), use-own-stroll (na própria sala, com o aviso de visita); o da visita é `visit/use-visit-stroll`
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
 ui/color-swatches.tsx       # bolinhas de cor de uma peça: cards da loja e barra do editor
@@ -157,6 +158,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
 - **Fila da cozinha** (`use-kitchen-queue.ts`): cozinhar, servir e limpar vão na mesma fila, para um prato novo nunca chegar antes de o fogão esvaziar. O `snapshot`
   que a tela usa sai dela, já com os fogões servidos (`withEmptiedStoves`, `served-dishes.ts`, puro). O `MenuModal` mostra a cozinha e o saldo por `withChosenDishes` (`chosen-dishes.ts`, puro), nunca direto
   do `snapshot`: é assim que cliques seguidos acham cada um o seu fogão livre e não gastam o mesmo dinheiro duas vezes. Fora do Cardápio, o prato escolhido só aparece com a resposta.
+- **Enquadramento** (`ui/scene/framing.ts`, puro): decide o zoom ao abrir; a `Camera` só aplica. Só a roda e a pinça gravam o zoom lembrado (`zoom-preference.ts`), nunca um enquadramento automático.
 - **Passar o dedo** (`scene-input.ts`, `SceneView.sweepable`): só começa em cima de um fogão a esvaziar; em qualquer outro lugar, arrastar move a câmera. Os fogões entre dois pontos do gesto também contam.
 - **Fila dos móveis** (`use-layout-queue.ts`): mover, comprar,
   vender (também direto do baú), guardar e tirar móveis do baú. A tela de edição usa o `cafe` da

@@ -1,10 +1,10 @@
-import { findFurniture, furnitureRefund } from "@/modules/catalog";
+import { findFurniture, resaleOf } from "@/modules/catalog";
 import type { PlayContext } from "./context";
 
-/** Pays back part of the price of pieces just sold. */
+/** Pays back part of the price of pieces just sold; nothing for a present. */
 export async function refundFurniture(ctx: PlayContext, furnitureKey: string, count = 1): Promise<void> {
   const furniture = findFurniture(furnitureKey);
-  const refund = furniture && furnitureRefund(furniture.price);
+  const refund = furniture && resaleOf(furniture);
   if (!refund || refund.amount <= 0) return;
   await ctx.economy.credit({
     playerId: ctx.playerId,

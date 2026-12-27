@@ -1,4 +1,5 @@
-import { CITY_LOTS, NEIGHBOR_TALK_LEVEL } from "@/modules/catalog";
+import { CITY_LOTS, GIFT_EVERY_MS, GIFT_SAME_NEIGHBOR_MS, NEIGHBOR_TALK_LEVEL } from "@/modules/catalog";
+import { DAY } from "@/shared/kernel/time";
 import type { SocialErrorCode } from "../domain/errors";
 import { LETTER_MAX_LENGTH, LETTERS_PER_DAY, MAX_UNREAD_PER_SENDER } from "../domain/letter";
 import { SPEECH_MAX_LENGTH } from "../domain/speech";
@@ -28,4 +29,9 @@ export const messages = {
   "social.letter_too_long": `A cartinha não coube no papel: use até ${LETTER_MAX_LENGTH} letras.`,
   "social.letter_limit": `Você já mandou ${LETTERS_PER_DAY} cartinhas em 24 horas. Deixe o carteiro descansar e tente mais tarde.`,
   "social.mailbox_full": `Já há ${MAX_UNREAD_PER_SENDER} cartinhas suas esperando nessa caixa de correio. Mande outra quando alguma for lida.`,
+  "social.not_a_gift": "Isso não dá para dar de presente.",
+  "social.gift_locked": "Esse presente libera em um nível mais alto.",
+  "social.gift_still_wrapped": "Seu último presente ainda está embrulhado na caixa de correio desse vizinho. Espere ele ser aberto.",
+  "social.gift_same_neighbor": `Dá para presentear o mesmo vizinho uma vez a cada ${GIFT_SAME_NEIGHBOR_MS / DAY} dias.`,
+  "social.gift_too_soon": `Dá para dar um presente a cada ${GIFT_EVERY_MS / DAY} dias.`,
 } as const satisfies Record<SocialErrorCode, string>;

@@ -15,6 +15,10 @@ export type LetterInput = z.infer<typeof letter>;
 /** A catalog key. */
 export const key = z.string().min(1).max(64);
 
+/** A present as the screen sends it; the note, like a letter. */
+export const gift = z.object({ giftId: id, neighborId: id, furnitureKey: key, note: z.string().max(5_000) });
+export type GiftInput = z.infer<typeof gift>;
+
 /** Pieces to swap for another model; only a sanity limit on how many: more than the biggest room holds. */
 export const swap = z.object({ itemId: id, fromKey: key, toKey: key, quantity: z.int().min(1).max(400) });
 export type SwapInput = z.infer<typeof swap>;

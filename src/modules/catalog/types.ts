@@ -111,6 +111,11 @@ export type Furniture = {
   visual: { color: number; height: number; sprite?: FurnitureSprite };
 };
 
+/** `golden`: for the dearest ones. Whoever gets it sees that it is special, and never what it cost. */
+export type GiftWrapping = "plain" | "golden";
+/** Decor that only comes as a present from a neighbor (GDD §12). */
+export type Keepsake = Furniture & { wrapping: GiftWrapping };
+
 /**
  * Isometric art under /public, drawn at 6x the scene scale. The image is as
  * wide as the footprint and ends at its front corner; pieces smaller than

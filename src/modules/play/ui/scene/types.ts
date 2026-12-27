@@ -18,7 +18,7 @@ export type SceneSnapshot = Pick<GameSnapshot, "cafe" | "kitchen" | "dining"> & 
   people: readonly ScenePerson[];
   /** What a visitor may clean. Absent in the player's own café: only neighbors see it. */
   messes?: readonly Mess[];
-  /** The mailbox outside has letters to read. Absent on a visit: that is the owner's business. */
+  /** The mailbox outside has letters to read or presents to open. Absent on a visit: that is the owner's business. */
   hasMail?: boolean;
   /** Marked on the ground beside the room while it can be bought. Absent on a visit. */
   expansion?: SceneExpansion | null;

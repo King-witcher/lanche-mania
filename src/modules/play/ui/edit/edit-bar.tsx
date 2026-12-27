@@ -5,6 +5,7 @@ import { findFurniture } from "@/modules/catalog";
 import { seating, type CafeView, type PlacedItemView } from "@/modules/cafe/client";
 import { SEAT_PROBLEM_TEXT } from "../format";
 import { cx, ui } from "../theme";
+import { sellVerb } from "./sell-verb";
 
 type EditBarProps = {
   cafe: CafeView;
@@ -66,7 +67,7 @@ export function EditBar({ cafe, selected, buyAnother, showChest, canUndo, onUndo
           </button>
           {/* With a mouse, the right-click menu sells without coming here; fingers have no such menu. */}
           <button type="button" onClick={on.onSell} className={cx(ui.button, ui.danger, "hidden any-pointer-coarse:inline-flex")}>
-            Vender
+            {sellVerb(furniture.key)}
           </button>
         </>
       ) : (

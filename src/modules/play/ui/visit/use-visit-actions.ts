@@ -5,7 +5,7 @@ import { messHelpReward, visitorServingXp } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { Mess } from "@/modules/social/client";
 import type { NeighborView } from "../../application/snapshot";
-import type { LetterInput } from "../action-input";
+import type { GiftInput, LetterInput } from "../action-input";
 import { messIdOf, type SceneHandle } from "../scene/types";
 import {
   cleanNeighborMess,
@@ -14,6 +14,7 @@ import {
   orderAtNeighbor,
   orderAtResident,
   rateNeighbor,
+  sendGiftFromVisit,
   sendLetterFromVisit,
 } from "../visit-actions";
 import type { RunVisitAction } from "./use-visit";
@@ -64,7 +65,15 @@ export function useVisitActions(
     [run, hostUsername],
   );
 
-  return useMemo(() => ({ order, help, cleanMess, setFavorite, rate, sendLetter }), [order, help, cleanMess, setFavorite, rate, sendLetter]);
+  const sendGift = useCallback(
+    async (gift: GiftInput) => (await run(() => sendGiftFromVisit(hostUsername, gift)))?.ok ?? false,
+    [run, hostUsername],
+  );
+
+  return useMemo(
+    () => ({ order, help, cleanMess, setFavorite, rate, sendLetter, sendGift }),
+    [order, help, cleanMess, setFavorite, rate, sendLetter, sendGift],
+  );
 }
 
 export type VisitActions = ReturnType<typeof useVisitActions>;

@@ -140,5 +140,6 @@ export function snapshotWith({
     notices: [],
     neighbors: [],
     letters: [],
+    gifts: { received: [], keepsakes: [], sent: [] },
   };
 }

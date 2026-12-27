@@ -25,6 +25,7 @@
  * - neighbor_order     visitor paying for servings eaten at a neighbor's café (debit)
  * - neighbor_sale      host receiving what a visiting neighbor paid (credit)
  * - neighbor_help      reward for helping a neighbor's kitchen (credit)
+ * - neighbor_gift      present sent to a neighbor (debit)
  */
 export type LedgerReason =
   | "start"
@@ -49,4 +50,5 @@ export type LedgerReason =
   | "star_visit"
   | "neighbor_order"
   | "neighbor_sale"
-  | "neighbor_help";
+  | "neighbor_help"
+  | "neighbor_gift";

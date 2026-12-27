@@ -1,4 +1,4 @@
-import { findFurniture, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
+import { findFurniture, isKeepsake, stoveUpgradeOf, swapsOf, type Furniture } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireFurniture(key: string): Furniture {
@@ -16,9 +16,9 @@ export function ensureFurnitureUnlocked(furniture: Furniture, playerLevel: numbe
   }
 }
 
-/** An improved stove is never bought ready: it comes from one the player has. */
+/** An improved stove is never bought ready: it comes from one the player has. A keepsake only comes from a neighbor. */
 export function ensureForSale({ key, stove }: Furniture): void {
-  if (stove && stove.modelKey !== key) throw new DomainError("cafe.not_for_sale", undefined, { key });
+  if (isKeepsake(key) || (stove && stove.modelKey !== key)) throw new DomainError("cafe.not_for_sale", undefined, { key });
 }
 
 /**

@@ -3,6 +3,7 @@ import {
   COMFORT_LEVELS,
   EXPANSIONS,
   FURNITURE,
+  KEEPSAKES,
   maxWaitersForLevel,
   NEIGHBOR_TALK_LEVEL,
   RECIPES,
@@ -42,6 +43,8 @@ export type LevelUnlocks = {
   supplies: Supply[];
   /** Packs of double XP now for sale. */
   xpBoosts: XpBoostPack[];
+  /** Presents the player can now give. */
+  keepsakes: Furniture[];
   /** Writing letters to the neighbors, and speaking at their cafés. */
   neighborTalk: boolean;
 };
@@ -79,6 +82,7 @@ export function unlocksBetween(from: number, to: number, has: AlreadyHas = { tie
     ),
     waiterSlots: Math.max(0, maxWaitersForLevel(to) - Math.max(maxWaitersForLevel(from), has.waiters)),
     xpBoosts: unlocked(XP_BOOST_PACKS),
+    keepsakes: unlocked(KEEPSAKES),
     neighborTalk: NEIGHBOR_TALK_LEVEL > from && NEIGHBOR_TALK_LEVEL <= to,
   };
 }

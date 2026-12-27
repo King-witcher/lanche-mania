@@ -1,3 +1,4 @@
+import type { SentGift } from "../domain/gift";
 import type { Favor, NeighborAction, NewNeighborAction } from "../domain/neighbor-action";
 import type { OrderRecord } from "../domain/neighbor-limits";
 import type { Tile } from "../domain/stroll";
@@ -66,9 +67,29 @@ export interface LetterRepository {
   markRead(id: string, recipientId: string, now: Date): Promise<void>;
 }
 
+export type NewGift = { id: string; senderId: string; recipientId: string; furnitureKey: string; note: string; sentAt: Date };
+export type GiftRecord = Omit<NewGift, "recipientId"> & { openedAt: Date | null };
+export type OpenedGiftRecord = { recipientId: string; furnitureKey: string };
+
+export interface GiftRepository {
+  insert(gift: NewGift): Promise<void>;
+  wasSent(id: string, senderId: string): Promise<boolean>;
+  /** Presents this player sent after `since`, and all the ones still wrapped. */
+  listSent(senderId: string, since: Date): Promise<SentGift[]>;
+  /** Still wrapped first, then the last opened. */
+  listByRecipient(recipientId: string, limit: number): Promise<GiftRecord[]>;
+  /** Who gave the player each keepsake, once each, the first in front. */
+  listGivers(recipientId: string): Promise<{ furnitureKey: string; senderId: string }[]>;
+  /** The key of what was inside; null when it was already open, or is not this player's. */
+  open(id: string, recipientId: string, now: Date): Promise<string | null>;
+  /** Presents of this player that were opened and they do not know yet; marks them told. */
+  takeOpened(senderId: string, now: Date): Promise<OpenedGiftRecord[]>;
+}
+
 export type SocialDeps = {
   actions: NeighborActionRepository;
   favorites: FavoriteRepository;
+  gifts: GiftRepository;
   letters: LetterRepository;
   visits: VisitRepository;
 };

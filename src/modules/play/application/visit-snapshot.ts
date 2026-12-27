@@ -8,7 +8,7 @@ import type { DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView } from "@/modules/kitchen/client";
 import type { LevelProgressView } from "@/modules/progression/client";
-import type { AllowanceView, Mess } from "@/modules/social/client";
+import type { AllowanceView, KeepsakeView, Mess, SentGift } from "@/modules/social/client";
 import type { NeighborView, PlayerView, SyncSummary } from "./snapshot";
 
 export type { NeighborView };
@@ -20,7 +20,7 @@ export type VisitSnapshot = {
   /** Server clock when the snapshot was built. */
   serverNow: number;
   /** The player who is visiting (the logged-in user). */
-  visitor: { player: PlayerView; level: number; wallet: WalletView };
+  visitor: { player: PlayerView; level: number; wallet: WalletView; sentGifts: SentGift[] };
   /** Owner of the café being shown. */
   host: NeighborView;
   hostProgress: LevelProgressView;
@@ -36,6 +36,8 @@ export type VisitSnapshot = {
   allowance: NeighborAllowanceView;
   /** What there is to clean on the floor and tables, whoever is looking. */
   messes: Mess[];
+  /** Who gave the host each keepsake. */
+  keepsakes: KeepsakeView[];
   /** Everyone else, for hopping to another neighbor. */
   neighbors: NeighborView[];
   /** pt-BR texts produced by the action (what the visitor got). */

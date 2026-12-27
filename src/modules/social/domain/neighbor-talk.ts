@@ -2,7 +2,7 @@ import { NEIGHBOR_TALK_LEVEL } from "@/modules/catalog";
 import { ensure } from "@/shared/kernel";
 import { SocialError } from "./errors";
 
-/** Letters, and words out loud at a neighbor's café: both reach somebody who did not ask for them. */
+/** Letters, presents, and words out loud at a neighbor's café: all reach somebody who did not ask for them. */
 export const canTalkToNeighbors = (level: number): boolean => level >= NEIGHBOR_TALK_LEVEL;
 
 export function assertCanWriteLetters(level: number): void {

@@ -33,4 +33,5 @@ export const ledgerReasonLabels: Record<LedgerReason, string> = {
   neighbor_order: "Pedido na lanchonete de um vizinho",
   neighbor_sale: "Venda para um vizinho",
   neighbor_help: "Ajuda a um vizinho",
+  neighbor_gift: "Presente para um vizinho",
 };

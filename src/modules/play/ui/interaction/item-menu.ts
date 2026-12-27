@@ -2,6 +2,7 @@ import type { PlacedItemView } from "@/modules/cafe/client";
 import { findFurniture } from "@/modules/catalog";
 import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
+import { sellVerb } from "../edit/sell-verb";
 import { suppliesIn, supplyTargets } from "./supply-targets";
 import { offerLabel, offersFor, type PieceOffer } from "./piece-offer";
 
@@ -69,7 +70,7 @@ export function itemMenu(
     { action: "move", label: "Mover" },
     { action: "rotate", label: furniture.kind === "wall_decor" ? "Trocar de parede" : "Girar" },
     { action: "store", label: "Guardar", disabled: hasFood },
-    { action: "sell", label: "Vender", disabled: hasFood },
+    { action: "sell", label: sellVerb(furniture.key), disabled: hasFood },
   );
   return { title: furniture.name, entries, hasFood };
 }

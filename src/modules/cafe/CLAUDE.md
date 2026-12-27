@@ -32,6 +32,7 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   `placeStoredItem` não checa nível. `takeStoredItems` (venda) exige a quantidade que o jogador viu: a fila repete pedido sem resposta, e sem isso venderia duas vezes. Guardado não conta em `seats` nem na decoração.
 - **Limite por sala** (`domain/room-limits.ts`): `placeItem` e `placeStoredItem` recusam mais um (`cafe.too_many_*`) contando só a sala, nunca o baú. Recebem `maxChairs`, que
   depende dos garçons. Com `replacesId` (cadeira ou mesa solta em cima de outra, `replacedBy`), a antiga vai para o baú e o limite não vale, porque a sala não cresce.
+- **Lembrança** (presente de um vizinho, GDD §12): nunca é comprada (`ensureForSale`). Entra só no baú, por `addToChest`, em qualquer nível.
 - Superfície é comprada uma vez (`cafe.owned_surfaces`) e aplicada à
   vontade; aplicar exige posse e troca o piso, a parede ou a porta conforme o `kind`.
 - **Cores** (`color` no catálogo): cada cor tem chave própria, que é a gravada no móvel ou como piso/parede em uso. `cafe.owned_surfaces` guarda a chave
@@ -60,7 +61,7 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `takeStoredItems`, `upgradeStove`, `swapPieces`, `expand`, `improveComfort`,
+`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `addToChest`, `takeStoredItems`, `upgradeStove`, `swapPieces`, `expand`, `improveComfort`,
 `acquireSurface`, `applySurface`, `rename`, `listNames`, `getRoomView`. Tipos: `RoomView`, `CafeView` (com a decoração),
 `PlacedItemView` e os inputs/resultados.
 

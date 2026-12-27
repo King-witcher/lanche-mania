@@ -25,6 +25,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-27 | [Presentes entre vizinhos](decisions/vizinhos.md#2026-12-27--presentes-entre-vizinhos) | Vizinhos |
+| 2026-12-27 | [Sala grande não encolhe os móveis ao abrir](decisions/cena.md#2026-12-27--sala-grande-não-encolhe-os-móveis-ao-abrir) | Cena |
 | 2026-12-27 | [Tudo que é caixa segue o ângulo exato da grade](decisions/arte.md#2026-12-27--tudo-que-é-caixa-segue-o-ângulo-exato-da-grade) | Arte |
 | 2026-12-26 | [Quantos móveis cabem na sala, e comprar um de cada vez](decisions/decoracao.md#2026-12-26--quantos-móveis-cabem-na-sala-e-comprar-um-de-cada-vez) | Móveis, decoração e editor |
 | 2026-12-26 | [Servir passando o dedo pelos fogões](decisions/interface.md#2026-12-26--servir-passando-o-dedo-pelos-fogões) | Interface |

@@ -27,6 +27,10 @@ export type Overlay =
   | { kind: "letter"; letter: LetterView }
   /** `replyTo`: the letter being answered, if any. */
   | { kind: "write-letter"; toId: string; replyTo?: LetterView }
+  /** A present from the mailbox, wrapped or not. */
+  | { kind: "gift"; giftId: string }
+  /** `note`: what was already written to them. */
+  | { kind: "give-gift"; toId: string; note?: string }
   /** Confirms the expansion marked beside the room. */
   | { kind: "expansion"; toTier: number }
   /** The player's names and avatar. */

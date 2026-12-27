@@ -15,7 +15,7 @@ export async function buildSnapshot(
   lastSync: SyncSummary,
 ): Promise<GameSnapshot> {
   const { playerId } = ctx;
-  const [wallet, progress, challenges, loyalty, xpBoost, cafeView, kitchenView, pantry, diningView, neighbors, letters, player] =
+  const [wallet, progress, challenges, loyalty, xpBoost, cafeView, kitchenView, pantry, diningView, neighbors, letters, received, keepsakes, sent, player] =
     await Promise.all([
       ctx.economy.getWalletView(playerId),
       ctx.progression.getProgressView(playerId),
@@ -28,6 +28,9 @@ export async function buildSnapshot(
       ctx.dining.getDiningView(playerId),
       listNeighbors(ctx),
       ctx.social.listLetters(playerId),
+      ctx.social.listGifts(playerId),
+      ctx.social.listKeepsakes(playerId),
+      ctx.social.listSentGifts({ senderId: playerId, now: ctx.now }),
       ctx.identity.findUserById(playerId),
     ]);
 
@@ -50,5 +53,6 @@ export async function buildSnapshot(
     notices: [...ctx.notices],
     neighbors,
     letters,
+    gifts: { received, keepsakes, sent },
   });
 }

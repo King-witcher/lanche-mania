@@ -15,10 +15,11 @@ import { cleanNeighborMess as cleanNeighborMessUseCase } from "../application/us
 import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
 import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
 import { rateNeighbor as rateNeighborUseCase } from "../application/use-cases/rate-neighbor";
+import { sendGift } from "../application/use-cases/send-gift";
 import { sendLetter } from "../application/use-cases/send-letter";
 import { setFavoriteNeighbor } from "../application/use-cases/set-favorite-neighbor";
 import type { VisitActionResult } from "../application/visit-snapshot";
-import { id, invalidInput, letter, type LetterInput } from "./action-input";
+import { gift, type GiftInput, id, invalidInput, letter, type LetterInput } from "./action-input";
 
 const username = z.string().min(1).max(32);
 
@@ -108,4 +109,9 @@ export async function sendLetterFromVisit(hostUsername: string, input: LetterInp
   return performApart(letter.extend({ hostUsername: username }), { ...input, hostUsername }, (args) => (ctx) =>
     sendLetter(ctx, args),
   );
+}
+
+/** Leaves a present in a neighbor's mailbox (any of them, not only the host) without leaving the visit. */
+export async function sendGiftFromVisit(hostUsername: string, input: GiftInput): Promise<VisitActionResult> {
+  return performApart(gift.extend({ hostUsername: username }), { ...input, hostUsername }, (args) => (ctx) => sendGift(ctx, args));
 }

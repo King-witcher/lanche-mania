@@ -7,7 +7,7 @@ import { ExplainTip } from "../hud/explain/explain-parts";
 import { cx } from "../theme";
 import { LockBadge } from "./lock-badge";
 import { UnlockRow } from "./unlock-row";
-import { recipeTile, shopTiles } from "./unlock-tiles";
+import { itemTile, recipeTile, shopTiles } from "./unlock-tiles";
 import { xpLeftText } from "./xp-left-text";
 
 type LevelDetailsProps = Pick<GameSnapshot, "progress" | "xpBoost"> & { level: number; has: AlreadyHas };
@@ -17,7 +17,7 @@ export function LevelDetails({ level, progress, xpBoost, has }: LevelDetailsProp
   const locked = level > progress.level;
   // A level already reached did bring what the player has now; the next one does not bring it again.
   const unlocks = unlocksBetween(level - 1, level, locked ? has : undefined);
-  const { recipes, waiterSlots, stoveLevels, xpBoosts, neighborTalk } = unlocks;
+  const { recipes, waiterSlots, stoveLevels, xpBoosts, keepsakes, neighborTalk } = unlocks;
   const reward = levelRewardFor(level);
 
   return (
@@ -57,6 +57,7 @@ export function LevelDetails({ level, progress, xpBoost, has }: LevelDetailsProp
 
       <UnlockRow title="No cardápio" tiles={recipes.map(recipeTile)} locked={locked} />
       <UnlockRow title="Na loja" tiles={shopTiles(unlocks)} locked={locked} />
+      <UnlockRow title="Para dar de presente" tiles={keepsakes.map(itemTile)} locked={locked} />
       {waiterSlots > 0 && <OtherUnlock icon="gm-icon-staff" text="Vaga para mais um garçom" locked={locked} />}
       {stoveLevels.map((stoveLevel) => (
         <OtherUnlock

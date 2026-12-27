@@ -6,12 +6,15 @@ export const LETTERS_LOCKED_TEXT = messages["social.letters_locked"];
 
 export const unreadLetters = (letters: readonly LetterView[]): LetterView[] => letters.filter(({ isRead }) => !isRead);
 
-/** Whoever wrote is a neighbor, unless their account is gone. */
-export const senderOf = ({ senderId }: LetterView, neighbors: readonly NeighborView[]): NeighborView | undefined =>
+/** A letter or a present. */
+type Mail = { senderId: string };
+
+/** Whoever sent it is a neighbor, unless their account is gone. */
+export const senderOf = ({ senderId }: Mail, neighbors: readonly NeighborView[]): NeighborView | undefined =>
   neighbors.find(({ id }) => id === senderId);
 
-export const senderName = (letter: LetterView, neighbors: readonly NeighborView[]): string =>
-  senderOf(letter, neighbors)?.displayName ?? "Um vizinho";
+export const senderName = (mail: Mail, neighbors: readonly NeighborView[]): string =>
+  senderOf(mail, neighbors)?.displayName ?? "Um vizinho";
 
 /** Relative, so the server and the browser never disagree about the time zone. */
 export function sentAgoText(sentAt: number, nowMs: number): string {

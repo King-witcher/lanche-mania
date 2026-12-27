@@ -4,6 +4,7 @@ import { buildSnapshot } from "./build-snapshot";
 import { createPlayContext, type PlayWork } from "./context";
 import { ensurePlayerInitialized } from "./ensure-player-initialized";
 import { failure } from "./failure";
+import { announceOpenedGifts } from "./neighbors/gift-notices";
 import { announceNeighborActions } from "./neighbors/neighbor-notices";
 import { openChallenges } from "./open-challenges";
 import { recordProgress } from "./record-progress";
@@ -35,7 +36,7 @@ export async function playInTransaction(
   // The action may have finished the last lesson.
   await openChallenges(ctx);
   // Marks them seen: committed with the action, rolled back with it.
-  await announceNeighborActions(ctx);
+  await Promise.all([announceNeighborActions(ctx), announceOpenedGifts(ctx)]);
   return buildSnapshot(ctx, user, lastSync);
 }
 

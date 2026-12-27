@@ -1,8 +1,10 @@
 "use client";
 
-import { canTalkToNeighbors, type LetterView } from "@/modules/social/client";
+import { canTalkToNeighbors, type GiftView, type LetterView } from "@/modules/social/client";
 import type { GameSnapshot } from "../../application/snapshot";
+import { GiftRow } from "../gifts/gift-row";
 import { Portrait } from "../hud/portrait";
+import { wrappedGifts } from "../gifts/gift-text";
 import { PanelShell } from "../panels/panel-shell";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
@@ -10,23 +12,30 @@ import { senderName, senderOf, sentAgoText } from "./letter-text";
 import { LettersLocked } from "./letters-locked";
 
 type MailboxDialogProps = {
-  snapshot: Pick<GameSnapshot, "letters" | "neighbors" | "progress">;
+  snapshot: Pick<GameSnapshot, "letters" | "gifts" | "neighbors" | "progress">;
   nowMs: number;
   onOpen: (letter: LetterView) => void;
+  onOpenGift: (giftId: string) => void;
   /** To choose which neighbor to write to. */
   onWrite: () => void;
   onClose: () => void;
 };
 
-/** The letters neighbors sent. A new one stays closed: what it says is only for whoever opens it. */
-export function MailboxDialog({ snapshot: { letters, neighbors, progress }, nowMs, onOpen, onWrite, onClose }: MailboxDialogProps) {
+/** The presents and the letters neighbors sent. A new one stays closed: what is in it is only for whoever opens it. */
+export function MailboxDialog({ snapshot: { letters, gifts, neighbors, progress }, nowMs, onOpen, onOpenGift, onWrite, onClose }: MailboxDialogProps) {
   const canWrite = canTalkToNeighbors(progress.level);
+  const giftRow = (gift: GiftView) => (
+    <li key={gift.id}>
+      <GiftRow gift={gift} neighbors={neighbors} nowMs={nowMs} onOpen={() => onOpenGift(gift.id)} />
+    </li>
+  );
   return (
     <PanelShell title="Caixa de correio" onClose={onClose}>
-      {letters.length === 0 ? (
+      {letters.length + gifts.received.length === 0 ? (
         <p className="gm-note p-4 text-sm">Nenhuma cartinha ainda.{canWrite && " Que tal escrever a primeira para um vizinho?"}</p>
       ) : (
         <ul className="flex flex-col gap-2">
+          {wrappedGifts(gifts.received).map(giftRow)}
           {letters.map((letter) => {
             const sender = senderOf(letter, neighbors);
             return (
@@ -45,6 +54,7 @@ export function MailboxDialog({ snapshot: { letters, neighbors, progress }, nowM
               </li>
             );
           })}
+          {gifts.received.filter(({ opened }) => opened).map(giftRow)}
         </ul>
       )}
       {canWrite ? (

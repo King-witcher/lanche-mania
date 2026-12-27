@@ -25,12 +25,14 @@ import { discardServings as discardServingsUseCase } from "../application/use-ca
 import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
 import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
 import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
+import { openGift as openGiftUseCase } from "../application/use-cases/open-gift";
 import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
 import { readLetter as readLetterUseCase } from "../application/use-cases/read-letter";
 import { rushCooking as rushCookingUseCase, type RushArgs } from "../application/use-cases/rush-cooking";
 import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
 import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
 import { sellStoredFurniture as sellStoredFurnitureUseCase } from "../application/use-cases/sell-stored-furniture";
+import { sendGift as sendGiftUseCase } from "../application/use-cases/send-gift";
 import { sendLetter as sendLetterUseCase } from "../application/use-cases/send-letter";
 import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
 import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
@@ -42,7 +44,7 @@ import { improveComfort as improveComfortUseCase } from "../application/use-case
 import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
 import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
 import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
-import { id, invalidInput, key, letter, type LetterInput, swap, type SwapInput, tile } from "./action-input";
+import { gift, type GiftInput, id, invalidInput, key, letter, type LetterInput, swap, type SwapInput, tile } from "./action-input";
 
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
@@ -222,6 +224,16 @@ export async function sendLetter(input: LetterInput): Promise<ActionResult> {
 /** Opens a letter from the player's own mailbox. */
 export async function readLetter(letterId: string): Promise<ActionResult> {
   return perform(z.object({ letterId: id }), { letterId }, (args) => (ctx) => readLetterUseCase(ctx, args));
+}
+
+/** Leaves a present in a neighbor's mailbox. */
+export async function sendGift(input: GiftInput): Promise<ActionResult> {
+  return perform(gift, input, (args) => (ctx) => sendGiftUseCase(ctx, args));
+}
+
+/** Unwraps a present from the player's own mailbox. */
+export async function openGift(giftId: string): Promise<ActionResult> {
+  return perform(z.object({ giftId: id }), { giftId }, (args) => (ctx) => openGiftUseCase(ctx, args));
 }
 
 /** The player saw the notice of the coins given back. */

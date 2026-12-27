@@ -1,9 +1,10 @@
 "use client";
 
-import { eventCollectionOf, findFurniture, furnitureRefund } from "@/modules/catalog";
+import { eventCollectionOf, findFurniture, isKeepsake, resaleOf } from "@/modules/catalog";
 import { PriceTag } from "../hud/currency";
 import { DialogCard, Modal } from "../panels/panel-shell";
 import { cx, ui } from "../theme";
+import { sellVerb } from "./sell-verb";
 
 type SellDialogProps = {
   furnitureKey: string;
@@ -17,17 +18,23 @@ export function SellDialog({ furnitureKey, quantity = 1, onConfirm, onClose }: S
   const furniture = findFurniture(furnitureKey);
   if (!furniture) return null;
   const event = eventCollectionOf(furniture.key);
-  const refund = furnitureRefund(furniture.price);
+  const refund = resaleOf(furniture);
   const several = quantity > 1;
+  const isGift = isKeepsake(furniture.key);
+  const verb = sellVerb(furniture.key);
 
   return (
-    <Modal title="Vender móvel" onClose={onClose}>
-      <DialogCard title="Vender" onClose={onClose}>
-        <p className="gm-title text-lg">Vender {furniture.name}?</p>
-        <p className="mt-1 text-sm">
-          Você recebe de volta <PriceTag currency={refund.currency} amount={refund.amount} /> {several && "por peça "}(metade do preço).
-        </p>
-        {several && (
+    <Modal title={`${verb} móvel`} onClose={onClose}>
+      <DialogCard title={verb} onClose={onClose}>
+        <p className="gm-title text-lg">{verb} {furniture.name}?</p>
+        {isGift ? (
+          <p className="mt-1 text-sm">Presente não se vende: ele vai embora sem devolver moedas. Se só quiser tirar da sala, guarde no baú.</p>
+        ) : (
+          <p className="mt-1 text-sm">
+            Você recebe de volta <PriceTag currency={refund.currency} amount={refund.amount} /> {several && "por peça "}(metade do preço).
+          </p>
+        )}
+        {several && !isGift && (
           <p className="mt-1 text-sm">
             Você tem {quantity} no baú: todas juntas dão <PriceTag currency={refund.currency} amount={refund.amount * quantity} />.
           </p>
@@ -39,11 +46,11 @@ export function SellDialog({ furnitureKey, quantity = 1, onConfirm, onClose }: S
           </button>
           {several && (
             <button type="button" onClick={() => onConfirm(quantity)} className={cx(ui.button, ui.danger)}>
-              Vender todas
+              {verb} {isGift ? "todos" : "todas"}
             </button>
           )}
           <button type="button" onClick={() => onConfirm(1)} autoFocus className={cx(ui.button, ui.danger)}>
-            {several ? "Vender 1" : "Vender"}
+            {several ? `${verb} 1` : verb}
           </button>
         </div>
       </DialogCard>

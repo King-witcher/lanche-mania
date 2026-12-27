@@ -8,7 +8,7 @@ import type { DiningView } from "@/modules/dining/client";
 import type { WalletView } from "@/modules/economy/client";
 import type { KitchenView, Pantry } from "@/modules/kitchen/client";
 import type { ChallengeView, LoyaltyView, ProgressView, XpBoostView } from "@/modules/progression/client";
-import type { LetterView } from "@/modules/social/client";
+import type { GiftView, KeepsakeView, LetterView, SentGift } from "@/modules/social/client";
 
 export type PlayerView = {
   id: string;
@@ -77,6 +77,14 @@ export type GameSnapshot = {
   neighbors: NeighborView[];
   /** The player's mailbox: unread letters first, then the newest. */
   letters: LetterView[];
+  gifts: {
+    /** In the player's mailbox: still wrapped first, then the last opened. */
+    received: GiftView[];
+    /** Who gave each keepsake the player has or had. */
+    keepsakes: KeepsakeView[];
+    /** Those that still count for `giftWait`. */
+    sent: SentGift[];
+  };
 };
 
 export type ActionResult =

@@ -8,9 +8,10 @@ import { AT_NEIGHBOR, readVisit } from "./run-neighbor-action";
 
 /**
  * Something the player does while visiting that does not touch the host's café:
- * starring a neighbor, mailing a letter. Unlike an order or a help, it neither
+ * starring a neighbor, mailing a letter or a present. Unlike an order or a help, it neither
  * locks that café nor saves a sync there. The visitor's own café is locked but
- * NOT synced: `work` must not depend on their kitchen, hall or wallet.
+ * NOT synced: `work` must not depend on their kitchen or hall. What it pays comes out of
+ * the wallet the visit shows, without the customers since the last sync, like an order.
  */
 export async function actDuringVisit(user: CurrentUser, hostUsername: string, now: Date, work: PlayWork): Promise<VisitActionResult> {
   try {

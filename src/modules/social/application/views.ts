@@ -1,6 +1,7 @@
+import { findKeepsake, type GiftWrapping } from "@/modules/catalog";
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
-import type { CorrespondenceLetterRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
+import type { CorrespondenceLetterRecord, GiftRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
 
 /** Somebody at a host's café (or the host), and their last walk there. */
 export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
@@ -72,3 +73,17 @@ export const toCorrespondenceLetterView = ({ id, senderId, body, sentAt }: Corre
   text: body,
   sentAt: sentAt.getTime(),
 });
+
+/** A present in the player's mailbox. What it is stays out of the browser until it is opened. */
+export type GiftView = { id: string; senderId: string; sentAt: number; wrapping: GiftWrapping; opened: { furnitureKey: string; note: string } | null };
+
+export const toGiftView = ({ id, senderId, furnitureKey, note, sentAt, openedAt }: GiftRecord): GiftView => ({
+  id,
+  senderId,
+  sentAt: sentAt.getTime(),
+  wrapping: findKeepsake(furnitureKey)?.wrapping ?? "plain",
+  opened: openedAt && { furnitureKey, note },
+});
+
+/** Who gave a player this keepsake, for its little plaque. */
+export type KeepsakeView = { furnitureKey: string; senderIds: string[] };

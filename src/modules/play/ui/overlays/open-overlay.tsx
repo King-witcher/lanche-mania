@@ -3,6 +3,7 @@
 import { findFurniture, RELEASES } from "@/modules/catalog";
 import { updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
+import { GiftOverlay } from "../gifts/gift-overlay";
 import { COUNTER_BADGE_CLEARANCE } from "../guide/guide-balloon";
 import { canEditPiece } from "../guide/tutorial";
 import { CounterCard } from "../hud/counter-card";
@@ -141,6 +142,10 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
     case "letter":
     case "write-letter":
       return <LetterOverlay {...context} overlay={overlay} />;
+
+    case "gift":
+    case "give-gift":
+      return <GiftOverlay {...context} overlay={overlay} />;
 
     case "profile": {
       const save = ({ displayName, cafeName, avatarKey }: ProfileChanges) =>

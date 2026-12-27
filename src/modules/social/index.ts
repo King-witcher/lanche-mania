@@ -4,20 +4,27 @@ import { endVisit } from "./application/end-visit";
 import { getAllowance, type GetAllowanceInput } from "./application/get-allowance";
 import { getVisit, type GetVisitInput } from "./application/get-visit";
 import { listCorrespondence, type ListCorrespondenceInput } from "./application/list-correspondence";
+import { listGifts } from "./application/list-gifts";
+import { listKeepsakes } from "./application/list-keepsakes";
 import { listLetters } from "./application/list-letters";
 import { listMesses, type ListMessesInput } from "./application/list-messes";
+import { listSentGifts, type ListSentGiftsInput } from "./application/list-sent-gifts";
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
+import { openGift, type OpenGiftInput } from "./application/open-gift";
 import { readLetter, type ReadLetterInput } from "./application/read-letter";
 import { type HelpDone, recordHelp, type RecordHelpInput } from "./application/record-help";
 import { recordOrder, type RecordOrderInput } from "./application/record-order";
 import { recordRating, type RecordRatingInput } from "./application/record-rating";
 import { renewVisit, type RenewVisitInput } from "./application/renew-visit";
+import { sendGift, type SendGiftInput } from "./application/send-gift";
 import { sendLetter, type SendLetterInput } from "./application/send-letter";
 import { setFavorite, type SetFavoriteInput } from "./application/set-favorite";
 import { speak, type SpeakInput } from "./application/speak";
 import { startStroll, type StartStrollInput, type VisitInput } from "./application/start-stroll";
+import { takeOpenedGifts, type TakeOpenedGiftsInput } from "./application/take-opened-gifts";
 import { takeUnseenForHost, type TakeUnseenInput } from "./application/take-unseen-for-host";
 import { SqlFavoriteRepository } from "./infrastructure/sql-favorite-repository";
+import { SqlGiftRepository } from "./infrastructure/sql-gift-repository";
 import { SqlLetterRepository } from "./infrastructure/sql-letter-repository";
 import { SqlNeighborActionRepository } from "./infrastructure/sql-neighbor-action-repository";
 import { SqlVisitRepository } from "./infrastructure/sql-visit-repository";
@@ -27,6 +34,7 @@ export function social(db: Db) {
   const deps = {
     actions: new SqlNeighborActionRepository(db),
     favorites: new SqlFavoriteRepository(db),
+    gifts: new SqlGiftRepository(db),
     letters: new SqlLetterRepository(db),
     visits: new SqlVisitRepository(db),
   };
@@ -42,6 +50,12 @@ export function social(db: Db) {
     listLetters: (recipientId: string) => listLetters(deps, recipientId),
     listCorrespondence: (input: ListCorrespondenceInput) => listCorrespondence(deps, input),
     readLetter: (input: ReadLetterInput) => readLetter(deps, input),
+    sendGift: (input: SendGiftInput) => sendGift(deps, input),
+    listGifts: (recipientId: string) => listGifts(deps, recipientId),
+    listKeepsakes: (playerId: string) => listKeepsakes(deps, playerId),
+    listSentGifts: (input: ListSentGiftsInput) => listSentGifts(deps, input),
+    openGift: (input: OpenGiftInput) => openGift(deps, input),
+    takeOpenedGifts: (input: TakeOpenedGiftsInput) => takeOpenedGifts(deps, input),
     getVisit: (input: GetVisitInput) => getVisit(deps, input),
     listVisits: (input: ListVisitsInput) => listVisits(deps, input),
     startStroll: (input: StartStrollInput) => startStroll(deps, input),
@@ -57,7 +71,9 @@ export type { GetAllowanceInput, HelpDone, RecordHelpInput, RecordOrderInput, Re
 export type {
   AllowanceView,
   CorrespondenceLetterView,
+  GiftView,
   GuestView,
+  KeepsakeView,
   LetterView,
   MealView,
   NeighborActionView,
@@ -65,6 +81,7 @@ export type {
   WordsView,
 } from "./application/views";
 export type { NeighborActionKind } from "./domain/neighbor-action";
+export type { SentGift } from "./domain/gift";
 export type { Mess, MessSpots } from "./domain/messes";
 export { assignCityLots, type LotCandidate } from "./domain/city-lots";
 export { arrivesAt, destinationOf, tileAt } from "./domain/stroll";

@@ -18,11 +18,12 @@ const GUESTS_ON_ARRIVAL = 6;
 export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser, resident: Resident): Promise<VisitSnapshot> {
   const visitorId = visitor.playerId;
   const level = await playerLevel(visitor);
-  const [neighbors, wallet, allowance, [ownName]] = await Promise.all([
+  const [neighbors, wallet, allowance, sentGifts, [ownName]] = await Promise.all([
     listNeighbors(visitor),
     visitor.economy.getWalletView(visitorId),
     // Only to eat: helps and ratings have a limit per neighbor, so each new resident would be coins and XP for free.
     visitor.social.getAllowance({ visitorId, hostId: null, visitorLevel: level, now: visitor.now }),
+    visitor.social.listSentGifts({ senderId: visitorId, now: visitor.now }),
     visitor.cafe.listNames([visitorId]),
   ]);
   const host = neighbors.find(({ id }) => id === resident.key);
@@ -34,7 +35,7 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
   const kitchen = residentKitchen(resident, cafe.items, nowMs);
   return forOpenTabs({
     serverNow: nowMs,
-    visitor: { player: { ...user, cafeName: ownName?.name ?? null }, level, wallet },
+    visitor: { player: { ...user, cafeName: ownName?.name ?? null }, level, wallet, sentGifts },
     host,
     hostProgress: halfwayThrough(resident.level),
     cafe,
@@ -49,6 +50,7 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
     },
     allowance,
     messes: [],
+    keepsakes: [],
     neighbors,
     notices: [...visitor.notices],
   });

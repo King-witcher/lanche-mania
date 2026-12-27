@@ -15,6 +15,19 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 13,
+    date: "2026-12-27",
+    title: "Alguém lembrou de você",
+    notes: [
+      {
+        kind: "new",
+        title: "Dê presentes aos vizinhos",
+        text: "São lembranças que não estão na loja: só se ganha de alguém. Embrulhe uma, escreva um recado e veja a surpresa.",
+        items: ["pinguim_de_geladeira", "capivara_de_boia", "urso_gigante"],
+      },
+    ],
+  },
+  {
     version: 12,
     date: "2026-12-27",
     title: "Tudo servido num gesto só",

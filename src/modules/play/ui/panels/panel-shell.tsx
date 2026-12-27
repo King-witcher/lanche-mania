@@ -5,10 +5,16 @@ import { cx, ui } from "../theme";
 
 type PanelProps = { title: string; onClose: () => void; children: ReactNode };
 
+type PanelShellProps = PanelProps & {
+  wide?: boolean;
+  /** There is something to lose in it: only the close button closes it, not a click outside. */
+  keepOpen?: boolean;
+};
+
 /** Centered wooden panel; it grows with its content and scrolls inside when it does not fit. */
-export function PanelShell({ title, onClose, children, wide = false }: PanelProps & { wide?: boolean }) {
+export function PanelShell({ title, onClose, children, wide = false, keepOpen = false }: PanelShellProps) {
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} onClose={() => !keepOpen && onClose()}>
       <div className={cx(ui.panel, "gm-pop relative flex max-h-[82dvh] w-full flex-col", wide ? "max-w-2xl" : "max-w-lg")}>
         <SignHeader title={title} onClose={onClose} />
         <div className="overflow-y-auto px-2 pt-7 pb-2 sm:px-3">{children}</div>

@@ -14,7 +14,7 @@ import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { NewDishes } from "./new-dishes";
 import { UnlockRow } from "./unlock-row";
-import { shopTiles } from "./unlock-tiles";
+import { itemTile, shopTiles } from "./unlock-tiles";
 import type { LevelUp } from "./use-level-up";
 
 type LevelUpDialogProps = {
@@ -31,7 +31,7 @@ export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: L
   const { ready, close } = useSelfOpenedDialog(onClose);
   const continueButton = useRef<HTMLButtonElement>(null);
   const unlocks = unlocksBetween(from, to, has);
-  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, expansions, xpBoosts, neighborTalk } = unlocks;
+  const { recipes, lines, items, waiterSlots, stoveLevels, supplies, expansions, xpBoosts, keepsakes, neighborTalk } = unlocks;
   const reward = rewardBetween(from, to);
   const shopSection = lines.length > 0 ? "lines" : (items[0]?.kind ?? supplies[0]?.kind ?? (expansions.length > 0 ? "expansion" : "comfort"));
 
@@ -73,6 +73,7 @@ export function LevelUpDialog({ levelUp: { from, to }, has, onClose, onShow }: L
         linkLabel="Ver loja"
         onLink={onShow && (() => show({ kind: "panel", panel: "shop", shopSection, shopLine: lines[0]?.line.key }))}
       />
+      <UnlockRow title="Novo para dar de presente" centered tiles={keepsakes.map(itemTile)} />
       {waiterSlots > 0 && (
         <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold">
           <span aria-hidden className="gm-icon gm-icon-staff size-7" />

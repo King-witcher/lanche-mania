@@ -1,0 +1,28 @@
+import type { GiftView } from "@/modules/social/client";
+import { findFurniture } from "@/modules/catalog";
+import type { NeighborView } from "../../application/snapshot";
+import { Portrait } from "../hud/portrait";
+import { senderName, senderOf, sentAgoText } from "../letters/letter-text";
+import { avatarArt } from "../scene/actor-art";
+import { cx, ui } from "../theme";
+
+type GiftRowProps = { gift: GiftView; neighbors: readonly NeighborView[]; nowMs: number; onOpen: () => void };
+
+/** A present in the mailbox, among the letters. Wrapped, it does not say what it is. */
+export function GiftRow({ gift, neighbors, nowMs, onOpen }: GiftRowProps) {
+  const giver = senderOf(gift, neighbors);
+  const { opened } = gift;
+  return (
+    <button type="button" onClick={onOpen} className={cx("gm-slot gm-letter-row", !opened && "bg-[#fff1c4]!")}>
+      {giver && <Portrait art={avatarArt(giver.avatarKey)} />}
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="gm-title block truncate">{senderName(gift, neighbors)}</span>
+        <span className={cx("block truncate text-sm", opened ? ui.muted : "font-bold")}>
+          {opened ? `Presente: ${findFurniture(opened.furnitureKey)?.name ?? "uma lembrança"}` : "Um presente para você!"}
+        </span>
+      </span>
+      <span className={cx("shrink-0 text-xs", ui.muted)}>{sentAgoText(gift.sentAt, nowMs)}</span>
+      <span aria-hidden className={cx("gm-icon gm-icon-gift size-9", opened && "opacity-60")} />
+    </button>
+  );
+}

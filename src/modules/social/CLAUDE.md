@@ -1,4 +1,4 @@
-# social — vizinhos: limites, registro, favoritos, visitas e cartas
+# social — vizinhos: limites, registro, favoritos, visitas, cartas e presentes
 
 Guarda o que um visitante fez na lanchonete de um vizinho (pedidos e ajudas)
 e aplica os limites das janelas móveis. Regras: GDD §12; números em
@@ -43,6 +43,11 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
   em carta do próprio jogador, e repetir não muda nada. `listCorrespondence` devolve as 30 últimas entre dois jogadores, nos dois sentidos, sem as que ele
   ainda não abriu e sem dizer se o outro leu as dele. Não há "resposta a": a conversa é o par de jogadores.
 
+- **Presentes** (`domain/gift.ts`): `giftWait` diz por que ainda não dá para presentear (pacote fechado, mesmo vizinho, cedo demais), e servidor e tela usam a mesma conta.
+  `sendGift` só aceita lembranças (`KEEPSAKES`, no catálogo), devolve a peça para o `play` cobrar, ou `null` se aquele id já tinha sido enviado; pede o lock da lanchonete de quem **dá**.
+  `openGift` devolve a chave uma vez só, para o `play` pôr no baú. `GiftView.opened` é `null` até lá: **o que há no pacote fechado nunca vai para o navegador**, só o embrulho.
+  A linha nunca é apagada: é ela que diz de quem veio cada lembrança (`listKeepsakes`).
+
 ## Tabelas
 
 `social.neighbor_actions` (visitante, dono, tipo, prato, porções, moedas e XP
@@ -55,15 +60,17 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
 
 `social.letters` (remetente, destinatário, `body`, `sent_at`, `read_at`). Índices por destinatário+data e por remetente+destinatário.
 
+`social.gifts` (remetente, destinatário, `furniture_key`, `note`, `sent_at`, `opened_at`, `sender_told_at`). Índices por destinatário, por remetente e único por par enquanto fechado.
+
 ## API
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
-  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `listCorrespondence`, `readLetter`, `getVisit`, `listVisits`, `startStroll`,
+  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `listCorrespondence`, `readLetter`, `sendGift`, `listGifts`, `listKeepsakes`, `listSentGifts`, `openGift`, `takeOpenedGifts`, `getVisit`, `listVisits`, `startStroll`,
   `renewVisit`, `endVisit`, `speak`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
-- Client `@/modules/social/client`: views, `messages`, `canTalkToNeighbors`, `LETTER_MAX_LENGTH`, `SPEECH_MAX_LENGTH`.
+- Client `@/modules/social/client`: views, `messages`, `canTalkToNeighbors`, `giftWait`, `LETTER_MAX_LENGTH`, `SPEECH_MAX_LENGTH`.
 
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`, `not_a_gift`, `gift_locked`, `gift_still_wrapped`, `gift_same_neighbor`, `gift_too_soon`.

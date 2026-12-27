@@ -2,6 +2,27 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Presentes entre vizinhos
+
+**Pedido do usuário:** poder presentear amigos de vez em quando, divertido e sem nenhum tipo de abuso.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Contra abuso | O presente não vale nada para quem usa duas contas: não se vende, decora como um vaso de 600 moedas e não dá XP nem missão | O cadastro é aberto: não dá para impedir contas falsas, só tirar a vantagem delas |
+| O que se dá | Só lembranças, enfeites que não estão na loja | Moedas, Diamantes, poções e temperos passariam valor entre contas. Peças da loja pulariam o nível de quem recebe e poderiam ser revendidas, porque o baú só guarda tipo e quantidade |
+| Frequência | 1 a cada 3 dias, 1 a cada 7 para o mesmo vizinho, 1 pacote fechado por par | Raro o bastante para ser especial. São janelas móveis, como as do apetite |
+| Nível | O da peça vale para quem dá, a partir do 5 | Quem recebe não escolheu: ganhar nunca é barrado |
+| Níveis do começo | Quatro lembranças até o nível 8: buquê no 6 e rosas no 8 (na proposta, 8 e 12) | Com duas ou três opções, quem presenteia mais de uma pessoa logo repetiria, e a primeira romântica demorava a chegar |
+| Preços | De 1.500 a 1 milhão, do nível 5 ao 54. Substitui a primeira proposta, de 1.500 a 15 mil até o 33 | Pedido do usuário: alguns bem mais caros, para mostrar valor. Calibrados pelos preços da loja em cada nível, **sem simulação** |
+| Mostrar o valor | Embrulho dourado nas quatro mais caras, sem dizer o preço | Quem ganha percebe que é especial e não se sente devendo |
+| Cara de presente | Está na escolha da peça: algo que ninguém compraria para mobiliar uma lanchonete | Borda colorida e laço em todas foram vistos em uma montagem: a borda tiraria o destaque de futuros troféus, e o laço piorava as peças |
+| Peças de parede | Nenhuma. O relógio cuco, já desenhado, saiu | Usuário: ficam discretas e parecem presentes piores |
+| Clima | Só as rosas e os bombons são românticos, e só eles têm coração | Usuário: também se dá presente para irmão e amigo |
+| Urso gigante | 2×2 casas | É o mais caro, e em uma casa não parecia gigante |
+| Aviso a quem deu | Fica sabendo quando o pacote é aberto | Diferente da cartinha, que nunca diz se foi lida: ver a reação é parte da graça de dar |
+
+**A observar:** se as lembranças caras saem mesmo, já que não rendem nada, e se 3 e 7 dias são raros demais em uma casa com poucos jogadores.
+
 ## 2026-12-24 — Compartilhar uma lanchonete
 
 **Pedido do usuário:** compartilhar o café de alguém e o link aparecer bonito na conversa.

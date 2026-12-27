@@ -1,4 +1,4 @@
-import { ALL_FURNITURE, eventCollectionOf, findFurniture, furnitureRefund } from "@/modules/catalog";
+import { ALL_FURNITURE, eventCollectionOf, findFurniture, KEEPSAKES, resaleOf } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
 import { ensureForSale, requireStoveUpgrade, requireSwap } from "./furniture";
 
@@ -31,7 +31,7 @@ describe("improving a stove", () => {
 
 describe("requireSwap", () => {
   const swap = (fromKey: string, toKey: string, level = 99) => requireSwap(piece(fromKey), { fromKey, toKey }, level);
-  const sellAndBuy = (fromKey: string, toKey: string) => piece(toKey).price.amount - furnitureRefund(piece(fromKey).price).amount;
+  const sellAndBuy = (fromKey: string, toKey: string) => piece(toKey).price.amount - resaleOf(piece(fromKey)).amount;
 
   it("troca mesa, cadeira e balcão por qualquer outro modelo ou cor, pelo preço de vender um e comprar o outro", () => {
     for (const kind of ["table", "chair", "counter"]) {
@@ -86,5 +86,11 @@ describe("requireSwap", () => {
 describe("colors", () => {
   it("are all for sale, unlike an improved stove", () => {
     expect(() => ensureForSale(piece("cadeira_estofada_azul"))).not.toThrow();
+  });
+});
+
+describe("keepsakes", () => {
+  it("are never bought, only given", () => {
+    for (const { key } of KEEPSAKES) expect(() => ensureForSale(piece(key)), key).toThrow(code("cafe.not_for_sale"));
   });
 });

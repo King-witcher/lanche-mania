@@ -8,6 +8,7 @@ import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
 import { EVENT_COLLECTIONS } from "./content/event-collections";
 import { ALL_FURNITURE, furnitureRefund } from "./content/furniture";
+import { KEEPSAKES } from "./content/keepsakes";
 import { MISSIONS } from "./content/missions";
 import { COLORED_PAINTS, PAINTS } from "./content/paints";
 import { EXPANSIONS } from "./content/progression";
@@ -26,6 +27,7 @@ import type {
   DecorSet,
   Expansion,
   Furniture,
+  Keepsake,
   Mission,
   Price,
   Recipe,
@@ -48,7 +50,8 @@ export { DIALOGUES } from "./content/dialogues";
 export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
 export { EVENT_COLLECTIONS } from "./content/event-collections";
-export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
+export { ALL_FURNITURE, FURNITURE } from "./content/furniture";
+export { KEEPSAKES } from "./content/keepsakes";
 export {
   CHALLENGE_EFFORT,
   CHALLENGES,
@@ -85,6 +88,8 @@ export { PAIR_EXTRA, POTION_MAX_SHARE, POTIONS, SEASONINGS, seasoningBonus, SUPP
 export {
   CITY_LOTS,
   CLEAN_MESS_MINUTES,
+  GIFT_EVERY_MS,
+  GIFT_SAME_NEIGHBOR_MS,
   HELPS_PER_NEIGHBOR,
   type HelpReward,
   hostServingXp,
@@ -142,6 +147,12 @@ export const eventCollectionOf = (key: string): EventCollection | undefined =>
   EVENT_COLLECTIONS.find(({ furniture, surfaces }) => [...furniture, ...surfaces].some((piece) => piece.key === key));
 export const isEventOpen = ({ startsAt, endsAt }: EventCollection, nowMs: number): boolean =>
   Date.parse(startsAt) <= nowMs && nowMs < Date.parse(endsAt);
+const keepsakesByKey = indexBy(KEEPSAKES);
+export const findKeepsake = (key: string): Keepsake | undefined => keepsakesByKey.get(key);
+/** It only comes as a present from a neighbor (GDD §12). */
+export const isKeepsake = (key: string): boolean => keepsakesByKey.has(key);
+/** What the player gets for a piece that leaves for good. Nothing for a present: otherwise it would carry coins from one account to another. */
+export const resaleOf = ({ key, price }: Furniture): Price => (isKeepsake(key) ? { ...price, amount: 0 } : furnitureRefund(price));
 const startingKeys: ReadonlySet<string> = new Set([
   ...STARTING_STATE.furniture.map(({ key }) => key),
   STARTING_STATE.floorKey,

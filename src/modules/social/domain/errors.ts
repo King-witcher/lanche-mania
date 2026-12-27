@@ -23,6 +23,11 @@ export const SocialError = {
   letterTooLong: "social.letter_too_long",
   letterLimit: "social.letter_limit",
   mailboxFull: "social.mailbox_full",
+  notAGift: "social.not_a_gift",
+  giftLocked: "social.gift_locked",
+  giftStillWrapped: "social.gift_still_wrapped",
+  giftSameNeighbor: "social.gift_same_neighbor",
+  giftTooSoon: "social.gift_too_soon",
 } as const;
 
 export type SocialErrorCode = (typeof SocialError)[keyof typeof SocialError];

@@ -2,6 +2,25 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Sala grande não encolhe os móveis ao abrir
+
+**Problema:** o jogo abria sempre com a sala inteira na tela. Cada ampliação deixava móveis e personagens menores: em um
+notebook, o piso ia de 101 px (10×10) para 57 px (20×20); no celular, de 35 px para 18 px, pequeno demais para o dedo.
+
+**Decisão** (aprovada pelo usuário):
+
+| Tema | Decisão | Motivo |
+|---|---|---|
+| Zoom ao abrir | No mínimo o que enquadra a 12×12, e nunca menos de 38 px por piso | O segundo limite é o que vale no celular |
+| O que fica de fora | A frente e os lados; o fundo da sala nunca | É no fundo que a cozinha costuma ficar, e centralizada ela ia para baixo do HUD |
+| Zoom do jogador | Lembrado em cada navegador, entre a sala inteira e 2× o zoom de abertura | Quem prefere ver tudo ajusta uma vez. Os limites evitam abrir longe ou perto demais por causa de uma olhada na cidade ou em um detalhe |
+| Ampliação | Logo depois da compra, a sala inteira | A graça é ver o espaço novo |
+| Girar o celular ou mudar a janela | Mantém o zoom e o meio da tela, se o jogador já mexeu na câmera | Antes voltava ao enquadramento inicial |
+
+O limite para afastar continua o mesmo. As contas ficam em `play/ui/scene/framing.ts`.
+
+**Alternativa descartada:** continuar abrindo com a sala inteira (mostra tudo, mas quem amplia passa a ver tudo menor).
+
 ## 2026-12-23 — Uma lotação leva a fila inteira
 
 **Problema:** cada pessoa chamava um carro só para ela, e todos param na mesma vaga, um por vez e no ritmo do semáforo. Com a

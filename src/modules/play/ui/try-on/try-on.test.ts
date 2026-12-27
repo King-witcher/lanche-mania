@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DECOR_POINTS } from "@/modules/cafe/client";
-import { findFurniture, findSurface, furnitureRefund } from "@/modules/catalog";
+import { findFurniture, findSurface, resaleOf } from "@/modules/catalog";
 import { NOW, snapshotWith } from "../guide/snapshot-fixture";
 import { dealOf, type TryOn, withTryOn } from "./try-on";
 
@@ -41,7 +41,7 @@ describe("withTryOn", () => {
 
 describe("dealOf", () => {
   const priceOf = (key: string) => findFurniture(key)!.price;
-  const refund = furnitureRefund(priceOf(PLAIN)).amount;
+  const refund = resaleOf(findFurniture(PLAIN)!).amount;
 
   it("asks for all the pieces together, and says what the player still misses", () => {
     const amount = (priceOf("cadeira_gala").amount - refund) * CHAIRS;
@@ -59,7 +59,7 @@ describe("dealOf", () => {
 
   it("gives coins back for a cheaper model, even to an empty wallet", () => {
     const broke = { ...rich, wallet: { ...rich.wallet, coins: 0 } };
-    const amount = furnitureRefund(priceOf("cadeira_gala")).amount - priceOf(PLAIN).amount;
+    const amount = resaleOf(findFurniture("cadeira_gala")!).amount - priceOf(PLAIN).amount;
     const deal = dealOf(swap("cadeira_madeira_azul", 1, "cadeira_gala"), broke);
     expect(deal).toMatchObject({
       name: "Cadeira de madeira (azul)",

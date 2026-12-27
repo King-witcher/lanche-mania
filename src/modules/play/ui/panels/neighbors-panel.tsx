@@ -5,6 +5,7 @@ import { CITY_LOTS } from "@/modules/catalog";
 import { canTalkToNeighbors } from "@/modules/social/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { NeighborView } from "../../application/snapshot";
+import { mailText } from "../gifts/gift-text";
 import { Portrait } from "../hud/portrait";
 import { LettersLocked } from "../letters/letters-locked";
 import { avatarArt } from "../scene/actor-art";
@@ -22,13 +23,12 @@ type NeighborsPanelProps = {
   onFavorite: (neighborId: string, favorite: boolean) => void;
   /** Writes a letter to them. */
   onWrite: (neighborId: string) => void;
+  /** Chooses a present for them. */
+  onGift: (neighborId: string) => void;
   /** The player's own; absent on a visit, away from it. */
-  mailbox?: { unread: number; onOpen: () => void };
+  mailbox?: { letters: number; gifts: number; onOpen: () => void };
   onClose: () => void;
 };
-
-const mailboxText = (unread: number) =>
-  unread === 0 ? "Caixa de correio" : `Caixa de correio: ${unread} ${unread === 1 ? "cartinha nova" : "cartinhas novas"}`;
 
 /** Everyone else in the house with a café: visit to eat there and help in the kitchen, or write to them. */
 export function NeighborsPanel({
@@ -38,12 +38,14 @@ export function NeighborsPanel({
   pending,
   onFavorite,
   onWrite,
+  onGift,
   mailbox,
   onClose,
 }: NeighborsPanelProps) {
   // The stable sort keeps the server's order among equals.
   const favoritesFirst = [...neighbors].sort((a, b) => Number(b.favorite) - Number(a.favorite));
   const canWrite = canTalkToNeighbors(playerLevel);
+  const mail = mailbox ? mailText(mailbox) : "";
   return (
     <PanelShell title="Vizinhos" onClose={onClose}>
       <p className={cx("text-sm", ui.muted)}>
@@ -54,9 +56,9 @@ export function NeighborsPanel({
       </p>
       {!canWrite && <LettersLocked className="mt-2" />}
       {mailbox && (
-        <button type="button" onClick={mailbox.onOpen} className={cx(ui.button, mailbox.unread > 0 && ui.gold, "mt-3 w-full")}>
-          <span aria-hidden className="gm-icon gm-icon-letter size-7" />
-          {mailboxText(mailbox.unread)}
+        <button type="button" onClick={mailbox.onOpen} className={cx(ui.button, mail && ui.gold, "mt-3 w-full")}>
+          <span aria-hidden className={cx("gm-icon size-7", mailbox.gifts > 0 ? "gm-icon-gift" : "gm-icon-letter")} />
+          Caixa de correio{mail && `: ${mail}`}
         </button>
       )}
       {neighbors.length === 0 ? (
@@ -83,6 +85,18 @@ export function NeighborsPanel({
                   className="gm-icon-btn shrink-0"
                 >
                   <span aria-hidden className="gm-icon gm-icon-letter block size-8" />
+                </button>
+              )}
+              {/* On a narrow screen there is no room for one more: the sheet of the letter has it too. */}
+              {canWrite && !neighbor.isResident && (
+                <button
+                  type="button"
+                  onClick={() => onGift(neighbor.id)}
+                  aria-label={`Dar um presente para ${neighbor.displayName}`}
+                  title="Dar um presente"
+                  className="gm-icon-btn hidden shrink-0 sm:block"
+                >
+                  <span aria-hidden className="gm-icon gm-icon-gift block size-8" />
                 </button>
               )}
               {!neighbor.isResident && (

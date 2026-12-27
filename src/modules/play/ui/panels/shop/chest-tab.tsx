@@ -4,6 +4,7 @@ import { findFurniture } from "@/modules/catalog";
 import type { CafeView, StoredFurniture } from "@/modules/cafe/client";
 import { roomSpaceFor } from "../../interaction/room-space";
 import { roomFullText } from "../../room-space-text";
+import { sellVerb } from "../../edit/sell-verb";
 import { cx, ui } from "../../theme";
 import { BoardCard } from "./board-card";
 import { FurnitureDetails, furnitureGain } from "./furniture-tab";
@@ -60,10 +61,10 @@ export function ChestTab({ stored, room, waiters, playerLevel, nowMs, onPlace, o
             <button
               type="button"
               onClick={() => onSell(furnitureKey)}
-              aria-label={`Vender ${fullName}`}
+              aria-label={`${sellVerb(furnitureKey)} ${fullName}`}
               className={cx(ui.button, ui.wood, "mt-1.5 w-full max-w-36")}
             >
-              Vender
+              {sellVerb(furnitureKey)}
             </button>
           </BoardCard>
         );

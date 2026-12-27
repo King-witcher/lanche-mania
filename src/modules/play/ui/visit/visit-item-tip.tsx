@@ -3,6 +3,7 @@
 import { findFurniture, findRecipe } from "@/modules/catalog";
 import { formatDuration, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
+import { plaqueText } from "../gifts/gift-text";
 import { cx, ui } from "../theme";
 import { PieceCard } from "./piece-card";
 import { takesHelpAt } from "./stove-help";
@@ -17,6 +18,7 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
   const counter = snapshot.kitchen.counters.find((c) => c.id === itemId);
 
+  const plaque = plaqueText(furniture.key, snapshot.keepsakes, { neighbors: snapshot.neighbors, myId: snapshot.visitor.player.id });
   const recipeKey = (stove ?? counter)?.recipeKey;
 
   return (
@@ -26,6 +28,7 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
       ) : (
         <>
           <p className="gm-title text-base">{furniture.name}</p>
+          {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
           {stove && <p className={ui.muted}>{stoveLine(stove, nowMs)}</p>}
           {stove && snapshot.allowance.helpsLeft > 0 && !takesHelpAt(stove, nowMs) && (
             <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>

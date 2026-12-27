@@ -5,7 +5,6 @@
  */
 import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
-import { MAX_CAFE_SIZE } from "@/modules/catalog";
 import { crowdAt, reputationStars } from "@/modules/dining/client";
 import { servingsOnCounters } from "../../application/servings";
 import { ActorLayer } from "./actors/actor-layer";
@@ -21,13 +20,13 @@ import { FRAME, isOnDoor } from "./door/door-shape";
 import { DoorSign } from "./door/door-sign";
 import { DoorView } from "./door/door-view";
 import { drawRoom } from "./draw-room";
-import { WALL_HEIGHT } from "./wall-line";
 import { ExpansionLot } from "./expansion-lot";
 import { FloatingTexts } from "./floating-texts";
 import { FlyingDishes } from "./flying-dishes";
 import { drawFloorMarks } from "./floor-marks";
+import { minZoom, openingZoom, roomBounds, wholeRoomZoom } from "./framing";
 import { GhostView } from "./ghost-view";
-import { TILE_WIDTH, tileToWorld } from "./iso";
+import { tileToWorld } from "./iso";
 import { ItemLayer } from "./item-layer";
 import { Mailbox } from "./mailbox";
 import { MessLayer } from "./mess-layer";
@@ -45,15 +44,11 @@ import {
   type SceneSnapshot,
   type SceneView,
 } from "./types";
+import { zoomPreference } from "./zoom-preference";
 
 const TONE_COLORS: Record<FloatTone, number> = {
   good: SCENE_COLORS.ready,
   info: SCENE_COLORS.terracotta,
-};
-
-const roomBounds = (size: number) => {
-  const half = (size * TILE_WIDTH) / 2;
-  return { minX: -half, maxX: half, minY: -WALL_HEIGHT, maxY: half };
 };
 
 export class CafeScene implements SceneHandle {
@@ -81,6 +76,8 @@ export class CafeScene implements SceneHandle {
 
   private hall: HallLayout | null = null;
   private size = 0;
+  /** The café has just been expanded: until the player moves the camera, it shows all of the new room. */
+  private showsWholeRoom = false;
   private view: SceneView | null = null;
   private roomKey = "";
   private highlightKey = "";
@@ -159,9 +156,9 @@ export class CafeScene implements SceneHandle {
       },
       callbacks,
     );
-    this.camera = new Camera(app.canvas, this.world, this.input);
+    this.camera = new Camera(app.canvas, this.world, this.input, zoomPreference.write);
     app.ticker.add(this.tick);
-    app.renderer.on("resize", this.fitToScreen);
+    app.renderer.on("resize", this.onResize);
   }
 
   update(snapshot: SceneSnapshot, nowMs: number, view: SceneView): void {
@@ -245,15 +242,23 @@ export class CafeScene implements SceneHandle {
   fitToScreen = (): void => {
     if (this.destroyed || this.size === 0) return;
     const { width, height } = this.app.screen;
-    // However small the café is, the player can zoom out to the same city.
-    this.camera.fit(roomBounds(this.size), { width, height }, { widest: roomBounds(MAX_CAFE_SIZE) });
+    const viewport = { width, height };
+    const zoom = this.showsWholeRoom ? wholeRoomZoom(this.size, viewport) : openingZoom(this.size, viewport, zoomPreference.read());
+    this.camera.frame(roomBounds(this.size), { viewport, zoom, minZoom: minZoom(viewport) });
+  };
+
+  /** Turning the phone does not undo where the player left the camera. */
+  private onResize = (): void => {
+    const { width, height } = this.app.screen;
+    if (this.camera.wasMoved) this.camera.resize({ width, height }, minZoom({ width, height }));
+    else this.fitToScreen();
   };
 
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
     this.app.ticker.remove(this.tick);
-    this.app.renderer.off("resize", this.fitToScreen);
+    this.app.renderer.off("resize", this.onResize);
     this.camera.destroy();
     this.actors.destroy();
     this.items.clear();
@@ -277,8 +282,10 @@ export class CafeScene implements SceneHandle {
     this.doorView.place(door, doorStyleOf(cafe.doorKey));
     this.doorSign.place(door);
     const resized = cafe.size !== this.size;
+    const expanded = this.size > 0 && cafe.size > this.size;
     this.size = cafe.size;
     if (!resized) return;
+    this.showsWholeRoom = expanded;
     this.mailbox.place(cafe.size);
     this.camera.setLimits(this.backdrop.draw(cafe.size, door.y));
     this.fitToScreen();

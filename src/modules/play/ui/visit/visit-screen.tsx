@@ -6,6 +6,7 @@ import { canTalkToNeighbors, messages } from "@/modules/social/client";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { useSoundEffects } from "../audio/use-sound-effects";
+import { GiftGiver } from "../gifts/gift-giver";
 import { ClickHoverTip } from "../hud/click-hover-tip";
 import { SpeechBar } from "../hud/speech-bar";
 import { ToastStack } from "../hud/toast-stack";
@@ -86,8 +87,10 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
 
   const writingTo = overlay?.kind === "write-letter" ? snapshot.neighbors.find(({ id }) => id === overlay.toId) : undefined;
 
+  const giftFor = overlay?.kind === "give-gift" ? { to: snapshot.neighbors.find(({ id }) => id === overlay.toId), note: overlay.note } : undefined;
+
   const canTalk = canTalkToNeighbors(snapshot.visitor.level);
-  const mailboxTip = canTalk ? `Escrever para ${snapshot.host.displayName}` : LETTERS_LOCKED_TEXT;
+  const mailboxTip = canTalk ? `Escrever para ${snapshot.host.displayName} ou dar um presente` : LETTERS_LOCKED_TEXT;
 
   // Without helps left, the stoves show their plain status: a call would only lead to a refusal.
   const canHelp = snapshot.allowance.helpsLeft > 0;
@@ -121,10 +124,35 @@ export function VisitScreen({ initialSnapshot }: { initialSnapshot: VisitSnapsho
           pending={pending}
           onFavorite={(id, favorite) => void actions.setFavorite(id, favorite)}
           onWrite={(toId) => setOverlay({ kind: "write-letter", toId })}
+          onGift={(toId) => setOverlay({ kind: "give-gift", toId })}
           onClose={closeOverlay}
         />
       )}
-      {writingTo && <LetterWriter to={writingTo} nowMs={nowMs} pending={pending} onSend={actions.sendLetter} notify={notify} onClose={closeOverlay} />}
+      {writingTo && (
+        <LetterWriter
+          to={writingTo}
+          nowMs={nowMs}
+          pending={pending}
+          onSend={actions.sendLetter}
+          onGift={(note) => setOverlay({ kind: "give-gift", toId: writingTo.id, note })}
+          notify={notify}
+          onClose={closeOverlay}
+        />
+      )}
+      {giftFor?.to && (
+        <GiftGiver
+          to={giftFor.to}
+          initialNote={giftFor.note}
+          sent={snapshot.visitor.sentGifts}
+          playerLevel={snapshot.visitor.level}
+          wallet={snapshot.visitor.wallet}
+          nowMs={nowMs}
+          pending={pending}
+          onSend={actions.sendGift}
+          notify={notify}
+          onClose={closeOverlay}
+        />
+      )}
       {hoveredId === DOOR_ID && !overlay && <ClickHoverTip scene={sceneRef} itemId={DOOR_ID} text="Voltar para casa" />}
       {hoveredId === MAILBOX_ID && !overlay && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={mailboxTip} />}
       {hoveredId === ME_ID && !overlay && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text={canTalk ? "Falar" : messages["social.speech_locked"]} />}

@@ -1,6 +1,7 @@
 import "server-only";
 import type { Db } from "@/shared/db";
 import { acquireSurface, type AcquireSurfaceInput } from "./application/acquire-surface";
+import { addToChest, type AddToChestInput } from "./application/add-to-chest";
 import { applySurface, type ApplySurfaceInput } from "./application/apply-surface";
 import { createCafe, type CreateCafeInput } from "./application/create-cafe";
 import { expandCafe, type ExpandCafeInput } from "./application/expand-cafe";
@@ -38,6 +39,7 @@ export function cafe(db: Db) {
     removeItem: (input: RemoveItemInput) => removeItem(deps, input),
     storeItem: (input: StoreItemInput) => storeItem(deps, input),
     placeStoredItem: (input: PlaceStoredItemInput) => placeStoredItem(deps, input),
+    addToChest: (input: AddToChestInput) => addToChest(deps, input),
     takeStoredItems: (input: TakeStoredItemsInput) => takeStoredItems(deps, input),
     swapPieces: (input: SwapPiecesInput) => swapPieces(deps, input),
     upgradeStove: (input: UpgradeStoveInput) => upgradeStove(deps, input),
@@ -60,6 +62,7 @@ export type { MoveItemInput } from "./application/move-item";
 export type { RemoveItemInput } from "./application/remove-item";
 export type { StoreItemInput } from "./application/store-item";
 export type { PlaceStoredItemInput } from "./application/place-stored-item";
+export type { AddToChestInput } from "./application/add-to-chest";
 export type { TakeStoredItemsInput } from "./application/take-stored-items";
 export type { SwapPiecesInput, SwapPiecesResult } from "./application/swap-pieces";
 export type { UpgradeStoveInput, UpgradeStoveResult } from "./application/upgrade-stove";

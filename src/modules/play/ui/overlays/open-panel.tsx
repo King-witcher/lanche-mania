@@ -5,6 +5,7 @@ import { buySupply, buyXpBoost, hireWaiter, improveComfort, setFavoriteNeighbor 
 import type { Overlay } from "../interaction/overlay";
 import { tablesAreFull } from "../guide/next-step";
 import { shopSectionsAt } from "../guide/tutorial";
+import { wrappedGifts } from "../gifts/gift-text";
 import { unreadLetters } from "../letters/letter-text";
 import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
@@ -103,7 +104,8 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
           pending={pending}
           onFavorite={(id, favorite) => void run(() => setFavoriteNeighbor(id, favorite))}
           onWrite={(toId) => setOverlay({ kind: "write-letter", toId })}
-          mailbox={{ unread: unreadLetters(snapshot.letters).length, onOpen: () => setOverlay({ kind: "mailbox" }) }}
+          onGift={(toId) => setOverlay({ kind: "give-gift", toId })}
+          mailbox={{ letters: unreadLetters(snapshot.letters).length, gifts: wrappedGifts(snapshot.gifts.received).length, onOpen: () => setOverlay({ kind: "mailbox" }) }}
           onClose={close}
         />
       );

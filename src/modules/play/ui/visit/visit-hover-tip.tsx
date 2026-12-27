@@ -4,6 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import type { SeatSpot } from "@/modules/cafe/client";
 import { findFurniture, findRecipe, type HelpReward, messHelpReward, stoveHelpReward, visitorServingXp } from "@/modules/catalog";
 import type { VisitSnapshot } from "../../application/visit-snapshot";
+import { plaqueText } from "../gifts/gift-text";
 import { COUNTER_BADGE_CLEARANCE, STOVE_BUBBLE_CLEARANCE } from "../guide/guide-balloon";
 import { PriceTag } from "../hud/currency";
 import { FollowItem } from "../scene/follow-item";
@@ -24,7 +25,7 @@ type VisitHoverTipProps = {
 };
 type TipText = { title: string; detail?: ReactNode; clearance?: number };
 
-/** What a click does there, while the mouse is on it. Over what takes no action, nothing, unless the piece itself is to be looked at: at a resident's. */
+/** What a click does there, while the mouse is on it. Over what takes no action, nothing, unless the piece itself is to be looked at: a present, or anything at a resident's. */
 export function VisitHoverTip({ snapshot, itemId, seat, nowMs, scene }: VisitHoverTipProps) {
   const tip = tipText(itemId, snapshot, seat, nowMs);
   const piece = snapshot.host.isResident
@@ -95,7 +96,10 @@ function tipText(itemId: string, snapshot: VisitSnapshot, seat: SeatSpot | null,
     }
     case "sit":
       return { title: seat?.chairId === itemId || seat?.tableId === itemId ? "Ver o cardápio" : "Sentar e ver o cardápio" };
-    case "look":
-      return null;
+    case "look": {
+      const piece = findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "");
+      const plaque = piece && plaqueText(piece.key, snapshot.keepsakes, { neighbors: snapshot.neighbors, myId: visitor.player.id });
+      return plaque ? { title: piece.name, detail: plaque } : null;
+    }
   }
 }

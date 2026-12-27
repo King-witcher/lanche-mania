@@ -19,6 +19,7 @@ export function LetterOverlay({ overlay, snapshot, nowMs, pending, run, notify, 
           snapshot={snapshot}
           nowMs={nowMs}
           onOpen={(letter) => setOverlay({ kind: "letter", letter })}
+          onOpenGift={(giftId) => setOverlay({ kind: "gift", giftId })}
           onWrite={() => setOverlay({ kind: "panel", panel: "neighbors" })}
           onClose={close}
         />
@@ -52,6 +53,7 @@ export function LetterOverlay({ overlay, snapshot, nowMs, pending, run, notify, 
           nowMs={nowMs}
           pending={pending}
           onSend={async (letter) => (await run(() => sendLetter(letter)))?.ok ?? false}
+          onGift={(note) => setOverlay({ kind: "give-gift", toId: to.id, note })}
           notify={notify}
           onClose={close}
         />

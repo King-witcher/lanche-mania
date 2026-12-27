@@ -9,6 +9,8 @@ import { useBackgroundMusic } from "./audio/use-background-music";
 import { playCash, useSoundEffects } from "./audio/use-sound-effects";
 import { BottomBar } from "./edit/bottom-bar";
 import { EditHud } from "./edit/edit-hud";
+import { mailText, wrappedGifts } from "./gifts/gift-text";
+import { useGiftNews } from "./gifts/use-gift-news";
 import { currentGuide } from "./guide/current-guide";
 import { GuideBalloon } from "./guide/guide-balloon";
 import { guideItemId, guideOverlay, guidePanel } from "./guide/guide-target";
@@ -98,9 +100,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const { people, walkTo, say } = useOwnStroll({ playerId: snapshot.player.id, cafe: snapshot.cafe, isPlaying: mode.kind === "play", notify });
   const speech = useSpeechBar(mode.kind === "play");
   const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
-  const unread = unreadLetters(snapshot.letters).length;
+  const mail = { letters: unreadLetters(snapshot.letters).length, gifts: wrappedGifts(snapshot.gifts.received).length };
+  const newMail = mail.letters + mail.gifts;
   const celebrate = useCallback((text: string) => pushToast(text, "celebrate"), [pushToast]);
   useLetterNews(snapshot, tutorial === "free", celebrate);
+  useGiftNews(snapshot, tutorial === "free", celebrate);
 
   const visit = (neighborId: string) => {
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
@@ -122,10 +126,10 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       guests,
       people,
       city: cityNeighbors(snapshot.neighbors),
-      hasMail: unread > 0,
+      hasMail: newMail > 0,
       expansion: tryOn ? null : expansionOffer(snapshot),
     }),
-    [snapshot, cafe, tryOn, guests, people, unread],
+    [snapshot, cafe, tryOn, guests, people, newMail],
   );
   const inHand = useSupplyInHand({ snapshot, nowMs, pending, modeApi, kitchen });
   const offers = inHand?.targets;
@@ -210,7 +214,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       {tipAt && !hoversStove && !hoversCounter && (
         <PieceHoverTip snapshot={snapshot} itemId={tipAt} hasMenu={canEditPiece(tutorial, hoveredPiece?.kind)} scene={sceneRef} />
       )}
-      {idle && hoveredId === MAILBOX_ID && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={unread > 0 ? "Ler as cartinhas novas" : "Abrir a caixa de correio"} />}
+      {idle && hoveredId === MAILBOX_ID && <ClickHoverTip scene={sceneRef} itemId={MAILBOX_ID} text={newMail > 0 ? `Abrir: ${mailText(mail)}` : "Abrir a caixa de correio"} />}
       {idle && hoveredId === ME_ID && !speech.isOpen && <ClickHoverTip scene={sceneRef} itemId={ME_ID} text="Falar" />}
       <div inert={tryOn !== null} className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <TopBar
@@ -256,7 +260,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
               openPanel={openPanel}
               missionsBadge={rewards.waiting.today + rewards.waiting.more}
               missionsNews={seenGoals.news.today || seenGoals.news.more}
-              unreadLetters={unread}
+              newMail={newMail}
               tutorial={tutorial}
               hasPantry={SUPPLIES.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level)}
               highlight={guidePanel(pointedAt)}

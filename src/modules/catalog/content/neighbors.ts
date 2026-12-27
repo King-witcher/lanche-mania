@@ -73,5 +73,12 @@ export const TABLE_MESSES = 3;
  */
 export const NEIGHBOR_TALK_LEVEL = 5;
 
+/**
+ * Presents (GDD §12): now and then, so that getting one stays special. They are worth nothing
+ * to whoever gives them, and only look good for whoever gets them.
+ */
+export const GIFT_EVERY_MS = 3 * DAY;
+export const GIFT_SAME_NEIGHBOR_MS = 7 * DAY;
+
 /** Neighbors' cafés in the city around the player's own; also how many favorites one may have. */
 export const CITY_LOTS = 8;

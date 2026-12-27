@@ -34,7 +34,7 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 
 | Moeda | Como ganha | Usa para |
 |---|---|---|
-| **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; raspadinha do dia (§7) | receitas, móveis, evolução de fogões, pisos, paredes e portas, ampliações, conforto da casa (§6), garçons, temperos e poções (§4), pedir comida no vizinho |
+| **Moedas** | clientes pagando porções (inclusive vizinhos, §12); ajudar vizinhos; recompensas de nível, missões e desafios; raspadinha do dia (§7) | receitas, móveis, evolução de fogões, pisos, paredes e portas, ampliações, conforto da casa (§6), garçons, temperos e poções (§4), pedir comida no vizinho e dar presentes (§12) |
 | **Diamantes** (premium) | só jogando: +1 por nível (+3 a cada 5), algumas missões, metas com prazo, missões especiais, raspadinha do dia (§7), visita da Aurora (§6) | apressar um prato; móveis especiais; a última ampliação (§8); boost de XP (§7) |
 
 - Nunca há dinheiro real. Toda alteração de saldo gera uma linha no
@@ -558,6 +558,9 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
   Cada sala chega antes dos garçons que vão enchê-la (§6): mesmo com a equipe completa, sobra uns 24% de chão na 20×20. Quem já tinha uma sala
   maior do que o nível permite fica com ela.
+- **Câmera ao abrir**: até a 12×12, a sala aparece inteira (no celular, quase). Nas maiores, os móveis não encolhem: a frente e os lados
+  podem ficar fora da tela, e o fundo sempre aparece. O zoom que o jogador escolhe fica lembrado no navegador. Logo depois de uma
+  ampliação, a sala nova aparece inteira.
 - **Ampliação à vista**: do nível que a libera até a compra, o terreno que ela ocuparia aparece pontilhado nos dois
   lados da frente, com uma seta em cada um. Clicar ali abre a confirmação, com o tamanho e o preço. Sem saldo, a marca
   fica apagada. Some na edição e não aparece para visitantes. A aba Ampliação da loja continua valendo, e
@@ -617,7 +620,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   guardado não conta como lugar nem decoração. Colocar de volta é grátis, não exige
   nível e não conta para missões. Como na venda, fogão e balcão precisam estar vazios, e o
   último de cada fica na sala. Também se vende direto do baú, uma peça ou todas as iguais, pela mesma metade
-  do preço (§3).
+  do preço (§3). O que se ganha de presente (§12) chega por ele, e não se vende.
 - Balcão extra libera no nível 2, junto com o terceiro prato, e fogão extra no nível 4: antes disso, o
   que aumenta a renda são lugares, decoração e o segundo garçom (§7).
 - Piso, parede e porta são estilos globais da lanchonete, comprados uma vez e
@@ -805,6 +808,32 @@ jogo, não no cadastro.
   - Até **280 letras**, com linhas e emojis. Cada pessoa pode ter **5 cartas sem ler** na mesma caixa; depois, espera o dono ler alguma.
     Contra abuso, cada jogador manda no máximo **50 cartas a cada 24 h**, somando todos os vizinhos.
   - Não dá moedas nem XP. Quem visita não vê se o vizinho tem carta. O iniciante (§7) só abre a caixa a partir do nível 2.
+- **Presentes**: uma **lembrança** para um vizinho, com um recado de até 280 letras, se quiser. Escolhe-se pela folha da cartinha ou pelo
+  painel "Vizinhos", em casa ou na visita. Quem dá paga em moedas; **nada passa de uma conta para a outra além da peça**.
+  - **Lembranças** são enfeites que só existem como presente: a loja não vende, e ninguém compra para si. Decoram como qualquer enfeite
+    (§6), custem o que custarem, e não são de coleção, conjunto nem evento. Não se vendem: jogar uma fora devolve **0**.
+  - **Dar libera no nível 5**, junto com as cartinhas, e cada lembrança tem o seu nível, que é o de **quem dá**. Quem ganha pode ter qualquer nível.
+
+    | Lembrança | Nível | Moedas |
+    |---|---|---|
+    | Porta-retratos | 5 | 1.500 |
+    | Pinguim de geladeira | 5 | 2.000 |
+    | Buquê na lata de leite | 6 | 4.000 |
+    | Rosas vermelhas | 8 | 10.000 |
+    | Globo de neve | 17 | 25.000 |
+    | Capivara de boia | 23 | 60.000 |
+    | Caixa de bombons | 30 | 150.000 |
+    | Barco na garrafa | 37 | 300.000 |
+    | Caixinha de música | 45 | 600.000 |
+    | Urso gigante (2×2 casas) | 54 | 1.000.000 |
+
+  - **De vez em quando**: 1 presente a cada **3 dias**, e 1 a cada **7 dias** para o mesmo vizinho. Enquanto ele não abre o último, não dá para
+    mandar outro. A tela diz quando dá.
+  - **Abrir**: o pacote chega fechado na caixa de correio e só diz de quem é. As lembranças de 150.000 moedas em diante vêm em **embrulho dourado**;
+    o preço nunca aparece para quem ganha. Aberto, vai para o baú (§8), e dali para a sala. Dá para agradecer com uma cartinha.
+  - **De quem veio**: com o mouse na peça (ou tocando nela), a sala mostra "Presente de Ana", também para quem visita. Quem deu recebe um aviso
+    quando o pacote é aberto.
+  - Dar e receber não rende XP, moedas nem missão. Vizinhos do jogo não dão nem recebem.
 - **Avisos ao dono**: na próxima vez que o dono abre ou sincroniza o jogo,
   vê o que os vizinhos fizeram ("Ana comeu 4 porções de Coxinha aqui", "Ana limpou 6 sujeiras na sua lanchonete").
   Se o pedido fizer o dono subir de nível, a recompensa é paga e os parabéns
@@ -839,8 +868,7 @@ jogo, não no cadastro.
 
 ## 13. Fora da v1 (preparado para depois)
 
-- Social, próximos passos: presentes (o baú, §8, pode recebê-los),
-  garçons com nome/avatar de vizinhos.
+- Social, próximos passos: garçons com nome/avatar de vizinhos.
 - Presente por raspadinha completa (um enfeite, entregue no baú).
 - **9º garçom** (ideia, ainda sem data): no nível 46, por 4 milhões de moedas, quando houver um personagem novo para a vaga. Por que
   esperar: [decisão](decisions/salao.md#2026-12-24--o-9º-garçom-fica-para-depois).

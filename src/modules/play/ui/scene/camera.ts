@@ -1,11 +1,10 @@
 import type { Container } from "pixi.js";
+import { TOP_INSET, type Viewport } from "./framing";
 import type { Point } from "./iso";
 
 /** How far a press may slip and still be a tap: fingers are less steady than a mouse. */
 const TAP_SLOP_PX = { mouse: 5, touch: 12 };
 const MAX_ZOOM = 3;
-/** Zooming out stops here, relative to the zoom that fits the `widest` bounds. */
-const MIN_ZOOM_OF_WIDEST = 0.45;
 
 /** Pens behave like fingers: no hover to rely on. */
 export type PointerKind = "mouse" | "touch";
@@ -25,6 +24,8 @@ export type CameraHandlers = {
   onHover: (world: Point | null) => void;
 };
 
+type Framing = { viewport: Viewport; zoom: number; minZoom: number };
+
 export type WorldBounds = { minX: number; minY: number; maxX: number; maxY: number };
 
 /**
@@ -41,12 +42,17 @@ export class Camera {
   private pinchDistance: number | null = null;
   private limits: WorldBounds | null = null;
   private minZoom = 0;
+  private viewport: Viewport = { width: 0, height: 0 };
+  /** The player panned or zoomed since the last `frame`. */
+  private moved = false;
   private readonly abort = new AbortController();
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly world: Container,
     private readonly handlers: CameraHandlers,
+    /** The player zoomed, with the wheel or two fingers. */
+    private readonly onZoomed: (zoom: number) => void,
   ) {
     const options = { signal: this.abort.signal };
     canvas.style.touchAction = "none";
@@ -69,21 +75,31 @@ export class Camera {
     this.limits = limits;
   }
 
-  /**
-   * Centers the room and zooms so it fits the viewport (minus the HUD band).
-   * `widest` sets how far out one may zoom: see `MIN_ZOOM_OF_WIDEST`.
-   */
-  fit(bounds: WorldBounds, viewport: { width: number; height: number }, { widest = bounds, topInset = 72 } = {}): void {
-    const usableHeight = Math.max(100, viewport.height - topInset);
-    const zoomFor = ({ minX, maxX, minY, maxY }: WorldBounds) =>
-      Math.min(viewport.width / (maxX - minX), usableHeight / (maxY - minY)) * 0.9;
-    this.minZoom = zoomFor(widest) * MIN_ZOOM_OF_WIDEST;
-    const zoom = this.clampZoom(zoomFor(bounds));
-    this.world.scale.set(zoom);
+  get wasMoved(): boolean {
+    return this.moved;
+  }
+
+  /** Centers the bounds below the HUD band. Too tall for it, they overflow at the bottom: the kitchen is usually at the back. */
+  frame(bounds: WorldBounds, { viewport, zoom, minZoom }: Framing): void {
+    this.viewport = viewport;
+    this.minZoom = minZoom;
+    this.moved = false;
+    const scale = this.clampZoom(zoom);
+    this.world.scale.set(scale);
     this.moveTo(
-      viewport.width / 2 - ((bounds.minX + bounds.maxX) / 2) * zoom,
-      topInset + usableHeight / 2 - ((bounds.minY + bounds.maxY) / 2) * zoom,
+      viewport.width / 2 - ((bounds.minX + bounds.maxX) / 2) * scale,
+      Math.max((TOP_INSET + viewport.height) / 2 - ((bounds.minY + bounds.maxY) / 2) * scale, TOP_INSET - bounds.minY * scale),
     );
+  }
+
+  /** The canvas changed size: what was in the middle stays there, with the same zoom. */
+  resize(viewport: Viewport, minZoom: number): void {
+    const center = this.toWorld({ x: this.viewport.width / 2, y: this.viewport.height / 2 });
+    this.viewport = viewport;
+    this.minZoom = minZoom;
+    const zoom = this.clampZoom(this.world.scale.x);
+    this.world.scale.set(zoom);
+    this.moveTo(viewport.width / 2 - center.x * zoom, viewport.height / 2 - center.y * zoom);
   }
 
   toScreen(world: Point): Point {
@@ -141,6 +157,7 @@ export class Camera {
     if (this.dragging && this.grabbing) {
       this.handlers.onGrabMove(this.toWorld(point));
     } else if (this.dragging) {
+      this.moved = true;
       this.moveTo(this.world.x + point.x - previous.x, this.world.y + point.y - previous.y);
     } else if (event.pointerType === "mouse") {
       this.handlers.onHover(this.toWorld(point));
@@ -204,6 +221,8 @@ export class Camera {
     const zoom = this.clampZoom(this.world.scale.x * factor);
     this.world.scale.set(zoom);
     this.moveTo(screen.x - before.x * zoom, screen.y - before.y * zoom);
+    this.moved = true;
+    this.onZoomed(zoom);
   }
 
   /** Never so far out that the view is bigger than the limits. */
