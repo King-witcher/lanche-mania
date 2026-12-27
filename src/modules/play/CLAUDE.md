@@ -44,7 +44,7 @@ ui/picture/                 # a foto do salão no servidor (sem Pixi), para a pr
 ui/visit-actions.ts         # server actions da visita: syncVisit, orderAtNeighbor, orderAtResident, helpNeighbor, cleanNeighborMess, rateNeighbor, favoriteFromVisit, sendLetterFromVisit
 ui/visit/                   # tela de visita (cena só leitura, andar, mesa e cardápio, ajuda, avaliação); visit-click.ts (puro) diz o que cada clique faz, e o tooltip usa o mesmo
 ui/letters/                 # cartas: `letter-overlay` (o que está aberto), folha de papel (ler e escrever), caixa de correio, aviso de carta nova
-ui/gifts/                   # presentes: escolher, abrir, linha na caixa de correio, aviso e a plaquinha "Presente de Ana"
+ui/gifts/                   # presentes: escolher, abrir, linha na caixa de correio, botão no canto (`gift-button`), aviso e a plaquinha "Presente de Ana"; `use-unwrapping` segura o que há dentro até o pacote parar de tremer
 ui/presence/                # presence-edge (borda da rota HTTP), presence-client (fetch), use-stroll (andar e falar), use-own-stroll (na própria sala, com o aviso de visita); o da visita é `visit/use-visit-stroll`
 ui/actions.ts               # server actions (borda): sessão → zod → relógio → runPlayerAction
 ui/color-swatches.tsx       # bolinhas de cor de uma peça: cards da loja e barra do editor
@@ -70,7 +70,7 @@ ui/scene/actors/            # actor-layer (coordena), customers + customer (visi
 ui/hud/explain/             # cards "como funciona" do HUD (InfoPopover; com `onOpen`, o clique abre um diálogo em vez de fixar o card); números vêm das regras puras dos módulos, nunca digitados no texto
 ui/audio/                   # música de fundo: score.ts (partitura pura), instruments.ts (síntese), music-player.ts (agendador), hook;
                             # audio-output.ts: o único `AudioContext` da página; só abre em um clique ou tecla
-                            # success-sound.ts (fanfarra de missão e nível, síntese), cash-sound.ts (cliente pagou, gravação) e `playSuccess`/`playCash`, que ficam mudos sem clique antes, desligados ou com a aba escondida
+                            # success-sound.ts (fanfarra de missão e nível, síntese), cash-sound.ts (cliente pagou, gravação), gift-sound.ts (abrir presente, síntese) e `playSuccess`/`playCash`, que ficam mudos sem clique antes, desligados ou com a aba escondida
 index.ts                    # server: loadGame(user) para /play, loadVisit(user, username) para /play/visit/[username]
 client.ts                   # client: GameScreen, VisitScreen e o que as telas precisam
 ```
@@ -198,7 +198,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   (`SceneView.lookOnly`), e o painel de onde o jogador veio continua montado, apenas escondido: "Voltar" o mostra como estava.
 - **Caixa de correio** (`ui/scene/mailbox.ts`): não é móvel, atende por `MAILBOX_ID` e só recebe cliques com `SceneView.mailboxIsButton`.
   `letters` vai no `GameSnapshot`, nunca no `VisitSnapshot`: são do dono. O aviso de carta nova é do navegador (`useLetterNews`), não de `ctx.notices`.
-  As outras cartas da conversa não vão no snapshot: a folha as pede ao abrir (`useCorrespondence` → `application/read-correspondence.ts`), em casa e na visita.
+  A folha mostra uma carta só, sem histórico: ao responder, `LetterWriter` vira para a original (`replyTo`) sem perder o rascunho.
   Escrever, e falar na lanchonete de um vizinho (`speak-at-cafe.ts`), só do `NEIGHBOR_TALK_LEVEL` em diante (`canTalkToNeighbors`; `LettersLocked` fica no lugar dos botões); ler, sempre.
   Carta não depende do lugar do visitante: vai pelo correio.
 - **Ampliação à vista** (`ui/state/expansion-offer.ts`, pura; `ui/scene/expansion-lot.ts`): a cena só marca o terreno e avisa o

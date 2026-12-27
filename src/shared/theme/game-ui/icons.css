@@ -38,6 +38,9 @@
   .gm-icon-home { background-image: url("/ui/icon_home.png"); }
   .gm-icon-letter { background-image: url("/ui/icon_letter.png"); }
   .gm-icon-gift { background-image: url("/ui/icon_gift.png"); }
+  .gm-icon-wrapped-plain { background-image: url("/ui/gift_wrapped.png"); }
+  .gm-icon-wrapped-golden { background-image: url("/ui/gift_wrapped_gold.png"); }
+  .gm-icon-wrapped-pearl { background-image: url("/ui/gift_wrapped_pearl.png"); }
   .gm-icon-chest { background-image: url("/ui/icon_chest.png"); }
   .gm-icon-share { background-image: url("/ui/icon_share.png"); }
   .gm-icon-scratch-card { background-image: url("/ui/icon_scratch_card.png"); }

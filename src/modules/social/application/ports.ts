@@ -50,9 +50,6 @@ export interface VisitRepository {
 export type NewLetter = { id: string; senderId: string; recipientId: string; body: string; sentAt: Date };
 export type LetterRecord = { id: string; senderId: string; body: string; sentAt: Date; readAt: Date | null };
 
-/** A letter as both sides may see it: whether it was read is only for whoever received it. */
-export type CorrespondenceLetterRecord = Omit<LetterRecord, "readAt">;
-
 export interface LetterRepository {
   insert(letter: NewLetter): Promise<void>;
   wasSent(id: string, senderId: string): Promise<boolean>;
@@ -61,8 +58,6 @@ export interface LetterRepository {
   countUnread(senderId: string, recipientId: string): Promise<number>;
   /** Unread first, then the newest. */
   listByRecipient(recipientId: string, limit: number): Promise<LetterRecord[]>;
-  /** What the player sent to the neighbor, and what they got from them and already read. Newest first. */
-  listBetween(playerId: string, neighborId: string, limit: number): Promise<CorrespondenceLetterRecord[]>;
   /** Changes nothing when it was already read, or is not in this player's mailbox. */
   markRead(id: string, recipientId: string, now: Date): Promise<void>;
 }

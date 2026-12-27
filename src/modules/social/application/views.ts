@@ -1,7 +1,7 @@
 import { findKeepsake, type GiftWrapping, isTrophy } from "@/modules/catalog";
 import type { NeighborActionKind } from "../domain/neighbor-action";
 import type { Stroll } from "../domain/stroll";
-import type { CorrespondenceLetterRecord, GiftRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
+import type { GiftRecord, GuestRecord, LetterRecord, VisitRecord } from "./ports";
 
 /** Somebody at a host's café (or the host), and their last walk there. */
 export type VisitView = Stroll & { visitorId: string; hostId: string; seenAt: number };
@@ -62,16 +62,6 @@ export const toLetterView = ({ id, senderId, body, sentAt, readAt }: LetterRecor
   text: body,
   sentAt: sentAt.getTime(),
   isRead: readAt !== null,
-});
-
-/** A letter between the player and a neighbor, in either direction. Never says whether the other side read it. */
-export type CorrespondenceLetterView = Omit<LetterView, "isRead">;
-
-export const toCorrespondenceLetterView = ({ id, senderId, body, sentAt }: CorrespondenceLetterRecord): CorrespondenceLetterView => ({
-  id,
-  senderId,
-  text: body,
-  sentAt: sentAt.getTime(),
 });
 
 /** A present in the player's mailbox. What it is stays out of the browser until it is opened. */

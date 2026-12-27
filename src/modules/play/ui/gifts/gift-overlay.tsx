@@ -43,11 +43,12 @@ export function GiftOverlay({ overlay, snapshot, cafe, nowMs, pending, run, layo
   };
   return (
     <GiftReader
+      key={gift.id}
       gift={gift}
       neighbors={neighbors}
       nowMs={nowMs}
       pending={pending}
-      onOpen={() => void run(() => openGift(gift.id))}
+      onOpen={async () => (await run(() => openGift(gift.id)))?.ok ?? false}
       onPlace={opened && storedCount(cafe.stored, opened.furnitureKey) > 0 ? () => place(opened.furnitureKey) : undefined}
       onThank={giver && (() => setOverlay({ kind: "write-letter", toId: giver.id }))}
       onClose={close}

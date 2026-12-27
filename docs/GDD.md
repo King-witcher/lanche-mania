@@ -809,9 +809,8 @@ jogo, não no cadastro.
     para responder: no lugar dos botões, o jogo diz em que nível libera.
   - **Só o dono lê.** Com carta nova, a caixa dele fica aberta, com os envelopes para fora e a bandeirinha levantada, e o jogo avisa quem
     escreveu. Clicar nela mostra as cartas: as novas primeiro, até 30. Dali dá para responder.
-  - **Conversa.** A folha mostra as outras cartas trocadas com aquele vizinho, dos dois lados e a mais recente primeiro (até 30). Ao ler, ficam
-    embaixo da carta; ao escrever, em cima do papel em branco, começando pela que está sendo respondida. Carta que o jogador ainda não
-    abriu não aparece ali, e quem mandou nunca vê se a sua foi lida.
+  - **Uma folha, uma carta.** O papel mostra só a carta aberta, ou a que está sendo escrita, sem histórico da conversa. Ao responder, "Reler a
+    carta que chegou" vira para a carta original, e o que já foi escrito espera. Quem mandou nunca vê se a sua foi lida.
   - Até **280 letras**, com linhas e emojis. Cada pessoa pode ter **5 cartas sem ler** na mesma caixa; depois, espera o dono ler alguma.
     Contra abuso, cada jogador manda no máximo **50 cartas a cada 24 h**, somando todos os vizinhos.
   - Não dá moedas nem XP. Quem visita não vê se o vizinho tem carta. O iniciante (§7) só abre a caixa a partir do nível 2.
@@ -838,6 +837,10 @@ jogo, não no cadastro.
     mandar outro. A tela diz quando dá.
   - **Abrir**: o pacote chega fechado na caixa de correio e só diz de quem é. As lembranças de 150.000 moedas em diante vêm em **embrulho dourado**;
     o preço nunca aparece para quem ganha. Aberto, vai para o baú (§8), e dali para a sala. Dá para agradecer com uma cartinha.
+  - **Difícil de perder**: enquanto houver pacote fechado, o embrulho dele fica no canto inferior direito da tela, e um clique leva direto a ele.
+    O aviso de chegada também: clicar nele abre o pacote. Nenhum abre sozinho.
+  - **A surpresa**: ao abrir, o pacote treme, estoura em confete e mostra a peça; o recado vem por último. O dourado e o perolado têm brilho e
+    música a mais.
   - **De quem veio**: com o mouse na peça (ou tocando nela), a sala mostra "Presente de Ana", também para quem visita. Quem deu recebe um aviso
     quando o pacote é aberto.
   - **Do próprio jogo**: raro e entregue à mão, vem em um embrulho perolado. No lugar de quem deu, tem uma **assinatura** (é ela que aparece na

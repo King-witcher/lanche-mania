@@ -6,7 +6,6 @@ import { CornerButton } from "./corner-button";
 export function EventButton({ events, onOpen }: { events: SectionGroup; onOpen: () => void }) {
   return (
     <CornerButton
-      side="right"
       label={events.label}
       title={`${events.label}: ${events.note}`}
       action="Abrir na loja"

@@ -1,15 +1,14 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
-import { type CorrespondenceLetterView, LETTER_MAX_LENGTH, letterLength } from "@/modules/social/client";
+import { type FormEvent, useCallback, useState } from "react";
+import { LETTER_MAX_LENGTH, letterLength, type LetterView } from "@/modules/social/client";
 import type { NeighborView } from "../../application/snapshot";
 import type { LetterInput } from "../action-input";
 import { cx, ui } from "../theme";
+import { LetterLines } from "./letter-lines";
 import { LetterSheet } from "./letter-sheet";
-import { letterSentText } from "./letter-text";
+import { letterSentText, sentAgoText } from "./letter-text";
 import { newMailId } from "./mail-id";
-import { PastLetters } from "./past-letters";
-import { useCorrespondence } from "./use-correspondence";
 import { useDraft } from "./use-draft";
 
 const FORM_ID = "letter-form";
@@ -18,8 +17,8 @@ const COUNT_FROM = 60;
 
 type LetterWriterProps = {
   to: NeighborView;
-  /** The letter being answered: it comes first among the past ones. */
-  replyTo?: CorrespondenceLetterView;
+  /** The letter being answered: one click away, never on the same paper. */
+  replyTo?: LetterView;
   nowMs: number;
   pending: boolean;
   /** Answers whether the server took it. */
@@ -30,17 +29,17 @@ type LetterWriterProps = {
   onClose: () => void;
 };
 
-/** A blank letter to a neighbor, under the ones already exchanged with them. Until the server takes it, only the close button throws away what was written. */
+/** A blank letter to a neighbor. An answer may turn back to the letter it is for, and what was written waits. Until the server takes it, only the close button throws away what was written. */
 export function LetterWriter({ to, replyTo, nowMs, pending, onSend, onGift, notify, onClose }: LetterWriterProps) {
   const [text, setText] = useState("");
   const [letterId] = useState(newMailId);
-  const exchanged = useCorrespondence(to.id);
-  const past = replyTo ? [replyTo, ...exchanged.filter(({ id }) => id !== replyTo.id)] : exchanged;
+  const [isRereading, setIsRereading] = useState(false);
+  const backToWriting = useCallback(() => setIsRereading(false), []);
   const length = letterLength(text);
   const left = LETTER_MAX_LENGTH - length;
   const isBlank = length === 0;
 
-  const isOpen = useDraft(isBlank, onClose);
+  const isOpen = useDraft(isBlank || isRereading, isRereading ? backToWriting : onClose);
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
@@ -50,11 +49,37 @@ export function LetterWriter({ to, replyTo, nowMs, pending, onSend, onGift, noti
     if (isOpen.current) onClose();
   };
 
+  if (replyTo && isRereading) {
+    return (
+      <LetterSheet
+        title={`De ${to.displayName}`}
+        avatarKey={to.avatarKey}
+        detail={sentAgoText(replyTo.sentAt, nowMs)}
+        onClose={backToWriting}
+        footer={
+          <button type="button" onClick={backToWriting} className={cx(ui.button, ui.primary, "flex-1")}>
+            Voltar à resposta
+          </button>
+        }
+      >
+        <LetterLines text={replyTo.text} />
+      </LetterSheet>
+    );
+  }
+
   return (
     <LetterSheet
       title={`Para ${to.displayName}`}
       avatarKey={to.avatarKey}
-      detail={`Só ${to.displayName} vai ler`}
+      detail={
+        replyTo ? (
+          <button type="button" onClick={() => setIsRereading(true)} className="cursor-pointer font-semibold underline underline-offset-2">
+            Reler a carta que chegou
+          </button>
+        ) : (
+          `Só ${to.displayName} vai ler`
+        )
+      }
       onClose={onClose}
       keepOpen={!isBlank}
       footer={
@@ -74,11 +99,6 @@ export function LetterWriter({ to, replyTo, nowMs, pending, onSend, onGift, noti
         </>
       }
     >
-      {past.length > 0 && (
-        <section aria-label={`Cartinhas entre você e ${to.displayName}`} className="gm-letter-pile gm-scroll">
-          <PastLetters letters={past} neighborId={to.id} neighborName={to.displayName} nowMs={nowMs} />
-        </section>
-      )}
       <form id={FORM_ID} onSubmit={send} className="flex min-h-0 flex-1">
         <textarea
           value={text}

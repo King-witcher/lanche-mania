@@ -1,10 +1,16 @@
-import { findFurniture, type Furniture } from "@/modules/catalog";
+import { findFurniture, type Furniture, type GiftWrapping } from "@/modules/catalog";
 import { type GiftView, type GiftWait, type KeepsakeView, messages } from "@/modules/social/client";
 import { DAY, HOUR } from "@/shared/kernel/time";
 import type { NeighborView } from "../../application/snapshot";
 import { senderName } from "../letters/letter-text";
 
 export const wrappedGifts = (gifts: readonly GiftView[]): GiftView[] => gifts.filter(({ opened }) => opened === null);
+
+export const WRAPPING_ICONS: Record<GiftWrapping, string> = {
+  plain: "gm-icon-wrapped-plain",
+  golden: "gm-icon-wrapped-golden",
+  pearl: "gm-icon-wrapped-pearl",
+};
 
 /** Who it is from, or how the game signed it. */
 export const giverText = (gift: GiftView, neighbors: readonly NeighborView[]): string => gift.signature ?? `De ${senderName(gift, neighbors)}`;

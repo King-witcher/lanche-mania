@@ -20,13 +20,17 @@ export function ToastStack({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: 
         <button
           key={toast.id}
           type="button"
-          onClick={() => onDismiss(toast.id)}
+          onClick={() => {
+            onDismiss(toast.id);
+            toast.onOpen?.();
+          }}
           className={cx(
             "gm-title gm-pop pointer-events-auto max-w-md cursor-pointer rounded-2xl border-[2.5px] border-[#3b2414] px-4 py-2 text-base leading-snug shadow-[0_4px_0_rgb(59_36_20/0.22)]",
             TONES[toast.tone],
           )}
         >
           {toast.text}
+          {toast.onOpen && <span className="ml-2 whitespace-nowrap underline decoration-2 underline-offset-3">Abrir</span>}
         </button>
       ))}
     </div>

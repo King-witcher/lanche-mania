@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type ToastTone = "info" | "success" | "error" | "celebrate";
-export type Toast = { id: number; text: string; tone: ToastTone };
+/** `onOpen`: the message leads somewhere, and clicking it goes there. */
+export type Toast = { id: number; text: string; tone: ToastTone; onOpen?: () => void };
 export type ToastInput = { text: string; tone: ToastTone };
 
 const TOAST_MS = 4_500;
@@ -35,10 +36,10 @@ export function useToasts(initial: ToastInput[] = []) {
   );
 
   const push = useCallback(
-    (text: string, tone: ToastTone = "info") => {
+    (text: string, tone: ToastTone = "info", onOpen?: () => void) => {
       const id = nextId.current++;
       setToasts((current) =>
-        current.some((toast) => toast.text === text) ? current : [...current, { id, text, tone }].slice(-MAX_TOASTS),
+        current.some((toast) => toast.text === text) ? current : [...current, { id, text, tone, onOpen }].slice(-MAX_TOASTS),
       );
       schedule(id);
     },

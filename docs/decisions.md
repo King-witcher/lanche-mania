@@ -25,6 +25,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-27 | [Presente que não passa batido, e abrir com surpresa](decisions/vizinhos.md#2026-12-27--presente-que-não-passa-batido-e-abrir-com-surpresa) | Vizinhos |
+| 2026-12-27 | [Uma folha, uma carta](decisions/vizinhos.md#2026-12-27--uma-folha-uma-carta) | Vizinhos |
 | 2026-12-27 | [Falas de Natal, só enquanto ele dura](decisions/personagens.md#2026-12-27--falas-de-natal-só-enquanto-ele-dura) | Personagens |
 | 2026-12-27 | [Troféus: peças raras que o jogo dá](decisions/decoracao.md#2026-12-27--troféus-peças-raras-que-o-jogo-dá) | Móveis |
 | 2026-12-27 | [Presentes entre vizinhos](decisions/vizinhos.md#2026-12-27--presentes-entre-vizinhos) | Vizinhos |

@@ -4,7 +4,6 @@ import { CornerButton } from "./corner-button";
 export function ScratchCardButton({ waiting, onOpen }: { waiting: boolean; onOpen: () => void }) {
   return (
     <CornerButton
-      side="left"
       label="Raspadinha"
       title={waiting ? "Raspadinha: a de hoje está esperando" : "Raspadinha: amanhã tem mais"}
       action="Abrir"

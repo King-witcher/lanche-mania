@@ -48,6 +48,10 @@ export type Overlay =
   | { kind: "discard"; itemId: string }
   | null;
 
+const DRAFTS: ReadonlySet<string> = new Set(["write-letter", "give-gift"]);
+/** A letter or a present the player is writing: there may be something to lose in it. */
+export const isDraft = (overlay: { kind: string } | null): boolean => overlay !== null && DRAFTS.has(overlay.kind);
+
 /** The item was sold, the stove already improved or the room already expanded, on another device: the dialog about it shows nothing. */
 export function isMoot(overlay: NonNullable<Overlay>, { items, tier, stored }: Pick<CafeView, "items" | "tier" | "stored">): boolean {
   if (overlay.kind === "expansion") return tier >= overlay.toTier;

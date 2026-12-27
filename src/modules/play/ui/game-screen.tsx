@@ -9,6 +9,7 @@ import { useBackgroundMusic } from "./audio/use-background-music";
 import { playCash, useSoundEffects } from "./audio/use-sound-effects";
 import { BottomBar } from "./edit/bottom-bar";
 import { EditHud } from "./edit/edit-hud";
+import { GiftButton } from "./gifts/gift-button";
 import { mailText, wrappedGifts } from "./gifts/gift-text";
 import { useGiftNews } from "./gifts/use-gift-news";
 import { currentGuide } from "./guide/current-guide";
@@ -17,6 +18,7 @@ import { guideItemId, guideOverlay, guidePanel } from "./guide/guide-target";
 import { MissionCard } from "./guide/mission-card";
 import { canEditPiece, tutorialStage } from "./guide/tutorial";
 import { ClickHoverTip } from "./hud/click-hover-tip";
+import { HudCorner } from "./hud/corner-button";
 import { CounterHoverTip } from "./hud/counter-hover-tip";
 import { EventButton } from "./hud/event-button";
 import { HandBar } from "./hud/hand-bar";
@@ -28,7 +30,7 @@ import { ToastStack } from "./hud/toast-stack";
 import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
 import { useSpeechBar } from "./hud/use-speech-bar";
-import { isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
+import { isDraft, isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
 import { canEmpty } from "./interaction/served-dishes";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
@@ -100,11 +102,11 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const { people, walkTo, say } = useOwnStroll({ playerId: snapshot.player.id, cafe: snapshot.cafe, isPlaying: mode.kind === "play", notify });
   const speech = useSpeechBar(mode.kind === "play");
   const tutorial = tutorialStage(snapshot, customersSeen(snapshot, guests));
-  const mail = { letters: unreadLetters(snapshot.letters).length, gifts: wrappedGifts(snapshot.gifts.received).length };
+  const wrapped = wrappedGifts(snapshot.gifts.received);
+  const mail = { letters: unreadLetters(snapshot.letters).length, gifts: wrapped.length };
   const newMail = mail.letters + mail.gifts;
   const celebrate = useCallback((text: string) => pushToast(text, "celebrate"), [pushToast]);
   useLetterNews(snapshot, tutorial === "free", celebrate);
-  useGiftNews(snapshot, tutorial === "free", celebrate);
 
   const visit = (neighborId: string) => {
     const neighbor = snapshot.neighbors.find((n) => n.id === neighborId);
@@ -167,10 +169,16 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const refunding = idle && levelUpKnown && !levelUp && refund.amount > 0;
   const telling = idle && !levelUp && !refunding && whatsNew.releases.length > 0;
   const stamping = idle && levelUpKnown && !levelUp && !refunding && !telling && dailyCard.open;
+  /** Nothing over the scene, not even what opens by itself. */
+  const isClear = idle && !celebrating && !refunding && !telling && !stamping;
+  // A notice stays for a while: what the player began to write since then is not thrown away for it.
+  const openGift = useCallback((giftId: string) => setOverlay((open) => (isDraft(open) ? open : { kind: "gift", giftId })), []);
+  const tellGift = useCallback((text: string, giftId: string) => pushToast(text, "celebrate", () => openGift(giftId)), [pushToast, openGift]);
+  useGiftNews(snapshot, tutorial === "free" && isClear, tellGift);
   const guide = currentGuide(snapshot, nowMs, tutorial);
   const events = tutorial === "free" ? eventGroup(snapshot.progress.level, nowMs) : undefined;
   // While a panel is open or the layout is being edited, nothing points at the scene.
-  const pointedAt = guide?.pointing && idle && !celebrating && !refunding && !telling && !stamping ? guide.step.target : null;
+  const pointedAt = guide?.pointing && isClear ? guide.step.target : null;
   const balloonAt = guideItemId(pointedAt);
   // What changes by itself shows with the mouse on it. The tooltip takes the place of the balloon, except on the very item it points at.
   const hoversStove = snapshot.kitchen.stoves.some(({ id }) => id === hoveredId);
@@ -250,12 +258,15 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
       )}
       {mode.kind === "play" ? (
         <BottomBar>
-          {dailyCard.available && <ScratchCardButton waiting={snapshot.loyalty.canStamp} onOpen={openScratchCard} />}
-          {events && (
-            <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
-          )}
+          <HudCorner side="left">{dailyCard.available && <ScratchCardButton waiting={snapshot.loyalty.canStamp} onOpen={openScratchCard} />}</HudCorner>
+          <HudCorner side="right">
+            {tutorial === "free" && wrapped.length > 0 && <GiftButton wrapped={wrapped} neighbors={snapshot.neighbors} onOpen={openGift} />}
+            {events && (
+              <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
+            )}
+          </HudCorner>
           <div className="relative flex max-w-full min-w-0 justify-center">
-            {tutorial === "free" && <SpeechBar bar={speech} onSay={say} shortcut={idle && !celebrating && !refunding && !telling && !stamping} />}
+            {tutorial === "free" && <SpeechBar bar={speech} onSay={say} shortcut={isClear} />}
             <Toolbar
               openPanel={openPanel}
               missionsBadge={rewards.waiting.today + rewards.waiting.more}

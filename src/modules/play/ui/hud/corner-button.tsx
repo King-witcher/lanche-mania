@@ -1,7 +1,7 @@
+import type { ReactNode } from "react";
 import { cx } from "../theme";
 
 type CornerButtonProps = {
-  side: "left" | "right";
   label: string;
   /** What it is and what the click does, for the tooltip and screen readers. */
   title: string;
@@ -16,10 +16,24 @@ type CornerButtonProps = {
 };
 
 /**
- * A symbol and its name in a corner of the screen. The medal sets it apart from the city behind. On
- * phones the toolbar takes the whole width, so it stands right above it.
+ * Holds the buttons of a corner of the screen, one above the other; side by side on a phone lying down,
+ * which has no height for two. On phones the toolbar takes the whole width, so they stand right above it.
  */
-export function CornerButton({ side, label, title, action, icon, medal, badge = 0, onOpen }: CornerButtonProps) {
+export function HudCorner({ side, children }: { side: "left" | "right"; children: ReactNode }) {
+  return (
+    <div
+      className={cx(
+        "absolute bottom-full mb-1 flex flex-col items-center gap-2 max-lg:landscape:flex-row lg:bottom-4 lg:mb-0",
+        side === "left" ? "left-3 lg:left-5" : "right-3 lg:right-5",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** A symbol and its name, inside a `HudCorner`. The medal sets it apart from the city behind. */
+export function CornerButton({ label, title, action, icon, medal, badge = 0, onOpen }: CornerButtonProps) {
   return (
     <button
       type="button"
@@ -27,10 +41,7 @@ export function CornerButton({ side, label, title, action, icon, medal, badge = 
       onClick={onOpen}
       aria-label={`${title}. ${action}`}
       title={title}
-      className={cx(
-        "gm-icon-btn pointer-events-auto absolute bottom-full mb-1 flex flex-col items-center rounded-2xl lg:bottom-4 lg:mb-0",
-        side === "left" ? "left-3 lg:left-5" : "right-3 lg:right-5",
-      )}
+      className="gm-icon-btn pointer-events-auto relative flex flex-col items-center rounded-2xl"
     >
       <span
         aria-hidden

@@ -40,10 +40,10 @@ export function useLevelUp(playerId: string, level: number): { levelUp: LevelUp 
     () => undefined,
   );
 
-  // First time in this browser (or the game was reset): nothing to celebrate, start from here.
+  // First time in this browser: nothing to celebrate, start from here. A level below the one seen never
+  // overwrites it: Next keeps the pages the player left, and going back to one shows its old level until it syncs.
   useEffect(() => {
-    const stored = read(playerId);
-    if (stored === null || stored > level) write(playerId, level);
+    if (read(playerId) === null) write(playerId, level);
   }, [playerId, level]);
 
   const dismiss = useCallback(() => write(playerId, level), [playerId, level]);

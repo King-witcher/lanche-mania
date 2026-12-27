@@ -2,6 +2,31 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Uma folha, uma carta
+
+**Pedido do usuário:** tirar o histórico do papel, que virou um app de chat e perdeu a graça. No máximo, uma referência à carta que está sendo
+respondida. Substitui [A conversa na folha da cartinha](#2026-12-24--a-conversa-na-folha-da-cartinha).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Ao ler | Só a carta aberta | O papel é a graça; as recebidas continuam na caixa de correio |
+| Ao responder | Papel em branco, com "Reler a carta que chegou" embaixo do nome | Quem esqueceu o que leu não precisa largar a resposta |
+| Reler | A mesma folha vira para a carta original; fechar volta à resposta, com o texto guardado | Duas folhas lado a lado não cabem no celular |
+| Cartas enviadas | Não aparecem mais em lugar nenhum | Só o histórico as mostrava. A consulta saiu do código; as cartas seguem no banco |
+
+## 2026-12-27 — Presente que não passa batido, e abrir com surpresa
+
+**Pedido do usuário:** melhorar a experiência de receber um presente, com um ícone no canto da tela enquanto houver um fechado.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Ícone no canto | Só com presente fechado, no próprio embrulho, acima do botão de evento. Leva direto ao pacote | O aviso some em segundos, a caixa de correio pode estar fora da vista e o número em "Vizinhos" soma as cartinhas |
+| Cartinhas | Não entram no ícone | São frequentes: ele perderia a graça |
+| Aviso de chegada | Clicar abre o pacote. Espera o jogador fechar o que estiver aberto | Antes, clicar só fechava o aviso |
+| Abrir | Cerca de 1,5 s: treme, confete, a peça e, por último, o recado. Som próprio | A troca seca do embrulho pela peça não parecia um presente |
+| Dourado e perolado | Raios atrás da peça e melodia mais longa | Quem ganha percebe que é especial, sem ver o preço |
+| Abrir sozinho ao entrar | Descartado | A entrada já pode ter nível, novidades e raspadinha, e escolher a hora faz parte da graça |
+
 ## 2026-12-27 — Presentes entre vizinhos
 
 **Pedido do usuário:** poder presentear amigos de vez em quando, divertido e sem nenhum tipo de abuso.
@@ -128,6 +153,8 @@ gosto de conquistar.
 
 ## 2026-12-24 — A conversa na folha da cartinha
 
+**Substituída** por [Uma folha, uma carta](#2026-12-27--uma-folha-uma-carta).
+
 **Pedido do usuário:** ao responder, ver a conversa ou pelo menos a carta que está sendo respondida. A forma ficou em aberto.
 
 | Tema | Decisão | Motivo / alternativa descartada |
@@ -174,8 +201,8 @@ com um papel de carta no fundo do modal. O desenho ficou em aberto.
 | Abuso | 50 cartas por remetente em 24 h móveis, somando todos os vizinhos | Pedido do usuário. Folgado de propósito, para não cortar uma conversa boa |
 | Claude | Lê, mas não responde | Sem ler, a caixa dele encheria com 5 cartas para sempre. Resposta pronta pareceria falsa |
 
-**Fora por enquanto:** jogar carta fora e anexar presente. As cartas enviadas passaram a aparecer em
-[A conversa na folha da cartinha](#2026-12-24--a-conversa-na-folha-da-cartinha).
+**Fora por enquanto:** jogar carta fora e anexar presente. As cartas enviadas não aparecem para quem mandou
+([Uma folha, uma carta](#2026-12-27--uma-folha-uma-carta)).
 
 ## 2026-12-24 — Sujeira para limpar, e a visita que vale a pena
 

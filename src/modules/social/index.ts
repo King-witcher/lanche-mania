@@ -3,7 +3,6 @@ import type { Db } from "@/shared/db";
 import { endVisit } from "./application/end-visit";
 import { getAllowance, type GetAllowanceInput } from "./application/get-allowance";
 import { getVisit, type GetVisitInput } from "./application/get-visit";
-import { listCorrespondence, type ListCorrespondenceInput } from "./application/list-correspondence";
 import { listGifts } from "./application/list-gifts";
 import { listKeepsakes } from "./application/list-keepsakes";
 import { listLetters } from "./application/list-letters";
@@ -48,7 +47,6 @@ export function social(db: Db) {
     setFavorite: (input: SetFavoriteInput) => setFavorite(deps, input),
     sendLetter: (input: SendLetterInput) => sendLetter(deps, input),
     listLetters: (recipientId: string) => listLetters(deps, recipientId),
-    listCorrespondence: (input: ListCorrespondenceInput) => listCorrespondence(deps, input),
     readLetter: (input: ReadLetterInput) => readLetter(deps, input),
     sendGift: (input: SendGiftInput) => sendGift(deps, input),
     listGifts: (recipientId: string) => listGifts(deps, recipientId),
@@ -70,7 +68,6 @@ export type SocialApi = ReturnType<typeof social>;
 export type { GetAllowanceInput, HelpDone, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
 export type {
   AllowanceView,
-  CorrespondenceLetterView,
   GiftView,
   GuestView,
   KeepsakeView,

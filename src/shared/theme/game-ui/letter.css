@@ -33,10 +33,11 @@
     height: 19%;
     padding-right: 26%;
   }
-  /* The lines go along with the text when it scrolls. */
+  /* Starts below the stamp. The lines go along with the text when it scrolls. */
   .gm-letter-lines {
     min-height: 0;
     flex: 1;
+    margin-top: var(--under-stamp);
     background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1.5px), rgb(74 46 27 / 0.16) 0 var(--line)) local;
     font-family: var(--font-hand);
     font-size: 1.3rem;
@@ -44,40 +45,6 @@
   }
   .gm-letter-lines::placeholder {
     color: rgb(74 46 27 / 0.45);
-  }
-  /* The letter fills the sheet; the others go under it, and everything scrolls together. */
-  .gm-letter-body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-top: var(--under-stamp);
-  }
-  .gm-letter-body > .gm-letter-lines {
-    flex: 1 0 auto;
-    min-height: calc(4 * var(--line));
-  }
-  /* Letters already exchanged: small notes, so the open sheet stays the main thing. */
-  .gm-letter-past {
-    border: 1.5px solid rgb(74 46 27 / 0.25);
-    border-radius: 10px;
-    background: #fffaf0;
-    padding: 0.3rem 0.6rem;
-  }
-  .gm-letter-past-mine {
-    background: #f3dfba;
-  }
-  .gm-letter-past-text {
-    font-family: var(--font-hand);
-    font-size: 1.1rem;
-    line-height: 1.35rem;
-  }
-  /* Over the blank paper of an answer, which keeps most of the sheet. */
-  .gm-letter-pile {
-    flex-shrink: 0;
-    max-height: 34%;
-    margin-top: var(--under-stamp);
   }
   .gm-letter-row {
     display: flex;

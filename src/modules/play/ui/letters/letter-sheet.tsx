@@ -9,7 +9,8 @@ type LetterSheetProps = {
   title: string;
   /** Who is on the other side of the letter. */
   avatarKey?: string;
-  detail?: string;
+  /** A line under the title. */
+  detail?: ReactNode;
   onClose: () => void;
   /** Without it, a click outside the paper closes it too. */
   keepOpen?: boolean;

@@ -40,8 +40,7 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
 
 - **Cartas** (`domain/letter.ts`): `sendLetter` exige o nível de quem envia (`NEIGHBOR_TALK_LEVEL`, no catálogo; ler não exige), arruma o texto e aplica os dois limites (não lidas por remetente na caixa e `LETTERS_PER_DAY` somando todos os vizinhos); o chamador precisa do lock da
   lanchonete de quem **envia**. O id da carta nasce na tela, um por folha: reenviar depois de uma resposta perdida não duplica. `listLetters` devolve as 30 da caixa, não lidas primeiro; as outras ficam no banco. `readLetter` só mexe
-  em carta do próprio jogador, e repetir não muda nada. `listCorrespondence` devolve as 30 últimas entre dois jogadores, nos dois sentidos, sem as que ele
-  ainda não abriu e sem dizer se o outro leu as dele. Não há "resposta a": a conversa é o par de jogadores.
+  em carta do próprio jogador, e repetir não muda nada. Não há "resposta a", nem lista das enviadas.
 
 - **Presentes** (`domain/gift.ts`): `giftWait` diz por que ainda não dá para presentear (pacote fechado, mesmo vizinho, cedo demais), e servidor e tela usam a mesma conta.
   `sendGift` só aceita lembranças (`KEEPSAKES`, no catálogo), devolve a peça para o `play` cobrar, ou `null` se aquele id já tinha sido enviado; pede o lock da lanchonete de quem **dá**.
@@ -67,7 +66,7 @@ visitante+dono (ajudas), único por dono+`mess_slot` e parcial de não vistos po
 ## API
 
 - Server `@/modules/social`: `social(db)` → `getAllowance`, `recordOrder`,
-  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `listCorrespondence`, `readLetter`, `sendGift`, `listGifts`, `listKeepsakes`, `listSentGifts`, `openGift`, `takeOpenedGifts`, `getVisit`, `listVisits`, `startStroll`,
+  `recordHelp`, `recordRating`, `listMesses`, `takeUnseenForHost`, `listFavorites`, `setFavorite`, `sendLetter`, `listLetters`, `readLetter`, `sendGift`, `listGifts`, `listKeepsakes`, `listSentGifts`, `openGift`, `takeOpenedGifts`, `getVisit`, `listVisits`, `startStroll`,
   `renewVisit`, `endVisit`, `speak`; `assignCityLots`; `arrivesAt`, `destinationOf`, `tileAt`;
   `SocialError`; tipos.
 - Client `@/modules/social/client`: views, `messages`, `canTalkToNeighbors`, `giftWait`, `LETTER_MAX_LENGTH`, `SPEECH_MAX_LENGTH`.
