@@ -2,14 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { levelRewardFor } from "@/modules/catalog";
-import { newResidents } from "../../application/residents/resident-arrivals";
+import { newResidents } from "../../domain/resident-arrivals";
 import { playSuccess } from "../audio/use-sound-effects";
 import { unlocksBetween, type AlreadyHas } from "../../application/level-unlocks";
-import { PriceTag } from "../hud/currency";
-import { Portrait } from "../hud/portrait";
+import { PriceTag } from "../kit/currency";
+import { Portrait } from "../kit/portrait";
 import type { Overlay } from "../interaction/overlay";
-import { PanelShell } from "../panels/panel-shell";
-import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
+import { PanelShell } from "../kit/panel-shell";
+import { useSelfOpenedDialog } from "../kit/use-self-opened-dialog";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { NewDishes } from "./new-dishes";

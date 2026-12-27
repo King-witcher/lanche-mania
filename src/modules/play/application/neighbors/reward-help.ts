@@ -1,7 +1,7 @@
 import type { HelpReward } from "@/modules/catalog";
 import type { HelpDone } from "@/modules/social";
-import { grantXpWithRewards } from "../grant-xp-with-rewards";
-import { playerLevel } from "../player-level";
+import { grantXpWithRewards } from "../effects/grant-xp-with-rewards";
+import { playerLevel } from "../lookups/player-level";
 import type { NeighborContext } from "./neighbor-context";
 
 /** Counts one help against the visitor's limit at this café and pays them for it. */

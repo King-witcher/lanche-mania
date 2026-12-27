@@ -2,8 +2,9 @@
 
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
 import { canTalkToNeighbors, messages } from "@/modules/social/client";
-import type { StrollTarget } from "../../application/presence";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { StrollTarget } from "../../application/contracts/presence";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
+import { useClock } from "../clock/use-clock";
 import { LETTERS_LOCKED_TEXT } from "../letters/letter-text";
 import type { SceneCallbacks } from "../scene/types";
 import { blockText, orderBlock } from "./order-limit";
@@ -17,7 +18,6 @@ import type { VisitOverlay } from "./visit-overlay";
 
 type Deps = {
   snapshot: VisitSnapshot;
-  nowMs: number;
   actions: VisitActions;
   walkTo: WalkTo;
   table: Table;
@@ -41,6 +41,7 @@ type Deps = {
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
   const { setOverlay, speak, onItemHover, goTo, goHome, wasOpenAtPress } = deps;
+  const clock = useClock();
   /** The café goes on while the visitor walks: what they do on arrival looks at it again. */
   const latest = useRef(deps);
   useEffect(() => {
@@ -48,10 +49,10 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
   });
 
   const hasNoHelpsLeft = (): boolean => {
-    const { snapshot, nowMs, notify } = latest.current;
+    const { snapshot, notify } = latest.current;
     const { allowance, host } = snapshot;
     if (allowance.helpsLeft > 0) return false;
-    notify(`Você já ajudou ${host.displayName} bastante. Mais uma ajuda ${refillText(allowance.helpsRefillAt, nowMs)}.`);
+    notify(`Você já ajudou ${host.displayName} bastante. Mais uma ajuda ${refillText(allowance.helpsRefillAt, clock.now())}.`);
     return true;
   };
 
@@ -68,11 +69,11 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
   };
 
   const orderOne = (counterId: string) => {
-    const { snapshot, nowMs, notify, table } = latest.current;
+    const { snapshot, notify, table } = latest.current;
     const counter = snapshot.kitchen.counters.find(({ id }) => id === counterId);
     if (!counter) return;
     const block = orderBlock(counter, snapshot);
-    if (block) return notify(blockText(block, snapshot, nowMs));
+    if (block) return notify(blockText(block, snapshot, clock.now()));
     void table.order(counterId);
   };
 
@@ -86,8 +87,7 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
     onItemClick: (itemId) => {
       if (latest.current.meal.holds()) return;
       setOverlay(null);
-      const { snapshot, nowMs } = latest.current;
-      switch (visitClick(itemId, snapshot, nowMs)) {
+      switch (visitClick(itemId, latest.current.snapshot, clock.now())) {
         case "clean":
           return void cleanStove(itemId);
         case "tidy":

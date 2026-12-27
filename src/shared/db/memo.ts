@@ -2,7 +2,8 @@
  * What a repository already read, by key, so one action never asks the
  * database for the same thing twice. It lives as long as the repository, and a
  * repository lives for one transaction: only memoize rows that the café lock
- * protects, and `forget` or `change` them in every method that writes them.
+ * protects (a read-only transaction needs none, its rows never change), and
+ * `forget` or `change` them in every method that writes them.
  */
 export class Memo<T> {
   private readonly values = new Map<string, Promise<T>>();

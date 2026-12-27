@@ -20,8 +20,8 @@ import {
 import { formatStars, hasHighRating } from "@/modules/dining/client";
 import { quantityOf } from "@/modules/kitchen/client";
 import { missionUnlockLevel } from "@/modules/progression/client";
-import { dishesOnCounters, servingsOnCounters, servingsText } from "../../application/servings";
-import type { GameSnapshot } from "../../application/snapshot";
+import { dishesOnCounters, servingsOnCounters, servingsText } from "../../domain/servings";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { ShopSection } from "../interaction/overlay";
 import { supplyTargets } from "../interaction/supply-targets";
 import { cheapestPrice } from "./cheapest-price";

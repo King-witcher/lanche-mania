@@ -21,7 +21,7 @@ import {
   XP_BOOST_PACKS,
   type XpBoostPack,
 } from "@/modules/catalog";
-import type { GameSnapshot } from "./snapshot";
+import type { GameSnapshot } from "./contracts/snapshot";
 
 export type ShopItem = Furniture | Surface;
 

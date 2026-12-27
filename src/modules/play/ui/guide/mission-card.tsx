@@ -2,13 +2,18 @@
 
 import { findMission } from "@/modules/catalog";
 import { MissionReward, type MissionView } from "@/modules/progression/client";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { cx, ui } from "../theme";
 import type { Guide } from "./current-guide";
 import type { GuideTarget } from "./guide-types";
+import type { TutorialStage } from "./tutorial";
 import { useCardExpanded } from "./use-card-expanded";
+import { StepText } from "./use-guide";
 
 type MissionCardProps = {
   guide: Guide;
+  snapshot: GameSnapshot;
+  tutorial: TutorialStage;
   pending: boolean;
   /** Claims every completed mission. */
   onClaim: () => void;
@@ -17,9 +22,10 @@ type MissionCardProps = {
 };
 
 /** Always in sight while playing: what to do now, the other missions in progress and the rewards to claim. */
-export function MissionCard({ guide: { mission, view, step, others, claimable }, pending, onClaim, onShow }: MissionCardProps) {
+export function MissionCard({ guide, snapshot, tutorial, pending, onClaim, onShow }: MissionCardProps) {
+  const { mission, view, others, claimable } = guide;
   const [expanded, setExpanded] = useCardExpanded();
-  const { target } = step;
+  const { target } = guide.step;
   const claimButton = claimable.length > 0 && (
     <button type="button" onClick={onClaim} disabled={pending} className={cx(ui.button, ui.gold)}>
       {claimable.length > 1 ? "Resgatar tudo" : "Resgatar"}
@@ -59,7 +65,9 @@ export function MissionCard({ guide: { mission, view, step, others, claimable },
           <span className="gm-bar mt-1 h-3!">
             <span className="gm-bar-fill gm-bar-fill-mint" style={{ width: `${Math.min(1, view.progress / view.target) * 100}%` }} />
           </span>
-          <p className="mt-1.5 text-sm leading-snug font-semibold tabular-nums">{step.text}</p>
+          <p className="mt-1.5 text-sm leading-snug font-semibold tabular-nums">
+            <StepText snapshot={snapshot} tutorial={tutorial} />
+          </p>
           <p className={cx(ui.muted, "mt-1 hidden text-xs leading-snug sm:block")}>{mission.tip}</p>
           <div className="mt-1.5 flex min-h-9 items-center justify-between gap-2">
             <MissionReward reward={mission.reward} />

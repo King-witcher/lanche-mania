@@ -25,7 +25,6 @@ export async function placeItem(deps: CafeDeps, input: PlaceItemInput): Promise<
   const candidate = { furnitureKey, x, y, rotation };
   await makeWay(deps, playerId, candidate, input);
 
-  const [placed] = await deps.items.insertMany(playerId, [candidate], now);
-  await deps.cafes.touch(playerId, now);
+  const [[placed]] = await Promise.all([deps.items.insertMany(playerId, [candidate], now), deps.cafes.touch(playerId, now)]);
   return toPlacedItemView(placed);
 }

@@ -22,7 +22,6 @@ export async function placeStoredItem(deps: CafeDeps, input: PlaceStoredItemInpu
   const taken = await deps.stored.takeOne(playerId, furnitureKey);
   if (!taken) throw new DomainError("cafe.not_in_chest", undefined, { furnitureKey });
 
-  const [placed] = await deps.items.insertMany(playerId, [candidate], now);
-  await deps.cafes.touch(playerId, now);
+  const [[placed]] = await Promise.all([deps.items.insertMany(playerId, [candidate], now), deps.cafes.touch(playerId, now)]);
   return toPlacedItemView(placed);
 }

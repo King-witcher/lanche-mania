@@ -1,6 +1,6 @@
 import { seatSpots } from "@/modules/cafe/client";
 import type { Mess } from "@/modules/social/client";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { messIdOf } from "../scene/types";
 import { takesHelpAt } from "./stove-help";
 

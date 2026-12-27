@@ -1,5 +1,5 @@
 import type { CharacterKey } from "@/modules/catalog";
-import type { GameSnapshot, SyncSummary } from "../../application/snapshot";
+import type { GameSnapshot, SyncSummary } from "../../application/contracts/snapshot";
 
 /** What a customer leaves; Diamonds, only the one who came because of the high rating. */
 export type Payment = { coins: number; xp: number; premium: number };

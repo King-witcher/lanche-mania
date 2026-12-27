@@ -1,7 +1,7 @@
 import { findFurniture, type Furniture, type GiftWrapping } from "@/modules/catalog";
 import { type GiftView, type GiftWait, type KeepsakeView, messages } from "@/modules/social/client";
 import { DAY, HOUR } from "@/shared/kernel/time";
-import type { NeighborView } from "../../application/snapshot";
+import type { NeighborView } from "../../application/contracts/snapshot";
 import { senderName } from "../letters/letter-text";
 
 export const wrappedGifts = (gifts: readonly GiftView[]): GiftView[] => gifts.filter(({ opened }) => opened === null);

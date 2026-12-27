@@ -21,10 +21,10 @@ export type ActorArt = { front: ActorPoses; back: ActorPoses };
 export const SOLES = 0.96;
 
 /** The bicycle alone, parked, drawn like the front view of who rides it. */
-export const PARKED_BIKE = "/sprites/actors/bicicleta/parada.png";
+export const PARKED_BIKE = "/sprites/actors/bicicleta/parada.webp";
 
 function posesOf({ key, role }: Character, view: "frente" | "costas"): ActorPoses {
-  const url = (pose: string) => `/sprites/actors/${key}/${key}_${view}${pose}.png`;
+  const url = (pose: string) => `/sprites/actors/${key}/${key}_${view}${pose}.webp`;
   return { idle: url(""), walk: [url("_passo_1"), url("_passo_2")], sit: role === "customer" ? url("_sentado") : undefined };
 }
 
@@ -32,7 +32,7 @@ export function artOf(character: Character): ActorArt {
   const { key, travels } = character;
   const front = posesOf(character, "frente");
   // The bike always goes the same way along the street, so it needs a single view.
-  const pedal = (turn: number) => `/sprites/actors/${key}/${key}_frente_pedalando_${turn}.png`;
+  const pedal = (turn: number) => `/sprites/actors/${key}/${key}_frente_pedalando_${turn}.webp`;
   return { front: travels === "bike" ? { ...front, ride: [pedal(1), pedal(2)] } : front, back: posesOf(character, "costas") };
 }
 
@@ -44,7 +44,7 @@ export function waiterCharacter(name: string): Character {
 /** The character a player goes by. */
 export const avatarArt = (avatarKey: string): ActorArt => artOf(findCustomer(avatarKey) ?? CUSTOMERS[0]);
 
-export function actorArtUrls(): string[] {
-  const poses = [...CUSTOMERS, ...WAITERS].map(artOf).flatMap((art) => [art.front, art.back]);
-  return [PARKED_BIKE, ...poses.flatMap(({ idle, walk, sit, ride }) => [idle, ...walk, sit ?? [], ride ?? []].flat())];
+/** All the pictures of one person. */
+export function actorUrls({ front, back }: ActorArt): string[] {
+  return [front, back].flatMap(({ idle, walk, sit, ride }) => [idle, ...walk, sit ?? [], ride ?? []].flat());
 }

@@ -1,12 +1,13 @@
-// art/svg/<folder>/<name>.svg → public/sprites/<folder>/<name>.png, for the names given.
+// art/svg/<folder>/<name>.svg → art/sprites/<folder>/<name>.png and its WebP in public/, for the names given.
 // A name is a person's key (all the poses) or a single file. usage: npm run art:png -- porta_industrial_folha
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { exportWebps } from "./webp.mjs";
 
 const SVG = path.join(import.meta.dirname, "svg");
-const SPRITES = path.join(import.meta.dirname, "../public/sprites");
+const SPRITES = path.join(import.meta.dirname, "sprites");
 
 const allSvgs = () => fs.readdirSync(SVG, { recursive: true }).filter((file) => file.endsWith(".svg")).sort();
 const answersTo = (file) => [path.basename(file, ".svg"), path.basename(path.dirname(file))];
@@ -28,7 +29,8 @@ async function exportPng(file) {
 export async function exportPngs(names) {
   const files = allSvgs().filter((file) => answersTo(file).some((name) => names.includes(name)));
   await Promise.all(files.map(exportPng));
-  console.log(`${files.length} PNG em public/sprites/`);
+  console.log(`${files.length} PNG em art/sprites/`);
+  if (files.length) await exportWebps(files.map((file) => path.basename(file, ".svg")));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await exportPngs(process.argv.slice(2));

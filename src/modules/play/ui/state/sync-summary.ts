@@ -1,5 +1,5 @@
 import { formatCoins } from "@/modules/economy/client";
-import type { SyncSummary } from "../../application/snapshot";
+import type { SyncSummary } from "../../application/contracts/snapshot";
 import { guestsFromSync, heldBy } from "./hall-guests";
 import type { ToastInput } from "./use-toasts";
 

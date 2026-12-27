@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Ref } from "react";
-import { LockBadge } from "../../level-up/lock-badge";
+import { LockBadge } from "../../kit/lock-badge";
 import { cx } from "../../theme";
 import type { LineSummary } from "./line-shelf";
 import { NewTag } from "./shop-card";

@@ -3,7 +3,7 @@
 import { decorGroupOf } from "@/modules/cafe/client";
 import type { Furniture } from "@/modules/catalog";
 import { DECOR_NOUNS } from "../decor-nouns";
-import { BuyButton } from "../panels/shop/buy-button";
+import { BuyButton } from "../kit/buy-button";
 
 type BuyAnotherProps = {
   piece: Furniture;

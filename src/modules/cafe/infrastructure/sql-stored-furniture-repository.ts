@@ -33,7 +33,7 @@ export class SqlStoredFurnitureRepository implements StoredFurnitureRepository {
       set quantity = quantity - 1
       where player_id = ${playerId} and furniture_key = ${furnitureKey} and quantity > 0
       returning quantity`;
-    this.stored.forget(playerId);
+    if (rows.length > 0) this.rememberTaken(playerId, furnitureKey, 1);
     return rows.length > 0;
   }
 
@@ -44,7 +44,15 @@ export class SqlStoredFurnitureRepository implements StoredFurnitureRepository {
       where player_id = ${playerId} and furniture_key = ${furnitureKey}
         and quantity = ${inChest} and quantity >= ${count}
       returning quantity`;
-    this.stored.forget(playerId);
+    if (rows.length > 0) this.rememberTaken(playerId, furnitureKey, count);
     return rows.length > 0;
+  }
+
+  private rememberTaken(playerId: string, furnitureKey: string, count: number): void {
+    this.stored.change(playerId, (chest) =>
+      chest
+        .map((piece) => (piece.furnitureKey === furnitureKey ? { ...piece, quantity: piece.quantity - count } : piece))
+        .filter(({ quantity }) => quantity > 0),
+    );
   }
 }

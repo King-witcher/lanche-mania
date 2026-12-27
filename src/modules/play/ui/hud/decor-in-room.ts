@@ -1,5 +1,5 @@
-import { DECOR_POINTS, decorGroupOf, TROPHY_POINTS, type CafeView } from "@/modules/cafe/client";
-import { eventCollectionOf, isEventOpen, isStartingPiece, isTrophy, type Furniture } from "@/modules/catalog";
+import { decorWorth, type CafeView } from "@/modules/cafe/client";
+import { isStartingPiece, type Furniture } from "@/modules/catalog";
 import { DECOR_NOUNS } from "../decor-nouns";
 import { swapModelsOf } from "../interaction/piece-offer";
 import { lastDayOf } from "../panels/shop/event-dates";
@@ -10,18 +10,17 @@ import { lastDayOf } from "../panels/shop/event-dates";
  * or to take it out.
  */
 export function decorInRoomText(piece: Furniture, { decor, items }: Pick<CafeView, "decor" | "items">, nowMs: number): string {
-  const group = decorGroupOf(piece.kind);
-  if (group !== "decor" && isStartingPiece(piece.key)) return "Peça simples: não conta na decoração.";
-  if (isTrophy(piece.key)) return `Soma ${TROPHY_POINTS} de decoração, além do limite da sala.`;
-  const event = eventCollectionOf(piece.key);
-  if (event && isEventOpen(event, nowMs)) {
+  const { group, isPlain, withinLimit, beyondLimit, event } = decorWorth(piece, true, nowMs);
+  if (isPlain) return "Peça simples: não conta na decoração.";
+  if (event) {
     // Its copies are decor like any other.
     const hasCopies = items.filter(({ furnitureKey }) => furnitureKey === piece.key).length > 1;
     return `Até ${lastDayOf(event)}, ${hasCopies ? "uma destas conta" : "conta"} além do limite da sala.`;
   }
+  if (beyondLimit > 0) return `Soma ${beyondLimit} de decoração, além do limite da sala.`;
   const { pieces, limit } = decor.groups[group];
   if (pieces > limit) return `Na decoração desta sala contam ${limit} ${DECOR_NOUNS[group].noun}, e você tem ${pieces}.`;
-  return `Soma ${DECOR_POINTS[group]} de decoração.`;
+  return `Soma ${withinLimit} de decoração.`;
 }
 
 /** A plain piece, once the player has the level for one that counts. The other colors of the plain one do not. */

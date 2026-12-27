@@ -1,4 +1,4 @@
-// Runs the drawing code of the names given: art/svg/ first, then their PNGs in public/sprites/.
+// Runs the drawing code of the names given: art/svg/ first, then their PNGs in art/sprites/ and WebPs in public/sprites/.
 // A name is a person's key, or the file of a door, stove, wall piece, floor or wallpaper. usage: npm run art:draw -- bianca porta_indiana_folha
 import fs from "node:fs";
 import path from "node:path";

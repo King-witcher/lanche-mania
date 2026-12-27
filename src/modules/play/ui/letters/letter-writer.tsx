@@ -2,13 +2,14 @@
 
 import { type FormEvent, useCallback, useState } from "react";
 import { LETTER_MAX_LENGTH, letterLength, type LetterView } from "@/modules/social/client";
-import type { NeighborView } from "../../application/snapshot";
+import type { NeighborView } from "../../application/contracts/snapshot";
 import type { LetterInput } from "../action-input";
 import { cx, ui } from "../theme";
 import { LetterLines } from "./letter-lines";
 import { LetterSheet } from "./letter-sheet";
-import { letterSentText, sentAgoText } from "./letter-text";
+import { letterSentText } from "./letter-text";
 import { newMailId } from "./mail-id";
+import { SentAgo } from "./sent-ago";
 import { useDraft } from "./use-draft";
 
 const FORM_ID = "letter-form";
@@ -19,7 +20,6 @@ type LetterWriterProps = {
   to: NeighborView;
   /** The letter being answered: one click away, never on the same paper. */
   replyTo?: LetterView;
-  nowMs: number;
   pending: boolean;
   /** Answers whether the server took it. */
   onSend: (letter: LetterInput) => Promise<boolean>;
@@ -30,7 +30,7 @@ type LetterWriterProps = {
 };
 
 /** A blank letter to a neighbor. An answer may turn back to the letter it is for, and what was written waits. Until the server takes it, only the close button throws away what was written. */
-export function LetterWriter({ to, replyTo, nowMs, pending, onSend, onGift, notify, onClose }: LetterWriterProps) {
+export function LetterWriter({ to, replyTo, pending, onSend, onGift, notify, onClose }: LetterWriterProps) {
   const [text, setText] = useState("");
   const [letterId] = useState(newMailId);
   const [isRereading, setIsRereading] = useState(false);
@@ -54,10 +54,11 @@ export function LetterWriter({ to, replyTo, nowMs, pending, onSend, onGift, noti
       <LetterSheet
         title={`De ${to.displayName}`}
         avatarKey={to.avatarKey}
-        detail={sentAgoText(replyTo.sentAt, nowMs)}
+        detail={<SentAgo at={replyTo.sentAt} />}
         onClose={backToWriting}
         footer={
-          <button type="button" onClick={backToWriting} className={cx(ui.button, ui.primary, "flex-1")}>
+          // The key keeps it apart from "Enviar", which takes its place: as the same button, this very click would send the letter.
+          <button key="back" type="button" onClick={backToWriting} className={cx(ui.button, ui.primary, "flex-1")}>
             Voltar à resposta
           </button>
         }

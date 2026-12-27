@@ -1,8 +1,8 @@
 import type { RoomView } from "@/modules/cafe/client";
 import { destinationOf, isStillHeard, type MealView, normalizeSpeech, type Stroll, type WordsView } from "@/modules/social/client";
-import { failure } from "../../application/failure";
+import { failure } from "../../application/pipeline/failure";
 import { findWay, isTheirSeat } from "../../application/neighbors/find-way";
-import type { PersonView, StrollTarget } from "../../application/presence";
+import type { PersonView, StrollTarget } from "../../application/contracts/presence";
 import type { PresenceLink } from "./presence-client";
 
 /** Also hears what the visitor ordered, which at a player's the server knows. */

@@ -7,18 +7,18 @@
 import { z } from "zod";
 import { requireUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
-import type { PlayWork } from "../application/context";
+import type { PlayWork } from "../application/pipeline/context";
 import { actDuringVisit } from "../application/neighbors/act-during-visit";
 import { readVisit, runNeighborAction, type NeighborWork } from "../application/neighbors/run-neighbor-action";
 import { orderAtResident as orderAtResidentUseCase } from "../application/residents/order-at-resident";
-import { cleanNeighborMess as cleanNeighborMessUseCase } from "../application/use-cases/clean-neighbor-mess";
-import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/help-neighbor";
-import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/order-at-neighbor";
-import { rateNeighbor as rateNeighborUseCase } from "../application/use-cases/rate-neighbor";
-import { sendGift } from "../application/use-cases/send-gift";
-import { sendLetter } from "../application/use-cases/send-letter";
-import { setFavoriteNeighbor } from "../application/use-cases/set-favorite-neighbor";
-import type { VisitActionResult } from "../application/visit-snapshot";
+import { cleanNeighborMess as cleanNeighborMessUseCase } from "../application/use-cases/neighbors/clean-neighbor-mess";
+import { helpNeighbor as helpNeighborUseCase } from "../application/use-cases/neighbors/help-neighbor";
+import { orderAtNeighbor as orderAtNeighborUseCase } from "../application/use-cases/neighbors/order-at-neighbor";
+import { rateNeighbor as rateNeighborUseCase } from "../application/use-cases/neighbors/rate-neighbor";
+import { sendGift } from "../application/use-cases/mail/send-gift";
+import { sendLetter } from "../application/use-cases/mail/send-letter";
+import { setFavoriteNeighbor } from "../application/use-cases/neighbors/set-favorite-neighbor";
+import type { VisitActionResult } from "../application/contracts/visit-snapshot";
 import { gift, type GiftInput, id, invalidInput, letter, type LetterInput } from "./action-input";
 
 const username = z.string().min(1).max(32);
@@ -49,7 +49,7 @@ async function performApart<T extends { hostUsername: string }>(
   return actDuringVisit(user, parsed.data.hostUsername, systemNow(), toWork(parsed.data));
 }
 
-/** Fresh view of the neighbor's café. Saves nothing (the host's sync is rolled back). */
+/** Fresh view of the neighbor's café, only by reading: nothing is saved or locked. */
 export async function syncVisit(hostUsername: string): Promise<VisitActionResult> {
   return perform(z.object({ hostUsername: username }), { hostUsername });
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Portrait } from "../hud/portrait";
-import { Modal } from "../panels/panel-shell";
+import { Portrait } from "../kit/portrait";
+import { Modal } from "../kit/panel-shell";
 import { avatarArt } from "../scene/actor-art";
 
 type LetterSheetProps = {

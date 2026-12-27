@@ -21,7 +21,6 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
   const {
     snapshot,
     cafe,
-    nowMs,
     pending,
     guide,
     tutorial,
@@ -41,7 +40,6 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
       return (
         <MenuModal
           snapshot={snapshot}
-          nowMs={nowMs}
           wantedRecipeKey={guide?.wantedRecipeKey}
           tutorial={tutorial}
           cooking={cooking}
@@ -58,7 +56,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
         const wanted = guide?.wantedShopSection;
         setOverlay({ kind: "panel", panel: "shop", shopSection: wanted === "potion" ? wanted : "seasoning" });
       };
-      return <PantryTray snapshot={snapshot} nowMs={nowMs} onPick={pick} onShop={shop} />;
+      return <PantryTray snapshot={snapshot} onPick={pick} onShop={shop} />;
     }
 
     case "shop": {
@@ -70,7 +68,6 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
         <ShopPanel
           snapshot={{ ...snapshot, cafe }}
           stored={cafe.stored}
-          nowMs={nowMs}
           pending={pending}
           initialSection={open.shopSection}
           onlySections={shopSectionsAt(tutorial, { needsTable: tablesAreFull(cafe), hasStored: cafe.stored.length > 0 })}
@@ -94,7 +91,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
       return <StaffPanel snapshot={snapshot} pending={pending} onClose={close} onHire={() => void run(hireWaiter)} />;
 
     case "missions":
-      return <MissionsSheet snapshot={snapshot} nowMs={nowMs} rewards={rewards} seenGoals={seenGoals} onClose={close} />;
+      return <MissionsSheet snapshot={snapshot} rewards={rewards} seenGoals={seenGoals} onClose={close} />;
 
     case "neighbors":
       return (

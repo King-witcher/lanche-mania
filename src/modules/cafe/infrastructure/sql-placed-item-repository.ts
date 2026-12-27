@@ -47,8 +47,9 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
     const rows = await this.db<PlacedItemRow[]>`
       insert into cafe.placed_items ${this.db(values, "playerId", "furnitureKey", "x", "y", "rotation", "placedAt")}
       returning id, furniture_key, x, y, rotation`;
-    this.items.forget(playerId);
-    return rows.map(toPlacedItem);
+    const placed = rows.map(toPlacedItem);
+    this.items.change(playerId, (known) => [...known, ...placed]);
+    return placed;
   }
 
   async update(playerId: string, item: PlacedItem): Promise<void> {
@@ -56,7 +57,7 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
       update cafe.placed_items
       set furniture_key = ${item.furnitureKey}, x = ${item.x}, y = ${item.y}, rotation = ${item.rotation}
       where player_id = ${playerId} and id = ${item.id}`;
-    this.items.forget(playerId);
+    this.items.change(playerId, (known) => known.map((old) => (old.id === item.id ? item : old)));
   }
 
   async changeFurniture(playerId: string, itemIds: readonly string[], furnitureKey: string): Promise<void> {
@@ -64,11 +65,11 @@ export class SqlPlacedItemRepository implements PlacedItemRepository {
       update cafe.placed_items
       set furniture_key = ${furnitureKey}
       where player_id = ${playerId} and id = any(${itemIds as string[]}::uuid[])`;
-    this.items.forget(playerId);
+    this.items.change(playerId, (known) => known.map((item) => (itemIds.includes(item.id) ? { ...item, furnitureKey } : item)));
   }
 
   async delete(playerId: string, itemId: string): Promise<void> {
     await this.db`delete from cafe.placed_items where player_id = ${playerId} and id = ${itemId}`;
-    this.items.forget(playerId);
+    this.items.change(playerId, (known) => known.filter(({ id }) => id !== itemId));
   }
 }

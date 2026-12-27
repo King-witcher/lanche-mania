@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import type { GameSnapshot } from "../../application/snapshot";
-import { BuyButton } from "../panels/shop/buy-button";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { BuyButton } from "../kit/buy-button";
 import { DecorChange } from "../panels/shop/decor-value";
 import { cx, ui } from "../theme";
 import { dealOf, type TryOn } from "./try-on";

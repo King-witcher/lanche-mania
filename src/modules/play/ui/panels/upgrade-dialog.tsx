@@ -1,12 +1,12 @@
 "use client";
 
 import { findFurniture, stoveUpgradeOf, type Furniture } from "@/modules/catalog";
-import type { GameSnapshot } from "../../application/snapshot";
-import { PriceTag } from "../hud/currency";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { PriceTag } from "../kit/currency";
 import { cx, ui } from "../theme";
-import { DialogCard, Modal } from "./panel-shell";
-import { canAfford } from "./shop/afford";
-import { FurnitureArt } from "./shop/item-art";
+import { DialogCard, Modal } from "../kit/panel-shell";
+import { canAfford } from "../kit/afford";
+import { FurnitureArt } from "../kit/item-art";
 import { stoveBonus } from "./stove-bonus";
 
 type UpgradeDialogProps = {

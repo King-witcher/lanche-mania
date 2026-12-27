@@ -31,7 +31,6 @@ export async function swapPieces(deps: CafeDeps, input: SwapPiecesInput): Promis
   // More or fewer than the player agreed to pay for: the room changed on another screen.
   if (swapped.length !== quantity) throw new DomainError("cafe.not_swappable", undefined, { itemId, quantity });
 
-  await deps.items.changeFurniture(playerId, swapped.map(({ id }) => id), to.key);
-  await deps.cafes.touch(playerId, now);
+  await Promise.all([deps.items.changeFurniture(playerId, swapped.map(({ id }) => id), to.key), deps.cafes.touch(playerId, now)]);
   return { price: { ...price, amount: price.amount * quantity } };
 }

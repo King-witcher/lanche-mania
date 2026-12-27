@@ -8,43 +8,40 @@ import { z } from "zod";
 import type { Rotation } from "@/modules/catalog";
 import { requireUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
-import type { PlayWork } from "../application/context";
-import { runPlayerAction } from "../application/run-player-action";
-import type { ActionResult } from "../application/snapshot";
-import { acknowledgeRefund as acknowledgeRefundUseCase } from "../application/use-cases/acknowledge-refund";
-import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
-import { buySupply as buySupplyUseCase } from "../application/use-cases/buy-supply";
-import { buyXpBoost as buyXpBoostUseCase } from "../application/use-cases/buy-xp-boost";
-import { chooseRecipe as chooseRecipeUseCase } from "../application/use-cases/choose-recipe";
-import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-cases/claim-all-missions";
-import { claimChallenge as claimChallengeUseCase } from "../application/use-cases/claim-challenge";
-import { claimMission as claimMissionUseCase } from "../application/use-cases/claim-mission";
-import { cleanStove as cleanStoveUseCase } from "../application/use-cases/clean-stove";
-import { discardDish as discardDishUseCase } from "../application/use-cases/discard-dish";
-import { discardServings as discardServingsUseCase } from "../application/use-cases/discard-servings";
-import { expandCafe as expandCafeUseCase } from "../application/use-cases/expand-cafe";
-import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/hire-waiter";
-import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/move-furniture";
-import { openGift as openGiftUseCase } from "../application/use-cases/open-gift";
-import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/place-stored-furniture";
-import { readLetter as readLetterUseCase } from "../application/use-cases/read-letter";
-import { rushCooking as rushCookingUseCase, type RushArgs } from "../application/use-cases/rush-cooking";
-import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/season-counter";
-import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/sell-furniture";
-import { sellStoredFurniture as sellStoredFurnitureUseCase } from "../application/use-cases/sell-stored-furniture";
-import { sendGift as sendGiftUseCase } from "../application/use-cases/send-gift";
-import { sendLetter as sendLetterUseCase } from "../application/use-cases/send-letter";
-import { serveDish as serveDishUseCase } from "../application/use-cases/serve-dish";
-import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/store-furniture";
-import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/set-favorite-neighbor";
-import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/stamp-loyalty-card";
-import { updateProfile as updateProfileUseCase } from "../application/use-cases/update-profile";
-import { swapPieces as swapPiecesUseCase } from "../application/use-cases/swap-pieces";
-import { improveComfort as improveComfortUseCase } from "../application/use-cases/improve-comfort";
-import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/upgrade-stove";
-import { applyPotion as applyPotionUseCase } from "../application/use-cases/apply-potion";
-import { applySurfaceStyle } from "../application/use-cases/apply-surface-style";
-import { gift, type GiftInput, id, invalidInput, key, letter, type LetterInput, swap, type SwapInput, tile } from "./action-input";
+import type { PlayWork } from "../application/pipeline/context";
+import { runKitchenSteps, runPlayerAction } from "../application/pipeline/run-player-action";
+import type { ActionResult } from "../application/contracts/snapshot";
+import { acknowledgeRefund as acknowledgeRefundUseCase } from "../application/use-cases/player/acknowledge-refund";
+import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/room/buy-furniture";
+import { buySupply as buySupplyUseCase } from "../application/use-cases/cooking/buy-supply";
+import { buyXpBoost as buyXpBoostUseCase } from "../application/use-cases/goals/buy-xp-boost";
+import { claimAllMissions as claimAllMissionsUseCase } from "../application/use-cases/goals/claim-all-missions";
+import { claimChallenge as claimChallengeUseCase } from "../application/use-cases/goals/claim-challenge";
+import { claimMission as claimMissionUseCase } from "../application/use-cases/goals/claim-mission";
+import { discardDish as discardDishUseCase } from "../application/use-cases/cooking/discard-dish";
+import { discardServings as discardServingsUseCase } from "../application/use-cases/cooking/discard-servings";
+import { expandCafe as expandCafeUseCase } from "../application/use-cases/room/expand-cafe";
+import { hireWaiter as hireWaiterUseCase } from "../application/use-cases/room/hire-waiter";
+import { moveFurniture as moveFurnitureUseCase } from "../application/use-cases/room/move-furniture";
+import { openGift as openGiftUseCase } from "../application/use-cases/mail/open-gift";
+import { placeStoredFurniture as placeStoredFurnitureUseCase } from "../application/use-cases/room/place-stored-furniture";
+import { readLetter as readLetterUseCase } from "../application/use-cases/mail/read-letter";
+import { rushCooking as rushCookingUseCase, type RushArgs } from "../application/use-cases/cooking/rush-cooking";
+import { seasonCounter as seasonCounterUseCase } from "../application/use-cases/cooking/season-counter";
+import { sellFurniture as sellFurnitureUseCase } from "../application/use-cases/room/sell-furniture";
+import { sellStoredFurniture as sellStoredFurnitureUseCase } from "../application/use-cases/room/sell-stored-furniture";
+import { sendGift as sendGiftUseCase } from "../application/use-cases/mail/send-gift";
+import { sendLetter as sendLetterUseCase } from "../application/use-cases/mail/send-letter";
+import { storeFurniture as storeFurnitureUseCase } from "../application/use-cases/room/store-furniture";
+import { setFavoriteNeighbor as setFavoriteNeighborUseCase } from "../application/use-cases/neighbors/set-favorite-neighbor";
+import { stampLoyaltyCard as stampLoyaltyCardUseCase } from "../application/use-cases/goals/stamp-loyalty-card";
+import { updateProfile as updateProfileUseCase } from "../application/use-cases/player/update-profile";
+import { swapPieces as swapPiecesUseCase } from "../application/use-cases/room/swap-pieces";
+import { improveComfort as improveComfortUseCase } from "../application/use-cases/room/improve-comfort";
+import { upgradeStove as upgradeStoveUseCase } from "../application/use-cases/cooking/upgrade-stove";
+import { applyPotion as applyPotionUseCase } from "../application/use-cases/cooking/apply-potion";
+import { applySurfaceStyle } from "../application/use-cases/room/apply-surface-style";
+import { gift, type GiftInput, id, invalidInput, key, type KitchenStepInput, kitchenSteps, letter, type LetterInput, swap, type SwapInput, tile } from "./action-input";
 
 /** Only a sanity limit: the modules own the real ones. */
 const name = z.string().max(200);
@@ -74,10 +71,11 @@ export async function syncGame(): Promise<ActionResult> {
 }
 
 // kitchen
-export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<ActionResult> {
-  return perform(z.object({ stoveId: id, recipeKey: key }), { stoveId, recipeKey }, (args) => (ctx) =>
-    chooseRecipeUseCase(ctx, args),
-  );
+/** Dishes chosen, served and thrown away, in the order the player did it. `ok: false` when any was refused; the snapshot has the others. */
+export async function workAtStoves(steps: KitchenStepInput[]): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = kitchenSteps.safeParse(steps);
+  return parsed.success ? runKitchenSteps(user, systemNow(), parsed.data) : invalidInput();
 }
 
 /** Diamonds on a dish that is cooking: one hour less, or ready now. */
@@ -94,16 +92,6 @@ export async function applyPotion(stoveId: string, potionKey: string): Promise<A
 export async function seasonCounter(counterId: string, seasoningKey: string, servings: number | null): Promise<ActionResult> {
   const schema = z.object({ counterId: id, seasoningKey: key, servings: z.number().int().positive().nullable() });
   return perform(schema, { counterId, seasoningKey, servings }, (args) => (ctx) => seasonCounterUseCase(ctx, args));
-}
-
-export async function serveDish(stoveId: string, counterId?: string): Promise<ActionResult> {
-  return perform(z.object({ stoveId: id, counterId: id.optional() }), { stoveId, counterId }, (args) => (ctx) =>
-    serveDishUseCase(ctx, args),
-  );
-}
-
-export async function cleanStove(stoveId: string): Promise<ActionResult> {
-  return perform(stoveArgs, { stoveId }, (args) => (ctx) => cleanStoveUseCase(ctx, args));
 }
 
 export async function discardDish(stoveId: string): Promise<ActionResult> {

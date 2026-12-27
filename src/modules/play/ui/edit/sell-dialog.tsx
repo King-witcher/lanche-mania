@@ -1,8 +1,8 @@
 "use client";
 
 import { eventCollectionOf, findFurniture, isKeepsake, resaleOf } from "@/modules/catalog";
-import { PriceTag } from "../hud/currency";
-import { DialogCard, Modal } from "../panels/panel-shell";
+import { PriceTag } from "../kit/currency";
+import { DialogCard, Modal } from "../kit/panel-shell";
 import { cx, ui } from "../theme";
 import { sellVerb } from "./sell-verb";
 

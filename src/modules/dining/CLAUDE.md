@@ -23,7 +23,7 @@ contrata garçons.
 - `domain/simulate.ts`: passos inteiros de 1 minuto, no máximo 7 dias (o
   excesso é ignorado). A taxa é recalculada a cada passo (a reputação muda).
   Chegadas fracionárias ficam em `arrival_carry`; o resto de passo não
-  simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`).
+  simulado fica para a próxima (`simulatedUntilMs` vira `last_simulated_at`). Sem nenhum minuto inteiro, nada é gravado.
 - Cada cliente pega 1 porção de qualquer balcão com comida, todos com a mesma chance
   (`domain/choose-counter.ts`). O "sorteio" sai do minuto da chegada, nunca de `Math.random`. Favoritos não entram aqui: só
   decidem quem a cena mostra (`Cast`, no `play`).
@@ -41,20 +41,21 @@ contrata garçons.
 - **Determinismo**: `simulateDining` é pura. Sem `Math.random`, sem relógio.
   Mesma entrada → mesma saída; simular em uma chamada ou em várias dá o
   mesmo resultado (há teste para isso). Animações do cliente são cosméticas: a cena encena os clientes que `lastSync` reportou.
-- A simulação de um intervalo roda uma única vez: `play` a chama dentro da
-  transação com o lock da lanchonete e aplica o resultado na mesma transação.
+- Um intervalo é gravado uma única vez: `play` chama o `save` de `previewSimulation` dentro da
+  transação com o lock da lanchonete e aplica o resultado na mesma transação. Quem só olha (visita) não chama `save`.
 
 ## API pública
 
 `index.ts` (server): `dining(db)` →
 - `initDining({ playerId, now })`: idempotente; nota e garçons de `STARTING_STATE`.
-- `simulate({ playerId, seats, decorPoints, comfortLevel, counters, now })` → `DiningSimulationResult`. `counters` leva a receita de cada balcão: a nota conta as diferentes.
+- `previewSimulation({ playerId, seats, decorPoints, comfortLevel, counters, now })` → `{ result, view, save }`: o que o salão fez, a `DiningView` depois disso, e a gravação, que só acontece com `save()`. `counters` leva a receita de cada balcão: a nota conta as diferentes.
 - Nomes dos garçons: `WAITERS` do catálogo, na ordem de contratação. O nome gravado é o que liga o garçom à sua arte.
 - `receiveStarVisit({ playerId, now })` → `true` uma vez, se a visita está garantida e na data. Quem paga e escolhe a hora é o `play`.
 - `receiveRating({ playerId, worthMinutes, now })`: 5 estrelas de um vizinho, ou uma sujeira que ele limpou, valem esses minutos com o melhor cardápio.
 - `hireWaiter({ playerId, playerLevel, now })` → `{ price, waiter }`; erro `dining.waiter_limit`.
 - `getDiningView(playerId)` → `DiningView`.
 - `listLastActive(playerIds)`: até quando o salão de cada um foi simulado (quem jogou por último, para os lotes da cidade).
+- `diningOver(deps)`: a mesma API sobre outros repositórios, para os testes do `play`.
 - Erros: `dining.waiter_limit`, `dining.not_initialized`.
 
 `client.ts`: tipos de view, `customersPerHour` (a cena anima clientes com

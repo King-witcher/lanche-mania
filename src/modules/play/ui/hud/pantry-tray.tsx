@@ -3,20 +3,20 @@
 import Image from "next/image";
 import type { Supply } from "@/modules/catalog";
 import { formatDuration, quantityOf } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { useNowValue } from "../clock/use-clock";
 import { suppliesIn, supplyTargets, whyNoTarget } from "../interaction/supply-targets";
 import { cx, ui } from "../theme";
 
 type PantryTrayProps = {
   snapshot: Pick<GameSnapshot, "kitchen" | "pantry">;
-  nowMs: number;
   /** Takes it in hand, to use on the counters or stoves. */
   onPick: (supplyKey: string) => void;
   onShop: () => void;
 };
 
 /** What the player bought and did not use yet, right above the toolbar: the café stays in sight, to choose where to use it. */
-export function PantryTray({ snapshot: { kitchen, pantry }, nowMs, onPick, onShop }: PantryTrayProps) {
+export function PantryTray({ snapshot: { kitchen, pantry }, onPick, onShop }: PantryTrayProps) {
   const mine = suppliesIn(pantry);
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex justify-center p-2 sm:bottom-28">
@@ -36,7 +36,7 @@ export function PantryTray({ snapshot: { kitchen, pantry }, nowMs, onPick, onSho
                 key={supply.key}
                 supply={supply}
                 quantity={quantityOf(pantry, supply.key)}
-                whyNot={Object.keys(supplyTargets(supply, kitchen, nowMs)).length > 0 ? null : whyNoTarget(supply, kitchen, nowMs)}
+                kitchen={kitchen}
                 onPick={() => onPick(supply.key)}
               />
             ))}
@@ -50,12 +50,15 @@ export function PantryTray({ snapshot: { kitchen, pantry }, nowMs, onPick, onSho
 type SupplyTileProps = {
   supply: Supply;
   quantity: number;
-  /** Null while there is somewhere to use it. */
-  whyNot: string | null;
+  kitchen: GameSnapshot["kitchen"];
   onPick: () => void;
 };
 
-function SupplyTile({ supply, quantity, whyNot, onPick }: SupplyTileProps) {
+function SupplyTile({ supply, quantity, kitchen, onPick }: SupplyTileProps) {
+  /** Null while there is somewhere to use it. */
+  const whyNot = useNowValue((nowMs) =>
+    Object.keys(supplyTargets(supply, kitchen, nowMs)).length > 0 ? null : whyNoTarget(supply, kitchen, nowMs),
+  );
   return (
     <li className="flex">
       <button

@@ -1,5 +1,6 @@
+import type { Currency } from "@/modules/catalog";
 import type { Db } from "@/shared/db";
-import type { BalanceChange, WalletRepository } from "../application/ports";
+import type { BalanceChange, CreditEntry, WalletRepository } from "../application/ports";
 import type { LedgerEntryView } from "../application/views";
 import type { Balances, Wallet } from "../domain/wallet";
 
@@ -48,6 +49,39 @@ export class SqlWalletRepository implements WalletRepository {
 
   credit(change: BalanceChange): Promise<number | null> {
     return this.applyChange(change, change.amount);
+  }
+
+  /** One statement, like `applyChange`. Each row's `balance_after` is the final balance minus what the rows after it add. */
+  async creditAll(playerId: string, entries: readonly CreditEntry[], now: Date): Promise<boolean> {
+    const totalOf = (currency: Currency) =>
+      entries.filter((entry) => entry.currency === currency).reduce((sum, { amount }) => sum + amount, 0);
+    const rows = await this.db`
+      with updated as (
+        update economy.wallets
+           set coins = coins + ${totalOf("coins")}::bigint,
+               premium = premium + ${totalOf("premium")}::integer,
+               updated_at = ${now}
+         where player_id = ${playerId}
+        returning player_id, coins, premium
+      ), entries as (
+        select e.*, sum(amount) over (partition by currency order by nth desc) - amount as added_after
+          from unnest(
+                 ${entries.map(({ currency }) => currency)}::text[],
+                 ${entries.map(({ amount }) => amount)}::integer[],
+                 ${entries.map(({ reason }) => reason)}::text[],
+                 ${entries.map(({ ref }) => ref)}::text[]
+               ) with ordinality as e (currency, amount, reason, ref, nth)
+      )
+      insert into economy.ledger_entries
+        (player_id, currency, amount, balance_after, reason, ref, created_at)
+      select player_id, currency, amount,
+             case currency when 'coins' then coins else premium end - added_after,
+             reason, ref, ${now}::timestamptz
+        from updated cross join entries
+       order by nth
+      returning id
+    `;
+    return rows.length > 0;
   }
 
   debit(change: BalanceChange): Promise<number | null> {

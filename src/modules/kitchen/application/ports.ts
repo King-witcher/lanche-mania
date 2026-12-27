@@ -21,7 +21,7 @@ export interface CounterRepository {
   find(playerId: string, counterId: string): Promise<Counter | null>;
   /** Ordered by id (uuidv7 = placement order), which drives auto-picking. */
   listByPlayer(playerId: string): Promise<Counter[]>;
-  save(playerId: string, counter: Counter, now: Date): Promise<void>;
+  save(playerId: string, counters: readonly Counter[], now: Date): Promise<void>;
   remove(playerId: string, counterId: string): Promise<void>;
 }
 

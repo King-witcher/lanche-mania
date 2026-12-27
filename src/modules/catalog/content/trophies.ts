@@ -18,6 +18,6 @@ export const TROPHIES: readonly Furniture[] = [
     unlockLevel: 1,
     price: { currency: "coins", amount: 0 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xe25a55, height: 41, sprite: { front: "/sprites/furniture/dois_gatos.png" } },
+    visual: { color: 0xe25a55, height: 41, sprite: { front: "/sprites/furniture/dois_gatos.webp" } },
   },
 ];

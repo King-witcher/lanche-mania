@@ -25,7 +25,7 @@ export const CHRISTMAS: EventCollection = {
       unlockLevel: 7,
       price: { currency: "coins", amount: 2_000 },
       size: { width: 1, depth: 1 },
-      visual: { color: 0xc8403a, height: 33, sprite: { front: "/sprites/furniture/pilha_presentes.png" } },
+      visual: { color: 0xc8403a, height: 33, sprite: { front: "/sprites/furniture/pilha_presentes.webp" } },
     },
     {
       key: "arvore_natal",
@@ -35,7 +35,7 @@ export const CHRISTMAS: EventCollection = {
       unlockLevel: 8,
       price: { currency: "coins", amount: 6_000 },
       size: { width: 1, depth: 1 },
-      visual: { color: 0x2f7a4d, height: 73, sprite: { front: "/sprites/furniture/arvore_natal.png" } },
+      visual: { color: 0x2f7a4d, height: 73, sprite: { front: "/sprites/furniture/arvore_natal.webp" } },
     },
     {
       key: "guirlanda_natal",
@@ -45,7 +45,7 @@ export const CHRISTMAS: EventCollection = {
       unlockLevel: 9,
       price: { currency: "coins", amount: 3_000 },
       size: { width: 1, depth: 1 },
-      visual: { color: 0x2f7a4d, height: 84, sprite: { front: "/sprites/wall/guirlanda_natal.png" } },
+      visual: { color: 0x2f7a4d, height: 84, sprite: { front: "/sprites/wall/guirlanda_natal.webp" } },
     },
     {
       key: "meias_natal",
@@ -55,7 +55,7 @@ export const CHRISTMAS: EventCollection = {
       unlockLevel: 10,
       price: { currency: "coins", amount: 5_000 },
       size: { width: 2, depth: 1 },
-      visual: { color: 0xc8403a, height: 86, sprite: { front: "/sprites/wall/meias_natal.png" } },
+      visual: { color: 0xc8403a, height: 86, sprite: { front: "/sprites/wall/meias_natal.webp" } },
     },
     {
       key: "treno_papai_noel",
@@ -65,7 +65,7 @@ export const CHRISTMAS: EventCollection = {
       unlockLevel: 11,
       price: { currency: "premium", amount: 8 },
       size: { width: 2, depth: 1 },
-      visual: { color: 0xc8403a, height: 45, sprite: { front: "/sprites/furniture/treno_papai_noel.png" } },
+      visual: { color: 0xc8403a, height: 45, sprite: { front: "/sprites/furniture/treno_papai_noel.webp" } },
     },
     {
       key: "pisca_pisca",
@@ -79,8 +79,8 @@ export const CHRISTMAS: EventCollection = {
         color: 0xf2b632,
         height: 92,
         sprite: {
-          front: "/sprites/wall/pisca_pisca.png",
-          blink: ["/sprites/wall/pisca_pisca_1.png", "/sprites/wall/pisca_pisca_2.png"],
+          front: "/sprites/wall/pisca_pisca.webp",
+          blink: ["/sprites/wall/pisca_pisca_1.webp", "/sprites/wall/pisca_pisca_2.webp"],
         },
       },
     },
@@ -92,7 +92,7 @@ export const CHRISTMAS: EventCollection = {
       unlockLevel: 14,
       price: { currency: "coins", amount: 15_000 },
       size: { width: 1, depth: 1 },
-      visual: { color: 0xc8403a, height: 36, sprite: { front: "/sprites/furniture/poltrona_papai_noel.png" } },
+      visual: { color: 0xc8403a, height: 36, sprite: { front: "/sprites/furniture/poltrona_papai_noel.webp" } },
     },
   ],
   surfaces: [

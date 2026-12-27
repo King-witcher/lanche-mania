@@ -1,6 +1,6 @@
 ---
 name: generate-art
-description: Gera imagens do jogo (sprites, texturas, cenário, ícones, molduras) com o Codex CLI no estilo cartoon chapado do Lanche Mania, e as prepara para public/. Use SEMPRE que precisar criar ou refazer uma imagem, inclusive no meio de outra skill (ex. catalog-content com um prato ou móvel novo), em vez de desenhar formas à mão por código.
+description: Gera imagens do jogo (sprites, texturas, cenário, ícones, molduras) com o Codex CLI no estilo cartoon chapado do Lanche Mania, e as prepara para o jogo. Use SEMPRE que precisar criar ou refazer uma imagem, inclusive no meio de outra skill (ex. catalog-content com um prato ou móvel novo), em vez de desenhar formas à mão por código.
 ---
 
 # Gerar arte com o Codex
@@ -23,7 +23,7 @@ que saem em SVG de [art/draw/floors.mjs](../../../art/draw/floors.mjs). Históri
   4–6 cores chapadas por objeto, um tom de sombra, luz de cima à esquerda,
   sem textura, degradê, texto ou sombra no chão, fundo transparente.
 - Anexe sempre 1–2 peças já aprovadas de `asset-drafts/v1-lote/` (ou de
-  `public/sprites/`) como referência de estilo: é o que mantém o conjunto coeso.
+  `art/sprites/`) como referência de estilo: é o que mantém o conjunto coeso.
 
 Parte dos PNGs veio de SVG, com a fonte em [art/](../../../art/README.md): para mudar um
 detalhe deles, edite lá em vez de gerar de novo.
@@ -55,16 +55,18 @@ Personagem: parta do **Visual** e dos cuidados em
    Meça com `node scripts/slopes.mjs [--wide] peça.png`: a borda de trás do tampo e a base, as duas. Só a base torta:
    `scripts/straighten.mjs`. Tampo torto também (o mais comum): `endireitar-moveis.mjs` ou `endireitar-rua.mjs`, em
    `asset-drafts/_ferramentas/`, que corrigem cada face a partir do rascunho grande; acrescente a peça na tabela do script.
-6. **Ligar no código** e ver na cena, na escala real.
+6. **Converter**: o PNG pronto vai para `art/sprites/`, e `npm run art:webp` gera o WebP de `public/sprites/`, o único que o jogo lê.
+   Scripts antigos de `_ferramentas/` ainda gravam em `public/sprites/`: troque o destino ao copiar.
+7. **Ligar no código**, com o caminho `/sprites/….webp`, e ver na cena, na escala real.
 
 | Destino | Escala | Ligação |
 |---|---|---|
-| `public/sprites/furniture`, `dishes` | 6× a cena | `visual.sprite` no catálogo |
-| `public/sprites/actors/<chave>/<chave>_<pose>.png` | 6× | chave em `catalog/content/characters.ts`; poses em `play/ui/scene/actor-art.ts`; exemplo em `jobs-elenco.mjs` + `process-elenco.mjs` |
-| `public/sprites/backdrop` | 3×, cores 50% clareadas | `play/ui/scene/backdrop/backdrop-art.ts` |
-| `public/sprites/door` | 6×, vista de frente (a cena inclina) | `visual.sprite` em `catalog/content/doors.ts`; medidas em `play/ui/scene/door/door-shape.ts`; exemplo em `jobs-portas.mjs` + `process-portas.mjs` |
-| `public/sprites/wall` | 6×, vista de frente (a cena inclina), cortada rente; 271 px por casa de parede, até 200 px (1 casa) ou 472 px (2 casas) de largura e 300 px de altura | `visual.sprite` em `catalog/content/furniture/wall-decor.ts`; `play/ui/scene/wall-plane.ts`; exemplo em `jobs-linhas.mjs` + `process-linhas.mjs` |
-| `public/sprites/surfaces` | 512×512, vista reta, repete sem emenda | `visual.texture` em `PAINTS`; peça gerada e repetição montada em `jobs-luxo.mjs` + `process-luxo.mjs` |
+| `art/sprites/furniture`, `dishes` | 6× a cena | `visual.sprite` no catálogo |
+| `art/sprites/actors/<chave>/<chave>_<pose>.png` | 6× | chave em `catalog/content/characters.ts`; poses em `play/ui/scene/actor-art.ts`; exemplo em `jobs-elenco.mjs` + `process-elenco.mjs` |
+| `art/sprites/backdrop` | 3×, cores 50% clareadas | `play/ui/scene/backdrop/backdrop-art.ts` |
+| `art/sprites/door` | 6×, vista de frente (a cena inclina) | `visual.sprite` em `catalog/content/doors.ts`; medidas em `play/ui/scene/door/door-shape.ts`; exemplo em `jobs-portas.mjs` + `process-portas.mjs` |
+| `art/sprites/wall` | 6×, vista de frente (a cena inclina), cortada rente; 271 px por casa de parede, até 200 px (1 casa) ou 472 px (2 casas) de largura e 300 px de altura | `visual.sprite` em `catalog/content/furniture/wall-decor.ts`; `play/ui/scene/wall-plane.ts`; exemplo em `jobs-linhas.mjs` + `process-linhas.mjs` |
+| `art/sprites/surfaces` | 512×512, vista reta, repete sem emenda | `visual.texture` em `PAINTS`; peça gerada e repetição montada em `jobs-luxo.mjs` + `process-luxo.mjs` |
 | `public/ui` | conforme o uso | classes `gm-*` em `shared/theme/game-ui/` (ícones em `icons.css`) |
 
 Os rascunhos em resolução cheia ficam em `asset-drafts/` (fora do git), com

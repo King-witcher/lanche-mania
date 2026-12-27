@@ -1,6 +1,6 @@
 import { CITY_LOTS } from "@/modules/catalog";
-import type { NeighborView } from "../../application/snapshot";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { NeighborView } from "../../application/contracts/snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import type { SceneNeighbor } from "../scene/types";
 
 /** Neighbors whose cafés are drawn around the player's own. */

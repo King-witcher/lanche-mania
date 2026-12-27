@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PersonView, PresenceResult, PresenceView, StrollTarget } from "../../application/presence";
+import type { PersonView, PresenceResult, PresenceView, StrollTarget } from "../../application/contracts/presence";
 import type { ScenePerson } from "../scene/types";
+import { OFFLINE_MESSAGE } from "../state/use-server-line";
 import type { PlayerNews, PresenceLink } from "./presence-client";
 import { scenePeople } from "./scene-people";
 
 /** With somebody else there: often enough to follow their steps. */
 const NEWS_EVERY_MS = 1_000;
-const OFFLINE_MESSAGE = "Sem conexão com o servidor. Tentando de novo em instantes.";
 
 const NOBODY: readonly ScenePerson[] = [];
 

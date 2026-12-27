@@ -10,5 +10,5 @@ export async function serveNeighbor(
   { playerId, counterId, servings, now }: ServeNeighborInput,
 ): Promise<void> {
   const counter = await loadCounter(counters, playerId, counterId);
-  await counters.save(playerId, takeServings(counter, servings, "plain"), now);
+  await counters.save(playerId, [takeServings(counter, servings, "plain")], now);
 }

@@ -3,7 +3,7 @@
 import { findFurniture } from "@/modules/catalog";
 import type { KeepsakeView } from "@/modules/social/client";
 import { pieceNameOf } from "../gifts/gift-text";
-import { PriceTag } from "../hud/currency";
+import { PriceTag } from "../kit/currency";
 import type { Placement } from "../interaction/screen-mode";
 import { cx, ui } from "../theme";
 

@@ -1,20 +1,21 @@
 import { MISSIONS } from "@/modules/catalog";
 import { xpThresholds } from "../domain/levels";
+import type { MissionRecord } from "../domain/advance-path";
 import { finishedLessons } from "../domain/mission-path";
 import { missionTarget } from "../domain/missions";
 import { subjectsOf } from "../domain/tallies";
-import type { MissionRecord, ProgressionDeps } from "./ports";
+import type { ProgressionDeps } from "./ports";
 import { requireProgress } from "./require-progress";
 import type { MissionView, ProgressView } from "./views";
 
 export async function getProgressView(
-  { progress }: ProgressionDeps,
+  { progress, missions }: Pick<ProgressionDeps, "progress" | "missions">,
   playerId: string,
 ): Promise<ProgressView> {
   const [found, path, tallies] = await Promise.all([
     progress.find(playerId),
-    progress.listMissions(playerId),
-    progress.listTallies(playerId),
+    missions.list(playerId),
+    missions.listTallies(playerId),
   ]);
   const state = requireProgress(found, playerId);
   const unclaimed = path.filter((r) => !r.claimedAt);

@@ -27,10 +27,13 @@ e do **extrato** (ledger) de todas as alterações. Regras do jogo: GDD seção 
 Server (`@/modules/economy`): `economy(db)` →
 - `openWallet({ playerId, coins, premium, now }): Promise<void>`
 - `credit({ playerId, currency, amount, reason, ref?, now }): Promise<{ balance }>`
+- `creditAll({ playerId, credits: { currency, amount, reason, ref? }[], now }): Promise<void>`: vários créditos em um comando só, cada um com a sua linha no extrato, na ordem dada
 - `debit({ playerId, currency, amount, reason, ref?, now }): Promise<{ balance }>`
 - `getWalletView(playerId): Promise<WalletView>` (`{ coins, premium, unseenRefund }`)
 - `acknowledgeRefund({ playerId, now }): Promise<void>`
 - `getRecentLedger(playerId, limit = 50): Promise<LedgerEntryView[]>` (mais recente primeiro, `createdAt` em ms, limite 1..200)
+
+`economyOver(deps)` é a mesma API sobre outro repositório: os testes do `play` a usam com a carteira na memória.
 
 Client (`@/modules/economy/client`): tipos de view, `LedgerReason`,
 `messages` (pt-BR por código de erro), `ledgerReasonLabels`, `formatCoins`.

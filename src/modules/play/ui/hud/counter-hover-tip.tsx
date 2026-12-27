@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { COUNTER_BADGE_CLEARANCE } from "../guide/guide-balloon";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";

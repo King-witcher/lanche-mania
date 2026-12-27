@@ -1,4 +1,4 @@
-import type { PresenceResult, StrollTarget } from "../../application/presence";
+import type { PresenceResult, StrollTarget } from "../../application/contracts/presence";
 
 const URL = "/play/presence";
 /** A request lost in a network change must not stop the next ones. */

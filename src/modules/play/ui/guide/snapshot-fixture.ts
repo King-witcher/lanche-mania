@@ -2,7 +2,7 @@ import { countSeats, roomDecor, type PlacedItemView } from "@/modules/cafe/clien
 import { type Rotation, STARTING_STATE, xpToReachLevel } from "@/modules/catalog";
 import { NO_STAR_VISIT } from "@/modules/dining/client";
 import type { CounterView, Pantry, StoveView } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 
 export const NOW = 1_800_000_000_000;
 

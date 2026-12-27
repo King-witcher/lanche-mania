@@ -7,7 +7,8 @@ import { Application, Container, Graphics } from "pixi.js";
 import { doorCell } from "@/modules/cafe/client";
 import { openEvents } from "@/modules/catalog";
 import { crowdAt, reputationStars } from "@/modules/dining/client";
-import { servingsOnCounters } from "../../application/servings";
+import type { KitchenView } from "@/modules/kitchen/client";
+import { servingsOnCounters } from "../../domain/servings";
 import { ActorLayer } from "./actors/actor-layer";
 import { hallLayout, type HallLayout } from "./actors/hall-layout";
 import { Backdrop } from "./backdrop/backdrop";
@@ -33,7 +34,8 @@ import { Mailbox } from "./mailbox";
 import { MessLayer } from "./mess-layer";
 import { RoomArt } from "./room-art";
 import { SceneInput } from "./scene-input";
-import { loadSprites } from "./sprites";
+import { sceneArt } from "./scene-art";
+import { loadSprites, missingSprites } from "./sprites";
 import {
   DOOR_ID,
   MAILBOX_ID,
@@ -83,11 +85,16 @@ export class CafeScene implements SceneHandle {
   private roomKey = "";
   private highlightKey = "";
   private destroyed = false;
+  /** What to show once its pictures arrive. */
+  private awaited: { snapshot: SceneSnapshot; view: SceneView } | null = null;
+  private kitchen: KitchenView | null = null;
+  private nowMs = 0;
 
-  static async create(host: HTMLElement, callbacks: SceneCallbacks): Promise<CafeScene> {
+  /** `first`: the café it opens with, whose pictures it waits for. */
+  static async create(host: HTMLElement, callbacks: SceneCallbacks, first: SceneSnapshot): Promise<CafeScene> {
     const app = new Application();
     await Promise.all([
-      loadSprites(),
+      loadSprites(sceneArt(first, null)),
       app.init({
         resizeTo: host,
         background: BACKDROP_COLORS.road,
@@ -162,19 +169,42 @@ export class CafeScene implements SceneHandle {
     app.renderer.on("resize", this.onResize);
   }
 
+  /** With pictures still to load, what is on the screen stays until they arrive: nothing is drawn halfway. */
   update(snapshot: SceneSnapshot, nowMs: number, view: SceneView): void {
     if (this.destroyed) return;
+    this.nowMs = nowMs;
+    const missing = missingSprites(sceneArt(snapshot, view.ghost));
+    if (missing.length > 0) {
+      this.awaited = { snapshot, view };
+      void loadSprites(missing).then(() => {
+        // Only the newest: others may have come while these loaded.
+        if (this.awaited) this.update(this.awaited.snapshot, this.nowMs, this.awaited.view);
+      });
+      return;
+    }
+    this.awaited = null;
+    this.show(snapshot, view);
+  }
+
+  /** The clock alone: only what is cooking changes with it. */
+  setNow(nowMs: number): void {
+    this.nowMs = nowMs;
+    if (!this.destroyed && this.kitchen && this.view) this.items.updateStoves(this.kitchen, nowMs, this.view);
+  }
+
+  private show(snapshot: SceneSnapshot, view: SceneView): void {
     this.view = view;
+    this.kitchen = snapshot.kitchen;
     this.backdrop.setNeighbors(snapshot.city);
     this.updateRoom(snapshot);
     this.expansionLot.show(snapshot.cafe.size, (view.mode === "play" && snapshot.expansion) || null);
     this.mailbox.show(snapshot.hasMail ?? false);
     if (this.items.draw(snapshot.cafe, view.hiddenItemId)) this.hall = hallLayout(snapshot.cafe.size, snapshot.cafe.items);
     this.messes.show(snapshot.messes ?? [], (itemId) => this.items.find(itemId));
-    this.updateOverlay(snapshot, nowMs, view);
+    this.updateOverlay(snapshot, view);
     this.updateFloorMarks(view);
     this.ghost.draw(view.ghost);
-    this.updateActors(snapshot, nowMs);
+    this.updateActors(snapshot);
     this.input.refresh();
     this.items.setSelected(view.selectedItemId);
   }
@@ -293,11 +323,11 @@ export class CafeScene implements SceneHandle {
   }
 
   /** Bubbles and the door's sign: they would cover the furniture being edited. */
-  private updateOverlay({ kitchen, dining }: SceneSnapshot, nowMs: number, view: SceneView): void {
+  private updateOverlay({ kitchen, dining }: SceneSnapshot, view: SceneView): void {
     this.overlay.visible = view.mode === "play";
     // Before the first customer ever, the café is only about to open.
     this.doorSign.show(servingsOnCounters(kitchen) === 0 && dining.customersServedTotal > 0);
-    this.items.updateBubbles(kitchen, nowMs, view);
+    this.items.updateBubbles(kitchen, this.nowMs, view);
   }
 
   private updateFloorMarks(view: SceneView): void {
@@ -307,7 +337,7 @@ export class CafeScene implements SceneHandle {
     drawFloorMarks(this.highlight, this.size, view, this.items.find(view.selectedItemId)?.item ?? null);
   }
 
-  private updateActors(snapshot: SceneSnapshot, nowMs: number): void {
+  private updateActors(snapshot: SceneSnapshot): void {
     if (!this.hall) return;
     this.actors.setHidden(this.view?.mode !== "play");
     const { cafe, kitchen, dining, guests, people } = snapshot;
@@ -319,7 +349,7 @@ export class CafeScene implements SceneHandle {
       waiters: dining.waiters,
       dishKeys: kitchen.counters.flatMap(({ recipeKey, servings }) => (recipeKey && servings > 0 ? [recipeKey] : [])),
       isBrandNew: crowdAt(dining.customersServedTotal) === crowdAt(0),
-      eventTalk: openEvents(nowMs).flatMap(({ talk }) => talk ?? []),
+      eventTalk: openEvents(this.nowMs).flatMap(({ talk }) => talk ?? []),
     });
     this.actors.queueGuests(guests);
     this.actors.setPeople(people);

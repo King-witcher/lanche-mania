@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { servingsText } from "../../application/servings";
+import { servingsText } from "../../domain/servings";
 import type { SupplyInHand } from "../interaction/use-supply-in-hand";
 import { SEASON_AMOUNTS, useSeasonAmount } from "../interaction/use-season-amount";
 import { cx, ui } from "../theme";

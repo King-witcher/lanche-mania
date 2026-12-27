@@ -1,11 +1,11 @@
 "use client";
 
-import type { GameSnapshot } from "../../application/snapshot";
-import { PriceTags } from "../hud/currency";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { PriceTags } from "../kit/currency";
 import { expansionOffer } from "../state/expansion-offer";
 import { cx, ui } from "../theme";
-import { DialogCard, Modal } from "./panel-shell";
-import { missingText } from "./shop/afford";
+import { DialogCard, Modal } from "../kit/panel-shell";
+import { missingText } from "../kit/afford";
 
 type ExpansionDialogProps = {
   snapshot: GameSnapshot;

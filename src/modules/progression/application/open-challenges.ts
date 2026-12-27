@@ -27,23 +27,25 @@ const TIMED_MEMORY = 5;
  * start from zero with the player there to see them. Needs the café lock.
  */
 export async function openChallenges(
-  { progress, challenges }: ProgressionDeps,
+  { missions, challenges }: Pick<ProgressionDeps, "missions" | "challenges">,
   { playerId, describePlayer, now }: OpenChallengesInput,
 ): Promise<void> {
   const open = await challenges.listOpen(playerId);
   if (open.some(({ completedAt, endsAt }) => !completedAt && endsAt <= now)) await challenges.expire(playerId, now);
 
-  // Older deadlines change nothing: the break after a timed goal is the longest wait.
-  const latest = await challenges.latestDeadlines(playerId, addMs(now, -TIMED_BREAK_DAYS * DAY));
-  const wantsTimed = !latest.some(({ track }) => track === "timed");
-  const wantsDaily = !latest.some(({ track, endsAt }) => track === "daily" && endsAt > now);
   const running = SPECIAL_CHALLENGES.filter(
     ({ startsAt, endsAt }) => Date.parse(startsAt) <= now.getTime() && now.getTime() < Date.parse(endsAt),
   );
-  const received = running.length > 0 ? await challenges.listReceived(playerId, running.map(({ key }) => key)) : [];
+  const [latest, received] = await Promise.all([
+    // Older deadlines change nothing: the break after a timed goal is the longest wait.
+    challenges.latestDeadlines(playerId, addMs(now, -TIMED_BREAK_DAYS * DAY)),
+    challenges.listReceived(playerId, running.map(({ key }) => key)),
+  ]);
+  const wantsTimed = !latest.some(({ track }) => track === "timed");
+  const wantsDaily = !latest.some(({ track, endsAt }) => track === "daily" && endsAt > now);
   const launched = running.filter(({ key }) => !received.includes(key));
   if (!wantsDaily && !wantsTimed && launched.length === 0) return;
-  if (!finishedLessons(await progress.listMissions(playerId))) return;
+  if (!finishedLessons(await missions.list(playerId))) return;
 
   const player = await describePlayer();
   const random = (what: string) => seededRandom(`${playerId}:${what}:${gameDay(now)}`);

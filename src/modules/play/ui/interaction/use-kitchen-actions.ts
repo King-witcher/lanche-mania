@@ -31,8 +31,8 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
   );
 
   const speedUp = useCallback(
-    async (stove: StoveView, potionKey: string) => {
-      const result = await run(() => applyPotion(stove.id, potionKey));
+    async (stove: StoveView, potionKey: string, stillApplies?: () => boolean) => {
+      const result = await run(() => applyPotion(stove.id, potionKey), stillApplies);
       const potion = findSupply(potionKey);
       if (result?.ok && potion?.kind === "potion") {
         float(stove.id, `−${formatDuration(potionSavingAt(stove, potion.savesMs, result.snapshot.serverNow))}`);
@@ -43,8 +43,8 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
   );
 
   const season = useCallback(
-    async (counterId: string, seasoningKey: string, servings: SeasonAmount) => {
-      const result = await run(() => seasonCounter(counterId, seasoningKey, servings));
+    async (counterId: string, seasoningKey: string, servings: SeasonAmount, stillApplies?: () => boolean) => {
+      const result = await run(() => seasonCounter(counterId, seasoningKey, servings), stillApplies);
       const counter = result?.ok && result.snapshot.kitchen.counters.find(({ id }) => id === counterId);
       const seasoned = counter && seasoningOn(counter);
       // Shared between counters, the jar takes a few clicks: each tells how far this one is.

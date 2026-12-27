@@ -1,19 +1,19 @@
 "use client";
 
 import { canTalkToNeighbors, type GiftView, type LetterView } from "@/modules/social/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { GiftRow } from "../gifts/gift-row";
-import { Portrait } from "../hud/portrait";
+import { Portrait } from "../kit/portrait";
 import { wrappedGifts } from "../gifts/gift-text";
-import { PanelShell } from "../panels/panel-shell";
+import { PanelShell } from "../kit/panel-shell";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
-import { senderName, senderOf, sentAgoText } from "./letter-text";
+import { senderName, senderOf } from "./letter-text";
 import { LettersLocked } from "./letters-locked";
+import { SentAgo } from "./sent-ago";
 
 type MailboxDialogProps = {
   snapshot: Pick<GameSnapshot, "letters" | "gifts" | "neighbors" | "progress">;
-  nowMs: number;
   onOpen: (letter: LetterView) => void;
   onOpenGift: (giftId: string) => void;
   /** To choose which neighbor to write to. */
@@ -22,11 +22,11 @@ type MailboxDialogProps = {
 };
 
 /** The presents and the letters neighbors sent. A new one stays closed: what is in it is only for whoever opens it. */
-export function MailboxDialog({ snapshot: { letters, gifts, neighbors, progress }, nowMs, onOpen, onOpenGift, onWrite, onClose }: MailboxDialogProps) {
+export function MailboxDialog({ snapshot: { letters, gifts, neighbors, progress }, onOpen, onOpenGift, onWrite, onClose }: MailboxDialogProps) {
   const canWrite = canTalkToNeighbors(progress.level);
   const giftRow = (gift: GiftView) => (
     <li key={gift.id}>
-      <GiftRow gift={gift} neighbors={neighbors} nowMs={nowMs} onOpen={() => onOpenGift(gift.id)} />
+      <GiftRow gift={gift} neighbors={neighbors} onOpen={() => onOpenGift(gift.id)} />
     </li>
   );
   return (
@@ -48,7 +48,7 @@ export function MailboxDialog({ snapshot: { letters, gifts, neighbors, progress 
                       {letter.isRead ? letter.text : "Cartinha nova!"}
                     </span>
                   </span>
-                  <span className={cx("shrink-0 text-xs", ui.muted)}>{sentAgoText(letter.sentAt, nowMs)}</span>
+                  <span className={cx("shrink-0 text-xs", ui.muted)}><SentAgo at={letter.sentAt} /></span>
                   {!letter.isRead && <span aria-hidden className="gm-icon gm-icon-letter size-9" />}
                 </button>
               </li>

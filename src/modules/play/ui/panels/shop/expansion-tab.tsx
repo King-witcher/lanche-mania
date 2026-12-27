@@ -1,10 +1,10 @@
 "use client";
 
 import { findExpansion } from "@/modules/catalog";
-import type { GameSnapshot } from "../../../application/snapshot";
-import { PriceTags } from "../../hud/currency";
-import { canAfford, missingText } from "./afford";
-import { BuyButton } from "./buy-button";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
+import { PriceTags } from "../../kit/currency";
+import { canAfford, missingText } from "../../kit/afford";
+import { BuyButton } from "../../kit/buy-button";
 import { MissionTag } from "./shop-card";
 
 type ExpansionTabProps = {

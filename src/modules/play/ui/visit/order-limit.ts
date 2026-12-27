@@ -1,6 +1,6 @@
 import { neighborOrderLimit } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { refillText } from "./refill-text";
 
 export type OrderBlock = "appetite" | "empty" | "coins" | null;

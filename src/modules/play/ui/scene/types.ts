@@ -4,7 +4,7 @@
  */
 import type { Rotation } from "@/modules/catalog";
 import type { MealView, Mess, Tile, WordsView } from "@/modules/social/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { ExpansionOffer } from "../state/expansion-offer";
 import type { HallGuest } from "../state/hall-guests";
 

@@ -1,5 +1,5 @@
 import type { GiftView } from "@/modules/social/client";
-import type { NeighborView } from "../../application/snapshot";
+import type { NeighborView } from "../../application/contracts/snapshot";
 import { CornerButton } from "../hud/corner-button";
 import { cx } from "../theme";
 import { giverText, WRAPPING_ICONS } from "./gift-text";

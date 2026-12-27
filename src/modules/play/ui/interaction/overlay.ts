@@ -13,6 +13,13 @@ export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "nei
  */
 export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "comfort" | "chest" | "xp_boost" | `event:${string}`;
 
+/** What the player is writing to a neighbor: there may be something to lose in it. */
+export type Draft =
+  /** `replyTo`: the letter being answered, if any. */
+  | { kind: "write-letter"; toId: string; replyTo?: LetterView }
+  /** `note`: what was already written to them. */
+  | { kind: "give-gift"; toId: string; note?: string };
+
 /** At most one dialog/panel/tooltip is open at a time. */
 export type Overlay =
   | { kind: "panel"; panel: PanelKind; shopSection?: ShopSection; shopLine?: StyleLineKey }
@@ -25,12 +32,9 @@ export type Overlay =
   | { kind: "mailbox" }
   /** One of them, unfolded. The letter itself: read, it may leave a full mailbox. */
   | { kind: "letter"; letter: LetterView }
-  /** `replyTo`: the letter being answered, if any. */
-  | { kind: "write-letter"; toId: string; replyTo?: LetterView }
+  | Draft
   /** A present from the mailbox, wrapped or not. */
   | { kind: "gift"; giftId: string }
-  /** `note`: what was already written to them. */
-  | { kind: "give-gift"; toId: string; note?: string }
   /** Confirms the expansion marked beside the room. */
   | { kind: "expansion"; toTier: number }
   /** The player's names and avatar. */
@@ -48,9 +52,8 @@ export type Overlay =
   | { kind: "discard"; itemId: string }
   | null;
 
-const DRAFTS: ReadonlySet<string> = new Set(["write-letter", "give-gift"]);
-/** A letter or a present the player is writing: there may be something to lose in it. */
-export const isDraft = (overlay: { kind: string } | null): boolean => overlay !== null && DRAFTS.has(overlay.kind);
+const DRAFTS: ReadonlySet<string> = new Set<Draft["kind"]>(["write-letter", "give-gift"]);
+export const isDraft = (overlay: { kind: string } | null): overlay is Draft => overlay !== null && DRAFTS.has(overlay.kind);
 
 /** The item was sold, the stove already improved or the room already expanded, on another device: the dialog about it shows nothing. */
 export function isMoot(overlay: NonNullable<Overlay>, { items, tier, stored }: Pick<CafeView, "items" | "tier" | "stored">): boolean {

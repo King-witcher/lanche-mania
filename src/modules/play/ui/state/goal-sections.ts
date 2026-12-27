@@ -1,4 +1,4 @@
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 
 /** The missions panel after the lessons: what is for today, and everything that lasts longer. */
 export type GoalSection = "today" | "more";

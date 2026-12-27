@@ -4,8 +4,8 @@ import type { CafeDeps } from "./ports";
 import { toPlacedItemView, type RoomView } from "./views";
 
 export async function getRoomView(deps: CafeDeps, playerId: string): Promise<RoomView> {
-  const cafe = await requireCafe(deps, playerId);
-  const [items, stored, ownedSurfaceKeys] = await Promise.all([
+  const [cafe, items, stored, ownedSurfaceKeys] = await Promise.all([
+    requireCafe(deps, playerId),
     deps.items.listByPlayer(playerId),
     deps.stored.listByPlayer(playerId),
     deps.surfaces.listKeys(playerId),

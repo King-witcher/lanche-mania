@@ -1,5 +1,5 @@
 import { loadDiningState } from "./load-state";
-import type { DiningDeps } from "./ports";
+import type { DiningDeps, DiningState, Waiter } from "./ports";
 import type { DiningView } from "./views";
 
 export async function getDiningView(deps: DiningDeps, playerId: string): Promise<DiningView> {
@@ -7,6 +7,10 @@ export async function getDiningView(deps: DiningDeps, playerId: string): Promise
     loadDiningState(deps.states, playerId),
     deps.waiters.listByPlayer(playerId),
   ]);
+  return toDiningView(state, waiters);
+}
+
+export function toDiningView(state: DiningState, waiters: readonly Waiter[]): DiningView {
   return {
     reputation: state.reputation,
     starVisit: state.starVisit,

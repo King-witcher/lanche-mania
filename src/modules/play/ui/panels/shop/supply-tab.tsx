@@ -15,13 +15,13 @@ import {
 } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { formatDuration, quantityOf } from "@/modules/kitchen/client";
-import { servingsText } from "../../../application/servings";
-import type { GameSnapshot } from "../../../application/snapshot";
-import { CurrencyIcon } from "../../hud/currency";
+import { servingsText } from "../../../domain/servings";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
+import { CurrencyIcon } from "../../kit/currency";
 import { cx } from "../../theme";
-import { canAfford } from "./afford";
+import { canAfford } from "../../kit/afford";
 import { BoardCard } from "./board-card";
-import { BuyButton } from "./buy-button";
+import { BuyButton } from "../../kit/buy-button";
 import { shopShelf } from "./shelf";
 import { isNewAt, MissionTag, NewTag, ShopGrid } from "./shop-card";
 

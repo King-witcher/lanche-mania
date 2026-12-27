@@ -1,7 +1,7 @@
 import { cellKey, cellsAround, seatSpots } from "@/modules/cafe/client";
 import type { Mess } from "@/modules/social";
-import type { PlayContext } from "../context";
-import { floorOf, inSight } from "./floor-in-sight";
+import type { PlayContext } from "../pipeline/context";
+import { floorOf, inSight } from "../../domain/floor-in-sight";
 
 /** What a visitor can clean at this café now: floor in sight where they can walk to, and tables where people eat (GDD §12). */
 export async function listMesses(host: PlayContext): Promise<Mess[]> {

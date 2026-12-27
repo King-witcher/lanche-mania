@@ -3,11 +3,11 @@ import { connection } from "next/server";
 import type { CurrentUser } from "@/modules/identity";
 import { sql, withTransaction } from "@/shared/db";
 import { systemNow } from "@/shared/kernel";
-import { playInTransaction } from "./application/run-player-action";
+import { playInTransaction } from "./application/pipeline/run-player-action";
 import { loadVisitSnapshot, type LoadVisitResult } from "./application/neighbors/load-visit";
 import type { CafeShowcase } from "./application/showcase/cafe-showcase";
 import { loadShowcase } from "./application/showcase/load-showcase";
-import type { GameSnapshot } from "./application/snapshot";
+import type { GameSnapshot } from "./application/contracts/snapshot";
 
 /**
  * Server API of the game screen. `play` is the only module that composes
@@ -23,7 +23,7 @@ export async function loadGame(user: CurrentUser): Promise<GameSnapshot> {
 /**
  * Initial state for a neighbor's café (GDD §12): "own_cafe" when the user
  * opened their own username, "not_found" when no such player has a café.
- * Saves nothing: the host's world is synced inside a rolled-back transaction.
+ * Only reads: it saves nothing of the host's and never waits for their café's lock.
  */
 export async function loadVisit(user: CurrentUser, hostUsername: string): Promise<LoadVisitResult> {
   return loadVisitSnapshot(user, hostUsername, systemNow());
@@ -50,6 +50,6 @@ export { ShowcaseCard } from "./ui/share/showcase-card";
 export { cafeTitle } from "./application/cafe-title";
 export type { CafeShowcase } from "./application/showcase/cafe-showcase";
 export { postPresence } from "./ui/presence/presence-edge";
-export type { ActionResult, GameSnapshot, NeighborView, PlayerView, SyncSummary } from "./application/snapshot";
+export type { ActionResult, GameSnapshot, NeighborView, PlayerView, SyncSummary } from "./application/contracts/snapshot";
 export type { LoadVisitResult } from "./application/neighbors/load-visit";
-export type { NeighborAllowanceView, VisitActionResult, VisitSnapshot } from "./application/visit-snapshot";
+export type { NeighborAllowanceView, VisitActionResult, VisitSnapshot } from "./application/contracts/visit-snapshot";

@@ -2,14 +2,14 @@
 
 import { POTIONS } from "@/modules/catalog";
 import { hasCounterFor, StovePanel } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { useNow } from "../clock/use-clock";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
-import { Modal } from "./panel-shell";
+import { Modal } from "../kit/panel-shell";
 
 type StoveModalProps = {
   snapshot: GameSnapshot;
   stoveId: string;
-  nowMs: number;
   pending: boolean;
   kitchen: KitchenActions;
   /** Serves the ready dish, or cleans the spoiled one. */
@@ -29,7 +29,6 @@ type StoveModalProps = {
 export function StoveModal({
   snapshot,
   stoveId,
-  nowMs,
   pending,
   kitchen,
   onEmpty,
@@ -40,6 +39,7 @@ export function StoveModal({
   onBuyPotions,
   onClose,
 }: StoveModalProps) {
+  const nowMs = useNow();
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
   if (!stove) return null;
 

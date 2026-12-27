@@ -1,31 +1,18 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { type BrowserStore, browserStore, useBrowserValue } from "../kit/browser-store";
 
-export type AudioPreference = { read: () => boolean; write: (enabled: boolean) => void; subscribe: (onChange: () => void) => () => void };
+export type AudioPreference = { store: BrowserStore; read: () => boolean; write: (enabled: boolean) => void };
+
+const isOn = (stored: string | null | undefined) => stored !== "off";
 
 /** Something the player hears, on by default and remembered per browser. */
 function audioPreference(name: "music" | "effects"): AudioPreference {
-  const storageKey = `lanche-mania:${name}`;
-  const changeEvent = `${storageKey}-change`;
-  return {
-    subscribe(onChange) {
-      window.addEventListener("storage", onChange);
-      window.addEventListener(changeEvent, onChange);
-      return () => {
-        window.removeEventListener("storage", onChange);
-        window.removeEventListener(changeEvent, onChange);
-      };
-    },
-    read: () => localStorage.getItem(storageKey) !== "off",
-    write(enabled) {
-      localStorage.setItem(storageKey, enabled ? "on" : "off");
-      window.dispatchEvent(new Event(changeEvent));
-    },
-  };
+  const store = browserStore(`lanche-mania:${name}`);
+  return { store, read: () => isOn(store.read()), write: (enabled) => store.write(enabled ? "on" : "off") };
 }
 
 export const musicPreference = audioPreference("music");
 export const effectsPreference = audioPreference("effects");
 
-export const useAudioPreference = ({ subscribe, read }: AudioPreference): boolean => useSyncExternalStore(subscribe, read, () => true);
+export const useAudioPreference = ({ store }: AudioPreference): boolean => isOn(useBrowserValue(store));

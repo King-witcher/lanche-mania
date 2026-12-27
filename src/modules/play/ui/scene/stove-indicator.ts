@@ -15,6 +15,8 @@ const BADGE = { x: 12, y: 10 };
 /** With their outlines, narrower than half a tile: the bubbles of side-by-side stoves do not touch. */
 const BUBBLE_RADIUS = 15;
 const RING_RADIUS = 14;
+/** Its edge moves less than a pixel from one to the next. */
+const RING_STEPS = 180;
 
 /**
  * Status bubble floating over one stove, always showing which dish is on it.
@@ -31,6 +33,7 @@ export class StoveIndicator {
   private dishKey: string | null = null;
   private status: StoveStatus | null = null;
   private call: string | undefined;
+  private shown = "";
 
   constructor(anchor: Point) {
     this.container.position.set(anchor.x, anchor.y - 18);
@@ -42,6 +45,11 @@ export class StoveIndicator {
   /** With a `call`, a button-like pill with that text replaces the status. */
   update(stove: StoveView, nowMs: number, call?: string): void {
     const status = stoveStatusAt(stove, nowMs);
+    const progress = status === "cooking" ? Math.round((cookProgress(stove, nowMs) ?? 0) * RING_STEPS) / RING_STEPS : 0;
+    // The clock ticks a few times a second, and most of the time nothing here moved enough to be seen.
+    const key = `${status}|${call}|${stove.recipeKey}|${progress}`;
+    if (key === this.shown) return;
+    this.shown = key;
     const statusChanged = status !== this.status || call !== this.call;
     this.status = status;
     this.call = call;
@@ -69,7 +77,7 @@ export class StoveIndicator {
         return;
       case "cooking":
         this.placeDish(22, 0, 0);
-        this.progressRing(cookProgress(stove, nowMs) ?? 0);
+        this.progressRing(progress);
         this.setLabel("", 10, SCENE_COLORS.text);
         return;
       case "ready":

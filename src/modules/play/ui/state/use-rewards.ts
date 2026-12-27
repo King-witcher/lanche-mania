@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { LoyaltyCardProps } from "@/modules/progression/client";
 import { playSuccess } from "../audio/use-sound-effects";
-import type { ActionResult, GameSnapshot } from "../../application/snapshot";
+import type { ActionResult, GameSnapshot } from "../../application/contracts/snapshot";
 import { claimAllMissions, claimChallenge, claimMission, stampLoyaltyCard } from "../actions";
 import { waitingRewards } from "./goal-sections";
 import type { RunAction } from "./use-game";

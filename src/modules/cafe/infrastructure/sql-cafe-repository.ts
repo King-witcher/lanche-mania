@@ -16,6 +16,11 @@ export class SqlCafeRepository implements CafeRepository {
     return rows.length > 0;
   }
 
+  async exists(playerId: string): Promise<boolean> {
+    const rows = await this.db`select 1 from cafe.cafes where player_id = ${playerId}`;
+    return rows.length > 0;
+  }
+
   async find(playerId: string): Promise<CafeRecord | null> {
     return this.cafes.read(playerId, async () => {
       const [row] = await this.db<CafeRecord[]>`
@@ -40,14 +45,14 @@ export class SqlCafeRepository implements CafeRepository {
     await this.db`
       update cafe.cafes set expansion_tier = ${tier}, updated_at = ${now}
       where player_id = ${playerId}`;
-    this.cafes.forget(playerId);
+    this.remember(playerId, { expansionTier: tier });
   }
 
   async updateComfort(playerId: string, level: number, now: Date): Promise<void> {
     await this.db`
       update cafe.cafes set comfort_level = ${level}, updated_at = ${now}
       where player_id = ${playerId}`;
-    this.cafes.forget(playerId);
+    this.remember(playerId, { comfortLevel: level });
   }
 
   async updateSurfaces(playerId: string, surfaces: AppliedSurfaces, now: Date): Promise<void> {
@@ -55,24 +60,28 @@ export class SqlCafeRepository implements CafeRepository {
       update cafe.cafes
       set floor_key = ${surfaces.floorKey}, wall_key = ${surfaces.wallKey}, door_key = ${surfaces.doorKey}, updated_at = ${now}
       where player_id = ${playerId}`;
-    this.cafes.forget(playerId);
+    this.remember(playerId, { ...surfaces });
   }
 
   async updateName(playerId: string, name: string | null, now: Date): Promise<void> {
     await this.db`
       update cafe.cafes set name = ${name}, updated_at = ${now}
       where player_id = ${playerId}`;
-    this.cafes.forget(playerId);
+    this.remember(playerId, { name });
   }
 
   async listNames(playerIds: readonly string[]): Promise<{ playerId: string; name: string }[]> {
     if (playerIds.length === 0) return [];
     return this.db<{ playerId: string; name: string }[]>`
       select player_id, name from cafe.cafes
-      where player_id in ${this.db(playerIds)} and name is not null`;
+      where player_id = any(${playerIds as string[]}::uuid[]) and name is not null`;
   }
 
   async touch(playerId: string, now: Date): Promise<void> {
     await this.db`update cafe.cafes set updated_at = ${now} where player_id = ${playerId}`;
+  }
+
+  private remember(playerId: string, written: Partial<CafeRecord>): void {
+    this.cafes.change(playerId, (cafe) => cafe && { ...cafe, ...written });
   }
 }

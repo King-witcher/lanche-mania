@@ -1,15 +1,16 @@
 import type { GiftView } from "@/modules/social/client";
 import { findFurniture } from "@/modules/catalog";
-import type { NeighborView } from "../../application/snapshot";
-import { Portrait } from "../hud/portrait";
-import { senderName, senderOf, sentAgoText } from "../letters/letter-text";
+import type { NeighborView } from "../../application/contracts/snapshot";
+import { Portrait } from "../kit/portrait";
+import { senderName, senderOf } from "../letters/letter-text";
+import { SentAgo } from "../letters/sent-ago";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 
-type GiftRowProps = { gift: GiftView; neighbors: readonly NeighborView[]; nowMs: number; onOpen: () => void };
+type GiftRowProps = { gift: GiftView; neighbors: readonly NeighborView[]; onOpen: () => void };
 
 /** A present in the mailbox, among the letters. Wrapped, it does not say what it is. */
-export function GiftRow({ gift, neighbors, nowMs, onOpen }: GiftRowProps) {
+export function GiftRow({ gift, neighbors, onOpen }: GiftRowProps) {
   const giver = senderOf(gift, neighbors);
   const { opened } = gift;
   return (
@@ -21,7 +22,9 @@ export function GiftRow({ gift, neighbors, nowMs, onOpen }: GiftRowProps) {
           {opened ? `Presente: ${opened.name ?? findFurniture(opened.furnitureKey)?.name ?? "uma lembrança"}` : "Um presente para você!"}
         </span>
       </span>
-      <span className={cx("shrink-0 text-xs", ui.muted)}>{sentAgoText(gift.sentAt, nowMs)}</span>
+      <span className={cx("shrink-0 text-xs", ui.muted)}>
+        <SentAgo at={gift.sentAt} />
+      </span>
       <span aria-hidden className={cx("gm-icon gm-icon-gift size-9", opened && "opacity-60")} />
     </button>
   );

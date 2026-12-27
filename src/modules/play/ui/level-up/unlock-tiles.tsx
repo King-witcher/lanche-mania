@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import type { ComfortLevel, Expansion, Furniture, Recipe, Supply, Surface } from "@/modules/catalog";
 import type { LevelUnlocks } from "../../application/level-unlocks";
-import { FurnitureArt, SurfaceArt } from "../panels/shop/item-art";
+import { FurnitureArt, SurfaceArt } from "../kit/item-art";
 
 export type UnlockTile = { key: string; name: string; art: ReactNode };
 

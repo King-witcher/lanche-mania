@@ -3,13 +3,13 @@ import { SCENE_COLORS } from "../colors";
 import { dishView } from "../dish-art";
 import { drawHeart } from "../heart";
 import { SPRITE_SCALE, tileToWorld, zIndexAt, type Point } from "../iso";
-import { SOLES, type ActorArt, type ActorPoses } from "../actor-art";
-import { isOnSprite, spriteTexture } from "../sprites";
+import { actorUrls, SOLES, type ActorArt, type ActorPoses } from "../actor-art";
+import { isOnSprite, loadSprites, spriteTexture, unloadedSprites } from "../sprites";
 
 /** `order`: the dish the customer is waiting for. */
 export type Bubble = { kind: "order"; recipeKey: string | null } | { kind: "happy" } | { kind: "charmed" } | null;
 
-/** `art` when its sprites loaded; otherwise a placeholder person in these colors. */
+/** The colors are for the placeholder person drawn when the art fails to load. */
 export type ActorLook = { art: ActorArt; bodyColor: number; headColor?: number; apron?: boolean };
 
 const BODY_HEIGHT = 64;
@@ -25,13 +25,16 @@ export type Motion = "idle" | "walk" | "sit";
 
 type PoseTextures = { idle: Texture; walk: Texture[]; sit: Texture; ride: Texture[] };
 
-/** A person: shadow, body and an optional bubble or carried dish. `pos` is in fractional tiles. */
+/**
+ * A person: shadow, body and an optional bubble or carried dish. `pos` is in fractional tiles.
+ * The first time somebody comes, their art loads now: until it arrives they do everything as usual, only unseen.
+ */
 export class ActorSprite {
   readonly container = new Container();
   /** On their bike: moving shows them pedaling. */
   riding = false;
-  private readonly body: Sprite | null = null;
-  private readonly art: { front: PoseTextures; back: PoseTextures } | null = null;
+  private body: Sprite | null = null;
+  private art: { front: PoseTextures; back: PoseTextures } | null = null;
   private readonly shadow = new Graphics().ellipse(0, 0, 10, 5).fill({ color: 0x000000, alpha: 0.18 });
   private readonly bubble = new Container();
   private readonly tray = new Container();
@@ -41,16 +44,29 @@ export class ActorSprite {
 
   constructor(look: ActorLook) {
     this.container.eventMode = "none";
+    this.container.addChild(this.shadow, this.tray, this.bubble);
+    const missing = unloadedSprites(actorUrls(look.art));
+    if (missing.length === 0) {
+      this.dress(look);
+      return;
+    }
+    this.container.renderable = false;
+    void loadSprites(missing).then(() => {
+      if (this.container.destroyed) return;
+      this.container.renderable = true;
+      this.dress(look);
+    });
+  }
+
+  private dress(look: ActorLook): void {
     const front = poseTextures(look.art.front);
     const back = poseTextures(look.art.back);
     if (front && back) {
       this.art = { front, back };
       this.body = new Sprite({ texture: front.idle, anchor: { x: 0.5, y: SOLES } });
       this.body.scale.set(SPRITE_SCALE);
-      this.container.addChild(this.shadow, this.body, this.tray, this.bubble);
-    } else {
-      this.container.addChild(this.shadow, placeholderBody(look), this.tray, this.bubble);
     }
+    this.container.addChildAt(this.body ?? placeholderBody(look), 1);
   }
 
   /**

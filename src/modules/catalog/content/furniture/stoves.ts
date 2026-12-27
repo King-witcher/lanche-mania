@@ -32,7 +32,7 @@ const PLAIN_STOVE: Furniture = {
   price: { currency: "coins", amount: 2_000 },
   size: { width: 1, depth: 1 },
   stove: { level: 0, modelKey: "fogao_simples" },
-  visual: { color: 0x9aa5b1, height: 34, sprite: { front: "/sprites/furniture/fogao_simples_1.png" } },
+  visual: { color: 0x9aa5b1, height: 34, sprite: { front: "/sprites/furniture/fogao_simples_1.webp" } },
 };
 
 const MODELS: readonly StoveModel[] = [
@@ -100,7 +100,7 @@ const stoveAt =
     visual: {
       color: model.color,
       height: model.height,
-      sprite: { front: `/sprites/furniture/${model.key}_${level}.png` },
+      sprite: { front: `/sprites/furniture/${model.key}_${level}.webp` },
     },
   });
 

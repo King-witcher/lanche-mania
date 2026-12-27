@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { type LevelProgressView, XpBar } from "@/modules/progression/client";
 import { formatCoins } from "@/modules/economy/client";
-import { InfoPopover } from "./info-popover";
+import { InfoPopover } from "../kit/info-popover";
 
 type LevelSignProps = {
   /** Name of the café, over the bar. */

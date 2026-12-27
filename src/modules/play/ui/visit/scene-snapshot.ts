@@ -1,4 +1,4 @@
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { cityDuringVisit } from "../state/city-neighbors";
 import { MAX_GUESTS_PER_SYNC, MAX_HOLD_MS, type HallGuest } from "../state/hall-guests";
 import type { SceneSnapshot } from "../scene/types";

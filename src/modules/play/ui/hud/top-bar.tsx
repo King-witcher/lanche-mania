@@ -6,16 +6,16 @@ import { formatCoins } from "@/modules/economy/client";
 import { GAME_TITLE } from "@/shared/config/game";
 import { shortNumber } from "@/shared/format/short-number";
 import { cafeTitle } from "../../application/cafe-title";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { xpLeftText } from "../level-up/xp-left-text";
 import { hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
-import { CurrencyIcon } from "./currency";
+import { CurrencyIcon } from "../kit/currency";
 import { CurrencyExplainer } from "./explain/currency-explainer";
 import { CustomersExplainer } from "./explain/customers-explainer";
 import { ReputationExplainer } from "./explain/reputation-explainer";
 import { FullscreenToggle } from "./fullscreen-toggle";
-import { InfoPopover } from "./info-popover";
+import { InfoPopover } from "../kit/info-popover";
 import { LevelSign } from "./level-sign";
 import { SoundMenu, type SoundControls } from "./sound-menu";
 import { ProfileButton } from "./profile-button";
@@ -24,7 +24,6 @@ const chipButton = "gm-chip h-9 pr-2 pl-1 text-base sm:h-10 sm:pr-3 sm:text-lg t
 
 type TopBarProps = {
   snapshot: GameSnapshot;
-  nowMs: number;
   pending: boolean;
   sound: SoundControls;
   onProfile: () => void;
@@ -32,7 +31,7 @@ type TopBarProps = {
 };
 
 /** How the café is doing on the left, straight over the scene; the round controls on the right. */
-export function TopBar({ snapshot, nowMs, pending, sound, onProfile, onLevels }: TopBarProps) {
+export function TopBar({ snapshot, pending, sound, onProfile, onLevels }: TopBarProps) {
   const { wallet, progress, dining, xpBoost } = snapshot;
   const boosted = xpBoost.servingsLeft > 0;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
@@ -81,7 +80,7 @@ export function TopBar({ snapshot, nowMs, pending, sound, onProfile, onLevels }:
           align="right"
           trigger={<ReputationBadge reputation={dining.reputation} />}
         >
-          <ReputationExplainer snapshot={snapshot} nowMs={nowMs} />
+          <ReputationExplainer snapshot={snapshot} />
         </InfoPopover>
         <InfoPopover
           label={`${comingPerHour} clientes por hora. Como é calculado e quanto a comida dura`}
@@ -94,7 +93,7 @@ export function TopBar({ snapshot, nowMs, pending, sound, onProfile, onLevels }:
             </>
           }
         >
-          <CustomersExplainer snapshot={snapshot} nowMs={nowMs} />
+          <CustomersExplainer snapshot={snapshot} />
         </InfoPopover>
         {pending && <span className={cx(ui.chip, "animate-pulse max-sm:absolute max-sm:top-full max-sm:right-2")}>Salvando...</span>}
       </div>

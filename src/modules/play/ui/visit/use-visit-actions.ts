@@ -4,9 +4,11 @@ import { useCallback, useMemo, type RefObject } from "react";
 import { messHelpReward, visitorServingXp } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { Mess } from "@/modules/social/client";
-import type { NeighborView } from "../../application/snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import type { GiftInput, LetterInput } from "../action-input";
+import { useClock } from "../clock/use-clock";
 import { messIdOf, type SceneHandle } from "../scene/types";
+import { wasTaken } from "../state/use-server-line";
 import {
   cleanNeighborMess,
   favoriteFromVisit,
@@ -17,15 +19,27 @@ import {
   sendGiftFromVisit,
   sendLetterFromVisit,
 } from "../visit-actions";
+import { takesHelpAt } from "./stove-help";
 import type { RunVisitAction } from "./use-visit";
 
-/** Visit actions with the floating feedback shown over the furniture on success. `level`: the visitor's, which says what each one gives. */
-export function useVisitActions(
-  run: RunVisitAction,
-  { username: hostUsername, isResident }: NeighborView,
-  level: number,
-  scene: RefObject<SceneHandle | null>,
-) {
+type Options = {
+  run: RunVisitAction;
+  snapshot: VisitSnapshot;
+  /** The last one the server sent, even before React draws it. */
+  latest: () => VisitSnapshot;
+  scene: RefObject<SceneHandle | null>;
+};
+
+/**
+ * Visit actions with the floating feedback shown over the furniture on success. A second click
+ * on what the first one is already cleaning, or rating, does nothing.
+ */
+export function useVisitActions({ run, snapshot, latest, scene }: Options) {
+  const { username: hostUsername, isResident } = snapshot.host;
+  /** The visitor's, which says what each action gives. */
+  const { level } = snapshot.visitor;
+  const clock = useClock();
+
   const order = useCallback(
     async (counterId: string, seatId: string) => {
       const result = await run(() => (isResident ? orderAtResident(hostUsername, counterId) : orderAtNeighbor(hostUsername, counterId, 1)));
@@ -37,20 +51,22 @@ export function useVisitActions(
 
   const help = useCallback(
     async (stoveId: string) => {
-      const result = await run(() => helpNeighbor(hostUsername, stoveId));
+      const isStillSpoiled = () => latest().kitchen.stoves.some((stove) => stove.id === stoveId && takesHelpAt(stove, clock.now()));
+      const result = await run(() => helpNeighbor(hostUsername, stoveId), isStillSpoiled);
       if (result?.ok) scene.current?.floatAtItem(stoveId, "Fogão limpo", "info");
       return result?.ok ?? false;
     },
-    [run, hostUsername, scene],
+    [run, hostUsername, latest, clock, scene],
   );
 
   const cleanMess = useCallback(
     async (mess: Mess) => {
-      const result = await run(() => cleanNeighborMess(hostUsername, mess.slot));
+      const isStillThere = () => latest().messes.some(({ slot }) => slot === mess.slot);
+      const result = await run(() => cleanNeighborMess(hostUsername, mess.slot), isStillThere);
       const { coins, xp } = messHelpReward(level);
       if (result?.ok) scene.current?.floatAtItem(mess.on === "table" ? mess.tableId : messIdOf(mess), `+${formatCoins(coins)} moedas, +${xp} XP`);
     },
-    [run, hostUsername, level, scene],
+    [run, hostUsername, latest, level, scene],
   );
 
   const setFavorite = useCallback(
@@ -58,15 +74,18 @@ export function useVisitActions(
     [run, hostUsername],
   );
 
-  const rate = useCallback(() => run(() => rateNeighbor(hostUsername)), [run, hostUsername]);
+  const rate = useCallback(
+    () => run(() => rateNeighbor(hostUsername), () => latest().allowance.canRate),
+    [run, hostUsername, latest],
+  );
 
   const sendLetter = useCallback(
-    async (letter: LetterInput) => (await run(() => sendLetterFromVisit(hostUsername, letter)))?.ok ?? false,
+    (letter: LetterInput) => wasTaken(run(() => sendLetterFromVisit(hostUsername, letter))),
     [run, hostUsername],
   );
 
   const sendGift = useCallback(
-    async (gift: GiftInput) => (await run(() => sendGiftFromVisit(hostUsername, gift)))?.ok ?? false,
+    (gift: GiftInput) => wasTaken(run(() => sendGiftFromVisit(hostUsername, gift))),
     [run, hostUsername],
   );
 

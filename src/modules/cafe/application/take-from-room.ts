@@ -12,7 +12,6 @@ export async function takeFromRoom(deps: CafeDeps, { playerId, itemId, now }: Ta
   const item = await requireItem(deps, playerId, itemId);
   ensureNotLastAppliance(await deps.items.listByPlayer(playerId), item);
 
-  await deps.items.delete(playerId, item.id);
-  await deps.cafes.touch(playerId, now);
+  await Promise.all([deps.items.delete(playerId, item.id), deps.cafes.touch(playerId, now)]);
   return toPlacedItemView(item);
 }

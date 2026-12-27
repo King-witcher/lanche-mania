@@ -34,7 +34,7 @@ export const COMFORT_LEVELS: readonly ComfortLevel[] = IN_ORDER.map(({ name, art
   key: art,
   level: i + 1,
   name,
-  sprite: `/sprites/comfort/${art}.png`,
+  sprite: `/sprites/comfort/${art}.webp`,
   // Whole hundredths: 3 × 0.05 is not 0.15 in a computer.
   bonus: Math.round((i + 1) * BONUS_EACH * 100) / 100,
   unlockLevel,

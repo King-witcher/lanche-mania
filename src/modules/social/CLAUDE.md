@@ -24,7 +24,7 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
   registros antigos, de quando havia etapas de preparo; ainda conta no limite e vira aviso.
 - `takeUnseenForHost` marca como vistos todos os registros do dono e devolve
   os 200 mais recentes (o `play` soma os pedidos iguais e mostra até 10 avisos); roda dentro da transação da ação do dono
-  (`play/application/run-player-action.ts`, depois do caso de uso).
+  (`play/application/pipeline/run-player-action.ts`, depois do caso de uso).
 
 - **Favoritos** (`social.favorites`): no máximo `CITY_LOTS`, um por lote da
   cidade. `setFavorite` é idempotente e o chamador precisa ter o lock da

@@ -1,5 +1,7 @@
 "use client";
 
+import { sameContent } from "../clock/now-reader";
+import { useNowValue } from "../clock/use-clock";
 import { canEditPiece } from "../guide/tutorial";
 import { ItemMenuCard } from "../hud/item-menu-card";
 import { itemMenu, type ItemMenuAction } from "../interaction/item-menu";
@@ -11,9 +13,12 @@ type ItemMenuOverlayProps = OverlayContext & { itemId: string };
 
 /** The right-click menu next to its item, and what each entry does. */
 export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
-  const { snapshot, cafe, tutorial, nowMs, pending, scene, modeApi, cooking, layout, setOverlay, close } = context;
+  const { snapshot, cafe, tutorial, pending, scene, modeApi, cooking, layout, setOverlay, close } = context;
   const item = cafe.items.find(({ id }) => id === itemId);
-  const menu = item && !isUnsaved(itemId) ? itemMenu(item, snapshot, nowMs, canEditPiece(tutorial, item.kind)) : null;
+  const menu = useNowValue(
+    (nowMs) => (item && !isUnsaved(itemId) ? itemMenu(item, snapshot, nowMs, canEditPiece(tutorial, item.kind)) : null),
+    sameContent,
+  );
   if (!menu) return null;
 
   const pick = (action: ItemMenuAction) => {

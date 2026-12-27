@@ -1,9 +1,9 @@
 import { customersPerHour, hallBreakdown, type HallBreakdown } from "@/modules/dining/client";
 import { formatDuration } from "@/modules/kitchen/client";
 import { HOUR, MINUTE } from "@/shared/kernel";
-import { hallCapacityOf } from "../../application/hall-capacity";
-import { dishesOnCounters, servingsOnCounters } from "../../application/servings";
-import type { GameSnapshot } from "../../application/snapshot";
+import { hallCapacityOf } from "../../domain/hall-capacity";
+import { dishesOnCounters, servingsOnCounters } from "../../domain/servings";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 
 export type HallFacts = HallBreakdown & {
   servingsOnCounters: number;

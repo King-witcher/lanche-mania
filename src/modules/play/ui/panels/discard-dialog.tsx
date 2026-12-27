@@ -3,12 +3,14 @@
 import { findRecipe, recipeAtStove } from "@/modules/catalog";
 import { menuStars, reputationStars } from "@/modules/dining/client";
 import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
-import { dishesOnCounters, servingsText } from "../../application/servings";
-import { stoveLevelIn } from "../../application/stove-level";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { dishesOnCounters, servingsText } from "../../domain/servings";
+import { stoveLevelIn } from "../../domain/stove-level";
+import { sameContent } from "../clock/now-reader";
+import { useNowValue } from "../clock/use-clock";
 import { formatDecimal } from "../format";
 import { cx, ui } from "../theme";
-import { DialogCard, Modal } from "./panel-shell";
+import { DialogCard, Modal } from "../kit/panel-shell";
 
 type Food = {
   from: "stove" | "counter";
@@ -21,15 +23,14 @@ type Food = {
 type DiscardDialogProps = {
   snapshot: GameSnapshot;
   itemId: string;
-  nowMs: number;
   pending: boolean;
   onConfirm: (from: Food["from"]) => void;
   onClose: () => void;
 };
 
 /** Confirms throwing away the food on a stove or counter (GDD §4 and §5): it cannot be undone. */
-export function DiscardDialog({ snapshot, itemId, nowMs, pending, onConfirm, onClose }: DiscardDialogProps) {
-  const food = foodOn(snapshot, itemId, nowMs);
+export function DiscardDialog({ snapshot, itemId, pending, onConfirm, onClose }: DiscardDialogProps) {
+  const food = useNowValue((nowMs) => foodOn(snapshot, itemId, nowMs), sameContent);
 
   return (
     <Modal title="Jogar comida fora" onClose={onClose}>

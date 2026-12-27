@@ -1,5 +1,5 @@
-import { DECOR_POINTS, decorGroupOf, EVENT_POINTS, TROPHY_POINTS, type DecorCount, type DecorGroup, type RoomDecor } from "@/modules/cafe/client";
-import { eventCollectionOf, isEventOpen, isStartingPiece, isTrophy, type Furniture, type Surface } from "@/modules/catalog";
+import { DECOR_POINTS, decorWorth, type DecorCount, type DecorGroup, type RoomDecor } from "@/modules/cafe/client";
+import type { Furniture, Surface } from "@/modules/catalog";
 import { DECOR_NOUNS } from "../../decor-nouns";
 import { lastDayOf } from "./event-dates";
 
@@ -13,26 +13,18 @@ export type DecorGain = {
   text: string;
 };
 
-const AFTER_EVENT = "Depois, conta como as outras peças.";
+const AFTER_EVENT = " Depois, conta como as outras peças.";
 
 /** `inRoom`: this very piece is already in the room. */
 export function decorGain(piece: Furniture | Surface, decor: RoomDecor, inRoom: boolean, nowMs: number): DecorGain {
-  const group = decorGroupOf(piece.kind);
-  if (isTrophy(piece.key) && !inRoom) return { points: TROPHY_POINTS, isFull: false, text: `Decoração: ${TROPHY_POINTS}, além do limite da sala.` };
-  const event = eventCollectionOf(piece.key);
-  const lastDay = event && isEventOpen(event, nowMs) ? lastDayOf(event) : null;
-  // The first of each piece of an event counts apart from the others.
-  const forEvent = lastDay && !inRoom ? EVENT_POINTS : 0;
+  const { group, isPlain, withinLimit, beyondLimit, event } = decorWorth(piece, !inRoom, nowMs);
+  if (isPlain) return { points: 0, isFull: true, text: "Peça simples do começo: não conta na decoração. Qualquer outra conta." };
+  if (beyondLimit === 0) return usualGain(group, decor.groups[group]);
 
-  if (group === "decor" && forEvent > 0) {
-    return { points: forEvent, isFull: false, text: `Decoração: ${forEvent} até ${lastDay}, além do limite da sala. ${AFTER_EVENT}` };
-  }
-  if (group !== "decor" && isStartingPiece(piece.key)) {
-    return { points: 0, isFull: true, text: "Peça simples do começo: não conta na decoração. Qualquer outra conta." };
-  }
-  const usual = usualGain(group, decor.groups[group]);
-  const points = usual.points + forEvent;
-  return forEvent > 0 ? { points, isFull: false, text: `Decoração: ${points} até ${lastDay}. ${AFTER_EVENT}` } : usual;
+  const points = withinLimit + beyondLimit;
+  const until = event ? ` até ${lastDayOf(event)}` : "";
+  const apart = withinLimit === 0 ? ", além do limite da sala" : "";
+  return { points, isFull: false, text: `Decoração: ${points}${until}${apart}.${event ? AFTER_EVENT : ""}` };
 }
 
 /** Each piece counts by itself, up to what the room takes. */

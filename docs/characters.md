@@ -6,7 +6,7 @@ Leia antes de escrever uma fala, criar alguém ou refazer um desenho.
 - **Falas**: [characters.ts](../src/modules/catalog/content/characters.ts) (o que a
   pessoa diz sozinha) e [dialogues.ts](../src/modules/catalog/content/dialogues.ts)
   (conversas). Este documento não repete as falas, só explica quem fala.
-- **Arte**: `public/sprites/actors/<chave>/<chave>_<pose>.png`.
+- **Arte**: `art/sprites/actors/<chave>/<chave>_<pose>.png` (o jogo lê o WebP gerado em `public/sprites/`).
 - **Regras de quando falam**: [GDD §6](GDD.md). Motivos: [decisions/personagens.md](decisions/personagens.md)
   (2026-12-22, Personagens).
 

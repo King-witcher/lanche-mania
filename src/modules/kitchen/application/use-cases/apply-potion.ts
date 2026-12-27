@@ -12,6 +12,8 @@ export async function applyPotion(
 ): Promise<void> {
   const [stove, pantry] = await Promise.all([loadStove(stoves, playerId, stoveId), pantries.find(playerId)]);
   const taken = takePotion(pantry, potionKey);
-  await stoves.save(playerId, speedUp(stove, taken.potion, now), now);
-  await pantries.save(playerId, taken.pantry, now);
+  await Promise.all([
+    stoves.save(playerId, speedUp(stove, taken.potion, now), now),
+    pantries.save(playerId, taken.pantry, now),
+  ]);
 }

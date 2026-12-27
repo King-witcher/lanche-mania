@@ -1,17 +1,22 @@
+"use client";
+
 import { formatDuration } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
+import { sameContent } from "../../clock/now-reader";
+import { useNowValue } from "../../clock/use-clock";
 import { foodLastsText, type HallFacts } from "../../state/hall-facts";
 import { nextServing } from "../../state/next-serving";
 import { cx, ui } from "../../theme";
 
-type KitchenTimersProps = { facts: HallFacts; kitchen: GameSnapshot["kitchen"]; nowMs: number };
+type KitchenTimersProps = { facts: HallFacts; kitchen: GameSnapshot["kitchen"] };
 
 /** The two times that say when to come back: when the counters run out and when there is a dish to serve. */
-export function KitchenTimers({ facts, kitchen, nowMs }: KitchenTimersProps) {
+export function KitchenTimers({ facts, kitchen }: KitchenTimersProps) {
+  const next = useNowValue((nowMs) => nextDish(kitchen, nowMs), sameContent);
   return (
     <dl className="mt-2 grid grid-cols-2 gap-2">
       <Timer label="Comida no balcão" {...foodLeft(facts)} />
-      <Timer label="Próximo prato" {...nextDish(kitchen, nowMs)} />
+      <Timer label="Próximo prato" {...next} />
     </dl>
   );
 }

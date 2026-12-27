@@ -1,5 +1,5 @@
 import { cafeTitle } from "../../application/cafe-title";
-import type { PlayerView } from "../../application/snapshot";
+import type { PlayerView } from "../../application/contracts/snapshot";
 import { showcaseHref } from "./showcase-href";
 
 /**

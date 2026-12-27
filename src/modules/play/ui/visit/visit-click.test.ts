@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NOW, snapshotWith } from "../guide/snapshot-fixture";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { visitClick } from "./visit-click";
 
 const HOUR = 3_600_000;

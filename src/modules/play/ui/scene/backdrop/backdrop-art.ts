@@ -1,7 +1,7 @@
 /** Backdrop sprites are drawn at 3x the scene scale: they are soft scenery, never looked at up close. */
 export const BACKDROP_SPRITE_SCALE = 1 / 3;
 
-const art = (name: string) => `/sprites/backdrop/${name}.png`;
+const art = (name: string) => `/sprites/backdrop/${name}.webp`;
 
 /** Each kind of prop picks one of its drawings. The files are already washed out. */
 export const BACKDROP_ART = {

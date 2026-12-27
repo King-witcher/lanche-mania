@@ -60,10 +60,15 @@ export class ItemLayer {
     return true;
   }
 
-  updateBubbles({ stoves, counters }: KitchenView, nowMs: number, { stoveCalls: calls, offers = {} }: SceneView): void {
-    for (const stove of stoves) this.stoves.get(stove.id)?.update(stove, nowMs, calls?.[stove.id]);
-    for (const counter of counters) this.counters.get(counter.id)?.update(counter, counter.id in offers);
+  updateBubbles(kitchen: KitchenView, nowMs: number, view: SceneView): void {
+    const { offers = {} } = view;
+    this.updateStoves(kitchen, nowMs, view);
+    for (const counter of kitchen.counters) this.counters.get(counter.id)?.update(counter, counter.id in offers);
     this.showOffers(offers);
+  }
+
+  updateStoves({ stoves }: KitchenView, nowMs: number, { stoveCalls: calls }: SceneView): void {
+    for (const stove of stoves) this.stoves.get(stove.id)?.update(stove, nowMs, calls?.[stove.id]);
   }
 
   private showOffers(offers: NonNullable<SceneView["offers"]>): void {

@@ -2,16 +2,17 @@
 
 import { findFurniture, findRecipe } from "@/modules/catalog";
 import { formatDuration, msUntilReady, stoveStatusAt, type StoveView } from "@/modules/kitchen/client";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
+import { useNowValue } from "../clock/use-clock";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { cx, ui } from "../theme";
 import { PieceCard } from "./piece-card";
 import { takesHelpAt } from "./stove-help";
 
-type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string; nowMs: number };
+type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string };
 
 /** Small card next to a clicked item of the neighbor's café: what it is and what the host is doing with it. */
-export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
+export function VisitItemTip({ snapshot, itemId }: VisitItemTipProps) {
   const item = snapshot.cafe.items.find((i) => i.id === itemId);
   const furniture = item && findFurniture(item.furnitureKey);
   if (!item || !furniture) return null;
@@ -29,14 +30,22 @@ export function VisitItemTip({ snapshot, itemId, nowMs }: VisitItemTipProps) {
         <>
           <p className="gm-title text-base">{pieceNameOf(furniture, snapshot.keepsakes)}</p>
           {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
-          {stove && <p className={ui.muted}>{stoveLine(stove, nowMs)}</p>}
-          {stove && snapshot.allowance.helpsLeft > 0 && !takesHelpAt(stove, nowMs) && (
-            <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>
-          )}
+          {stove && <StoveLines stove={stove} canHelp={snapshot.allowance.helpsLeft > 0} />}
           {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
         </>
       )}
     </div>
+  );
+}
+
+function StoveLines({ stove, canHelp }: { stove: StoveView; canHelp: boolean }) {
+  const line = useNowValue((nowMs) => stoveLine(stove, nowMs));
+  const takesHelp = useNowValue((nowMs) => takesHelpAt(stove, nowMs));
+  return (
+    <>
+      <p className={ui.muted}>{line}</p>
+      {canHelp && !takesHelp && <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>}
+    </>
   );
 }
 

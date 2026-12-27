@@ -21,8 +21,11 @@ export interface PasswordCredentialRepository {
 
 export type StoredSession = { id: string; userId: string; expiresAt: Date };
 
+export type OpenSession = { user: CurrentUser; expiresAt: Date };
+
 export interface SessionRepository {
-  findById(id: string): Promise<StoredSession | null>;
+  /** In one query: every request of the game starts here. */
+  findWithUser(id: string): Promise<OpenSession | null>;
   insert(session: StoredSession, now: Date): Promise<void>;
   touch(id: string, expiresAt: Date, now: Date): Promise<void>;
   delete(id: string): Promise<void>;

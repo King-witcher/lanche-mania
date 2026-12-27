@@ -1,8 +1,8 @@
 "use client";
 
-import { PriceTag } from "../hud/currency";
-import { DialogCard, Modal } from "../panels/panel-shell";
-import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
+import { PriceTag } from "../kit/currency";
+import { DialogCard, Modal } from "../kit/panel-shell";
+import { useSelfOpenedDialog } from "../kit/use-self-opened-dialog";
 import { cx, ui } from "../theme";
 
 /** Opens by itself, once, after a migration gives coins back. The reason is the one of the last refund: write the new one here with the next. */

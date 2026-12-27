@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import type { AlreadyHas } from "../../application/level-unlocks";
-import type { GameSnapshot } from "../../application/snapshot";
-import { PanelShell } from "../panels/panel-shell";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { PanelShell } from "../kit/panel-shell";
 import { LevelDetails } from "./level-details";
 import { LevelStrip } from "./level-strip";
 

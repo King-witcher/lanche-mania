@@ -1,6 +1,6 @@
 import { destinationOf } from "@/modules/social";
-import type { PlayContext } from "../context";
-import type { StrollTarget } from "../presence";
+import type { PlayContext } from "../pipeline/context";
+import type { StrollTarget } from "../contracts/presence";
 import { findWay, isTheirSeat } from "./find-way";
 
 export type WalkAtCafeArgs = { hostId: string; target?: StrollTarget };

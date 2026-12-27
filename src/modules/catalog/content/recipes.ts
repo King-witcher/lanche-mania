@@ -42,7 +42,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 10,
     pricePerServing: 30,
     xpPerServing: 10,
-    visual: { color: 0x6f4e37, sprite: "/sprites/dishes/cafe_coado.png" },
+    visual: { color: 0x6f4e37, sprite: "/sprites/dishes/cafe_coado.webp" },
   },
   {
     key: "pao_de_queijo",
@@ -58,7 +58,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 30,
     pricePerServing: 20,
     xpPerServing: 10,
-    visual: { color: 0xf2d16b, sprite: "/sprites/dishes/pao_de_queijo.png" },
+    visual: { color: 0xf2d16b, sprite: "/sprites/dishes/pao_de_queijo.webp" },
   },
   // level 2
   {
@@ -75,7 +75,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 10,
     pricePerServing: 50,
     xpPerServing: 12,
-    visual: { color: 0xd99a4e, sprite: "/sprites/dishes/pao_na_chapa.png" },
+    visual: { color: 0xd99a4e, sprite: "/sprites/dishes/pao_na_chapa.webp" },
   },
   {
     key: "suco_de_laranja",
@@ -91,7 +91,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 20,
     pricePerServing: 30,
     xpPerServing: 10,
-    visual: { color: 0xf7a21b, sprite: "/sprites/dishes/suco_de_laranja.png" },
+    visual: { color: 0xf7a21b, sprite: "/sprites/dishes/suco_de_laranja.webp" },
   },
   {
     key: "misto_quente",
@@ -107,7 +107,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 50,
     pricePerServing: 30,
     xpPerServing: 11,
-    visual: { color: 0xe0a458, sprite: "/sprites/dishes/misto_quente.png" },
+    visual: { color: 0xe0a458, sprite: "/sprites/dishes/misto_quente.webp" },
   },
   // level 3
   {
@@ -124,7 +124,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 18,
     pricePerServing: 40,
     xpPerServing: 12,
-    visual: { color: 0xf4efe2, sprite: "/sprites/dishes/tapioca.png" },
+    visual: { color: 0xf4efe2, sprite: "/sprites/dishes/tapioca.webp" },
   },
   {
     key: "brigadeiro",
@@ -140,7 +140,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 18,
     pricePerServing: 60,
     xpPerServing: 14,
-    visual: { color: 0x4a2c2a, sprite: "/sprites/dishes/brigadeiro.png" },
+    visual: { color: 0x4a2c2a, sprite: "/sprites/dishes/brigadeiro.webp" },
   },
   // level 4
   {
@@ -157,7 +157,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 22,
     pricePerServing: 74,
     xpPerServing: 13,
-    visual: { color: 0x4b1d4f, sprite: "/sprites/dishes/acai_na_tigela.png" },
+    visual: { color: 0x4b1d4f, sprite: "/sprites/dishes/acai_na_tigela.webp" },
   },
   {
     key: "bolo_de_cenoura",
@@ -173,7 +173,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 70,
     pricePerServing: 38,
     xpPerServing: 12,
-    visual: { color: 0xf28c28, sprite: "/sprites/dishes/bolo_de_cenoura.png" },
+    visual: { color: 0xf28c28, sprite: "/sprites/dishes/bolo_de_cenoura.webp" },
   },
   // level 5
   {
@@ -190,7 +190,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 26,
     pricePerServing: 94,
     xpPerServing: 15,
-    visual: { color: 0xc8792f, sprite: "/sprites/dishes/x_salada.png" },
+    visual: { color: 0xc8792f, sprite: "/sprites/dishes/x_salada.webp" },
   },
   {
     key: "caldo_verde",
@@ -206,7 +206,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 120,
     pricePerServing: 52,
     xpPerServing: 11,
-    visual: { color: 0x7fa650, sprite: "/sprites/dishes/caldo_verde.png" },
+    visual: { color: 0x7fa650, sprite: "/sprites/dishes/caldo_verde.webp" },
   },
   // level 6
   {
@@ -223,7 +223,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 24,
     pricePerServing: 50,
     xpPerServing: 11,
-    visual: { color: 0xe8b04c, sprite: "/sprites/dishes/pastel_de_queijo.png" },
+    visual: { color: 0xe8b04c, sprite: "/sprites/dishes/pastel_de_queijo.webp" },
   },
   {
     key: "coxinha",
@@ -239,7 +239,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 85,
     pricePerServing: 50,
     xpPerServing: 13,
-    visual: { color: 0xc9772b, sprite: "/sprites/dishes/coxinha.png" },
+    visual: { color: 0xc9772b, sprite: "/sprites/dishes/coxinha.webp" },
   },
   // level 7
   {
@@ -256,7 +256,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 50,
     pricePerServing: 86,
     xpPerServing: 18,
-    visual: { color: 0xd9a441, sprite: "/sprites/dishes/pudim.png" },
+    visual: { color: 0xd9a441, sprite: "/sprites/dishes/pudim.webp" },
   },
   {
     key: "lasanha",
@@ -272,7 +272,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 150,
     pricePerServing: 62,
     xpPerServing: 12,
-    visual: { color: 0xb5342b, sprite: "/sprites/dishes/lasanha.png" },
+    visual: { color: 0xb5342b, sprite: "/sprites/dishes/lasanha.webp" },
   },
   // level 8
   {
@@ -289,7 +289,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 26,
     pricePerServing: 60,
     xpPerServing: 13,
-    visual: { color: 0xe3a75a, sprite: "/sprites/dishes/empadinha.png" },
+    visual: { color: 0xe3a75a, sprite: "/sprites/dishes/empadinha.webp" },
   },
   {
     key: "bolo_de_fuba",
@@ -305,7 +305,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 100,
     pricePerServing: 58,
     xpPerServing: 14,
-    visual: { color: 0xf0c044, sprite: "/sprites/dishes/bolo_de_fuba.png" },
+    visual: { color: 0xf0c044, sprite: "/sprites/dishes/bolo_de_fuba.webp" },
   },
   // level 9
   {
@@ -322,7 +322,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 34,
     pricePerServing: 122,
     xpPerServing: 17,
-    visual: { color: 0xc4452d, sprite: "/sprites/dishes/panqueca.png" },
+    visual: { color: 0xc4452d, sprite: "/sprites/dishes/panqueca.webp" },
   },
   {
     key: "torta_de_frango",
@@ -338,7 +338,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 80,
     pricePerServing: 66,
     xpPerServing: 13,
-    visual: { color: 0xdda24f, sprite: "/sprites/dishes/torta_de_frango.png" },
+    visual: { color: 0xdda24f, sprite: "/sprites/dishes/torta_de_frango.webp" },
   },
   // level 10
   {
@@ -355,7 +355,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 28,
     pricePerServing: 70,
     xpPerServing: 12,
-    visual: { color: 0xf3a6b8, sprite: "/sprites/dishes/milk_shake.png" },
+    visual: { color: 0xf3a6b8, sprite: "/sprites/dishes/milk_shake.webp" },
   },
   {
     key: "feijoada",
@@ -371,7 +371,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 260,
     pricePerServing: 68,
     xpPerServing: 15,
-    visual: { color: 0x2b1d1a, sprite: "/sprites/dishes/feijoada.png" },
+    visual: { color: 0x2b1d1a, sprite: "/sprites/dishes/feijoada.webp" },
   },
   // level 11
   {
@@ -388,7 +388,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 44,
     pricePerServing: 116,
     xpPerServing: 21,
-    visual: { color: 0xc6e377, sprite: "/sprites/dishes/torta_de_limao.png" },
+    visual: { color: 0xc6e377, sprite: "/sprites/dishes/torta_de_limao.webp" },
   },
   // level 12
   {
@@ -405,7 +405,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 34,
     pricePerServing: 72,
     xpPerServing: 15,
-    visual: { color: 0xb9672f, sprite: "/sprites/dishes/esfiha.png" },
+    visual: { color: 0xb9672f, sprite: "/sprites/dishes/esfiha.webp" },
   },
   // level 13
   {
@@ -422,7 +422,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 180,
     pricePerServing: 76,
     xpPerServing: 16,
-    visual: { color: 0x5b3322, sprite: "/sprites/dishes/bolo_de_chocolate.png" },
+    visual: { color: 0x5b3322, sprite: "/sprites/dishes/bolo_de_chocolate.webp" },
   },
   {
     key: "gib_assado",
@@ -438,7 +438,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 20,
     pricePerServing: 60,
     xpPerServing: 17,
-    visual: { color: 0xc8651f, sprite: "/sprites/dishes/gib_assado.png" },
+    visual: { color: 0xc8651f, sprite: "/sprites/dishes/gib_assado.webp" },
   },
   // level 14
   {
@@ -455,7 +455,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 40,
     pricePerServing: 134,
     xpPerServing: 22,
-    visual: { color: 0xe2572f, sprite: "/sprites/dishes/pizza.png" },
+    visual: { color: 0xe2572f, sprite: "/sprites/dishes/pizza.webp" },
   },
   // level 15
   {
@@ -472,7 +472,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 40,
     pricePerServing: 80,
     xpPerServing: 18,
-    visual: { color: 0xf6c90e, sprite: "/sprites/dishes/quindim.png" },
+    visual: { color: 0xf6c90e, sprite: "/sprites/dishes/quindim.webp" },
   },
   // level 16
   {
@@ -489,7 +489,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 230,
     pricePerServing: 88,
     xpPerServing: 16,
-    visual: { color: 0xdc8f5b, sprite: "/sprites/dishes/estrogonofe.png" },
+    visual: { color: 0xdc8f5b, sprite: "/sprites/dishes/estrogonofe.webp" },
   },
   // level 17
   {
@@ -506,7 +506,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 50,
     pricePerServing: 146,
     xpPerServing: 26,
-    visual: { color: 0xe98a2b, sprite: "/sprites/dishes/moqueca.png" },
+    visual: { color: 0xe98a2b, sprite: "/sprites/dishes/moqueca.webp" },
   },
   // level 18
   {
@@ -523,7 +523,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 44,
     pricePerServing: 96,
     xpPerServing: 21,
-    visual: { color: 0xc98a3a, sprite: "/sprites/dishes/bolinho_de_bacalhau.png" },
+    visual: { color: 0xc98a3a, sprite: "/sprites/dishes/bolinho_de_bacalhau.webp" },
   },
   // level 19
   {
@@ -540,7 +540,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 250,
     pricePerServing: 106,
     xpPerServing: 17,
-    visual: { color: 0xa8643a, sprite: "/sprites/dishes/baiao_de_dois.png" },
+    visual: { color: 0xa8643a, sprite: "/sprites/dishes/baiao_de_dois.webp" },
   },
   {
     key: "mate_gelado",
@@ -556,7 +556,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 46,
     pricePerServing: 76,
     xpPerServing: 24,
-    visual: { color: 0xb5702e, sprite: "/sprites/dishes/mate_gelado.png" },
+    visual: { color: 0xb5702e, sprite: "/sprites/dishes/mate_gelado.webp" },
   },
   // level 20
   {
@@ -573,7 +573,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 56,
     pricePerServing: 172,
     xpPerServing: 29,
-    visual: { color: 0x8d3b2a, sprite: "/sprites/dishes/picanha_na_chapa.png" },
+    visual: { color: 0x8d3b2a, sprite: "/sprites/dishes/picanha_na_chapa.webp" },
   },
   // level 21
   {
@@ -590,7 +590,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 48,
     pricePerServing: 92,
     xpPerServing: 25,
-    visual: { color: 0xd9963f, sprite: "/sprites/dishes/churros.png" },
+    visual: { color: 0xd9963f, sprite: "/sprites/dishes/churros.webp" },
   },
   // level 22
   {
@@ -607,7 +607,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 200,
     pricePerServing: 104,
     xpPerServing: 20,
-    visual: { color: 0xe88a35, sprite: "/sprites/dishes/cuscuz_paulista.png" },
+    visual: { color: 0xe88a35, sprite: "/sprites/dishes/cuscuz_paulista.webp" },
   },
   // level 23
   {
@@ -624,7 +624,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 72,
     pricePerServing: 170,
     xpPerServing: 34,
-    visual: { color: 0xf0a030, sprite: "/sprites/dishes/bobo_de_camarao.png" },
+    visual: { color: 0xf0a030, sprite: "/sprites/dishes/bobo_de_camarao.webp" },
   },
   // level 24
   {
@@ -641,7 +641,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 52,
     pricePerServing: 104,
     xpPerServing: 24,
-    visual: { color: 0xf6dfa0, sprite: "/sprites/dishes/banana_split.png" },
+    visual: { color: 0xf6dfa0, sprite: "/sprites/dishes/banana_split.webp" },
   },
   {
     key: "samosa",
@@ -657,7 +657,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 140,
     pricePerServing: 102,
     xpPerServing: 20,
-    visual: { color: 0xd9983f, sprite: "/sprites/dishes/samosa.png" },
+    visual: { color: 0xd9983f, sprite: "/sprites/dishes/samosa.webp" },
   },
   // level 25
   {
@@ -674,7 +674,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 240,
     pricePerServing: 126,
     xpPerServing: 20,
-    visual: { color: 0xd8b25c, sprite: "/sprites/dishes/bacalhoada.png" },
+    visual: { color: 0xd8b25c, sprite: "/sprites/dishes/bacalhoada.webp" },
   },
   // level 26
   {
@@ -691,7 +691,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 96,
     pricePerServing: 208,
     xpPerServing: 33,
-    visual: { color: 0xef8a2e, sprite: "/sprites/dishes/camarao_na_moranga.png" },
+    visual: { color: 0xef8a2e, sprite: "/sprites/dishes/camarao_na_moranga.webp" },
   },
   // level 27
   {
@@ -708,7 +708,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 56,
     pricePerServing: 110,
     xpPerServing: 30,
-    visual: { color: 0x4a2618, sprite: "/sprites/dishes/petit_gateau.png" },
+    visual: { color: 0x4a2618, sprite: "/sprites/dishes/petit_gateau.webp" },
   },
   // level 28
   {
@@ -725,7 +725,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 320,
     pricePerServing: 120,
     xpPerServing: 24,
-    visual: { color: 0x8f3f24, sprite: "/sprites/dishes/costela_assada.png" },
+    visual: { color: 0x8f3f24, sprite: "/sprites/dishes/costela_assada.webp" },
   },
   // level 29
   {
@@ -742,7 +742,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 66,
     pricePerServing: 184,
     xpPerServing: 40,
-    visual: { color: 0xf08a6a, sprite: "/sprites/dishes/salmao_ao_maracuja.png" },
+    visual: { color: 0xf08a6a, sprite: "/sprites/dishes/salmao_ao_maracuja.webp" },
   },
   // level 30
   {
@@ -759,7 +759,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 140,
     pricePerServing: 246,
     xpPerServing: 39,
-    visual: { color: 0xf7b9c9, sprite: "/sprites/dishes/bolo_de_festa.png" },
+    visual: { color: 0xf7b9c9, sprite: "/sprites/dishes/bolo_de_festa.webp" },
   },
   // level 31
   {
@@ -776,7 +776,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 60,
     pricePerServing: 126,
     xpPerServing: 34,
-    visual: { color: 0xcfe08a, sprite: "/sprites/dishes/limonada_suica.png" },
+    visual: { color: 0xcfe08a, sprite: "/sprites/dishes/limonada_suica.webp" },
   },
   {
     key: "yakisoba",
@@ -792,7 +792,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 220,
     pricePerServing: 124,
     xpPerServing: 23,
-    visual: { color: 0x9a5a2e, sprite: "/sprites/dishes/yakisoba.png" },
+    visual: { color: 0x9a5a2e, sprite: "/sprites/dishes/yakisoba.webp" },
   },
   // level 32
   {
@@ -809,7 +809,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 340,
     pricePerServing: 118,
     xpPerServing: 28,
-    visual: { color: 0xf0c04a, sprite: "/sprites/dishes/escondidinho.png" },
+    visual: { color: 0xf0c04a, sprite: "/sprites/dishes/escondidinho.webp" },
   },
   // level 33
   {
@@ -826,7 +826,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 78,
     pricePerServing: 226,
     xpPerServing: 44,
-    visual: { color: 0xd8432b, sprite: "/sprites/dishes/file_a_parmegiana.png" },
+    visual: { color: 0xd8432b, sprite: "/sprites/dishes/file_a_parmegiana.webp" },
   },
   // level 34
   {
@@ -843,7 +843,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 190,
     pricePerServing: 136,
     xpPerServing: 27,
-    visual: { color: 0x5a2f1c, sprite: "/sprites/dishes/chocolate_quente.png" },
+    visual: { color: 0x5a2f1c, sprite: "/sprites/dishes/chocolate_quente.webp" },
   },
   // level 35
   {
@@ -860,7 +860,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 110,
     pricePerServing: 256,
     xpPerServing: 51,
-    visual: { color: 0xf3e6c8, sprite: "/sprites/dishes/torta_holandesa.png" },
+    visual: { color: 0xf3e6c8, sprite: "/sprites/dishes/torta_holandesa.webp" },
   },
   // level 36
   {
@@ -877,7 +877,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 64,
     pricePerServing: 128,
     xpPerServing: 40,
-    visual: { color: 0xc9782f, sprite: "/sprites/dishes/acaraje.png" },
+    visual: { color: 0xc9782f, sprite: "/sprites/dishes/acaraje.webp" },
   },
   // level 37
   {
@@ -894,7 +894,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 360,
     pricePerServing: 138,
     xpPerServing: 29,
-    visual: { color: 0x7a3524, sprite: "/sprites/dishes/barreado.png" },
+    visual: { color: 0x7a3524, sprite: "/sprites/dishes/barreado.webp" },
   },
   {
     key: "temaki",
@@ -910,7 +910,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 66,
     pricePerServing: 138,
     xpPerServing: 38,
-    visual: { color: 0xf0854a, sprite: "/sprites/dishes/temaki.png" },
+    visual: { color: 0xf0854a, sprite: "/sprites/dishes/temaki.webp" },
   },
   // level 38
   {
@@ -927,7 +927,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 72,
     pricePerServing: 258,
     xpPerServing: 49,
-    visual: { color: 0x6b2f1e, sprite: "/sprites/dishes/file_ao_molho_madeira.png" },
+    visual: { color: 0x6b2f1e, sprite: "/sprites/dishes/file_ao_molho_madeira.webp" },
   },
   // level 39
   {
@@ -944,7 +944,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 210,
     pricePerServing: 132,
     xpPerServing: 34,
-    visual: { color: 0xf6ecd4, sprite: "/sprites/dishes/arroz_doce.png" },
+    visual: { color: 0xf6ecd4, sprite: "/sprites/dishes/arroz_doce.webp" },
   },
   // level 40
   {
@@ -961,7 +961,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 150,
     pricePerServing: 276,
     xpPerServing: 58,
-    visual: { color: 0x4a2618, sprite: "/sprites/dishes/floresta_negra.png" },
+    visual: { color: 0x4a2618, sprite: "/sprites/dishes/floresta_negra.webp" },
   },
   // level 41
   {
@@ -978,7 +978,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 68,
     pricePerServing: 158,
     xpPerServing: 39,
-    visual: { color: 0xb98a5e, sprite: "/sprites/dishes/frape_de_cafe.png" },
+    visual: { color: 0xb98a5e, sprite: "/sprites/dishes/frape_de_cafe.webp" },
   },
   {
     key: "lamen",
@@ -994,7 +994,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 96,
     pricePerServing: 262,
     xpPerServing: 52,
-    visual: { color: 0xd9a24a, sprite: "/sprites/dishes/lamen.png" },
+    visual: { color: 0xd9a24a, sprite: "/sprites/dishes/lamen.webp" },
   },
   // level 42
   {
@@ -1011,7 +1011,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 380,
     pricePerServing: 152,
     xpPerServing: 33,
-    visual: { color: 0xf0b83a, sprite: "/sprites/dishes/paella.png" },
+    visual: { color: 0xf0b83a, sprite: "/sprites/dishes/paella.webp" },
   },
   // level 43
   {
@@ -1028,7 +1028,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 74,
     pricePerServing: 264,
     xpPerServing: 54,
-    visual: { color: 0xd9432f, sprite: "/sprites/dishes/nhoque_da_sorte.png" },
+    visual: { color: 0xd9432f, sprite: "/sprites/dishes/nhoque_da_sorte.webp" },
   },
   // level 44
   {
@@ -1045,7 +1045,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 70,
     pricePerServing: 166,
     xpPerServing: 45,
-    visual: { color: 0xc98a4b, sprite: "/sprites/dishes/rabanada.png" },
+    visual: { color: 0xc98a4b, sprite: "/sprites/dishes/rabanada.webp" },
   },
   // level 45
   {
@@ -1062,7 +1062,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 340,
     pricePerServing: 142,
     xpPerServing: 38,
-    visual: { color: 0xe8b53a, sprite: "/sprites/dishes/galinhada.png" },
+    visual: { color: 0xe8b53a, sprite: "/sprites/dishes/galinhada.webp" },
   },
   // level 46
   {
@@ -1079,7 +1079,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 96,
     pricePerServing: 292,
     xpPerServing: 57,
-    visual: { color: 0xf0cf7a, sprite: "/sprites/dishes/cartola.png" },
+    visual: { color: 0xf0cf7a, sprite: "/sprites/dishes/cartola.webp" },
   },
   // level 47
   {
@@ -1096,7 +1096,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 74,
     pricePerServing: 174,
     xpPerServing: 42,
-    visual: { color: 0xd9a04a, sprite: "/sprites/dishes/dadinho_de_tapioca.png" },
+    visual: { color: 0xd9a04a, sprite: "/sprites/dishes/dadinho_de_tapioca.webp" },
   },
   // level 48
   {
@@ -1113,7 +1113,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 240,
     pricePerServing: 154,
     xpPerServing: 38,
-    visual: { color: 0x8a5535, sprite: "/sprites/dishes/pave.png" },
+    visual: { color: 0x8a5535, sprite: "/sprites/dishes/pave.webp" },
   },
   // level 49
   {
@@ -1130,7 +1130,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 80,
     pricePerServing: 296,
     xpPerServing: 62,
-    visual: { color: 0xf2c22e, sprite: "/sprites/dishes/pato_no_tucupi.png" },
+    visual: { color: 0xf2c22e, sprite: "/sprites/dishes/pato_no_tucupi.webp" },
   },
   // level 50
   {
@@ -1147,7 +1147,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 410,
     pricePerServing: 170,
     xpPerServing: 37,
-    visual: { color: 0xc97a35, sprite: "/sprites/dishes/leitao_a_pururuca.png" },
+    visual: { color: 0xc97a35, sprite: "/sprites/dishes/leitao_a_pururuca.webp" },
   },
   // level 51
   {
@@ -1164,7 +1164,7 @@ export const RECIPES: readonly Recipe[] = [
     servings: 76,
     pricePerServing: 186,
     xpPerServing: 47,
-    visual: { color: 0xd08a3c, sprite: "/sprites/dishes/coxinha_de_pato.png" },
+    visual: { color: 0xd08a3c, sprite: "/sprites/dishes/coxinha_de_pato.webp" },
   },
   // level 52
   {
@@ -1181,6 +1181,6 @@ export const RECIPES: readonly Recipe[] = [
     servings: 84,
     pricePerServing: 330,
     xpPerServing: 66,
-    visual: { color: 0xf27f55, sprite: "/sprites/dishes/combinado_do_chef.png" },
+    visual: { color: 0xf27f55, sprite: "/sprites/dishes/combinado_do_chef.webp" },
   },
 ];

@@ -27,7 +27,7 @@ src/
     theme/             # game-ui.css + game-ui/<peça>.css: classes gm-* do visual da interface
 scripts/db-migrate.ts  # runner de migrações
 patch-notes/           # notas da próxima versão, até a skill commit-releases levá-las para o catálogo
-art/                   # fonte em SVG de parte dos PNGs de public/sprites (ver art/README.md)
+art/                   # originais das imagens: PNG em sprites/, e o SVG de parte deles (ver art/README.md)
 ```
 
 ## Camadas dentro de um módulo (hexagonal pragmática)
@@ -40,12 +40,17 @@ modules/<m>/
   ui/                # componentes React apresentacionais do módulo (+ server actions, se houver)
   index.ts           # API pública SERVER (começa com import "server-only")
   client.ts          # API pública CLIENT-SAFE: tipos de view, funções de domínio puras, componentes
-  CLAUDE.md          # regras e invariantes do módulo
+  CLAUDE.md          # regras e invariantes do módulo (o `play` tem mais um por área, dentro das pastas)
 ```
 
 Regra de dependência: `ui → application → domain` e
 `infrastructure → application/domain`. **Domain não importa nada** além de
-`@/shared/kernel` e `@/modules/catalog`.
+`@/shared/kernel` e `@/modules/catalog`. O domain do `play` lê também os
+`client` dos módulos que ele compõe: são contas sobre as views deles.
+
+**Pastas do `play`**: `domain/` (contas puras), `application/` com `contracts/` (o que vai para a tela), `pipeline/` (como uma ação roda),
+`lookups/`, `effects/`, `use-cases/<assunto>/`, `neighbors/`, `residents/` e `showcase/`; e `ui/`, uma pasta por assunto da tela.
+O que há em cada uma: [CLAUDE.md do play](../src/modules/play/CLAUDE.md).
 
 ## Fronteiras entre módulos
 
@@ -90,24 +95,27 @@ export type { StoveView, ... } from "./application/views";
 clique no navegador
   → server action em play/ui/actions.ts → perform(): requireUser, zod, now = systemNow()
     → runPlayerAction(user, now, work) → withTransaction(tx) → PlayContext
-        ensurePlayerInitialized(ctx)   # cria café/carteira/progresso/salão no 1º acesso (idempotente)
-        ctx.cafe.lockCafe(playerId)    # select ... for update: serializa ações do jogador
-        syncWorld(ctx)                 # lê o estado de uma vez (loadWorld) → dining simula até now → consome porções → credita moedas → missões e desafios
+        initAndLock(ctx)               # cria café/carteira/progresso/salão no 1º acesso → select ... for update: serializa ações do jogador
+        syncWorld(ctx)                 # lê o estado de uma vez (loadWorld) → calcula clientes, porções e boost até now → grava tudo junto → XP e missões
         openChallenges(ctx)            # vence os desafios antigos e sorteia os novos
-        work(ctx)                      # use case do play (application/use-cases/*) compondo módulos
+        work(ctx)                      # use case do play (application/use-cases/<assunto>/*) compondo módulos
         buildSnapshot(ctx, ...)        # GameSnapshot com as views
   ← ActionResult { ok, snapshot } | { ok:false, code, error (pt-BR), snapshot }
 ```
+
+**Vários passos nos fogões** (`workAtStoves` → `runKitchenSteps`): o que se junta enquanto a resposta anterior não vem vai em um pedido e uma
+transação só. Passo recusado sai, e os outros valem.
 
 **Ação na lanchonete de um vizinho** (`play/ui/visit-actions.ts` →
 `application/neighbors/run-neighbor-action.ts`): mesma ideia com dois
 `PlayContext` na mesma transação. Trava as duas lanchonetes em ordem de
 `player_id` (evita deadlock), simula só o salão do dono e devolve um
-`VisitSnapshot`. Só olhar (`syncVisit`, a página) roda o mesmo caminho em
-`withRollback`: nada é gravado.
+`VisitSnapshot`. Só olhar (`syncVisit`, a página) é outro caminho, `lookAtCafe`:
+uma transação só de leitura, sem lock, que calcula a sync sem gravar
+(`peekWorld`). Ninguém espera por ninguém.
 
 **Quem está andando na lanchonete** (`src/app/play/presence/route.ts` → `play/ui/presence/presence-edge.ts` →
-`application/run-presence.ts`):
+`application/pipeline/run-presence.ts`):
 a única rota HTTP do jogo além das imagens de link, fora das server actions porque o Next as roda uma por vez e ela é chamada a cada
 segundo. O jogador, na própria lanchonete ou em visita, manda para onde quer ir (`walk-at-cafe.ts`) ou o que fala; o servidor calcula o caminho e o
 guarda em `social.visits` com a hora de início, e a posição sai dessa conta em qualquer lado. Sem transação
@@ -116,14 +124,17 @@ nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
 entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
+Esse relógio fica em `play/ui/clock/`: só quem mostra a hora redesenha quando
+ela anda, nunca a tela toda. As ações do jogador saem em fila, uma por vez
+(`ui/state/use-server-line.ts`).
 
 **O link de uma lanchonete** (`src/app/cafe/[username]/`): página pública e a imagem da prévia (`opengraph-image.tsx`), as duas de
-`loadCafeShowcase`, que só lê o que está gravado. A foto sai de `play/ui/picture/`: um SVG com os PNGs do jogo nas posições da cena, convertido
-com `sharp`, e o letreiro por `next/og`. A do próprio jogo (`src/app/opengraph-image.tsx`) é desenhada no build. O servidor lê esses PNGs do
+`loadCafeShowcase`, que só lê o que está gravado. A foto sai de `play/ui/picture/`: um SVG com as imagens do jogo nas posições da cena, convertido
+com `sharp`, e o letreiro por `next/og`. A do próprio jogo (`src/app/opengraph-image.tsx`) é desenhada no build. O servidor lê essas imagens do
 disco: arte de uma pasta nova precisa entrar em `PICTURE_FILES` (`next.config.ts`), senão falta na foto em produção.
 
 **Os vizinhos do jogo** (GDD §12) não existem no banco: a sala vem do catálogo (`content/residents/`) e o movimento sai do relógio
-(`play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita. Só o pedido de comida é gravado, do lado do visitante (`neighbor_actions` sem dono).
+(`play/domain/resident-*.ts`, montado em `play/application/residents/`). A visita devolve o mesmo `VisitSnapshot`, e o andar e as falas ficam só na tela de quem visita. Só o pedido de comida é gravado, do lado do visitante (`neighbor_actions` sem dono).
 
 ## Banco de dados
 
@@ -133,7 +144,7 @@ disco: arte de uma pasta nova precisa entrar em `PICTURE_FILES` (`next.config.ts
 - **Poucas idas ao banco**: na Vercel cada consulta atravessa a rede. Leituras independentes vão juntas
   (`Promise.all`: o driver manda todas de uma vez pela mesma conexão) e o repositório lembra o que já leu
   na transação (`Memo`, em `shared/db`). Só entra no `Memo` o que o lock da lanchonete protege, nunca lido
-  antes dele, e todo método que grava dá `forget` ou `change`. Por isso `cafe(db)`, `kitchen(db)` etc.
+  antes dele (ou tudo em uma transação só de leitura), e todo método que grava dá `forget` ou `change`. Por isso `cafe(db)`, `kitchen(db)` etc.
   valem por uma transação: não guarde a instância.
 - Colunas `snake_case`; o driver converte para `camelCase` no TS.
 - Tempo: `timestamptz`. Dinheiro/contadores: `integer`/`bigint`.
@@ -160,12 +171,13 @@ plugar Discord/Google/OIDC depois.
 
 - Cena isométrica em PixiJS (tile 64×32), montada num componente client.
   Ordenação de profundidade por `x + y`.
-- Arte em `public/sprites/` (PNG a 6× a escala da cena), referenciada por
+- Arte em `public/sprites/` (WebP a 6× a escala da cena), referenciada por
   `visual.sprite` no catálogo (móveis e pratos) e pela chave do personagem
-  (`actors/<chave>/<chave>_<pose>.png`, montado em `play/ui/scene/actor-art.ts`). A cena carrega tudo antes de
-  desenhar; sem sprite, desenha o placeholder com `Graphics` a partir de
+  (`actors/<chave>/<chave>_<pose>.webp`, montado em `play/ui/scene/actor-art.ts`). A cena espera só as imagens **daquela** lanchonete
+  (`scene-art.ts`); peça nova chega antes de ser desenhada, e cada cliente traz as suas ao entrar. Nunca carregue o catálogo inteiro. Sem sprite, desenha o placeholder com `Graphics` a partir de
   `visual`. Como produzir arte nova: [decisions/arte.md](decisions/arte.md).
-  Parte dos PNGs é gerada dos SVGs de `art/`: mude lá, nunca o PNG.
+  O original de cada imagem é o PNG de `art/sprites/`; `npm run art:webp` gera a versão do jogo. Parte dos PNGs sai dos SVGs de `art/svg/`: mude lá, nunca o PNG.
+  Em produção o navegador guarda as imagens por um dia (`next.config.ts`): arte trocada pode demorar esse tempo a aparecer para quem já a tem.
 - O fundo (`play/ui/scene/backdrop/`) é uma cidade finita e determinística:
   `city-plan` (ruas e quarteirões), `city-props` (prédios, árvores), `lanes` +
   `traffic` (carros; lógica pura e testada) e os arquivos que desenham.
@@ -195,6 +207,8 @@ plugar Discord/Google/OIDC depois.
 
 ## Testes (mínimo)
 
-Vitest apenas nas regras de domínio críticas (ciclo do fogão, simulação do
-salão, XP/níveis, colocação na grade). Arquivos `*.test.ts` ao lado do
-código de domínio. `npm test`.
+Vitest nas regras de domínio críticas (ciclo do fogão, simulação do salão,
+XP/níveis, colocação na grade) e no caminho do dinheiro no `play` (sync e
+resgates), que roda as regras de verdade dos módulos sobre um jogador na
+memória: `contextInMemory`, com o `<m>Over(deps)` de cada módulo. Nada nos
+testes toca o banco. Arquivos `*.test.ts` ao lado do código. `npm test`.

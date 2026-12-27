@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { ownsSurfaceInSomeColor, type StoredFurniture } from "@/modules/cafe/client";
+import { useMemo, useState } from "react";
+import { type CafeView, ownsSurfaceInSomeColor, type StoredFurniture } from "@/modules/cafe/client";
 import { COMFORT_LEVELS, EXPANSIONS, FURNITURE, SUPPLIES, SURFACES, XP_BOOST_PACKS, type StyleLineKey } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
-import type { GameSnapshot } from "../../application/snapshot";
-import { CurrencyIcon } from "../hud/currency";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { CurrencyIcon } from "../kit/currency";
 import type { ShopSection } from "../interaction/overlay";
-import { ShopFront } from "./panel-shell";
+import { ShopFront } from "../kit/panel-shell";
 import { ChestTab } from "./shop/chest-tab";
 import { ComfortTab } from "./shop/comfort-tab";
 import { EventTab } from "./shop/event-tab";
@@ -15,18 +15,18 @@ import { ExpansionTab } from "./shop/expansion-tab";
 import { FurnitureTab } from "./shop/furniture-tab";
 import { LinesTab } from "./shop/lines-tab";
 import { hasLineNewsAt } from "./shop/line-shelf";
-import { eventGroup, groupOf, groupsWith, SECTION_GROUPS, sectionToOpen, type Section } from "./shop/sections";
+import { groupOf, groupsWith, SECTION_GROUPS, sectionToOpen, type Section } from "./shop/sections";
 import { isNewAt } from "./shop/shop-card";
 import { SectionTabs, ShopMenu } from "./shop/shop-nav";
 import { SupplyTab } from "./shop/supply-tab";
 import { SurfacesTab } from "./shop/surfaces-tab";
+import { useOpenEvents } from "./shop/use-open-events";
 import { XpBoostTab } from "./shop/xp-boost-tab";
 
 type ShopPanelProps = {
   snapshot: GameSnapshot;
   /** What is in the chest, with the changes still on their way to the server. */
   stored: readonly StoredFurniture[];
-  nowMs: number;
   pending: boolean;
   /** Section open at first. */
   initialSection?: ShopSection;
@@ -53,7 +53,6 @@ type ShopPanelProps = {
 export function ShopPanel({
   snapshot,
   stored,
-  nowMs,
   pending,
   initialSection,
   onlySections,
@@ -70,8 +69,9 @@ export function ShopPanel({
   onPlaceStored,
   onSellStored,
 }: ShopPanelProps) {
-  const news = sectionsWithNews(snapshot);
-  const events = eventGroup(snapshot.progress.level, nowMs);
+  const { cafe, progress } = snapshot;
+  const news = useMemo(() => sectionsWithNews(progress.level, cafe), [progress.level, cafe]);
+  const events = useOpenEvents(progress.level);
   const everyGroup = events ? [events, ...SECTION_GROUPS] : SECTION_GROUPS;
   const groups = onlySections ? groupsWith(onlySections) : everyGroup;
   const [chosen, setSection] = useState<Section>(() =>
@@ -130,7 +130,6 @@ export function ShopPanel({
               <EventTab
                 snapshot={snapshot}
                 event={section.event}
-                nowMs={nowMs}
                 pending={pending}
                 onBuyFurniture={onBuyFurniture}
                 onUseSurface={onUseSurface}
@@ -162,7 +161,7 @@ export function ShopPanel({
 }
 
 /** Sections with something the current level unlocked (styles already bought do not count). */
-function sectionsWithNews({ progress: { level }, cafe }: GameSnapshot): ReadonlySet<ShopSection> {
+function sectionsWithNews(level: number, cafe: CafeView): ReadonlySet<ShopSection> {
   const surfaces = SURFACES.filter((s) => !ownsSurfaceInSomeColor(s.key, cafe.ownedSurfaceKeys));
   const fresh = [...FURNITURE, ...surfaces].filter((item) => isNewAt(level, item.unlockLevel));
   const news = new Set<ShopSection>(fresh.map((item) => item.kind));

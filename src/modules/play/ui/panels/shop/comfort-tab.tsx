@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { type ReactNode, useRef } from "react";
 import { COMFORT_LEVELS, findComfort, type ComfortLevel } from "@/modules/catalog";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { formatPercent } from "../../format";
 import { cx } from "../../theme";
-import { canAfford } from "./afford";
-import { BuyButton } from "./buy-button";
+import { canAfford } from "../../kit/afford";
+import { BuyButton } from "../../kit/buy-button";
 import { isNewAt, MissionTag, NewTag, ShopGrid } from "./shop-card";
 
 /** The next one takes the place of the one just bought: a double tap must not buy both. */

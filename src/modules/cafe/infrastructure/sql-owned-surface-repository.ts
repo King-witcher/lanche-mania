@@ -22,6 +22,6 @@ export class SqlOwnedSurfaceRepository implements OwnedSurfaceRepository {
     await this.db`
       insert into cafe.owned_surfaces ${this.db(values, "playerId", "surfaceKey", "acquiredAt")}
       on conflict do nothing`;
-    this.keys.forget(playerId);
+    this.keys.change(playerId, (known) => [...new Set([...known, ...surfaceKeys])]);
   }
 }

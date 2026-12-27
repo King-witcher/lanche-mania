@@ -4,7 +4,7 @@
 import path from "node:path";
 import sharp from "sharp";
 
-const SPRITES = path.join(import.meta.dirname, "../public/sprites");
+const SPRITES = path.join(import.meta.dirname, "sprites");
 
 /** OKLCH: `hue` in degrees, `chroma` multiplies how vivid it is, `lightness` adds to how light it is. `dye` is how vivid white becomes. */
 const DEEP = { azul: { hue: 255, chroma: 0.7, lightness: 0.06 }, verde: { hue: 155, chroma: 0.62, lightness: 0.08 }, mostarda: { hue: 80, chroma: 0.8, lightness: 0.3 }, rosa: { hue: 0, chroma: 0.6, lightness: 0.27 } };

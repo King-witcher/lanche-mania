@@ -1,5 +1,5 @@
-import type { PlayContext } from "../context";
-import { playerLevel } from "../player-level";
+import type { PlayContext } from "../pipeline/context";
+import { playerLevel } from "../lookups/player-level";
 
 /** Says something at a café, the player's own or a neighbor's (GDD §12). */
 export async function speakAtCafe(ctx: PlayContext, { hostId, text }: { hostId: string; text: string }): Promise<void> {

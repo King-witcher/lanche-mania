@@ -1,7 +1,7 @@
 import { findRecipe, RECIPES, type Recipe, type RecipeKey, recipeAtStove } from "@/modules/catalog";
 import { formatDuration, hasCounterFor, msUntilReady, type StoveView, stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
-import { stoveLevelIn } from "../../application/stove-level";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { stoveLevelIn } from "../../domain/stove-level";
 import { coinsShort } from "./guide-text";
 import type { NextStep } from "./guide-types";
 

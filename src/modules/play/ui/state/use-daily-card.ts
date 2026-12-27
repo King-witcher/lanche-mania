@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 
 /** A brand-new player learns to cook first. */
 const FIRST_LEVEL_TO_OFFER = 2;

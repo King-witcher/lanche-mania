@@ -13,7 +13,7 @@ import {
 } from "@/modules/cafe/client";
 import { destinationOf, type Stroll, tileAt } from "@/modules/social/client";
 import { DomainError, ensure } from "@/shared/kernel";
-import type { StrollTarget } from "../presence";
+import type { StrollTarget } from "../contracts/presence";
 
 /** The way from where somebody is, or from the street, to where they want to go. Pure: the server decides with it and, at a resident's café, the screen. */
 export function findWay(cafe: RoomView, visit: Stroll | null, target: StrollTarget, others: readonly Stroll[], nowMs: number): Cell[] {

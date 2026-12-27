@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import type { ActionResult, GameSnapshot } from "../../application/snapshot";
+import type { ActionResult, GameSnapshot } from "../../application/contracts/snapshot";
 import { buyFurniture, moveFurniture, placeStoredFurniture, sellFurniture, sellStoredFurniture, storeFurniture } from "../actions";
 import type { RunAction } from "../state/use-game";
 import { applyLayoutOps, enqueueOp, type LayoutChange, type LayoutOp, withDecor } from "./layout-ops";
@@ -33,8 +33,8 @@ function send(op: LayoutOp): Promise<ActionResult> {
  * repeated sale from the chest finds another quantity there.
  */
 export function useLayoutQueue(run: RunAction, { cafe: saved, serverNow }: Pick<GameSnapshot, "cafe" | "serverNow">) {
-  const perform = useCallback((op: LayoutOp) => run(() => send(op)), [run]);
-  const { ops, push } = useActionQueue<LayoutChange>(perform, enqueueOp);
+  const perform = useCallback(([op]: readonly LayoutOp[]) => run(() => send(op)), [run]);
+  const { ops, push } = useActionQueue<LayoutChange>(perform, { enqueue: enqueueOp });
   const cafe = useMemo(() => (ops.length > 0 ? withDecor(applyLayoutOps(saved, ops), serverNow) : saved), [saved, ops, serverNow]);
   return { cafe, ops, push };
 }

@@ -1,7 +1,8 @@
 import { type Container, Sprite } from "pixi.js";
 import { SCENE_COLORS } from "./colors";
 import { SPRITE_SCALE, tileToWorld, zIndexAt, type Point } from "./iso";
-import { MAILBOX_ART, outlineSprite, spriteTexture } from "./sprites";
+import { MAILBOX_ART } from "./scene-art";
+import { outlineSprite, spriteTexture } from "./sprites";
 
 /** On the sidewalk, past the end of the wall with the door: anywhere closer to the door, the wall would hide it. */
 const SPOT = { x: -0.4, beyondRoom: 0.4 } as const;

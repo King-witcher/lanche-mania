@@ -25,6 +25,8 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-27 | [Menos idas ao banco e pastas do play](decisions/fundacao.md#2026-12-27--menos-idas-ao-banco-e-pastas-do-play) | Fundação e organização |
+| 2026-12-27 | [O jogo lê WebP e só carrega o que está na sala](decisions/arte.md#2026-12-27--o-jogo-lê-webp-e-só-carrega-o-que-está-na-sala) | Arte |
 | 2026-12-27 | [Presente que não passa batido, e abrir com surpresa](decisions/vizinhos.md#2026-12-27--presente-que-não-passa-batido-e-abrir-com-surpresa) | Vizinhos |
 | 2026-12-27 | [Uma folha, uma carta](decisions/vizinhos.md#2026-12-27--uma-folha-uma-carta) | Vizinhos |
 | 2026-12-27 | [Falas de Natal, só enquanto ele dura](decisions/personagens.md#2026-12-27--falas-de-natal-só-enquanto-ele-dura) | Personagens |

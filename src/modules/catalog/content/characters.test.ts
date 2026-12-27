@@ -64,7 +64,7 @@ describe("characters and dialogues", () => {
   it("brings people in as soon as their art is ready, never before", () => {
     const poses = ["frente", "costas"].flatMap((view) => ["", "_passo_1", "_passo_2", "_sentado"].map((pose) => view + pose));
     const hasArt = ({ key }: { key: string }) =>
-      poses.every((pose) => existsSync(path.join(process.cwd(), "public/sprites/actors", key, `${key}_${pose}.png`)));
+      poses.every((pose) => existsSync(path.join(process.cwd(), "public/sprites/actors", key, `${key}_${pose}.webp`)));
     expect(CUSTOMERS.filter((c) => !hasArt(c)).map((c) => c.key)).toEqual([]);
     expect(CUSTOMERS_AWAITING_ART.filter(hasArt).map((c) => c.key)).toEqual([]);
   });

@@ -1,6 +1,6 @@
 import { findRecipe } from "@/modules/catalog";
 import { hasCounterFor, stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { cheapestPrice } from "./cheapest-price";
 import type { NextStep } from "./guide-types";
 

@@ -1,5 +1,5 @@
 import type { KitchenDeps } from "../ports";
-import { toCounterView, toStoveView, type KitchenView } from "../views";
+import { toKitchenView, type KitchenView } from "../views";
 
 export async function getKitchenView(
   { stoves, counters }: KitchenDeps,
@@ -9,5 +9,5 @@ export async function getKitchenView(
     stoves.listByPlayer(playerId),
     counters.listByPlayer(playerId),
   ]);
-  return { stoves: stoveList.map(toStoveView), counters: counterList.map(toCounterView) };
+  return toKitchenView(stoveList, counterList);
 }

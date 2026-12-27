@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { roomDecor, type RoomPieces } from "@/modules/cafe/client";
-import { EVENT_COLLECTIONS, findFurniture, findSurface, STARTING_STATE } from "@/modules/catalog";
+import { completeSets, roomDecor, type RoomPieces } from "@/modules/cafe/client";
+import { ALL_FURNITURE, ALL_SURFACES, EVENT_COLLECTIONS, findFurniture, findSurface, STARTING_STATE } from "@/modules/catalog";
 import { decorGain } from "./decor-gain";
 
 const christmas = EVENT_COLLECTIONS.find(({ key }) => key === "natal")!;
@@ -75,5 +75,32 @@ describe("decorGain", () => {
     });
     expect(gainOf("porta_natal", { ...newRoom, doorKey: "porta_natal" }, DURING).points).toBe(50);
     expect(gainOf("porta_natal", newRoom, AFTER).points).toBe(50);
+  });
+
+  it("promises exactly what the room gains with the piece, whatever it is", () => {
+    // Every group past its limit, with neither a trophy nor a piece of an event.
+    const crowded = roomWith(
+      ...["vaso_planta", "cadeira_gala", "mesa_redonda", "balcao_marmore", "fogao_retro"].flatMap((key) => Array<string>(30).fill(key)),
+    );
+    // Whatever is already on the floor or on the walls gives its place: the card compares with the plain ones.
+    const surfaces = ALL_SURFACES.map(({ key, kind }) => ({
+      key,
+      rooms: [newRoom, crowded],
+      put: (room: RoomPieces) => ({ ...room, [`${kind}Key`]: key }),
+    }));
+    const furniture = ALL_FURNITURE.map(({ key }) => {
+      const put = (room: RoomPieces) => ({ ...room, items: [...room.items, { furnitureKey: key }] });
+      return { key, rooms: [newRoom, put(newRoom), crowded, put(crowded)], put };
+    });
+
+    for (const nowMs of [DURING, AFTER])
+      for (const { key, rooms, put } of [...surfaces, ...furniture])
+        for (const room of rooms) {
+          // What a set adds has its own lines in the card.
+          if (completeSets(put(room)).length > completeSets(room).length) continue;
+          const { points, isFull } = gainOf(key, room, nowMs);
+          const gained = roomDecor(put(room), nowMs).points - roomDecor(room, nowMs).points;
+          expect([key, isFull ? 0 : points]).toEqual([key, gained]);
+        }
   });
 });

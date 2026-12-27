@@ -4,15 +4,15 @@ import type { KitchenErrorCode } from "@/modules/kitchen/client";
 import { SocialError } from "@/modules/social";
 import { withTransaction } from "@/shared/db";
 import { ensure } from "@/shared/kernel";
-import { createPlayContext, type PlayContext } from "../context";
-import { ensurePlayerInitialized } from "../ensure-player-initialized";
-import { failure } from "../failure";
+import { answer } from "../pipeline/answer";
+import { createPlayContext, type PlayContext } from "../pipeline/context";
+import { initAndLock } from "../pipeline/init-and-lock";
 import { eatOut } from "../neighbors/eat-out";
-import { AT_NEIGHBOR, readVisit } from "../neighbors/run-neighbor-action";
-import type { VisitActionResult } from "../visit-snapshot";
+import { AT_NEIGHBOR, freshVisit } from "../neighbors/run-neighbor-action";
+import type { VisitActionResult } from "../contracts/visit-snapshot";
 import { buildResidentVisit } from "./build-resident-visit";
-import { residentKitchen } from "./resident-day";
-import { residentRoom } from "./resident-views";
+import { residentKitchen } from "../../domain/resident-day";
+import { residentRoom } from "../../domain/resident-room";
 
 export type OrderAtResidentArgs = { residentKey: string; counterId: string };
 
@@ -29,21 +29,16 @@ export async function orderAtResident(
   { residentKey, counterId }: OrderAtResidentArgs,
   now: Date,
 ): Promise<VisitActionResult> {
-  try {
-    const snapshot = await withTransaction(async (tx) => {
+  const eat = () =>
+    withTransaction(async (tx) => {
       const visitor = createPlayContext(tx, user.id, now);
       const resident = findResident(residentKey);
       ensure(resident, SocialError.neighborNotFound);
-      await ensurePlayerInitialized(visitor);
-      await visitor.cafe.lockCafe(user.id);
+      await initAndLock(visitor);
       await eatThere(visitor, resident, counterId);
       return buildResidentVisit(visitor, user, resident);
     });
-    return { ok: true, snapshot };
-  } catch (error) {
-    const fresh = await readVisit(user, residentKey, now);
-    return { ...failure(error, AT_NEIGHBOR), snapshot: fresh.snapshot };
-  }
+  return answer(AT_NEIGHBOR, eat, freshVisit(user, residentKey, now));
 }
 
 async function eatThere(visitor: PlayContext, resident: Resident, counterId: string): Promise<void> {

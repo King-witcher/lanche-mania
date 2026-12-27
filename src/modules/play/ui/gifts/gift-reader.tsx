@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { findFurniture, isTrophy } from "@/modules/catalog";
 import type { GiftView } from "@/modules/social/client";
-import type { NeighborView } from "../../application/snapshot";
-import { sentAgoText } from "../letters/letter-text";
-import { PanelShell } from "../panels/panel-shell";
+import type { NeighborView } from "../../application/contracts/snapshot";
+import { SentAgo } from "../letters/sent-ago";
+import { PanelShell } from "../kit/panel-shell";
 import { cx, ui } from "../theme";
 import { Confetti } from "./confetti";
 import { giverText, WRAPPING_ICONS } from "./gift-text";
@@ -14,7 +14,6 @@ import { useUnwrapping } from "./use-unwrapping";
 type GiftReaderProps = {
   gift: GiftView;
   neighbors: readonly NeighborView[];
-  nowMs: number;
   pending: boolean;
   /** Answers whether it was opened. */
   onOpen: () => Promise<boolean>;
@@ -26,7 +25,7 @@ type GiftReaderProps = {
 };
 
 /** A present from the mailbox. Wrapped, it only says who it is from; opening it is what puts it in the chest. */
-export function GiftReader({ gift, neighbors, nowMs, pending, onOpen, onPlace, onThank, onClose }: GiftReaderProps) {
+export function GiftReader({ gift, neighbors, pending, onOpen, onPlace, onThank, onClose }: GiftReaderProps) {
   const isRare = gift.wrapping !== "plain";
   const { unwrapping, open } = useUnwrapping(onOpen, isRare);
   const isShaking = unwrapping === "shaking";
@@ -41,7 +40,9 @@ export function GiftReader({ gift, neighbors, nowMs, pending, onOpen, onPlace, o
     <PanelShell title={opened ? "Seu presente" : "Um presente!"} onClose={onClose}>
       <div className="flex flex-col items-center text-center">
         <p className="gm-title text-lg leading-tight wrap-anywhere">{giverText(gift, neighbors)}</p>
-        <p className={cx("text-xs", ui.muted)}>{sentAgoText(gift.sentAt, nowMs)}</p>
+        <p className={cx("text-xs", ui.muted)}>
+          <SentAgo at={gift.sentAt} />
+        </p>
         <div className="gm-gift-stage relative my-3 grid w-full place-items-center">
           {piece?.visual.sprite ? (
             <div

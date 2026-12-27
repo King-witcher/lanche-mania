@@ -10,6 +10,7 @@ export * from "./room-limits";
 export * from "./room-pieces";
 export * from "./decor";
 export * from "./decor-sets";
+export * from "./decor-worth";
 export * from "./event-sale";
 export * from "./expansion";
 export * from "./surfaces";

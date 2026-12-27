@@ -13,6 +13,9 @@ export type BalanceChange = {
   now: Date;
 };
 
+/** One line of a `creditAll`; the amount is positive. */
+export type CreditEntry = Pick<BalanceChange, "currency" | "amount" | "reason" | "ref">;
+
 /**
  * Every method that changes a balance also writes the matching ledger row
  * atomically.
@@ -23,6 +26,8 @@ export interface WalletRepository {
   find(playerId: string): Promise<Wallet | null>;
   /** Returns the new balance, or null when the wallet does not exist. */
   credit(change: BalanceChange): Promise<number | null>;
+  /** One ledger row per entry, in order. Returns false when the wallet does not exist. */
+  creditAll(playerId: string, entries: readonly CreditEntry[], now: Date): Promise<boolean>;
   /** Returns the new balance, or null when the wallet is missing or the balance is too low. */
   debit(change: BalanceChange): Promise<number | null>;
   /** Changes no balance, so it leaves no ledger row. */

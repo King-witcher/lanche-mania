@@ -19,7 +19,6 @@ export async function upgradeStove(deps: CafeDeps, input: UpgradeStoveInput): Pr
   const { to, price } = requireStoveUpgrade(requireFurniture(item.furnitureKey), toLevel, playerLevel);
 
   const upgraded = { ...item, furnitureKey: to.key };
-  await deps.items.update(playerId, upgraded);
-  await deps.cafes.touch(playerId, now);
+  await Promise.all([deps.items.update(playerId, upgraded), deps.cafes.touch(playerId, now)]);
   return { item: toPlacedItemView(upgraded), price };
 }

@@ -1,7 +1,7 @@
 import type { Mess } from "@/modules/social/client";
 
-const FLOOR = ["/sprites/mess/chao_cafe.png", "/sprites/mess/chao_migalhas.png", "/sprites/mess/chao_suco.png"];
-const TABLE = "/sprites/mess/mesa_louca.png";
+const FLOOR = ["/sprites/mess/chao_cafe.webp", "/sprites/mess/chao_migalhas.webp", "/sprites/mess/chao_suco.webp"];
+const TABLE = "/sprites/mess/mesa_louca.webp";
 
 export const messArtUrls = (): string[] => [...FLOOR, TABLE];
 

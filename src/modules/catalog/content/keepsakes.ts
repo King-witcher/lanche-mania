@@ -22,7 +22,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 1_500 },
     wrapping: "plain",
     size: { width: 1, depth: 1 },
-    visual: { color: 0xd9a45b, height: 46, sprite: { front: "/sprites/furniture/porta_retratos.png" } },
+    visual: { color: 0xd9a45b, height: 46, sprite: { front: "/sprites/furniture/porta_retratos.webp" } },
   },
   {
     key: "pinguim_de_geladeira",
@@ -33,7 +33,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 2_000 },
     wrapping: "plain",
     size: { width: 1, depth: 1 },
-    visual: { color: 0x35323c, height: 42, sprite: { front: "/sprites/furniture/pinguim_de_geladeira.png" } },
+    visual: { color: 0x35323c, height: 42, sprite: { front: "/sprites/furniture/pinguim_de_geladeira.webp" } },
   },
   {
     key: "buque_na_lata",
@@ -44,7 +44,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 4_000 },
     wrapping: "plain",
     size: { width: 1, depth: 1 },
-    visual: { color: 0xf0c24b, height: 39, sprite: { front: "/sprites/furniture/buque_na_lata.png" } },
+    visual: { color: 0xf0c24b, height: 39, sprite: { front: "/sprites/furniture/buque_na_lata.webp" } },
   },
   {
     key: "rosas_vermelhas",
@@ -55,7 +55,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 10_000 },
     wrapping: "plain",
     size: { width: 1, depth: 1 },
-    visual: { color: 0xc8302f, height: 33, sprite: { front: "/sprites/furniture/rosas_vermelhas.png" } },
+    visual: { color: 0xc8302f, height: 33, sprite: { front: "/sprites/furniture/rosas_vermelhas.webp" } },
   },
   {
     key: "globo_de_neve",
@@ -66,7 +66,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 25_000 },
     wrapping: "plain",
     size: { width: 1, depth: 1 },
-    visual: { color: 0x9fd3e8, height: 42, sprite: { front: "/sprites/furniture/globo_de_neve.png" } },
+    visual: { color: 0x9fd3e8, height: 42, sprite: { front: "/sprites/furniture/globo_de_neve.webp" } },
   },
   {
     key: "capivara_de_boia",
@@ -77,7 +77,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 60_000 },
     wrapping: "plain",
     size: { width: 1, depth: 1 },
-    visual: { color: 0x9a5f38, height: 44, sprite: { front: "/sprites/furniture/capivara_de_boia.png" } },
+    visual: { color: 0x9a5f38, height: 44, sprite: { front: "/sprites/furniture/capivara_de_boia.webp" } },
   },
   {
     key: "caixa_de_bombons",
@@ -88,7 +88,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 150_000 },
     wrapping: "golden",
     size: { width: 1, depth: 1 },
-    visual: { color: 0xb3202c, height: 51, sprite: { front: "/sprites/furniture/caixa_de_bombons.png" } },
+    visual: { color: 0xb3202c, height: 51, sprite: { front: "/sprites/furniture/caixa_de_bombons.webp" } },
   },
   {
     key: "barco_na_garrafa",
@@ -99,7 +99,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 300_000 },
     wrapping: "golden",
     size: { width: 1, depth: 1 },
-    visual: { color: 0x8fc3e6, height: 28, sprite: { front: "/sprites/furniture/barco_na_garrafa.png" } },
+    visual: { color: 0x8fc3e6, height: 28, sprite: { front: "/sprites/furniture/barco_na_garrafa.webp" } },
   },
   {
     key: "caixinha_de_musica",
@@ -110,7 +110,7 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 600_000 },
     wrapping: "golden",
     size: { width: 1, depth: 1 },
-    visual: { color: 0xe3a3ad, height: 44, sprite: { front: "/sprites/furniture/caixinha_de_musica.png" } },
+    visual: { color: 0xe3a3ad, height: 44, sprite: { front: "/sprites/furniture/caixinha_de_musica.webp" } },
   },
   {
     key: "urso_gigante",
@@ -121,6 +121,6 @@ export const KEEPSAKES: readonly Keepsake[] = [
     price: { currency: "coins", amount: 1_000_000 },
     wrapping: "golden",
     size: { width: 2, depth: 2 },
-    visual: { color: 0xc98039, height: 70, sprite: { front: "/sprites/furniture/urso_gigante.png" } },
+    visual: { color: 0xc98039, height: 70, sprite: { front: "/sprites/furniture/urso_gigante.webp" } },
   },
 ];

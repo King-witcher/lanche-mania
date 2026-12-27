@@ -1,7 +1,7 @@
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { findFurniture, isTrophy } from "@/modules/catalog";
 import { hasCounterFor, isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { sellVerb } from "../edit/sell-verb";
 import { pieceNameOf } from "../gifts/gift-text";
 import { suppliesIn, supplyTargets } from "./supply-targets";

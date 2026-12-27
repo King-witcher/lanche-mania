@@ -2,13 +2,13 @@
 
 import { levelForWaiters, maxWaitersForLevel, waiterHirePrice } from "@/modules/catalog";
 import { SEATS_PER_WAITER } from "@/modules/dining/client";
-import type { GameSnapshot } from "../../application/snapshot";
-import { Portrait } from "../hud/portrait";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { Portrait } from "../kit/portrait";
 import { artOf, waiterCharacter } from "../scene/actor-art";
 import { hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
-import { PanelShell } from "./panel-shell";
-import { BuyButton } from "./shop/buy-button";
+import { PanelShell } from "../kit/panel-shell";
+import { BuyButton } from "../kit/buy-button";
 
 type StaffPanelProps = { snapshot: GameSnapshot; pending: boolean; onClose: () => void; onHire: () => void };
 

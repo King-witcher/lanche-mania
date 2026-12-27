@@ -3,13 +3,13 @@
 import { useState } from "react";
 import type { CafeView, RoomPieces } from "@/modules/cafe/client";
 import { colorsOf, FURNITURE, eventCollectionOf, stoveUpgradeOf, styleLine, type Furniture, type FurnitureKind } from "@/modules/catalog";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { ColorSwatches } from "../../color-swatches";
 import { roomSpaceFor } from "../../interaction/room-space";
 import { roomFullText } from "../../room-space-text";
-import { canAfford } from "./afford";
+import { canAfford } from "../../kit/afford";
 import { type DecorGain, decorGain } from "./decor-gain";
-import { FurnitureArt } from "./item-art";
+import { FurnitureArt } from "../../kit/item-art";
 import { PieceBenefit } from "./piece-benefit";
 import { setLines } from "./set-lines";
 import { SetList } from "./set-list";

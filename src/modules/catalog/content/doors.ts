@@ -1,6 +1,6 @@
 import type { DoorStyle } from "../types";
 
-export const doorArt = (key: string) => ({ leaf: `/sprites/door/${key}_folha.png`, frame: `/sprites/door/${key}_batente.png` });
+export const doorArt = (key: string) => ({ leaf: `/sprites/door/${key}_folha.webp`, frame: `/sprites/door/${key}_batente.webp` });
 
 /**
  * One door per café, the first thing the customers see. Bought once, so they

@@ -50,3 +50,7 @@ export function toCounterView(counter: Counter): CounterView {
     seasonedServings: counter.seasonedServings,
   };
 }
+
+export function toKitchenView(stoves: readonly Stove[], counters: readonly Counter[]): KitchenView {
+  return { stoves: stoves.map(toStoveView), counters: counters.map(toCounterView) };
+}

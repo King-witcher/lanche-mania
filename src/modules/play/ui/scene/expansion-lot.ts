@@ -1,7 +1,8 @@
 import { Container, Graphics, Matrix, Sprite, type Texture } from "pixi.js";
 import { SCENE_COLORS } from "./colors";
 import { isInsideGrid, tileToWorld, worldToTile, type Cell, type Point } from "./iso";
-import { EXPANSION_ARROW, spriteTexture } from "./sprites";
+import { EXPANSION_ARROW } from "./scene-art";
+import { spriteTexture } from "./sprites";
 import type { SceneExpansion } from "./types";
 
 /** In tiles, from the tail to the tip. */

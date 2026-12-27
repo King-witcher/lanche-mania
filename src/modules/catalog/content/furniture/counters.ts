@@ -11,7 +11,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 2,
     price: { currency: "coins", amount: 1_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xa0703c, height: 34, sprite: { front: "/sprites/furniture/balcao_madeira.png" } },
+    visual: { color: 0xa0703c, height: 34, sprite: { front: "/sprites/furniture/balcao_madeira.webp" } },
   },
   {
     key: "balcao_moderno",
@@ -21,7 +21,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 6,
     price: { currency: "coins", amount: 1_500 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xd3a877, height: 34, sprite: { front: "/sprites/furniture/balcao_moderno.png" } },
+    visual: { color: 0xd3a877, height: 34, sprite: { front: "/sprites/furniture/balcao_moderno.webp" } },
   },
   {
     key: "balcao_fazenda",
@@ -31,7 +31,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 8,
     price: { currency: "coins", amount: 3_500 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xa9c0a0, height: 34, sprite: { front: "/sprites/furniture/balcao_fazenda.png" } },
+    visual: { color: 0xa9c0a0, height: 34, sprite: { front: "/sprites/furniture/balcao_fazenda.webp" } },
   },
   {
     key: "balcao_marmore",
@@ -41,7 +41,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 9,
     price: { currency: "coins", amount: 6_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xe4e7eb, height: 32, sprite: { front: "/sprites/furniture/balcao_marmore.png" } },
+    visual: { color: 0xe4e7eb, height: 32, sprite: { front: "/sprites/furniture/balcao_marmore.webp" } },
   },
   {
     key: "balcao_retro",
@@ -51,7 +51,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 16,
     price: { currency: "coins", amount: 10_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x61c4bc, height: 34, sprite: { front: "/sprites/furniture/balcao_retro.png" } },
+    visual: { color: 0x61c4bc, height: 34, sprite: { front: "/sprites/furniture/balcao_retro.webp" } },
   },
   {
     key: "balcao_industrial",
@@ -61,7 +61,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 17,
     price: { currency: "coins", amount: 12_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xb37141, height: 34, sprite: { front: "/sprites/furniture/balcao_industrial.png" } },
+    visual: { color: 0xb37141, height: 34, sprite: { front: "/sprites/furniture/balcao_industrial.webp" } },
   },
   {
     key: "balcao_indiano",
@@ -71,7 +71,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 21,
     price: { currency: "coins", amount: 18_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x753120, height: 33, sprite: { front: "/sprites/furniture/balcao_indiano.png" } },
+    visual: { color: 0x753120, height: 33, sprite: { front: "/sprites/furniture/balcao_indiano.webp" } },
   },
   {
     key: "balcao_gala",
@@ -81,7 +81,7 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 25,
     price: { currency: "coins", amount: 30_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x283459, height: 34, sprite: { front: "/sprites/furniture/balcao_gala.png" } },
+    visual: { color: 0x283459, height: 34, sprite: { front: "/sprites/furniture/balcao_gala.webp" } },
   },
   {
     key: "balcao_classico",
@@ -91,6 +91,6 @@ export const COUNTERS: readonly Furniture[] = [
     unlockLevel: 39,
     price: { currency: "coins", amount: 70_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x6f3421, height: 34, sprite: { front: "/sprites/furniture/balcao_classico.png" } },
+    visual: { color: 0x6f3421, height: 34, sprite: { front: "/sprites/furniture/balcao_classico.webp" } },
   },
 ];

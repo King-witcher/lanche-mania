@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { disc, GOLD, INK, inside, line, picture, shape, stud } from "./ornaments.mjs";
 
-const SPRITES = path.join(import.meta.dirname, "../../public/sprites/furniture");
+const SPRITES = path.join(import.meta.dirname, "../sprites/furniture");
 const W = 384, EDGE = 6;
 const n = (v) => +v.toFixed(1);
 const quad = (...p) => `M${p.map((q) => q.map(n).join(",")).join("L")}Z`;

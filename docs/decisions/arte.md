@@ -2,6 +2,18 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — O jogo lê WebP e só carrega o que está na sala
+
+**Problema** (levantado pelo usuário): a imagem demorava a aparecer ao abrir o jogo. A cena esperava as 641 imagens do catálogo, 72 MB, e o
+navegador conferia cada uma de novo a cada visita.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Formato no jogo | WebP com perda, qualidade 88 (`npm run art:webp`). Substitui o PNG de [SVG versionado como fonte](#2026-12-22--svg-versionado-como-fonte-o-jogo-continua-com-png) | 73 → 14 MB no total, sem diferença visível no zoom máximo |
+| Originais | Os PNGs só mudaram de pasta, para `art/sprites/` | O git reaproveita o mesmo arquivo, e dá para converter de novo sem perder qualidade. `public/ui` continua em PNG: é pouco e a foto dos links lê dali |
+| O que esperar para desenhar | Só o que está naquela lanchonete (`scene-art.ts`). Cada cliente traz as próprias imagens ao entrar | Baixar o resto em segundo plano, descartado: gastaria internet e memória do celular com o que talvez nunca apareça |
+| Cache | Um dia sem perguntar, e mais uma semana usando a imagem antiga enquanto busca a nova | Cache eterno pediria nome novo a cada retoque |
+
 ## 2026-12-27 — Tudo que é caixa segue o ângulo exato da grade
 
 **Problema** (levantado pelo usuário): balcões, fogões, mesas e móveis de 2 casas em fileira formavam uma escada, e prédios e carros pareciam

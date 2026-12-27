@@ -1,6 +1,6 @@
 import { findMission, MISSIONS, type Mission, type RecipeKey } from "@/modules/catalog";
 import type { MissionView } from "@/modules/progression/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { ShopSection } from "../interaction/overlay";
 import { freeCounterStep } from "./free-counter";
 import type { NextStep } from "./guide-types";

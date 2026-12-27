@@ -1,6 +1,7 @@
 import { DECOR_SETS, EVENT_COLLECTIONS, FURNITURE, isStartingPiece, STARTING_STATE, SURFACES, TROPHIES } from "@/modules/catalog";
 import { describe, expect, it } from "vitest";
-import { DECOR_GROUPS, DECOR_POINTS, decorLimits, EVENT_POINTS, roomDecor, TROPHY_POINTS } from "./decor";
+import { decorLimits, roomDecor } from "./decor";
+import { DECOR_GROUPS, DECOR_POINTS, EVENT_POINTS, TROPHY_POINTS } from "./decor-worth";
 import type { RoomPieces } from "./room-pieces";
 
 const { floorKey, wallKey, doorKey } = STARTING_STATE;

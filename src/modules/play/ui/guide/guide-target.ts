@@ -1,5 +1,5 @@
 import { stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { Overlay, PanelKind } from "../interaction/overlay";
 import type { GuideTarget } from "./guide-types";
 

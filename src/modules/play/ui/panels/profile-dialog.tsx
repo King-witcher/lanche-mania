@@ -5,11 +5,11 @@ import { CAFE_NAME_MAX_LENGTH } from "@/modules/cafe/client";
 import { CUSTOMERS } from "@/modules/catalog";
 import { DISPLAY_NAME_MAX_LENGTH, LogoutButton } from "@/modules/identity/client";
 import { cafeTitle } from "../../application/cafe-title";
-import type { PlayerView } from "../../application/snapshot";
-import { Portrait } from "../hud/portrait";
+import type { PlayerView } from "../../application/contracts/snapshot";
+import { Portrait } from "../kit/portrait";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
-import { PanelShell } from "./panel-shell";
+import { PanelShell } from "../kit/panel-shell";
 
 export type ProfileChanges = { displayName: string; cafeName: string; avatarKey: string };
 

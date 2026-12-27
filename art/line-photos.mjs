@@ -7,8 +7,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const SPRITES = path.join(import.meta.dirname, "../public/sprites");
-const OUT = path.join(SPRITES, "lines");
+const SPRITES = path.join(import.meta.dirname, "sprites");
+const OUT = path.join(import.meta.dirname, "../public/sprites/lines");
 const WIDTH = 720;
 const HEIGHT = 480;
 /** Pixels of photo per pixel of the scene. */

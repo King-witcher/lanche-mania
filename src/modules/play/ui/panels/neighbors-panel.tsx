@@ -4,14 +4,14 @@ import Link from "next/link";
 import { CITY_LOTS } from "@/modules/catalog";
 import { canTalkToNeighbors } from "@/modules/social/client";
 import { cafeTitle } from "../../application/cafe-title";
-import type { NeighborView } from "../../application/snapshot";
+import type { NeighborView } from "../../application/contracts/snapshot";
 import { mailText } from "../gifts/gift-text";
-import { Portrait } from "../hud/portrait";
+import { Portrait } from "../kit/portrait";
 import { LettersLocked } from "../letters/letters-locked";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { visitHref } from "../visit-href";
-import { PanelShell } from "./panel-shell";
+import { PanelShell } from "../kit/panel-shell";
 
 type NeighborsPanelProps = {
   neighbors: NeighborView[];

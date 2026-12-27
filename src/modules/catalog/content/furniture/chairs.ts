@@ -14,7 +14,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0xb07d48,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_madeira_frente.png", back: "/sprites/furniture/cadeira_madeira_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_madeira_frente.webp", back: "/sprites/furniture/cadeira_madeira_costas.webp" },
     },
   },
   {
@@ -29,7 +29,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0xf1eee7,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_moderna_frente.png", back: "/sprites/furniture/cadeira_moderna_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_moderna_frente.webp", back: "/sprites/furniture/cadeira_moderna_costas.webp" },
     },
   },
   {
@@ -43,7 +43,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0xa9c0a0,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_fazenda_frente.png", back: "/sprites/furniture/cadeira_fazenda_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_fazenda_frente.webp", back: "/sprites/furniture/cadeira_fazenda_costas.webp" },
     },
   },
   {
@@ -58,7 +58,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0x9b2c2c,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_estofada_frente.png", back: "/sprites/furniture/cadeira_estofada_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_estofada_frente.webp", back: "/sprites/furniture/cadeira_estofada_costas.webp" },
     },
   },
   {
@@ -72,7 +72,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0x60c1b9,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_retro_frente.png", back: "/sprites/furniture/cadeira_retro_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_retro_frente.webp", back: "/sprites/furniture/cadeira_retro_costas.webp" },
     },
   },
   {
@@ -86,7 +86,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0xa76a3f,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_industrial_frente.png", back: "/sprites/furniture/cadeira_industrial_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_industrial_frente.webp", back: "/sprites/furniture/cadeira_industrial_costas.webp" },
     },
   },
   {
@@ -100,7 +100,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0xbb2257,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_indiana_frente.png", back: "/sprites/furniture/cadeira_indiana_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_indiana_frente.webp", back: "/sprites/furniture/cadeira_indiana_costas.webp" },
     },
   },
   {
@@ -114,7 +114,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0x293661,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_gala_frente.png", back: "/sprites/furniture/cadeira_gala_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_gala_frente.webp", back: "/sprites/furniture/cadeira_gala_costas.webp" },
     },
   },
   {
@@ -128,7 +128,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0x7ba065,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_jardim_frente.png", back: "/sprites/furniture/cadeira_jardim_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_jardim_frente.webp", back: "/sprites/furniture/cadeira_jardim_costas.webp" },
     },
   },
   {
@@ -142,7 +142,7 @@ export const CHAIRS: readonly Furniture[] = [
     visual: {
       color: 0x8e1730,
       height: 44,
-      sprite: { front: "/sprites/furniture/cadeira_classica_frente.png", back: "/sprites/furniture/cadeira_classica_costas.png" },
+      sprite: { front: "/sprites/furniture/cadeira_classica_frente.webp", back: "/sprites/furniture/cadeira_classica_costas.webp" },
     },
   },
 ];
@@ -154,7 +154,7 @@ const inColor = (piece: string, key: string, name: string, swatch: number) => ({
   visual: {
     color: swatch,
     height: 44,
-    sprite: { front: `/sprites/furniture/${piece}_frente_${key}.png`, back: `/sprites/furniture/${piece}_costas_${key}.png` },
+    sprite: { front: `/sprites/furniture/${piece}_frente_${key}.webp`, back: `/sprites/furniture/${piece}_costas_${key}.webp` },
   },
 });
 

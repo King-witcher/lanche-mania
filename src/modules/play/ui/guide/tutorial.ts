@@ -1,5 +1,5 @@
 import { type FurnitureKind, MISSIONS, type RecipeKey } from "@/modules/catalog";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { PanelKind, ShopSection } from "../interaction/overlay";
 
 /**

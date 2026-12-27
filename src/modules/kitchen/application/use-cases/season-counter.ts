@@ -21,7 +21,7 @@ export async function seasonCounter(
   const available = Math.min(quantityOf(pantry, seasoningKey), servings ?? Number.POSITIVE_INFINITY);
   const seasoned = season(counter, seasoningByKey(seasoningKey), available);
   await Promise.all([
-    counters.save(playerId, seasoned.counter, now),
+    counters.save(playerId, [seasoned.counter], now),
     pantries.save(playerId, takeOut(pantry, seasoningKey, seasoned.used), now),
   ]);
   return { servings: seasoned.used };

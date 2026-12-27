@@ -1,6 +1,6 @@
 import { isRoomFullOf, replacedBy, roomLimitOf, type CafeView } from "@/modules/cafe/client";
 import { findFurniture } from "@/modules/catalog";
-import { maxChairsFor } from "../../application/room-capacity";
+import { maxChairsFor } from "../../domain/room-capacity";
 
 /**
  * Whether one more of this piece goes in the room (GDD §8). `replace`: the room

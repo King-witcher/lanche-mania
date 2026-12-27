@@ -37,22 +37,13 @@ export function withTransaction<T>(
   return sql.begin((tx) => work(tx)) as Promise<T>;
 }
 
-const ROLLBACK = Symbol("rollback");
-
 /**
- * Runs `work` in a transaction that is ALWAYS rolled back, and returns its
- * result. For reads that need to run the real write path to see the truth
- * (e.g. simulating a neighbor's café up to now) without saving anything.
+ * For reads that take several queries and must agree with each other: they all see
+ * the database as it was at the first one. It waits for no lock and holds none, and
+ * writing in it is an error.
  */
-export async function withRollback<T>(work: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> {
-  let result: { value: T } | null = null;
-  try {
-    await sql.begin(async (tx) => {
-      result = { value: await work(tx) };
-      throw ROLLBACK;
-    });
-  } catch (error) {
-    if (error !== ROLLBACK) throw error;
-  }
-  return (result as { value: T } | null)!.value;
+export function withReadOnlyTransaction<T>(
+  work: (tx: postgres.TransactionSql) => Promise<T>,
+): Promise<T> {
+  return sql.begin("isolation level repeatable read read only", (tx) => work(tx)) as Promise<T>;
 }

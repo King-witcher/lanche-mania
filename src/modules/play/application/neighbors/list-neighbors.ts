@@ -1,19 +1,21 @@
 import type { LastActive } from "@/modules/dining";
+import type { CurrentUser } from "@/modules/identity";
 import { assignCityLots } from "@/modules/social";
-import type { PlayContext } from "../context";
-import { playerLevel } from "../player-level";
+import type { PlayContext } from "../pipeline/context";
+import { playerLevel } from "../lookups/player-level";
 import { residentNeighbors } from "../residents/resident-views";
-import type { NeighborView } from "../snapshot";
+import type { NeighborView } from "../contracts/snapshot";
 
 /**
  * Every other player is a neighbor (GDD §12), as long as their café exists
  * (progress is created with it on the first visit to /play). Some of them
  * also get a lot in the city drawn around this player's café. The residents
  * come after them.
+ * `users` is every account, asked for by the caller along with what else it needs.
  * `known` replaces what the database says about one player's last activity.
  */
-export async function listNeighbors(ctx: PlayContext, known?: LastActive): Promise<NeighborView[]> {
-  const others = (await ctx.identity.listUsers()).filter((u) => u.id !== ctx.playerId);
+export async function listNeighbors(ctx: PlayContext, users: readonly CurrentUser[], known?: LastActive): Promise<NeighborView[]> {
+  const others = users.filter((u) => u.id !== ctx.playerId);
   const ids = others.map((u) => u.id);
   const [ownLevel, playerLevels, lastActives, favoriteIds, cafeNames] = await Promise.all([
     playerLevel(ctx),

@@ -1,11 +1,11 @@
 import { levelRewardFor } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { unlocksBetween, type AlreadyHas } from "../../application/level-unlocks";
-import type { GameSnapshot } from "../../application/snapshot";
-import { PriceTag } from "../hud/currency";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { PriceTag } from "../kit/currency";
 import { ExplainTip } from "../hud/explain/explain-parts";
 import { cx } from "../theme";
-import { LockBadge } from "./lock-badge";
+import { LockBadge } from "../kit/lock-badge";
 import { UnlockRow } from "./unlock-row";
 import { itemTile, recipeTile, shopTiles } from "./unlock-tiles";
 import { xpLeftText } from "./xp-left-text";

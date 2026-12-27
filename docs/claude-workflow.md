@@ -9,7 +9,7 @@ estão em [GDD.md](GDD.md), [architecture.md](architecture.md) e
 | Peça | Onde | Papel |
 |---|---|---|
 | `CLAUDE.md` raiz | `/CLAUDE.md` | Regras inegociáveis e comandos; carregado em toda sessão |
-| `CLAUDE.md` do módulo | `src/modules/<m>/CLAUDE.md` | Invariantes, erros e tabelas do módulo; carregado ao tocar o módulo |
+| `CLAUDE.md` do módulo | `src/modules/<m>/CLAUDE.md` | Invariantes, erros e tabelas do módulo; carregado ao tocar o módulo. No `play`, também um por área (cena, visita, guia...) |
 | Skills | `.claude/skills/<nome>/SKILL.md` | Receitas passo a passo; o Claude ativa sozinho pela descrição, ou você chama `/<nome>` |
 | Subagentes | `.claude/agents/<nome>.md` | Revisores/escritores com contexto próprio; devolvem só o resultado |
 | Permissões | `.claude/settings.json` | Libera sem pergunta: typecheck, lint, test, vitest, tsc, biome lint, db:migrate. `psql` continua pedindo |

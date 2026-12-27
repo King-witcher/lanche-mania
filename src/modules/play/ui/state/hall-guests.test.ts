@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { addGuests, guestsFromSync, MAX_GUESTS_PER_SYNC, MAX_HOLD_MS, withoutHeld } from "./hall-guests";
 
 const quiet = { customersServed: 0, coinsEarned: 0, xpEarned: 0, starVisitor: null, sales: [] };

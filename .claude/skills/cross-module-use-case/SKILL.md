@@ -13,9 +13,12 @@ de cada módulo envolvido e do `play`.
 
 ```
 src/modules/play/
-  application/use-cases/<verbo-objeto>.ts   # o caso de uso (1 por arquivo): (ctx, args) => Promise<void>
-  ui/actions.ts                             # server action fina ("use server")
+  application/use-cases/<assunto>/<verbo-objeto>.ts   # o caso de uso (1 por arquivo): (ctx, args) => Promise<void>
+  ui/actions.ts                                       # server action fina ("use server")
 ```
+
+Assuntos: `cooking`, `room`, `goals`, `mail`, `neighbors` e `player`. Conta pura
+sobre as views dos módulos vai em `domain/`.
 
 Módulos de jogo **não** se importam; só o `play` importa vários
 `@/modules/<m>` (APIs públicas, nunca caminhos profundos). Leia o
@@ -23,16 +26,19 @@ Módulos de jogo **não** se importam; só o `play` importa vários
 
 ## O que já existe no `play` (não reimplemente)
 
-- `PlayContext` (`application/context.ts`): `{ tx, playerId, now, cafe,
-  kitchen, dining, economy, progression, notices }`, todas as APIs ligadas
-  à mesma transação.
+- `PlayContext` (`application/pipeline/context.ts`): `{ playerId, now, cafe,
+  kitchen, dining, economy, progression, social, identity, notices }`, todas as
+  APIs ligadas à mesma transação.
 - `runPlayerAction(user, now, work)` / `playInTransaction(tx, user, now, work)`
-  (`application/run-player-action.ts`): transação → `ensurePlayerInitialized`
-  → `cafe.lockCafe` → `syncWorld` → `work(ctx)` → `buildSnapshot`. Traduz
+  (`application/pipeline/run-player-action.ts`): transação → `initAndLock` →
+  `syncWorld` → `work(ctx)` → `buildSnapshot`. Traduz
   `DomainError` para pt-BR (`messageFor`) e devolve `ActionResult`.
-- `playerLevel(ctx)`, `recordProgress(ctx, events)` (missões + avisos),
+- `application/lookups/`: `playerLevel(ctx)`, `stoveLevelOf`, `maxChairsOf`, `cafeViewOf`.
+- `application/effects/`: `recordProgress(ctx, events)` (missões + avisos),
   `grantXpWithRewards(ctx, xp, events)` (XP + recompensa de nível + missões),
-  `payReward(ctx, reward, reason, ref)`.
+  `payReward(ctx, reward, reason, ref)` e `payRewards` para vários: nunca pague em laço.
+- Ação na lanchonete de um vizinho: `runNeighborAction`, com `NeighborContext`
+  (`application/neighbors/CLAUDE.md`).
 
 ## Passos
 
@@ -42,7 +48,7 @@ Módulos de jogo **não** se importam; só o `play` importa vários
        factory (`kitchen(tx).chooseRecipe`, `economy(tx).debit`...). Falta
        uma função? Adicione no módulo dono, não no `play`. O módulo valida e
        **devolve** custos/recompensas; quem cobra é o `play`.
-3. [ ] **Caso de uso** `application/use-cases/<verbo-objeto>.ts`, recebendo
+3. [ ] **Caso de uso** `application/use-cases/<assunto>/<verbo-objeto>.ts`, recebendo
        `ctx: PlayContext` + args. Lock e sync já foram feitos pelo pipeline.
    1. Nível, se precisar: `await playerLevel(ctx)` → `playerLevel` no input do módulo.
    2. Chame o módulo dono (valida e devolve o preço) e **debite** logo em
@@ -56,33 +62,34 @@ Módulos de jogo **não** se importam; só o `play` importa vários
        (sessão → zod → `systemNow()` uma vez → `runPlayerAction`).
 5. [ ] **Erros**: códigos `<modulo>.<motivo>` com texto no `messages` do
        `client.ts` do módulo dono (o `play` junta todos em `messageFor`).
-6. [ ] **Cliente**: o componente chama a action e substitui o estado pelo
-       `snapshot` retornado (também quando `ok: false`). Nada de calcular
+6. [ ] **Cliente**: o componente chama a action por `run` (`useGame`), que já troca
+       o estado pelo `snapshot` retornado (também quando `ok: false`). `run` põe em
+       fila: botão de compra precisa de `disabled={pending}`. Nada de calcular
        economia no navegador.
 
 ## Esqueleto
 
 ```ts
-// play/application/use-cases/choose-recipe.ts
-import type { PlayContext } from "../context";
-import { playerLevel } from "../player-level";
+// play/application/use-cases/cooking/buy-supply.ts
+import { playerLevel } from "../../lookups/player-level";
+import type { PlayContext } from "../../pipeline/context";
 
-export type ChooseRecipeArgs = { stoveId: string; recipeKey: string };
+export type BuySupplyArgs = { supplyKey: string; count: number };
 
-export async function chooseRecipe(ctx: PlayContext, { stoveId, recipeKey }: ChooseRecipeArgs) {
+export async function buySupply(ctx: PlayContext, { supplyKey, count }: BuySupplyArgs): Promise<void> {
   const { playerId, now } = ctx;
   const level = await playerLevel(ctx);
-  const { cost } = await ctx.kitchen.chooseRecipe({ playerId, stoveId, recipeKey, playerLevel: level, now });
-  await ctx.economy.debit({ playerId, currency: "coins", amount: cost, reason: "recipe_cost", ref: recipeKey, now });
+  const { price } = await ctx.kitchen.stockPantry({ playerId, supplyKey, count, playerLevel: level, now });
+  await ctx.economy.debit({ playerId, ...price, reason: "supply_purchase", ref: supplyKey, now });
 }
 ```
 
 ```ts
 // play/ui/actions.ts
 "use server";
-export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<ActionResult> {
-  return perform(z.object({ stoveId: id, recipeKey: key }), { stoveId, recipeKey }, (args) => (ctx) =>
-    chooseRecipeUseCase(ctx, args),
+export async function buySupply(supplyKey: string, count: number): Promise<ActionResult> {
+  return perform(z.object({ supplyKey: key, count: z.int().min(1).max(MAX_SUPPLIES_AT_ONCE) }), { supplyKey, count }, (args) => (ctx) =>
+    buySupplyUseCase(ctx, args),
   );
 }
 ```
@@ -93,7 +100,8 @@ export async function chooseRecipe(stoveId: string, recipeKey: string): Promise<
 - [ ] O caso de uso roda via `runPlayerAction` (uma transação, lock, sync).
 - [ ] Débito cedo (logo após o módulo dono validar e devolver o preço); o rollback cobre o resto.
 - [ ] Toda mudança de saldo passa pela `economy` (gera linha no extrato).
-- [ ] `snapshot.ts` (contrato com a UI) só muda de forma retrocompatível.
+- [ ] `application/contracts/` (contrato com a UI) só muda de forma retrocompatível.
+- [ ] Mexe em dinheiro? Teste com `contextInMemory` (`application/pipeline/`), como em `claim-all-missions.test.ts`.
 - [ ] Erros novos têm texto em `messages` do módulo dono.
 - [ ] `npm run typecheck && npm run lint && npm test`; revisão com
       `architecture-reviewer` (e `sql-reviewer` se mexeu em SQL).

@@ -3,7 +3,7 @@
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from "react";
 import { type SeatSpot, seatSpots } from "@/modules/cafe/client";
 import { destinationOf } from "@/modules/social/client";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import type { SceneHandle, ScenePerson } from "../scene/types";
 import type { Meal } from "./use-meal";
 import type { WalkTo } from "../presence/use-stroll";

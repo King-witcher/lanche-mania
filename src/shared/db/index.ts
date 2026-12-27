@@ -1,2 +1,2 @@
 export { Memo } from "./memo";
-export { sql, withTransaction, withRollback, createSql, type Db } from "./client";
+export { sql, withTransaction, withReadOnlyTransaction, createSql, type Db } from "./client";

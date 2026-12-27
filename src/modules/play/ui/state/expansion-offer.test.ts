@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPANSIONS } from "@/modules/catalog";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { expansionOffer } from "./expansion-offer";
 
 const [, first] = EXPANSIONS;

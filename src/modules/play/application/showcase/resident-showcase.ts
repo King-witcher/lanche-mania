@@ -1,7 +1,7 @@
 import type { Resident } from "@/modules/catalog";
-import { ownerSpot } from "../neighbors/owner-spot";
-import { residentKitchen, residentReputation } from "../residents/resident-day";
-import { residentRoom } from "../residents/resident-views";
+import { ownerSpot } from "../../domain/owner-spot";
+import { residentKitchen, residentReputation } from "../../domain/resident-day";
+import { residentRoom } from "../../domain/resident-room";
 import { type CafeShowcase, dishesOf } from "./cafe-showcase";
 
 /** A resident's café, shown like any other player's. */

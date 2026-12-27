@@ -1,5 +1,5 @@
 import { cx } from "../theme";
-import { LockBadge } from "./lock-badge";
+import { LockBadge } from "../kit/lock-badge";
 import { UnlockSection, type UnlockSectionProps } from "./unlock-section";
 import type { UnlockTile } from "./unlock-tiles";
 

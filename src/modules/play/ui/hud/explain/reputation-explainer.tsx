@@ -1,6 +1,9 @@
+"use client";
+
 import { STAR_STEPS } from "@/modules/catalog";
 import { formatStars, menuStars, reputationStars } from "@/modules/dining/client";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
+import { useNowValue } from "../../clock/use-clock";
 import { formatDecimal } from "../../format";
 import { hallFacts } from "../../state/hall-facts";
 import { cx } from "../../theme";
@@ -9,8 +12,9 @@ import { moreText } from "./more-text";
 import { starVisitText } from "./star-visit-text";
 
 /** What moves the rating, where it goes with the menu of now, what it is good for and who comes to see a high one (GDD §6). */
-export function ReputationExplainer({ snapshot, nowMs }: { snapshot: GameSnapshot; nowMs: number }) {
+export function ReputationExplainer({ snapshot }: { snapshot: GameSnapshot }) {
   const { reputation, starVisit } = snapshot.dining;
+  const visitText = useNowValue((nowMs) => starVisitText(starVisit, nowMs));
   const { dishesOnCounters, starFactor } = hallFacts(snapshot);
   return (
     <>
@@ -25,7 +29,7 @@ export function ReputationExplainer({ snapshot, nowMs }: { snapshot: GameSnapsho
         />
         <ExplainRow icon={<span className="gm-icon gm-icon-home size-6" />} amount="Soma na popularidade" value={moreText(starFactor)} />
       </div>
-      <ExplainTip>{starVisitText(starVisit, nowMs)}</ExplainTip>
+      <ExplainTip>{visitText}</ExplainTip>
     </>
   );
 }

@@ -2,7 +2,8 @@
 
 import type { RefObject } from "react";
 import { hasCounterFor, stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { useClock } from "../clock/use-clock";
 import type { WalkTo } from "../presence/use-stroll";
 import type { SceneCallbacks, SceneEditEvent, SceneHandle } from "../scene/types";
 import { expansionOffer } from "../state/expansion-offer";
@@ -15,7 +16,6 @@ import type { SupplyInHand } from "./use-supply-in-hand";
 
 type Deps = {
   snapshot: GameSnapshot;
-  nowMs: number;
   modeApi: ScreenModeApi;
   kitchenQueue: KitchenQueue;
   layout: LayoutActions;
@@ -38,7 +38,6 @@ type Deps = {
 export function useSceneHandlers(deps: Deps): SceneCallbacks {
   const {
     snapshot,
-    nowMs,
     modeApi,
     kitchenQueue,
     layout,
@@ -51,6 +50,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
     onItemHover,
     wasOpenAtPress,
   } = deps;
+  const clock = useClock();
 
   const playClick = (itemId: string) => {
     const item = snapshot.cafe.items.find((i) => i.id === itemId);
@@ -65,7 +65,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
     }
     const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
     if (!stove) return;
-    switch (stoveStatusAt(stove, nowMs)) {
+    switch (stoveStatusAt(stove, clock.now())) {
       case "empty":
         return setOverlay({ kind: "recipes", stoveId: stove.id });
       case "cooking":

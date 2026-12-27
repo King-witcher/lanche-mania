@@ -1,6 +1,6 @@
 import { findExpansion, type Price } from "@/modules/catalog";
-import type { GameSnapshot } from "../../application/snapshot";
-import { canAfford } from "../panels/shop/afford";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { canAfford } from "../kit/afford";
 
 export type ExpansionOffer = { tier: number; size: number; prices: readonly Price[]; affordable: boolean };
 

@@ -2,7 +2,7 @@ import { HOUR } from "@/shared/kernel/time";
 import type { Potion, Seasoning, Supply } from "../supply-types";
 import type { Course, RecipeKey } from "../types";
 
-const sprite = (key: string) => `/sprites/pantry/${key}.png`;
+const sprite = (key: string) => `/sprites/pantry/${key}.webp`;
 
 /**
  * Jars that make the servings of a dish pay more (GDD §4). The extra is a fixed

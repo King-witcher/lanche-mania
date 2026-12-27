@@ -1,7 +1,7 @@
 "use client";
 
 import { findFurniture, RELEASES } from "@/modules/catalog";
-import { updateProfile } from "../actions";
+import { sendGift, sendLetter, updateProfile } from "../actions";
 import { SellDialog } from "../edit/sell-dialog";
 import { GiftOverlay } from "../gifts/gift-overlay";
 import { COUNTER_BADGE_CLEARANCE } from "../guide/guide-balloon";
@@ -11,6 +11,7 @@ import { ItemTooltip } from "../hud/item-tooltip";
 import { isMoot, type Overlay } from "../interaction/overlay";
 import { storedCount } from "../interaction/layout-ops";
 import { offerFor, offerLabel, offersFor } from "../interaction/piece-offer";
+import { DraftOverlay } from "../letters/draft-overlay";
 import { LetterOverlay } from "../letters/letter-overlay";
 import { alreadyHasIn } from "../../application/level-unlocks";
 import { LevelsDialog } from "../level-up/levels-dialog";
@@ -23,6 +24,7 @@ import { SwapDialog } from "../panels/swap-dialog";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
 import { shareCafe } from "../share/share-cafe";
+import { wasTaken } from "../state/use-server-line";
 import { WhatsNewDialog } from "../whats-new/whats-new-dialog";
 import { ItemMenuOverlay } from "./item-menu-overlay";
 import { OpenPanel } from "./open-panel";
@@ -32,7 +34,7 @@ type OpenOverlayProps = OverlayContext & { overlay: Overlay };
 
 /** The one dialog, panel or tooltip open on the game screen, if any. */
 export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
-  const { snapshot, cafe, nowMs, pending, scene, guide, tutorial, run, modeApi, kitchen, cooking, layout, startTryOn, notify, setOverlay, close } =
+  const { snapshot, cafe, pending, scene, guide, tutorial, run, modeApi, kitchen, cooking, layout, startTryOn, notify, setOverlay, close } =
     context;
   const playing = modeApi.mode.kind === "play";
 
@@ -70,7 +72,6 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
       return (
         <MenuModal
           snapshot={snapshot}
-          nowMs={nowMs}
           stoveId={stoveId}
           wantedRecipeKey={guide?.wantedRecipeKey}
           tutorial={tutorial}
@@ -88,7 +89,6 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
         <StoveModal
           snapshot={snapshot}
           stoveId={stoveId}
-          nowMs={nowMs}
           pending={pending}
           kitchen={kitchen}
           onEmpty={() => cooking.empty(stoveId) && close()}
@@ -140,12 +140,26 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
 
     case "mailbox":
     case "letter":
-    case "write-letter":
       return <LetterOverlay {...context} overlay={overlay} />;
 
     case "gift":
-    case "give-gift":
       return <GiftOverlay {...context} overlay={overlay} />;
+
+    case "write-letter":
+    case "give-gift":
+      return (
+        <DraftOverlay
+          draft={overlay}
+          neighbors={snapshot.neighbors}
+          sender={{ level: snapshot.progress.level, wallet: snapshot.wallet, sentGifts: snapshot.gifts.sent }}
+          pending={pending}
+          sendLetter={(letter) => wasTaken(run(() => sendLetter(letter)))}
+          sendGift={(gift) => wasTaken(run(() => sendGift(gift)))}
+          setDraft={setOverlay}
+          notify={notify}
+          onClose={close}
+        />
+      );
 
     case "profile": {
       const save = ({ displayName, cafeName, avatarKey }: ProfileChanges) =>
@@ -174,7 +188,6 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
         <DiscardDialog
           snapshot={snapshot}
           itemId={itemId}
-          nowMs={nowMs}
           pending={pending}
           onConfirm={(from) => void kitchen.discard(itemId, from).then((ok) => ok && close())}
           onClose={close}

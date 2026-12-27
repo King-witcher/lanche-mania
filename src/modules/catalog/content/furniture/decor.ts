@@ -10,7 +10,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 2,
     price: { currency: "coins", amount: 600 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x3f9142, height: 34, sprite: { front: "/sprites/furniture/vaso_planta.png" } },
+    visual: { color: 0x3f9142, height: 34, sprite: { front: "/sprites/furniture/vaso_planta.webp" } },
   },
   {
     key: "luminaria_piso",
@@ -20,7 +20,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 3,
     price: { currency: "coins", amount: 1_200 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xf7d070, height: 50, sprite: { front: "/sprites/furniture/luminaria_piso.png" } },
+    visual: { color: 0xf7d070, height: 50, sprite: { front: "/sprites/furniture/luminaria_piso.webp" } },
   },
   {
     key: "jukebox",
@@ -30,7 +30,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 7,
     price: { currency: "premium", amount: 8 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xd64545, height: 43, sprite: { front: "/sprites/furniture/jukebox.png" } },
+    visual: { color: 0xd64545, height: 43, sprite: { front: "/sprites/furniture/jukebox.webp" } },
   },
   {
     key: "estante_livros",
@@ -40,7 +40,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 6,
     price: { currency: "coins", amount: 6_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x7c5e3c, height: 48, sprite: { front: "/sprites/furniture/estante_livros.png" } },
+    visual: { color: 0x7c5e3c, height: 48, sprite: { front: "/sprites/furniture/estante_livros.webp" } },
   },
   {
     key: "aquario",
@@ -50,7 +50,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 13,
     price: { currency: "premium", amount: 12 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x2f80ed, height: 50, sprite: { front: "/sprites/furniture/aquario.png" } },
+    visual: { color: 0x2f80ed, height: 50, sprite: { front: "/sprites/furniture/aquario.webp" } },
   },
   {
     key: "refletor_tripe",
@@ -60,7 +60,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 18,
     price: { currency: "coins", amount: 9_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x5c5b63, height: 54, sprite: { front: "/sprites/furniture/refletor_tripe.png" } },
+    visual: { color: 0x5c5b63, height: 54, sprite: { front: "/sprites/furniture/refletor_tripe.webp" } },
   },
   {
     key: "urli_flores",
@@ -70,7 +70,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 23,
     price: { currency: "coins", amount: 15_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xe0a93b, height: 27, sprite: { front: "/sprites/furniture/urli_flores.png" } },
+    visual: { color: 0xe0a93b, height: 27, sprite: { front: "/sprites/furniture/urli_flores.webp" } },
   },
   {
     key: "cafeteira_cobre",
@@ -80,7 +80,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 22,
     price: { currency: "coins", amount: 100_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xc46a3a, height: 59, sprite: { front: "/sprites/furniture/cafeteira_cobre.png" } },
+    visual: { color: 0xc46a3a, height: 59, sprite: { front: "/sprites/furniture/cafeteira_cobre.webp" } },
   },
   {
     key: "relogio_pendulo",
@@ -90,7 +90,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 25,
     price: { currency: "coins", amount: 150_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x7a3f22, height: 60, sprite: { front: "/sprites/furniture/relogio_pendulo.png" } },
+    visual: { color: 0x7a3f22, height: 60, sprite: { front: "/sprites/furniture/relogio_pendulo.webp" } },
   },
   {
     key: "piano_armario",
@@ -100,7 +100,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 26,
     price: { currency: "coins", amount: 150_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x5a2a1e, height: 51, sprite: { front: "/sprites/furniture/piano_armario.png" } },
+    visual: { color: 0x5a2a1e, height: 51, sprite: { front: "/sprites/furniture/piano_armario.webp" } },
   },
   {
     key: "fonte_pedra",
@@ -110,7 +110,7 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 28,
     price: { currency: "coins", amount: 175_000 },
     size: { width: 2, depth: 2 },
-    visual: { color: 0xc9bfae, height: 55, sprite: { front: "/sprites/furniture/fonte_pedra.png" } },
+    visual: { color: 0xc9bfae, height: 55, sprite: { front: "/sprites/furniture/fonte_pedra.webp" } },
   },
   {
     key: "xicara_ouro",
@@ -120,6 +120,6 @@ export const DECOR: readonly Furniture[] = [
     unlockLevel: 30,
     price: { currency: "coins", amount: 250_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xf2b632, height: 51, sprite: { front: "/sprites/furniture/xicara_ouro.png" } },
+    visual: { color: 0xf2b632, height: 51, sprite: { front: "/sprites/furniture/xicara_ouro.webp" } },
   },
 ];

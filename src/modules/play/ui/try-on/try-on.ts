@@ -1,11 +1,11 @@
 import { type CafeView, type PlacedItemView, surfacePriceFor } from "@/modules/cafe/client";
 import { findFurniture, findSurface, type Furniture, type Price, type Surface, swapsOf } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { SwapInput } from "../action-input";
-import { currencyName } from "../hud/currency";
+import { currencyName } from "../kit/currency";
 import { withDecor } from "../interaction/layout-ops";
-import { canAfford, missingText } from "../panels/shop/afford";
+import { canAfford, missingText } from "../kit/afford";
 
 /** Something new the player may see in their own room before paying for it: another model in place of some pieces, or a floor, wall or door. */
 export type TryOn = { kind: "swap"; swap: SwapInput } | { kind: "surface"; surfaceKey: string };

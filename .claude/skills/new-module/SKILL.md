@@ -38,8 +38,10 @@ src/modules/<m>/
 
 Dentro do módulo use **imports relativos**; de fora, só `@/modules/<m>` e
 `@/modules/<m>/client`. Pode importar `@/shared/*` e `@/modules/catalog`.
-O Biome (`biome.jsonc`) já aplica as fronteiras a qualquer pasta em
-`src/modules/*`; não precisa registrar nada.
+O Biome (`biome.jsonc`) aplica as fronteiras a qualquer pasta em `src/modules/*`,
+mas a regra que barra import relativo para fora do módulo conhece os módulos
+**pelo nome**: acrescente o novo em todas as listas `{modules,shared,cafe,...}`.
+Por isso, nenhuma pasta dentro de um módulo pode ter nome de módulo.
 
 ## Esqueleto mínimo
 
@@ -134,6 +136,7 @@ códigos de erro, tabelas do schema, quem orquestra (normalmente `play`).
 - [ ] Erros `DomainError("<m>.<motivo>")` + texto pt-BR em `messages`.
 - [ ] Views serializáveis (sem `Date`, sem classes).
 - [ ] Primeira migração cria `create schema if not exists <m>;`.
-- [ ] Módulo listado em `docs/architecture.md` (árvore de `src/modules`).
+- [ ] Módulo listado em `docs/architecture.md` (árvore de `src/modules`) e nas listas de nomes do `biome.jsonc`.
+- [ ] Ligado ao `PlayContext` e aos textos de erro do `play` (`application/pipeline/{context,messages}.ts`).
 - [ ] Teste de domínio crítico? Chame o subagente `domain-test-writer`.
 - [ ] `npm run typecheck && npm run lint && npm test`; depois `architecture-reviewer`.

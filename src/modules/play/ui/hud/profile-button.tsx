@@ -1,8 +1,8 @@
 "use client";
 
-import type { PlayerView } from "../../application/snapshot";
+import type { PlayerView } from "../../application/contracts/snapshot";
 import { avatarArt } from "../scene/actor-art";
-import { Portrait } from "./portrait";
+import { Portrait } from "../kit/portrait";
 
 /** The player's avatar, round like the other controls. Opens the profile: names, avatar and leaving the game. */
 export function ProfileButton({ player, onOpen }: { player: PlayerView; onOpen: () => void }) {

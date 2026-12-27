@@ -2,7 +2,7 @@
 
 import { seating } from "@/modules/cafe/client";
 import { findFurniture, type Furniture } from "@/modules/catalog";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { SEAT_PROBLEM_TEXT } from "../format";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { offerLabel } from "../interaction/piece-offer";

@@ -2,6 +2,20 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Menos idas ao banco e pastas do play
+
+**Problema** (levantado pelo usuário): ações ainda faziam consultas demais, e o código crescia sem revisão. O `play` tinha 32 arquivos soltos misturando
+contas, contratos e pipeline.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Resgatar tudo | Prêmios pagos em lote: todas as missões e desafios prontos de uma vez | O número de consultas não cresce mais com o de missões |
+| Encher a cozinha | O que se junta na fila dos fogões vai em um pedido; passo recusado sai e os outros valem | 12 fogões: 396 → 66 consultas |
+| Olhar um vizinho | Transação só de leitura, sem lock, no lugar de simular e desfazer | Com o dono ocupado, de 1,8 s para 0,17 s. Ninguém espera por ninguém |
+| Relógio da tela | Fora da raiz (`ui/clock/`): só quem mostra a hora redesenha | Antes, a tela inteira redesenhava quatro vezes por segundo |
+| Pastas do `play` | `domain/` para contas puras; `contracts/`, `pipeline/`, `lookups/`, `effects/` e `use-cases/<assunto>/` em `application/`; regras em um `CLAUDE.md` perto do código | Achar o arquivo de primeira, e ler só as regras do que se vai mexer |
+| Tirar vizinhos, cartas e presentes da resposta de cada ação | Descartado | Quebraria abas abertas durante a publicação, e o ganho é pequeno: essas leituras vão juntas |
+
 ## 2026-12-22 — Menos idas ao banco por ação
 
 **Problema** (levantado pelo usuário): na Vercel, "Salvando..." levava vários segundos. Uma ação fazia

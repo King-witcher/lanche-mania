@@ -23,7 +23,6 @@ export async function moveItem(deps: CafeDeps, input: MoveItemInput): Promise<Pl
   const moved = { ...item, x, y, rotation };
   ensureCanPlace(layout, moved, item.id);
 
-  await deps.items.update(playerId, moved);
-  await deps.cafes.touch(playerId, now);
+  await Promise.all([deps.items.update(playerId, moved), deps.cafes.touch(playerId, now)]);
   return toPlacedItemView(moved);
 }

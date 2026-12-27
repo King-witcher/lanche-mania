@@ -4,7 +4,7 @@ import { getCurrentUser, type CurrentUser } from "@/modules/identity";
 import { systemNow } from "@/shared/kernel";
 import { speakAtCafe } from "../../application/neighbors/speak-at-cafe";
 import { walkAtCafe } from "../../application/neighbors/walk-at-cafe";
-import { leaveCafe, runPresence } from "../../application/run-presence";
+import { leaveCafe, runPresence } from "../../application/pipeline/run-presence";
 import { id, invalidInput, tile } from "../action-input";
 
 /**

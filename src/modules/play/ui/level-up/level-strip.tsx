@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { cx, ui } from "../theme";
-import { LockBadge } from "./lock-badge";
+import { LockBadge } from "../kit/lock-badge";
 
 type LevelStripProps = {
   first: number;

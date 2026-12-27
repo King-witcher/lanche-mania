@@ -14,7 +14,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 11,
     price: { currency: "coins", amount: 9_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0xc9973a, height: 90, sprite: { front: "/sprites/wall/quadro_paisagem.png" } },
+    visual: { color: 0xc9973a, height: 90, sprite: { front: "/sprites/wall/quadro_paisagem.webp" } },
   },
   {
     key: "arandela_latao",
@@ -24,7 +24,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 14,
     price: { currency: "coins", amount: 5_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xb8862f, height: 88, sprite: { front: "/sprites/wall/arandela_latao.png" } },
+    visual: { color: 0xb8862f, height: 88, sprite: { front: "/sprites/wall/arandela_latao.webp" } },
   },
   {
     key: "quadro_flores",
@@ -34,7 +34,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 3,
     price: { currency: "coins", amount: 3_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xd9a45b, height: 88, sprite: { front: "/sprites/wall/quadro_flores.png" } },
+    visual: { color: 0xd9a45b, height: 88, sprite: { front: "/sprites/wall/quadro_flores.webp" } },
   },
   {
     key: "janela_cortina",
@@ -44,7 +44,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 11,
     price: { currency: "coins", amount: 7_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x9db58a, height: 90, sprite: { front: "/sprites/wall/janela_cortina.png" } },
+    visual: { color: 0x9db58a, height: 90, sprite: { front: "/sprites/wall/janela_cortina.webp" } },
   },
   {
     key: "relogio_retro",
@@ -54,7 +54,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 14,
     price: { currency: "coins", amount: 7_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xcc3b3b, height: 88, sprite: { front: "/sprites/wall/relogio_retro.png" } },
+    visual: { color: 0xcc3b3b, height: 88, sprite: { front: "/sprites/wall/relogio_retro.webp" } },
   },
   {
     key: "letreiro_xicara",
@@ -64,7 +64,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 16,
     price: { currency: "coins", amount: 14_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x2c2f45, height: 90, sprite: { front: "/sprites/wall/letreiro_xicara.png" } },
+    visual: { color: 0x2c2f45, height: 90, sprite: { front: "/sprites/wall/letreiro_xicara.webp" } },
   },
   {
     key: "prateleira_canos",
@@ -74,7 +74,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 19,
     price: { currency: "coins", amount: 10_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x7a5233, height: 90, sprite: { front: "/sprites/wall/prateleira_canos.png" } },
+    visual: { color: 0x7a5233, height: 90, sprite: { front: "/sprites/wall/prateleira_canos.webp" } },
   },
   {
     key: "lousa_cardapio",
@@ -84,7 +84,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 17,
     price: { currency: "coins", amount: 12_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x2f3a36, height: 90, sprite: { front: "/sprites/wall/lousa_cardapio.png" } },
+    visual: { color: 0x2f3a36, height: 90, sprite: { front: "/sprites/wall/lousa_cardapio.webp" } },
   },
   {
     key: "espelho_arco",
@@ -94,7 +94,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 20,
     price: { currency: "coins", amount: 12_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x6b2f22, height: 90, sprite: { front: "/sprites/wall/espelho_arco.png" } },
+    visual: { color: 0x6b2f22, height: 90, sprite: { front: "/sprites/wall/espelho_arco.webp" } },
   },
   {
     key: "tapecaria_elefante",
@@ -104,7 +104,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 20,
     price: { currency: "coins", amount: 18_000 },
     size: { width: 2, depth: 1 },
-    visual: { color: 0x2f3f86, height: 90, sprite: { front: "/sprites/wall/tapecaria_elefante.png" } },
+    visual: { color: 0x2f3f86, height: 90, sprite: { front: "/sprites/wall/tapecaria_elefante.webp" } },
   },
   {
     key: "espelho_gala",
@@ -114,7 +114,7 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 27,
     price: { currency: "coins", amount: 40_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/espelho_gala.png" } },
+    visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/espelho_gala.webp" } },
   },
   {
     key: "relogio_sol",
@@ -124,6 +124,6 @@ export const WALL_DECOR: readonly Furniture[] = [
     unlockLevel: 28,
     price: { currency: "coins", amount: 60_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/relogio_sol.png" } },
+    visual: { color: 0xd9a63a, height: 90, sprite: { front: "/sprites/wall/relogio_sol.webp" } },
   },
 ];

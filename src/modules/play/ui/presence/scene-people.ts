@@ -1,5 +1,5 @@
 import { arrivesAt } from "@/modules/social/client";
-import type { PresenceView } from "../../application/presence";
+import type { PresenceView } from "../../application/contracts/presence";
 import type { ScenePerson } from "../scene/types";
 
 /** A walk this recent is acted out from its start; an older one is over, or nearly. */

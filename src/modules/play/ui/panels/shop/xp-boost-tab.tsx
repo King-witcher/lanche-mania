@@ -2,10 +2,10 @@
 
 import { XP_BOOST_PACKS, xpBoostServings, type XpBoostPack } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { cx } from "../../theme";
-import { canAfford } from "./afford";
-import { BuyButton } from "./buy-button";
+import { canAfford } from "../../kit/afford";
+import { BuyButton } from "../../kit/buy-button";
 import { isNewAt, NewTag } from "./shop-card";
 
 type XpBoostTabProps = { snapshot: GameSnapshot; pending: boolean; onBuy: (packKey: string) => void };

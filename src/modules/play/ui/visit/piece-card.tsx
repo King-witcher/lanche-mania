@@ -1,5 +1,5 @@
 import { type Furniture, findRecipe, type Surface, styleLine } from "@/modules/catalog";
-import { PriceTag } from "../hud/currency";
+import { PriceTag } from "../kit/currency";
 import { cx, ui } from "../theme";
 
 type PieceCardProps = {

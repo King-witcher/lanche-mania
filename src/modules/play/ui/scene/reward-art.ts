@@ -1,7 +1,8 @@
 import { Container, Sprite } from "pixi.js";
 import type { Payment } from "../state/hall-guests";
 import { SCENE_COLORS } from "./colors";
-import { spriteTexture, UI_ICONS } from "./sprites";
+import { UI_ICONS } from "./scene-art";
+import { spriteTexture } from "./sprites";
 import { sceneText } from "./text-style";
 
 const ICON_SIZE = 15;

@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { CafeView } from "@/modules/cafe/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { Guide } from "../guide/current-guide";
 import type { TutorialStage } from "../guide/tutorial";
 import type { Overlay } from "../interaction/overlay";
@@ -19,7 +19,6 @@ export type OverlayContext = {
   snapshot: GameSnapshot;
   /** The layout with the changes still on their way to the server. */
   cafe: CafeView;
-  nowMs: number;
   pending: boolean;
   scene: RefObject<SceneHandle | null>;
   guide: Guide | null;

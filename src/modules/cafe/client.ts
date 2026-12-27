@@ -17,10 +17,10 @@ export {
   DECOR_GROUPS,
   DECOR_POINTS,
   decorGroupOf,
+  decorWorth,
   doorCell,
   entranceCells,
   EVENT_POINTS,
-  TROPHY_POINTS,
   footprint,
   isInside,
   isRoomFullOf,
@@ -44,7 +44,7 @@ export {
   walkPath,
 } from "./domain";
 export type { WalkableRoom } from "./domain";
-export type { ChairSeat, DecorCount, DecorGroup, RoomDecor, RoomPieces, Seating, SeatProblem, SeatSpot } from "./domain";
+export type { ChairSeat, DecorCount, DecorGroup, DecorWorth, RoomDecor, RoomPieces, Seating, SeatProblem, SeatSpot } from "./domain";
 export type { Cell, Footprint, Layout, PlacedItem, PlacementCandidate, PlacementCheck, StoredFurniture } from "./domain";
 export type { CafeView, PlacedItemView, RoomView } from "./application/views";
 export { messages } from "./ui/messages";

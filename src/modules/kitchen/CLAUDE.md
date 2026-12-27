@@ -52,8 +52,9 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`. Tirar 1 
 - Server (`@/modules/kitchen`): `kitchen(db)` com `registerAppliance`,
   `ensureRemovable`, `removeAppliance`, `chooseRecipe` (→ `{ cost }`), `rushCooking`
   (→ `{ premiumCost }`), `serveToCounter` (→ `{ recipeKey, servings, counterId }`),
-  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `consumeServings` (→ uma lista de `SoldServings` por item de `consumption`, na mesma ordem, com o bônus do tempero e sem a gorjeta), `serveNeighbor` (preço do cardápio), `seasonCounter` (`servings`: quantas no máximo, `null` = todas; → `{ servings }` temperadas), `getKitchenView`,
+  `cleanStove`, `discardDish` (fogão), `discardServings` (balcão), `previewConsumption` (→ `{ sold, view, save }`: em `sold`, uma lista de `SoldServings` por item de `consumption`, na mesma ordem, com o bônus do tempero e sem a gorjeta; `view`, a cozinha sem o que foi comido; nada é gravado antes de `save()`), `serveNeighbor` (preço do cardápio), `seasonCounter` (`servings`: quantas no máximo, `null` = todas; → `{ servings }` temperadas), `getKitchenView`,
   `getPantry`, `stockPantry` (→ `price`, para o `play` debitar), `applyPotion`.
+- `kitchenOver(deps)`: a mesma API sobre outros repositórios, para os testes do `play`.
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`, `counterFor` (o balcão que o servidor vai escolher),
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
   `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth(counter, tipFactor)` (quanto o balcão rende ao todo, com a gorjeta), `SeasoningRow`, `potionSavingAt`,
@@ -67,7 +68,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`. Tirar 1 
 - Não sabe qual móvel é o fogão: recebe `stoveLevel` em `chooseRecipe`, `rushCooking` e
   `serveToCounter` (tempo, prazo e custo pelo nível ao começar a cozinhar; porções, pelo nível ao servir).
 - Não simula clientes: o `dining` decide quanto foi consumido e o `play`
-  aplica com `consumeServings`.
+  aplica com `previewConsumption`.
 - Não sabe onde o móvel está na grade (isso é do `cafe`).
 - Componentes não chamam server actions: recebem callbacks por props.
 

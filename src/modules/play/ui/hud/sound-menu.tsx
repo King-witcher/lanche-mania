@@ -1,7 +1,7 @@
 "use client";
 
 import { cx } from "../theme";
-import { InfoPopover } from "./info-popover";
+import { InfoPopover } from "../kit/info-popover";
 
 type Sound = { enabled: boolean; toggle: () => void };
 export type SoundControls = { music: Sound; effects: Sound };

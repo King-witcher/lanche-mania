@@ -9,5 +9,5 @@ export async function discardServings(
   { playerId, counterId, now }: DiscardServingsInput,
 ): Promise<void> {
   const counter = await loadCounter(counters, playerId, counterId);
-  await counters.save(playerId, discard(counter), now);
+  await counters.save(playerId, [discard(counter)], now);
 }

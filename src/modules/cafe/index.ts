@@ -32,6 +32,7 @@ export function cafe(db: Db) {
     surfaces: new SqlOwnedSurfaceRepository(db),
   };
   return {
+    hasCafe: (playerId: string) => deps.cafes.exists(playerId),
     createCafe: (input: CreateCafeInput) => createCafe(deps, input),
     lockCafe: (playerId: string) => lockCafe(deps, playerId),
     placeItem: (input: PlaceItemInput) => placeItem(deps, input),

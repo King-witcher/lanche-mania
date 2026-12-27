@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { letterNewsText, unreadLetters } from "./letter-text";
 
 /** Tells about each unread letter once per screen. `enabled`: a beginner cannot open the mailbox yet, and hears of it later. */

@@ -8,24 +8,23 @@ import { formatDuration } from "@/modules/kitchen/client";
 import { shortNumber } from "@/shared/format/short-number";
 import { MINUTE } from "@/shared/kernel";
 import { cafeTitle } from "../../application/cafe-title";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { FullscreenToggle } from "../hud/fullscreen-toggle";
-import { InfoPopover } from "../hud/info-popover";
+import { InfoPopover } from "../kit/info-popover";
 import { LevelSign } from "../hud/level-sign";
-import { Portrait } from "../hud/portrait";
+import { Portrait } from "../kit/portrait";
 import { SoundMenu, type SoundControls } from "../hud/sound-menu";
 import { xpLeftText } from "../level-up/xp-left-text";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { PieceCard } from "./piece-card";
-import { refillText } from "./refill-text";
+import { RefillIn } from "./refill-in";
 
 /** What five stars are worth to the host (GDD §12). */
 const RATING_WORTH = formatDuration(NEIGHBOR_RATING_MINUTES * MINUTE);
 
 type VisitTopBarProps = {
   snapshot: VisitSnapshot;
-  nowMs: number;
   pending: boolean;
   sound: SoundControls;
   /** Gives the café five stars. */
@@ -33,7 +32,7 @@ type VisitTopBarProps = {
 };
 
 /** Like the player's own bar: how the host's café is doing on the left; on the right, what the VISITOR has. */
-export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTopBarProps) {
+export function VisitTopBar({ snapshot, pending, sound, onRate }: VisitTopBarProps) {
   const { host, hostProgress, cafe, visitor, allowance } = snapshot;
   const decor = String(cafe.decor.points);
   return (
@@ -51,7 +50,7 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
       </div>
 
       <div data-hud className="pointer-events-auto flex flex-wrap items-center gap-1 max-lg:order-1 sm:gap-2 lg:pt-6">
-        <Stars snapshot={snapshot} nowMs={nowMs} onRate={onRate} />
+        <Stars snapshot={snapshot} onRate={onRate} />
         <Chip icon="gm-icon-beauty" value={decor} label={`Decoração: ${decor}`}>
           <p className="font-semibold">Decoração: {decor}</p>
           {host.isResident && <RoomSurfaces cafe={cafe} playerLevel={visitor.level} />}
@@ -63,7 +62,7 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
         <Chip icon="gm-icon-coin" value={shortNumber(visitor.wallet.coins)} label={`Suas moedas: ${formatCoins(visitor.wallet.coins)}`} align="right">
           <p className="font-semibold">Suas moedas: {formatCoins(visitor.wallet.coins)}</p>
         </Chip>
-        <Limits allowance={allowance} nowMs={nowMs} />
+        <Limits allowance={allowance} />
       </div>
 
       <div data-hud className="pointer-events-auto flex items-center gap-1 max-lg:ml-auto sm:gap-2 lg:pt-5.5">
@@ -75,20 +74,20 @@ export function VisitTopBar({ snapshot, nowMs, pending, sound, onRate }: VisitTo
 }
 
 /** What the visitor may still do here and at the other neighbors'. A resident takes no helps. */
-function Limits({ allowance, nowMs }: { allowance: VisitSnapshot["allowance"]; nowMs: number }) {
+function Limits({ allowance }: { allowance: VisitSnapshot["allowance"] }) {
   const { appetiteLeft, appetiteMax, helpsLeft, helpsMax } = allowance;
   return (
     <>
       <Chip icon="gm-icon-appetite" value={`${appetiteLeft}/${appetiteMax}`} label={`Seu apetite: ${appetiteLeft} de ${appetiteMax} porções`} align="right">
         <p className="font-semibold">Seu apetite</p>
         <p>Porções que você ainda pode comer, somando todos os vizinhos.</p>
-        {appetiteLeft < appetiteMax && <p>Parte dele volta {refillText(allowance.appetiteRefillAt, nowMs)}.</p>}
+        {appetiteLeft < appetiteMax && <p>Parte dele volta <RefillIn at={allowance.appetiteRefillAt} />.</p>}
       </Chip>
       {helpsMax > 0 && (
         <Chip icon="gm-icon-help" value={`${helpsLeft}/${helpsMax}`} label={`Suas ajudas aqui: ${helpsLeft} de ${helpsMax}`} align="right">
           <p className="font-semibold">Suas ajudas aqui</p>
           <p>Limpe a sujeira do chão e das mesas e os fogões com prato estragado: você ganha moedas e XP.</p>
-          {helpsLeft < helpsMax && <p>Mais uma {refillText(allowance.helpsRefillAt, nowMs)}.</p>}
+          {helpsLeft < helpsMax && <p>Mais uma <RefillIn at={allowance.helpsRefillAt} />.</p>}
         </Chip>
       )}
     </>
@@ -131,7 +130,7 @@ function Chip({ icon, value, label, align, children }: ChipProps) {
 }
 
 /** The host's rating. Clicking on it gives five stars, now and then. */
-function Stars({ snapshot: { dining, host, visitor, allowance }, nowMs, onRate }: Pick<VisitTopBarProps, "snapshot" | "nowMs" | "onRate">) {
+function Stars({ snapshot: { dining, host, visitor, allowance }, onRate }: Pick<VisitTopBarProps, "snapshot" | "onRate">) {
   const { canRate } = allowance;
   const stars = formatStars(dining.reputation);
   return (
@@ -153,7 +152,7 @@ function Stars({ snapshot: { dining, host, visitor, allowance }, nowMs, onRate }
           </>
         )}
         {!canRate && !host.isResident && (
-          <p>Você já deu 5 estrelas aqui. Pode dar de novo {refillText(allowance.ratingRefillAt, nowMs)}.</p>
+          <p>Você já deu 5 estrelas aqui. Pode dar de novo <RefillIn at={allowance.ratingRefillAt} />.</p>
         )}
       </div>
     </InfoPopover>

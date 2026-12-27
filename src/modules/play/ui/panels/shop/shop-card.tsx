@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Price } from "@/modules/catalog";
 import { cx, ui } from "../../theme";
 import { BoardCard } from "./board-card";
-import { BuyButton } from "./buy-button";
+import { BuyButton } from "../../kit/buy-button";
 import type { DecorGain } from "./decor-gain";
 import { DecorValue } from "./decor-value";
 

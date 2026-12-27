@@ -9,16 +9,16 @@ export type StampLoyaltyCardResult = { card: number; stamp: number; reward: Leve
 
 /** Puts today's stamp on the card. It does NOT pay the reward: the caller (`play`) does. Needs the café lock. */
 export async function stampLoyaltyCard(
-  { progress }: ProgressionDeps,
+  { loyalty }: Pick<ProgressionDeps, "loyalty">,
   { playerId, playerLevel, now }: StampLoyaltyCardInput,
 ): Promise<StampLoyaltyCardResult> {
-  const state = await progress.findLoyalty(playerId);
+  const state = await loyalty.find(playerId);
   if (!canStamp(state, now)) throw new DomainError("progression.already_stamped_today");
 
   const stamps = stampsKept(state, now) + 1;
   const place = stampPlace(stamps);
   const reward = loyaltyReward({ ...place, level: playerLevel });
-  await progress.saveLoyalty(playerId, {
+  await loyalty.save(playerId, {
     stamps,
     lastStampedAt: now,
     cardRewards: withReward(state.cardRewards, place.stamp, reward),

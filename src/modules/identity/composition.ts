@@ -35,7 +35,6 @@ export function identity(db: Db) {
     loginWithPassword: (input: LoginWithPasswordInput) => loginWithPassword(deps, input),
     logout: (input: LogoutInput) => logout(deps, input),
     resolveSession: (input: ResolveSessionInput) => resolveSession(deps, input),
-    findUserById: (id: string) => deps.users.findById(id),
     findUserByUsername: (username: string) => findUserByUsername(deps, username),
     listUsers: () => listUsers(deps),
     listUsersByIds: (ids: readonly string[]) => deps.users.listByIds(ids),

@@ -25,6 +25,5 @@ export async function makeWay(deps: CafeDeps, playerId: string, candidate: Place
   const old = await requireItem(deps, playerId, replacesId);
   if (replacedBy(layout, candidate)?.id !== old.id) throw new DomainError("cafe.overlap", undefined, { replacesId });
   ensureCanPlace(layout, candidate, old.id);
-  await deps.items.delete(playerId, old.id);
-  await deps.stored.addOne(playerId, old.furnitureKey);
+  await Promise.all([deps.items.delete(playerId, old.id), deps.stored.addOne(playerId, old.furnitureKey)]);
 }

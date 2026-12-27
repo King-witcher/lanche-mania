@@ -1,4 +1,4 @@
-import { LockBadge } from "../level-up/lock-badge";
+import { LockBadge } from "../kit/lock-badge";
 import { cx } from "../theme";
 import { LETTERS_LOCKED_TEXT } from "./letter-text";
 

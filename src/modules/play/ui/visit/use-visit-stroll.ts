@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import { destinationOf, type Tile } from "@/modules/social/client";
-import { ownerSpot } from "../../application/neighbors/owner-spot";
-import type { PersonView, PresenceView } from "../../application/presence";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import { ownerSpot } from "../../domain/owner-spot";
+import type { PersonView, PresenceView } from "../../application/contracts/presence";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { serverPresence } from "../presence/presence-client";
 import { residentPresence } from "../presence/resident-presence";
 import { useStroll } from "../presence/use-stroll";

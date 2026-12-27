@@ -1,51 +1,35 @@
 import { Assets, Matrix, Sprite, Texture } from "pixi.js";
-import { ALL_FURNITURE, ALL_SURFACES, RECIPES } from "@/modules/catalog";
-import { actorArtUrls } from "./actor-art";
-import { backdropArtUrls } from "./backdrop/backdrop-art";
 import { SPRITE_SCALE } from "./iso";
-import { messArtUrls } from "./mess-art";
-
-/** HUD icons the scene also draws (what a customer pays). */
-export const UI_ICONS = { coin: "/ui/icon_coin.png", diamond: "/ui/icon_diamond.png", xp: "/ui/icon_xp.png" } as const;
-
-/** On the ground of the next expansion: seen from straight above, pointing right. */
-export const EXPANSION_ARROW = "/sprites/backdrop/seta_ampliar.png";
-
-/** On the sidewalk outside every café. */
-export const MAILBOX_ART = { empty: "/sprites/mailbox/vazia.png", withMail: "/sprites/mailbox/cheia.png" } as const;
 
 const textures = new Map<string, Texture>();
+const loading = new Map<string, Promise<void>>();
+/** Whatever uses one of these falls back to the placeholder drawing, instead of waiting for it. */
+const failed = new Set<string>();
 
-function allSpriteUrls(): string[] {
-  const urls = [
-    ...ALL_FURNITURE.flatMap((f) => (f.visual.sprite ? [f.visual.sprite.front, f.visual.sprite.back ?? [], ...(f.visual.sprite.blink ?? [])].flat() : [])),
-    ...RECIPES.flatMap((r) => r.visual.sprite ?? []),
-    ...actorArtUrls(),
-    ...backdropArtUrls(),
-    ...messArtUrls(),
-    ...ALL_SURFACES.flatMap((s) => (s.kind === "door" ? [s.visual.sprite.leaf, s.visual.sprite.frame] : (s.visual.texture ?? []))),
-    ...Object.values(UI_ICONS),
-    EXPANSION_ARROW,
-    ...Object.values(MAILBOX_ART),
-  ];
-  return [...new Set(urls)];
+/** Those that cannot be drawn yet, also because they failed before: the network may be back. */
+export const unloadedSprites = (urls: readonly string[]): string[] => urls.filter((url) => !textures.has(url));
+
+/** Those still worth waiting for before drawing the room. */
+export const missingSprites = (urls: readonly string[]): string[] => urls.filter((url) => !textures.has(url) && !failed.has(url));
+
+/** Resolves when all of them are ready to draw, or failed. One that failed before gets another chance. */
+export async function loadSprites(urls: readonly string[]): Promise<void> {
+  await Promise.all([...new Set(urls)].map((url) => (textures.has(url) ? null : (loading.get(url) ?? load(url)))));
 }
 
-/**
- * Loads every sprite once, before the scene draws. A file that fails to load
- * is skipped: whatever uses it falls back to the placeholder drawing.
- */
-export async function loadSprites(): Promise<void> {
-  const missing = allSpriteUrls().filter((url) => !textures.has(url));
-  await Promise.all(
-    missing.map(async (url) => {
-      try {
-        textures.set(url, await Assets.load<Texture>(url));
-      } catch {
-        console.warn(`[scene] sprite não carregou: ${url}`);
-      }
-    }),
-  );
+function load(url: string): Promise<void> {
+  const done = Assets.load<Texture>(url)
+    .then((texture) => {
+      textures.set(url, texture);
+      failed.delete(url);
+    })
+    .catch(() => {
+      failed.add(url);
+      console.warn(`[scene] sprite não carregou: ${url}`);
+    })
+    .finally(() => loading.delete(url));
+  loading.set(url, done);
+  return done;
 }
 
 /** Usual width of the outline drawn around a hovered or selected piece, in world px. */

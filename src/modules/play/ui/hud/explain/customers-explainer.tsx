@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { formatStars } from "@/modules/dining/client";
 import { findComfort, findFurniture } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { formatDecimal } from "../../format";
 import { hallFacts } from "../../state/hall-facts";
 import { cx, ui } from "../../theme";
@@ -13,7 +13,7 @@ import { missingDecorText } from "./missing-decor";
 import { moreText } from "./more-text";
 
 /** What brings customers and what each one leaves on top (GDD §6), with the player's own numbers, and how long the kitchen can be left alone. */
-export function CustomersExplainer({ snapshot, nowMs }: { snapshot: GameSnapshot; nowMs: number }) {
+export function CustomersExplainer({ snapshot }: { snapshot: GameSnapshot }) {
   const facts = hallFacts(snapshot);
   const { cafe, dining, kitchen, progress } = snapshot;
   const missingDecor = missingDecorText(cafe.decor);
@@ -54,7 +54,7 @@ export function CustomersExplainer({ snapshot, nowMs }: { snapshot: GameSnapshot
         <ExplainRow icon={<Icon name="gm-icon-coin" />} amount="Gorjeta" value={`${moreText(facts.tipFactor)} em moedas e XP`} />
       </div>
       <ExplainText>A popularidade traz mais clientes e aumenta a gorjeta de cada um.</ExplainText>
-      <KitchenTimers facts={facts} kitchen={kitchen} nowMs={nowMs} />
+      <KitchenTimers facts={facts} kitchen={kitchen} />
     </>
   );
 }

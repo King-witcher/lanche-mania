@@ -22,6 +22,7 @@ type ChallengeRow = {
 export class SqlChallengeRepository implements ChallengeRepository {
   private readonly open = new Memo<ChallengeRecord[]>();
   private readonly deadlines = new Memo<{ track: ChallengeTrack; endsAt: Date }[]>();
+  private readonly received = new Memo<string[]>();
 
   constructor(private readonly db: Db) {}
 
@@ -38,14 +39,15 @@ export class SqlChallengeRepository implements ChallengeRepository {
     });
   }
 
-  async find(playerId: string, id: string): Promise<ChallengeRecord | null> {
-    const [row] = await this.db<ChallengeRow[]>`
+  async findAll(playerId: string, ids: readonly string[]): Promise<ChallengeRecord[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db<ChallengeRow[]>`
       select id, track, size, challenge_key, goal, reward_coins, reward_premium,
              progress, seen, ends_at, completed_at, claimed_at
         from progression.challenges
-       where id = ${id} and player_id = ${playerId}
+       where id = any(${ids as string[]}::uuid[]) and player_id = ${playerId}
     `;
-    return row ? toRecord(row) : null;
+    return rows.map(toRecord);
   }
 
   async latestDeadlines(playerId: string, since: Date): Promise<{ track: ChallengeTrack; endsAt: Date }[]> {
@@ -71,13 +73,16 @@ export class SqlChallengeRepository implements ChallengeRepository {
   }
 
   async listReceived(playerId: string, specialKeys: readonly string[]): Promise<string[]> {
-    const rows = await this.db<{ challengeKey: string }[]>`
-      select challenge_key
-        from progression.challenges
-       where player_id = ${playerId} and track = 'special'
-         and challenge_key = any(${specialKeys as string[]}::text[])
-    `;
-    return rows.map((row) => row.challengeKey);
+    if (specialKeys.length === 0) return [];
+    return this.received.read(`${playerId}:${specialKeys.join()}`, async () => {
+      const rows = await this.db<{ challengeKey: string }[]>`
+        select challenge_key
+          from progression.challenges
+         where player_id = ${playerId} and track = 'special'
+           and challenge_key = any(${specialKeys as string[]}::text[])
+      `;
+      return rows.map((row) => row.challengeKey);
+    });
   }
 
   async add(playerId: string, challenges: readonly (NewChallenge & ChallengeState)[], now: Date): Promise<void> {
@@ -92,6 +97,7 @@ export class SqlChallengeRepository implements ChallengeRepository {
     }
     this.open.forget(playerId);
     this.deadlines.clear();
+    this.received.clear();
   }
 
   async saveProgress(
@@ -117,14 +123,17 @@ export class SqlChallengeRepository implements ChallengeRepository {
        where player_id = ${playerId} and claimed_at is null and expired_at is null
          and completed_at is null and ends_at <= ${now}
     `;
-    this.open.forget(playerId);
+    this.open.change(playerId, (known) => known.filter(({ completedAt, endsAt }) => completedAt || endsAt > now));
   }
 
-  async markClaimed(playerId: string, id: string, now: Date): Promise<void> {
+  async markClaimed(playerId: string, ids: readonly string[], now: Date): Promise<void> {
+    if (ids.length === 0) return;
     await this.db`
-      update progression.challenges set claimed_at = ${now} where id = ${id} and player_id = ${playerId}
+      update progression.challenges
+         set claimed_at = ${now}
+       where id = any(${ids as string[]}::uuid[]) and player_id = ${playerId}
     `;
-    this.open.forget(playerId);
+    this.open.change(playerId, (known) => known.filter(({ id }) => !ids.includes(id)));
   }
 }
 

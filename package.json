@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx scripts/db-migrate.ts",
     "art:draw": "node art/draw/index.mjs",
-    "art:png": "node art/export-png.mjs"
+    "art:png": "node art/export-png.mjs",
+    "art:webp": "node art/webp.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

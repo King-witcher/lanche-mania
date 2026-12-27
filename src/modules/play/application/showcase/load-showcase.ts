@@ -1,7 +1,7 @@
 import { findResident } from "@/modules/catalog";
 import type { Db } from "@/shared/db";
-import { createPlayContext } from "../context";
-import { ownerSpot } from "../neighbors/owner-spot";
+import { createPlayContext } from "../pipeline/context";
+import { ownerSpot } from "../../domain/owner-spot";
 import { type CafeShowcase, dishesOf } from "./cafe-showcase";
 import { residentShowcase } from "./resident-showcase";
 

@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { findFurniture, type Furniture, shopKeyOf } from "@/modules/catalog";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { SwapInput } from "../action-input";
 import { ColorSwatches } from "../color-swatches";
 import { offerLabel, swapModelsOf } from "../interaction/piece-offer";
 import { cx, ui } from "../theme";
 import { dealOf } from "../try-on/try-on";
-import { PanelShell } from "./panel-shell";
-import { BuyButton } from "./shop/buy-button";
+import { PanelShell } from "../kit/panel-shell";
+import { BuyButton } from "../kit/buy-button";
 import { DecorChange } from "./shop/decor-value";
-import { FurnitureArt } from "./shop/item-art";
+import { FurnitureArt } from "../kit/item-art";
 import { stoveBonus } from "./stove-bonus";
 
 type SwapDialogProps = {

@@ -18,6 +18,8 @@ export type NewCafe = Omit<CafeRecord, "name" | "comfortLevel">;
 export interface CafeRepository {
   /** Returns false when the player already has a café (keeps createCafe idempotent). */
   insertIfMissing(cafe: NewCafe, now: Date): Promise<boolean>;
+  /** Neither locks nor remembers the answer, so it is safe before the lock. */
+  exists(playerId: string): Promise<boolean>;
   find(playerId: string): Promise<CafeRecord | null>;
   /** `select ... for update`: serializes every action of one player. */
   lock(playerId: string): Promise<CafeRecord | null>;

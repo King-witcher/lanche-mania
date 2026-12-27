@@ -1,50 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { RELEASES, type Release } from "@/modules/catalog";
+import { browserStore, useBrowserValue } from "../kit/browser-store";
 import { isNewcomer, unseenReleases } from "./unseen-releases";
 
 const LATEST_VERSION = RELEASES[0]?.version ?? 0;
-const CHANGE_EVENT = "lanche-mania:seen-release-change";
-const storageKey = (playerId: string) => `lanche-mania:seen-release:${playerId}`;
 
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(CHANGE_EVENT, onChange);
-  };
-}
-
-function read(playerId: string): number | null {
-  const stored = localStorage.getItem(storageKey(playerId));
-  return stored === null ? null : Number(stored);
-}
-
-function write(playerId: string, version: number) {
-  localStorage.setItem(storageKey(playerId), String(version));
-  window.dispatchEvent(new Event(CHANGE_EVENT));
-}
+const versionIn = (stored: string | null): number | null => (stored === null ? null : Number(stored));
 
 /**
  * The releases still to be shown to the player, remembered per browser like the
  * level-ups. They only count as seen when the dialog is dismissed.
  */
 export function useWhatsNew(playerId: string, level: number): { releases: readonly Release[]; dismiss: () => void } {
-  const seen = useSyncExternalStore<number | null | undefined>(
-    subscribe,
-    () => read(playerId),
-    // The server cannot tell what was seen, so there it shows nothing.
-    () => undefined,
-  );
+  const store = useMemo(() => browserStore(`lanche-mania:seen-release:${playerId}`), [playerId]);
+  const stored = useBrowserValue(store);
 
   // Who starts today gets only what comes from now on, even after leveling up.
   useEffect(() => {
-    if (isNewcomer(read(playerId), level)) write(playerId, LATEST_VERSION);
-  }, [playerId, level]);
+    if (isNewcomer(versionIn(store.read()), level)) store.write(String(LATEST_VERSION));
+  }, [store, level]);
 
-  const releases = useMemo(() => (seen === undefined ? [] : unseenReleases(RELEASES, seen, level)), [seen, level]);
-  const dismiss = useCallback(() => write(playerId, LATEST_VERSION), [playerId]);
+  const releases = useMemo(() => (stored === undefined ? [] : unseenReleases(RELEASES, versionIn(stored), level)), [stored, level]);
+  const dismiss = useCallback(() => store.write(String(LATEST_VERSION)), [store]);
   return { releases, dismiss };
 }

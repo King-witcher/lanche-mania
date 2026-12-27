@@ -3,7 +3,7 @@ import { visitDueAtMs, type StarVisit } from "@/modules/dining/client";
 import { formatDuration } from "@/modules/kitchen/client";
 import { DAY, MINUTE } from "@/shared/kernel";
 import { formatDecimal } from "../../format";
-import { currencyName } from "../currency";
+import { currencyName } from "../../kit/currency";
 
 /** How far the café is from the next visit for its high rating (GDD §6), in one sentence. */
 export function starVisitText(starVisit: StarVisit, nowMs: number): string {

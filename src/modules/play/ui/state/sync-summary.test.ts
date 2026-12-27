@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SyncSummary } from "../../application/snapshot";
+import type { SyncSummary } from "../../application/contracts/snapshot";
 import { syncToasts } from "./sync-summary";
 
 const quiet: SyncSummary = { customersServed: 0, coinsEarned: 0, xpEarned: 0, starVisitor: null, sales: [] };

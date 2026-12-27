@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StoredFurniture } from "@/modules/cafe/client";
 import { styleLine, type StyleLineKey } from "@/modules/catalog";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { cx, ui } from "../../theme";
 import { FurnitureCard } from "./furniture-tab";
 import { LineCard, LineCount, shortName } from "./line-card";

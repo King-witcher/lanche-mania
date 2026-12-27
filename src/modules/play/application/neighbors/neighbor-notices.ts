@@ -1,8 +1,9 @@
 import { findRecipe } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { NeighborActionView } from "@/modules/social";
-import type { PlayContext } from "../context";
-import { servingsText } from "../servings";
+import type { PlayContext } from "../pipeline/context";
+import { servingsText } from "../../domain/servings";
+import { neighborNames } from "./neighbor-names";
 
 /** A burst of toasts, not a wall of them. */
 const MAX_NOTICES = 10;
@@ -14,8 +15,12 @@ const MAX_NOTICES = 10;
 export async function announceNeighborActions(ctx: PlayContext): Promise<void> {
   const actions = await ctx.social.takeUnseenForHost({ hostId: ctx.playerId, now: ctx.now });
   if (actions.length === 0) return;
-  const names = new Map((await ctx.identity.listUsers()).map((u) => [u.id, u.displayName]));
-  for (const action of mergeActions(actions).slice(-MAX_NOTICES)) ctx.notices.push(noticeFor(action, names.get(action.visitorId) ?? "Um vizinho"));
+  const news = mergeActions(actions).slice(-MAX_NOTICES);
+  const nameOf = await neighborNames(
+    ctx,
+    news.map(({ visitorId }) => visitorId),
+  );
+  for (const action of news) ctx.notices.push(noticeFor(action, nameOf(action.visitorId)));
 }
 
 type News = NeighborActionView & { times: number };

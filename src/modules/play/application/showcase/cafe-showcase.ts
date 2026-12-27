@@ -1,6 +1,6 @@
 import type { Cell, RoomView } from "@/modules/cafe/client";
 import type { KitchenView } from "@/modules/kitchen/client";
-import type { PlayerView } from "../snapshot";
+import type { PlayerView } from "../contracts/snapshot";
 
 /** What anyone with the link sees of a café, even without an account: nothing here may be private. */
 export type CafeShowcase = {

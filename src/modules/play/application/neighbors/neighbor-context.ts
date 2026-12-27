@@ -1,5 +1,5 @@
 import type { CurrentUser } from "@/modules/identity";
-import type { PlayContext } from "../context";
+import type { PlayContext } from "../pipeline/context";
 
 /**
  * A visitor acting at a neighbor's café: both players' module APIs bound to

@@ -16,7 +16,8 @@ export type NewChallenge = DrawnChallenge & { track: ChallengeTrack; endsAt: Dat
 export interface ChallengeRepository {
   /** Given to the player and neither claimed nor expired, oldest first. */
   listOpen(playerId: string): Promise<ChallengeRecord[]>;
-  find(playerId: string, id: string): Promise<ChallengeRecord | null>;
+  /** Those of these ids that belong to the player, in no particular order. */
+  findAll(playerId: string, ids: readonly string[]): Promise<ChallengeRecord[]>;
   /** The latest deadline of each track after `since`; claimed and expired ones count too. */
   latestDeadlines(playerId: string, since: Date): Promise<{ track: ChallengeTrack; endsAt: Date }[]>;
   /** The last ones given in a track, whatever became of them. */
@@ -27,5 +28,5 @@ export interface ChallengeRepository {
   saveProgress(playerId: string, id: string, state: ChallengeState, completedAt: Date | null): Promise<void>;
   /** Closes the ones whose deadline passed before they were done. */
   expire(playerId: string, now: Date): Promise<void>;
-  markClaimed(playerId: string, id: string, now: Date): Promise<void>;
+  markClaimed(playerId: string, ids: readonly string[], now: Date): Promise<void>;
 }

@@ -3,10 +3,11 @@
 import type { ReactNode, RefObject } from "react";
 import type { SeatSpot } from "@/modules/cafe/client";
 import { findFurniture, findRecipe, type HelpReward, messHelpReward, stoveHelpReward, visitorServingXp } from "@/modules/catalog";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
+import { useNow } from "../clock/use-clock";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { COUNTER_BADGE_CLEARANCE, STOVE_BUBBLE_CLEARANCE } from "../guide/guide-balloon";
-import { PriceTag } from "../hud/currency";
+import { PriceTag } from "../kit/currency";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";
 import { cx } from "../theme";
@@ -20,13 +21,13 @@ type VisitHoverTipProps = {
   itemId: string;
   /** Where the visitor is sitting. */
   seat: SeatSpot | null;
-  nowMs: number;
   scene: RefObject<SceneHandle | null>;
 };
 type TipText = { title: string; detail?: ReactNode; clearance?: number };
 
 /** What a click does there, while the mouse is on it. Over what takes no action, nothing, unless the piece itself is to be looked at: a present, or anything at a resident's. */
-export function VisitHoverTip({ snapshot, itemId, seat, nowMs, scene }: VisitHoverTipProps) {
+export function VisitHoverTip({ snapshot, itemId, seat, scene }: VisitHoverTipProps) {
+  const nowMs = useNow();
   const tip = tipText(itemId, snapshot, seat, nowMs);
   const piece = snapshot.host.isResident
     ? findFurniture(snapshot.cafe.items.find(({ id }) => id === itemId)?.furnitureKey ?? "")

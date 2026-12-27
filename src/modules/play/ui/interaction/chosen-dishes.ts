@@ -1,7 +1,7 @@
 import { findRecipe, recipeAtStove, type RecipeKey, type StoveLevel } from "@/modules/catalog";
 import { stoveStatusAt } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
-import { stoveLevelIn } from "../../application/stove-level";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { stoveLevelIn } from "../../domain/stove-level";
 
 /** A dish the player sent from the menu to a stove, and the server has not answered yet. */
 export type ChosenDish = { stoveId: string; recipeKey: RecipeKey };

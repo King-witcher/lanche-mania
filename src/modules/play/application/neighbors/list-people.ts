@@ -1,5 +1,5 @@
-import type { PlayContext } from "../context";
-import type { PersonView } from "../presence";
+import type { PlayContext } from "../pipeline/context";
+import type { PersonView } from "../contracts/presence";
 
 /** Everybody walking around a café right now, its owner included, with their names and avatars. */
 export async function listPeople(ctx: PlayContext, hostId: string): Promise<PersonView[]> {

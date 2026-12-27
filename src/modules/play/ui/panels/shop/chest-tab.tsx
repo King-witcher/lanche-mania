@@ -10,7 +10,7 @@ import { sellVerb } from "../../edit/sell-verb";
 import { cx, ui } from "../../theme";
 import { BoardCard } from "./board-card";
 import { FurnitureDetails, furnitureGain } from "./furniture-tab";
-import { FurnitureArt } from "./item-art";
+import { FurnitureArt } from "../../kit/item-art";
 import { PieceBenefit } from "./piece-benefit";
 import { CardText, ShopGrid } from "./shop-card";
 

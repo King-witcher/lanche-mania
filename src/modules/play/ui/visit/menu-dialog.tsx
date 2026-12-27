@@ -3,16 +3,16 @@
 import Image from "next/image";
 import { findRecipe, hostServingXp, visitorServingXp } from "@/modules/catalog";
 import type { CounterView } from "@/modules/kitchen/client";
-import { servingsText } from "../../application/servings";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
-import { PriceTag } from "../hud/currency";
-import { PanelShell } from "../panels/panel-shell";
+import { servingsText } from "../../domain/servings";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
+import { useNowValue } from "../clock/use-clock";
+import { PriceTag } from "../kit/currency";
+import { PanelShell } from "../kit/panel-shell";
 import { cx, ui } from "../theme";
 import { blockText, menuOf, type OrderBlock, orderBlock } from "./order-limit";
 
 type MenuDialogProps = {
   snapshot: VisitSnapshot;
-  nowMs: number;
   pending: boolean;
   /** One serving from that counter. */
   onOrder: (counterId: string) => void;
@@ -20,7 +20,7 @@ type MenuDialogProps = {
 };
 
 /** The menu at the table: a card for every dish on the neighbor's counters. Clicking on one orders it, one serving at a time. */
-export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuDialogProps) {
+export function MenuDialog({ snapshot, pending, onOrder, onClose }: MenuDialogProps) {
   const { host, visitor, allowance, kitchen } = snapshot;
   const dishes = menuOf(kitchen.counters).map((counter) => ({ counter, block: orderBlock(counter, snapshot) }));
   // The same for every dish: said once, over the cards.
@@ -33,7 +33,7 @@ export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuD
       ) : (
         <>
           {isFull ? (
-            <p className="gm-note p-3 text-sm">{blockText("appetite", snapshot, nowMs)}</p>
+            <FullNote snapshot={snapshot} />
           ) : (
             <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-sm font-semibold">
               <span aria-hidden className="gm-icon gm-icon-appetite size-6" />
@@ -52,6 +52,10 @@ export function MenuDialog({ snapshot, nowMs, pending, onOrder, onClose }: MenuD
     </PanelShell>
   );
 }
+
+const FullNote = ({ snapshot }: { snapshot: VisitSnapshot }) => (
+  <p className="gm-note p-3 text-sm">{useNowValue((nowMs) => blockText("appetite", snapshot, nowMs))}</p>
+);
 
 type DishCardProps = { counter: CounterView; block: OrderBlock; pending: boolean; onOrder: () => void };
 

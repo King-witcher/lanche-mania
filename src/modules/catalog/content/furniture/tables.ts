@@ -11,7 +11,7 @@ export const TABLES: readonly Furniture[] = [
     price: { currency: "coins", amount: 500 },
     size: { width: 1, depth: 1 },
     color: { modelKey: "mesa_quadrada", name: "Madeira", swatch: 0xf6bf8f },
-    visual: { color: 0xc08a52, height: 32, sprite: { front: "/sprites/furniture/mesa_quadrada.png" } },
+    visual: { color: 0xc08a52, height: 32, sprite: { front: "/sprites/furniture/mesa_quadrada.webp" } },
   },
   {
     key: "mesa_moderna",
@@ -21,7 +21,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 4,
     price: { currency: "coins", amount: 900 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xf1eee7, height: 32, sprite: { front: "/sprites/furniture/mesa_moderna.png" } },
+    visual: { color: 0xf1eee7, height: 32, sprite: { front: "/sprites/furniture/mesa_moderna.webp" } },
   },
   {
     key: "mesa_redonda",
@@ -31,7 +31,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 7,
     price: { currency: "coins", amount: 1_600 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x8d5a2b, height: 32, sprite: { front: "/sprites/furniture/mesa_redonda.png" } },
+    visual: { color: 0x8d5a2b, height: 32, sprite: { front: "/sprites/furniture/mesa_redonda.webp" } },
   },
   {
     key: "mesa_marmore",
@@ -41,7 +41,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 10,
     price: { currency: "coins", amount: 3_200 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xe7e3ea, height: 32, sprite: { front: "/sprites/furniture/mesa_marmore.png" } },
+    visual: { color: 0xe7e3ea, height: 32, sprite: { front: "/sprites/furniture/mesa_marmore.webp" } },
   },
   {
     key: "mesa_retro",
@@ -51,7 +51,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 12,
     price: { currency: "coins", amount: 3_800 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xf5e0c1, height: 32, sprite: { front: "/sprites/furniture/mesa_retro.png" } },
+    visual: { color: 0xf5e0c1, height: 32, sprite: { front: "/sprites/furniture/mesa_retro.webp" } },
   },
   {
     key: "mesa_industrial",
@@ -61,7 +61,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 15,
     price: { currency: "coins", amount: 4_200 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xab6c41, height: 32, sprite: { front: "/sprites/furniture/mesa_industrial.png" } },
+    visual: { color: 0xab6c41, height: 32, sprite: { front: "/sprites/furniture/mesa_industrial.webp" } },
   },
   {
     key: "mesa_indiana",
@@ -71,7 +71,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 18,
     price: { currency: "coins", amount: 6_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0x79341e, height: 32, sprite: { front: "/sprites/furniture/mesa_indiana.png" } },
+    visual: { color: 0x79341e, height: 32, sprite: { front: "/sprites/furniture/mesa_indiana.webp" } },
   },
   {
     key: "mesa_gala",
@@ -81,7 +81,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 24,
     price: { currency: "coins", amount: 10_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xe9e5ec, height: 32, sprite: { front: "/sprites/furniture/mesa_gala.png" } },
+    visual: { color: 0xe9e5ec, height: 32, sprite: { front: "/sprites/furniture/mesa_gala.webp" } },
   },
   {
     key: "mesa_jardim",
@@ -91,7 +91,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 29,
     price: { currency: "coins", amount: 13_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xcfe3bb, height: 32, sprite: { front: "/sprites/furniture/mesa_jardim.png" } },
+    visual: { color: 0xcfe3bb, height: 32, sprite: { front: "/sprites/furniture/mesa_jardim.webp" } },
   },
   {
     key: "mesa_classica",
@@ -101,7 +101,7 @@ export const TABLES: readonly Furniture[] = [
     unlockLevel: 38,
     price: { currency: "coins", amount: 20_000 },
     size: { width: 1, depth: 1 },
-    visual: { color: 0xf1ede8, height: 32, sprite: { front: "/sprites/furniture/mesa_classica.png" } },
+    visual: { color: 0xf1ede8, height: 32, sprite: { front: "/sprites/furniture/mesa_classica.webp" } },
   },
 ];
 
@@ -109,7 +109,7 @@ const painted = (key: string, name: string, swatch: number) => ({
   key,
   name,
   swatch,
-  visual: { color: swatch, height: 32, sprite: { front: `/sprites/furniture/mesa_quadrada_${key}.png` } },
+  visual: { color: swatch, height: 32, sprite: { front: `/sprites/furniture/mesa_quadrada_${key}.webp` } },
 });
 
 /** Art by art/recolor.mjs. */

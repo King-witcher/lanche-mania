@@ -1,6 +1,7 @@
 import { Memo, type Db } from "@/shared/db";
 import type { StoveRepository } from "../application/ports";
-import type { Stove } from "../domain/stove";
+import { withNew } from "./with-new";
+import { emptyStove, type Stove } from "../domain/stove";
 
 type StoveRow = {
   placedItemId: string;
@@ -24,7 +25,7 @@ export class SqlStoveRepository implements StoveRepository {
       values (${stoveId}, ${playerId})
       on conflict (placed_item_id) do nothing
     `;
-    this.stoves.forget(playerId);
+    this.stoves.change(playerId, (known) => withNew(known, emptyStove(stoveId)));
   }
 
   async find(playerId: string, stoveId: string): Promise<Stove | null> {
@@ -54,13 +55,13 @@ export class SqlStoveRepository implements StoveRepository {
         updated_at = ${now}
       where player_id = ${playerId} and placed_item_id = ${stove.id}
     `;
-    this.stoves.forget(playerId);
+    this.stoves.change(playerId, (known) => known.map((old) => (old.id === stove.id ? stove : old)));
   }
 
   async remove(playerId: string, stoveId: string): Promise<void> {
     await this.db`
       delete from kitchen.stoves where player_id = ${playerId} and placed_item_id = ${stoveId}
     `;
-    this.stoves.forget(playerId);
+    this.stoves.change(playerId, (known) => known.filter(({ id }) => id !== stoveId));
   }
 }

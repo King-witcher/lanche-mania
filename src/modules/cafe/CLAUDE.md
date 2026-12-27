@@ -24,7 +24,7 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
   vez; `seating` também diz o motivo (`no_table`, `not_facing`, `no_access`)
   e a casa de onde o garçom serve (a cena usa a mesma conta).
 - **Decoração** (`roomDecor`, `domain/decor.ts`): em pontos inteiros. Cada peça que não é a simples do começo (`isStartingPiece`, do catálogo) soma os de `DECOR_POINTS`
-  do seu grupo, até `decorLimits(size)`. A escala é fina para uma cadeira sozinha valer um número inteiro. **Nunca depende do preço nem do estilo**: peça nova
+  do seu grupo, até `decorLimits(size)`. Quanto vale cada peça (simples, troféu, de evento ou comum) está só em `decorWorth` (`domain/decor-worth.ts`): a sala, a loja e o cartão do móvel usam a mesma conta. A escala é fina para uma cadeira sozinha valer um número inteiro. **Nunca depende do preço nem do estilo**: peça nova
   no catálogo não ganha nota nenhuma. Quem transforma os pontos em clientes e gorjeta é o `dining`.
 - `completeSets` (`domain/decor-sets.ts`): conjuntos (`DECOR_SETS` do catálogo) com todas as peças na sala. Cada um vale mais um enfeite, dentro do limite.
 - **Baú** (`cafe.stored_furniture`): peças do jogador fora da sala, só chave e
@@ -58,17 +58,17 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - **Nome** (`domain/cafe-name.ts`): até `CAFE_NAME_MAX_LENGTH`; vazio vira `null`, e quem mostra decide o texto (`cafeTitle`, no `play`).
 - **Andar** (`domain/walking.ts`): caminhos entre casas livres (`walkPath`), sempre com casas vizinhas. A rua é `x < 0`,
   e só se entra pela casa da porta. Servidor e cena usam a mesma conta: mudar aqui muda onde o visitante pode chegar.
-- `createCafe` é idempotente (`on conflict do nothing`).
+- `createCafe` é idempotente (`on conflict do nothing`). `hasCafe` não trava nem lembra a resposta: é a única leitura que pode vir antes do `lockCafe`.
 
 ## API pública
 
 Server (`@/modules/cafe`): `cafe(db)` →
-`createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `addToChest`, `takeStoredItems`, `upgradeStove`, `swapPieces`, `expand`, `improveComfort`,
+`hasCafe`, `createCafe`, `lockCafe`, `placeItem`, `moveItem`, `removeItem`, `storeItem`, `placeStoredItem`, `addToChest`, `takeStoredItems`, `upgradeStove`, `swapPieces`, `expand`, `improveComfort`,
 `acquireSurface`, `applySurface`, `rename`, `listNames`, `getRoomView`. Tipos: `RoomView`, `CafeView` (com a decoração),
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `roomLimitOf`, `isRoomFullOf`, `replacedBy`, `seating` (status de cada cadeira e motivo), `roomDecor`, `DECOR_GROUPS`, `DECOR_POINTS`, `decorGroupOf`, `EVENT_POINTS`, `TROPHY_POINTS`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `ownsSurfaceInSomeColor`, `surfacePriceFor`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `streetCell`, `CAFE_NAME_MAX_LENGTH`, tipos de
+`canPlace`, `countSeats`, `roomLimitOf`, `isRoomFullOf`, `replacedBy`, `seating` (status de cada cadeira e motivo), `roomDecor`, `DECOR_GROUPS`, `DECOR_POINTS`, `decorGroupOf`, `decorWorth`, `EVENT_POINTS`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `ownsSurfaceInSomeColor`, `surfacePriceFor`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `streetCell`, `CAFE_NAME_MAX_LENGTH`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)

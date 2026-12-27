@@ -3,13 +3,12 @@ import { roomDecor } from "@/modules/cafe/client";
 import type { CurrentUser } from "@/modules/identity";
 import { SocialError } from "@/modules/social";
 import { ensure } from "@/shared/kernel";
-import type { PlayContext } from "../context";
+import type { PlayContext } from "../pipeline/context";
 import { listNeighbors } from "../neighbors/list-neighbors";
-import { forOpenTabs } from "../open-tabs";
-import { playerLevel } from "../player-level";
-import type { VisitSnapshot } from "../visit-snapshot";
-import { residentDining, residentKitchen } from "./resident-day";
-import { residentRoom } from "./resident-views";
+import { playerLevel } from "../lookups/player-level";
+import type { VisitSnapshot } from "../contracts/visit-snapshot";
+import { residentDining, residentKitchen } from "../../domain/resident-day";
+import { residentRoom } from "../../domain/resident-room";
 
 /** Who is already at the tables when the visitor gets there. */
 const GUESTS_ON_ARRIVAL = 6;
@@ -17,9 +16,9 @@ const GUESTS_ON_ARRIVAL = 6;
 /** The visit to a resident's café (GDD §12): only the visitor comes from the database. */
 export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser, resident: Resident): Promise<VisitSnapshot> {
   const visitorId = visitor.playerId;
-  const level = await playerLevel(visitor);
+  const [level, users] = await Promise.all([playerLevel(visitor), visitor.identity.listUsers()]);
   const [neighbors, wallet, allowance, sentGifts, [ownName]] = await Promise.all([
-    listNeighbors(visitor),
+    listNeighbors(visitor, users),
     visitor.economy.getWalletView(visitorId),
     // Only to eat: helps and ratings have a limit per neighbor, so each new resident would be coins and XP for free.
     visitor.social.getAllowance({ visitorId, hostId: null, visitorLevel: level, now: visitor.now }),
@@ -33,7 +32,7 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
   const room = residentRoom(resident);
   const cafe = { ...room, decor: roomDecor(room, nowMs) };
   const kitchen = residentKitchen(resident, cafe.items, nowMs);
-  return forOpenTabs({
+  return {
     serverNow: nowMs,
     visitor: { player: { ...user, cafeName: ownName?.name ?? null }, level, wallet, sentGifts },
     host,
@@ -53,7 +52,7 @@ export async function buildResidentVisit(visitor: PlayContext, user: CurrentUser
     keepsakes: [],
     neighbors,
     notices: [...visitor.notices],
-  });
+  };
 }
 
 function halfwayThrough(level: number): VisitSnapshot["hostProgress"] {

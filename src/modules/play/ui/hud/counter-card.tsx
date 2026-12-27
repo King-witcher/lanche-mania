@@ -4,11 +4,11 @@ import Image from "next/image";
 import { findFurniture, findRecipe } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import { type CounterView, counterWorth, SeasoningRow, seasoningOn } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { type SeasonAmount, useSeasonAmount } from "../interaction/use-season-amount";
 import { foodLastsText, hallFacts } from "../state/hall-facts";
 import { cx, ui } from "../theme";
-import { CurrencyIcon, PriceTag } from "./currency";
+import { CurrencyIcon, PriceTag } from "../kit/currency";
 import { ExplainRow } from "./explain/explain-parts";
 import { moreText } from "./explain/more-text";
 

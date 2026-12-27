@@ -11,7 +11,7 @@ PixiJS), para jogar em casa na rede local.
 - Quem: [docs/characters.md](docs/characters.md), os personagens: voz, relações, visual e como escrever falas
 - Como: [docs/architecture.md](docs/architecture.md), as camadas, fronteiras e o fluxo de uma ação
 - Por quê: [docs/decisions.md](docs/decisions.md), o índice das decisões (um arquivo por tema em `docs/decisions/`)
-- Cada módulo tem um `CLAUDE.md` com suas invariantes: leia o do módulo que for tocar.
+- Cada módulo tem um `CLAUDE.md` com suas invariantes: leia o do módulo que for tocar. O `play` tem outros, dentro das pastas.
 
 ## Comandos
 

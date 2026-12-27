@@ -32,7 +32,6 @@ export async function serveToCounter(
     : chooseCounterFor(await counters.listByPlayer(playerId), dish);
   const filled = addDish(counter, dish, now);
 
-  await stoves.save(playerId, collected.stove, now);
-  await counters.save(playerId, filled, now);
+  await Promise.all([stoves.save(playerId, collected.stove, now), counters.save(playerId, [filled], now)]);
   return { recipeKey: dish.recipeKey, servings: dish.servings, counterId: counter.id };
 }

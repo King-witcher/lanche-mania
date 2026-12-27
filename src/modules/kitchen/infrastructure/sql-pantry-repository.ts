@@ -25,6 +25,9 @@ export class SqlPantryRepository implements PantryRepository {
       set quantity = excluded.quantity, updated_at = excluded.updated_at
       where kitchen.pantry.quantity <> excluded.quantity
     `;
-    this.pantries.forget(playerId);
+    this.pantries.change(playerId, (known) => {
+      const all = Object.entries({ ...known, ...pantry });
+      return Object.fromEntries(all.filter(([, quantity]) => quantity > 0));
+    });
   }
 }

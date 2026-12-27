@@ -14,7 +14,7 @@ const INK = "#3b2414";
 const SIZE = 512;
 const ICO_SIZES = [16, 32, 48];
 
-const cup = await fs.readFile(path.join(ROOT, "public/sprites/dishes/cafe_coado.png"));
+const cup = await fs.readFile(path.join(ROOT, "art/sprites/dishes/cafe_coado.png"));
 
 /** `corner`: 0 for the phone, which rounds the icon by itself. `cupSize`: share of the tile. */
 async function icon({ corner, border, cupSize }) {

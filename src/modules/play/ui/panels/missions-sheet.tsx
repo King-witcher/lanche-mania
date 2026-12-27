@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChallengeList, MissionsPanel } from "@/modules/progression/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import { ChallengeList, type ChallengeView, MissionsPanel } from "@/modules/progression/client";
+import { MINUTE } from "@/shared/kernel/time";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { useNow } from "../clock/use-clock";
 import { GOAL_SECTIONS, goalsOf, type GoalSection } from "../state/goal-sections";
 import type { Rewards } from "../state/use-rewards";
 import type { SeenGoals } from "../state/use-seen-goals";
 import { cx, ui } from "../theme";
-import { PanelShell } from "./panel-shell";
+import { PanelShell } from "../kit/panel-shell";
 
 type MissionsSheetProps = {
   snapshot: GameSnapshot;
-  nowMs: number;
   rewards: Rewards;
   seenGoals: SeenGoals;
   onClose: () => void;
@@ -20,7 +21,7 @@ type MissionsSheetProps = {
 const LABELS: Record<GoalSection, string> = { today: "Hoje", more: "Mais" };
 
 /** The lessons; once those are over, what is for today and what lasts longer. */
-export function MissionsSheet({ snapshot, nowMs, rewards, seenGoals, onClose }: MissionsSheetProps) {
+export function MissionsSheet({ snapshot, rewards, seenGoals, onClose }: MissionsSheetProps) {
   const { waiting } = rewards;
   const [section, setSection] = useState<GoalSection>(waiting.today === 0 && waiting.more > 0 ? "more" : "today");
   const { learning, missions } = snapshot.progress;
@@ -60,41 +61,43 @@ export function MissionsSheet({ snapshot, nowMs, rewards, seenGoals, onClose }: 
       </div>
       <div role="tabpanel" aria-label={LABELS[section]} className="mt-3">
         <ClaimAll rewards={rewards} />
-        {section === "today" ? (
-          <Today snapshot={snapshot} nowMs={nowMs} rewards={rewards} />
-        ) : (
-          <More snapshot={snapshot} nowMs={nowMs} rewards={rewards} />
-        )}
+        {section === "today" ? <Today snapshot={snapshot} rewards={rewards} /> : <More snapshot={snapshot} rewards={rewards} />}
       </div>
     </PanelShell>
   );
 }
 
-type SectionProps = Pick<MissionsSheetProps, "snapshot" | "nowMs" | "rewards">;
+type SectionProps = Pick<MissionsSheetProps, "snapshot" | "rewards">;
 
-function Today({ snapshot, nowMs, rewards }: SectionProps) {
+function Today({ snapshot, rewards }: SectionProps) {
   const { challenges } = goalsOf("today", snapshot);
   return (
     <>
       <SectionTitle>Desafios do dia</SectionTitle>
-      <ChallengeList challenges={challenges} nowMs={nowMs} onClaim={rewards.claimChallenge} claiming={rewards.claiming} />
+      <Challenges challenges={challenges} rewards={rewards} />
       <Note>{challenges.length > 0 ? "Amanhã tem outros. " : "Você já fez todos os de hoje. "}O dia vira às 4 h da manhã.</Note>
     </>
   );
 }
 
-function More({ snapshot, nowMs, rewards }: SectionProps) {
+function More({ snapshot, rewards }: SectionProps) {
   const { challenges, missions } = goalsOf("more", snapshot);
   return (
     <>
       <SectionTitle>Por tempo limitado</SectionTitle>
-      <ChallengeList challenges={challenges} nowMs={nowMs} onClaim={rewards.claimChallenge} claiming={rewards.claiming} />
+      <Challenges challenges={challenges} rewards={rewards} />
       {challenges.length === 0 && <Note>Nenhuma meta aberta agora. Logo aparece outra.</Note>}
       <SectionTitle>Sem pressa</SectionTitle>
       <MissionsPanel missions={missions} onClaim={rewards.claimOne} claiming={rewards.claiming} />
       {missions.length === 0 && <Note>Você já fez todas as missões.</Note>}
     </>
   );
+}
+
+function Challenges({ challenges, rewards }: { challenges: ChallengeView[]; rewards: Rewards }) {
+  // What it says of the time left is in hours, or days.
+  const nowMs = useNow(MINUTE);
+  return <ChallengeList challenges={challenges} nowMs={nowMs} onClaim={rewards.claimChallenge} claiming={rewards.claiming} />;
 }
 
 function ClaimAll({ rewards }: { rewards: Rewards }) {

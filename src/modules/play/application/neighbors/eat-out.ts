@@ -1,10 +1,10 @@
 import { findRecipe } from "@/modules/catalog";
 import { formatCoins } from "@/modules/economy/client";
 import type { OrderPlan, RecordOrderInput } from "@/modules/social";
-import type { PlayContext } from "../context";
-import { grantXpWithRewards } from "../grant-xp-with-rewards";
-import { playerLevel } from "../player-level";
-import { servingsText } from "../servings";
+import type { PlayContext } from "../pipeline/context";
+import { grantXpWithRewards } from "../effects/grant-xp-with-rewards";
+import { playerLevel } from "../lookups/player-level";
+import { servingsText } from "../../domain/servings";
 
 export type MealOut = Pick<
   RecordOrderInput,

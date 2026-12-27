@@ -47,7 +47,7 @@ export type Recipe = {
   pricePerServing: number;
   /** XP each customer who eats it gives. Chosen dish by dish, so that some are better for XP and others for coins. */
   xpPerServing: number;
-  /** `sprite`: dish art under /public, e.g. "/sprites/dishes/cafe_coado.png"; `color` is the fallback. */
+  /** `sprite`: dish art under /public, e.g. "/sprites/dishes/cafe_coado.webp"; `color` is the fallback. */
   visual: { color: number; sprite?: string };
 };
 
@@ -288,7 +288,7 @@ export type CharacterKey = string;
 
 /** Someone who shows up in the hall. No character changes how many customers come, prices or reputation. */
 export type Character = {
-  /** Also names their pictures: /public/sprites/actors/<key>/<key>_<pose>.png. */
+  /** Also names their pictures: /public/sprites/actors/<key>/<key>_<pose>.webp. */
   key: CharacterKey;
   name: string;
   role: "customer" | "waiter";

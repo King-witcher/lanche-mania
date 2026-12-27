@@ -4,7 +4,7 @@ import type { RefObject } from "react";
 import { type PlacedItemView, seating } from "@/modules/cafe/client";
 import { findFurniture } from "@/modules/catalog";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { SEAT_PROBLEM_TEXT } from "../format";
 import { FollowItem } from "../scene/follow-item";
 import type { SceneHandle } from "../scene/types";

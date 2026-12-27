@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CITY_LOTS, RESIDENTS } from "@/modules/catalog";
-import type { NeighborView } from "../../application/snapshot";
-import type { VisitSnapshot } from "../../application/visit-snapshot";
+import type { NeighborView } from "../../application/contracts/snapshot";
+import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { planCity } from "../scene/backdrop/city-plan";
 import { cafeLots } from "../scene/backdrop/cafe-lots";
 import { cityProps, footprintOf, type Prop } from "../scene/backdrop/city-props";

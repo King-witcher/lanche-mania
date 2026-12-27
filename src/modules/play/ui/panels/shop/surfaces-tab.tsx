@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { ALL_SURFACES, colorsOf, eventCollectionOf, shopKeyOf, styleLine, SURFACES, type Surface, type SurfaceKind } from "@/modules/catalog";
 import { ownsSurface, surfacePriceFor } from "@/modules/cafe/client";
-import type { GameSnapshot } from "../../../application/snapshot";
+import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { ColorSwatches } from "../../color-swatches";
-import { canAfford } from "./afford";
+import { canAfford } from "../../kit/afford";
 import { decorGain } from "./decor-gain";
-import { SurfaceArt } from "./item-art";
+import { SurfaceArt } from "../../kit/item-art";
 import { shopShelf } from "./shelf";
 import { ShopCard, ShopGrid } from "./shop-card";
 

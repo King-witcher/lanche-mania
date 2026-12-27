@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { type CharacterKey, PATCH_NOTE_KINDS, type PatchNoteKind, type Release } from "@/modules/catalog";
-import { PanelShell } from "../panels/panel-shell";
-import { useSelfOpenedDialog } from "../panels/use-self-opened-dialog";
+import { PanelShell } from "../kit/panel-shell";
+import { useSelfOpenedDialog } from "../kit/use-self-opened-dialog";
 import { avatarArt } from "../scene/actor-art";
 import { cx, ui } from "../theme";
 import { NoteItems, NotePictures } from "./note-items";

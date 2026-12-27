@@ -1,8 +1,8 @@
 import { findRecipe, RECIPES, type RecipeKey } from "@/modules/catalog";
 import { stoveStatusAt } from "@/modules/kitchen/client";
 import { HOUR, MINUTE } from "@/shared/kernel";
-import { servingsOnCounters } from "../../application/servings";
-import type { GameSnapshot } from "../../application/snapshot";
+import { servingsOnCounters } from "../../domain/servings";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import type { NextStep } from "./guide-types";
 
 /** Food for less than this on the counters, and it is worth starting something quick. */

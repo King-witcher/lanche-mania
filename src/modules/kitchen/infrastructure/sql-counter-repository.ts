@@ -1,6 +1,7 @@
 import { Memo, type Db } from "@/shared/db";
 import type { CounterRepository } from "../application/ports";
-import type { Counter } from "../domain/counter";
+import { emptyCounter, type Counter } from "../domain/counter";
+import { withNew } from "./with-new";
 
 type CounterRow = {
   placedItemId: string;
@@ -28,7 +29,7 @@ export class SqlCounterRepository implements CounterRepository {
       values (${counterId}, ${playerId})
       on conflict (placed_item_id) do nothing
     `;
-    this.counters.forget(playerId);
+    this.counters.change(playerId, (known) => withNew(known, emptyCounter(counterId)));
   }
 
   async find(playerId: string, counterId: string): Promise<Counter | null> {
@@ -47,25 +48,37 @@ export class SqlCounterRepository implements CounterRepository {
     });
   }
 
-  async save(playerId: string, counter: Counter, now: Date): Promise<void> {
+  /** One update for all of them: after an absence, every counter of the café changes at once. */
+  async save(playerId: string, counters: readonly Counter[], now: Date): Promise<void> {
+    if (counters.length === 0) return;
     await this.db`
-      update kitchen.counters set
-        recipe_key = ${counter.recipeKey},
-        servings = ${counter.servings},
-        price_per_serving = ${counter.pricePerServing},
-        filled_at = ${counter.filledAt},
-        seasoning_key = ${counter.seasoningKey},
-        seasoned_servings = ${counter.seasonedServings},
+      update kitchen.counters as c set
+        recipe_key = written.recipe_key,
+        servings = written.servings,
+        price_per_serving = written.price_per_serving,
+        filled_at = written.filled_at,
+        seasoning_key = written.seasoning_key,
+        seasoned_servings = written.seasoned_servings,
         updated_at = ${now}
-      where player_id = ${playerId} and placed_item_id = ${counter.id}
+      from unnest(
+        ${counters.map(({ id }) => id)}::uuid[],
+        ${counters.map(({ recipeKey }) => recipeKey)}::text[],
+        ${counters.map(({ servings }) => servings)}::integer[],
+        ${counters.map(({ pricePerServing }) => pricePerServing)}::integer[],
+        ${counters.map(({ filledAt }) => filledAt)}::timestamptz[],
+        ${counters.map(({ seasoningKey }) => seasoningKey)}::text[],
+        ${counters.map(({ seasonedServings }) => seasonedServings)}::integer[]
+      ) as written (placed_item_id, recipe_key, servings, price_per_serving, filled_at, seasoning_key, seasoned_servings)
+      where c.player_id = ${playerId} and c.placed_item_id = written.placed_item_id
     `;
-    this.counters.forget(playerId);
+    const saved = new Map(counters.map((counter) => [counter.id, counter]));
+    this.counters.change(playerId, (known) => known.map((old) => saved.get(old.id) ?? old));
   }
 
   async remove(playerId: string, counterId: string): Promise<void> {
     await this.db`
       delete from kitchen.counters where player_id = ${playerId} and placed_item_id = ${counterId}
     `;
-    this.counters.forget(playerId);
+    this.counters.change(playerId, (known) => known.filter(({ id }) => id !== counterId));
   }
 }

@@ -2,14 +2,10 @@ import postgres from "postgres";
 import type { Db } from "@/shared/db";
 import { DomainError } from "@/shared/kernel";
 import type { CurrentUser } from "../domain/user";
-import { avatarOf } from "../domain/avatar";
 import type { NewUser, Profile, UserRepository } from "../application/ports";
+import { toUser, type UserRow } from "./user-row";
 
 const UNIQUE_VIOLATION = "23505";
-
-type UserRow = Omit<CurrentUser, "avatarKey"> & { avatarKey: string | null };
-
-const toUser = ({ avatarKey, ...user }: UserRow): CurrentUser => ({ ...user, avatarKey: avatarOf(avatarKey, user.id) });
 
 export class SqlUserRepository implements UserRepository {
   constructor(private readonly db: Db) {}

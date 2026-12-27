@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import type { RecipeKey } from "@/modules/catalog";
 import { RecipePicker } from "@/modules/kitchen/client";
-import type { GameSnapshot } from "../../application/snapshot";
+import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { onlyDishAt, type TutorialStage } from "../guide/tutorial";
 import { type FreeStove, freeStoves, withChosenDishes } from "../interaction/chosen-dishes";
 import type { KitchenQueue } from "../interaction/use-kitchen-queue";
 import { hallFacts } from "../state/hall-facts";
-import { Modal } from "./panel-shell";
+import { Modal } from "../kit/panel-shell";
 import { stoveBonus } from "./stove-bonus";
 
 /** Time to see the last dish leave for its stove, and for a double click not to reach the room behind. */
@@ -16,7 +16,6 @@ const LAST_LOOK_MS = 450;
 
 type MenuModalProps = {
   snapshot: GameSnapshot;
-  nowMs: number;
   /** The stove the player clicked, which gets the first dish; missing when the menu comes from the toolbar. */
   stoveId?: string;
   /** Dish the current mission asks for. */
@@ -36,21 +35,12 @@ type MenuModalProps = {
  * tutorial, which has something to show in the room. With no free stove when
  * it opens, it is only for reading.
  */
-export function MenuModal({
-  snapshot,
-  nowMs,
-  stoveId,
-  wantedRecipeKey,
-  tutorial,
-  cooking,
-  onEditStove,
-  improveStove,
-  onClose,
-}: MenuModalProps) {
+export function MenuModal({ snapshot, stoveId, wantedRecipeKey, tutorial, cooking, onEditStove, improveStove, onClose }: MenuModalProps) {
   /** Where the last dish went, once the player has chosen one. */
   const [last, setLast] = useState<FreeStove>();
-  const { cafe, kitchen, wallet } = withChosenDishes(snapshot, cooking.chosen, nowMs);
-  const free = freeStoves({ cafe, kitchen }, nowMs, stoveId);
+  // A stove is free or not at any time: no clock needed.
+  const { cafe, kitchen, wallet } = withChosenDishes(snapshot, cooking.chosen, snapshot.serverNow);
+  const free = freeStoves({ cafe, kitchen }, snapshot.serverNow, stoveId);
   const next = free.at(0);
   // With every stove taken, the board stays as it was until it closes.
   const target = next ?? last;

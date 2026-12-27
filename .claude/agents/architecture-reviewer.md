@@ -26,7 +26,7 @@ Os arquivos que o chamador indicar; se não indicar, os alterados
    (`components/`, `hooks/`, `services/`, `utils/`). `src/app/` só roteia e
    monta UI de módulos, sem regra.
 2. **Camadas**: `ui → application → domain`; `infrastructure → application/domain`.
-   Domain não importa application/infrastructure/ui.
+   Domain não importa application/infrastructure/ui. O do `play` pode ler os `client` dos módulos.
 3. **Domínio puro**: sem `Date.now()`, `new Date()` sem argumento,
    `Math.random()`, `process.env`, I/O, React, Pixi. `now` vem do input.
 4. **Fronteiras**: de fora só `@/modules/<m>` ou `@/modules/<m>/client`;

@@ -2,8 +2,8 @@
 
 import { LoyaltyCard, type LoyaltyCardProps } from "@/modules/progression/client";
 import { cx, ui } from "../theme";
-import { PanelShell } from "./panel-shell";
-import { useSelfOpenedDialog } from "./use-self-opened-dialog";
+import { PanelShell } from "../kit/panel-shell";
+import { useSelfOpenedDialog } from "../kit/use-self-opened-dialog";
 
 /** Opens by itself while today's place is waiting to be scratched, and from its button in the corner. */
 export function LoyaltyDialog({ onClose, ...card }: LoyaltyCardProps & { onClose: () => void }) {

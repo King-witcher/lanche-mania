@@ -6,7 +6,7 @@ export type EmptiedStove = {
   stoveId: string;
   recipeKey: RecipeKey;
   /** Tells this batch from the next one of the same dish. */
-  readyAt: number | null;
+  readyAt: number;
   /** 0 when it spoiled. */
   servings: number;
 };
