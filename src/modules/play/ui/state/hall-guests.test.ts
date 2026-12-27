@@ -47,7 +47,7 @@ describe("hall guests", () => {
   it("sends the visitor of the high rating first, with a Diamond held until they pay", () => {
     const guests = guestsFromSync({ ...sync, starVisitor: { characterKey: "aurora", premium: 1 } }, 0);
     expect(guests.map((g) => g.characterKey)).toEqual(["aurora", undefined, undefined, undefined]);
-    const rich = { ...snapshot(100, 40), wallet: { coins: 100, premium: 5 } };
+    const rich = { ...snapshot(100, 40), wallet: { coins: 100, premium: 5, unseenRefund: 0 } };
     expect(withoutHeld(rich, guests).wallet.premium).toBe(4);
     expect(withoutHeld(rich, guests.slice(1)).wallet.premium).toBe(5);
   });

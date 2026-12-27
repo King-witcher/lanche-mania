@@ -25,6 +25,10 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-27 | [Tudo que é caixa segue o ângulo exato da grade](decisions/arte.md#2026-12-27--tudo-que-é-caixa-segue-o-ângulo-exato-da-grade) | Arte |
+| 2026-12-26 | [Quantos móveis cabem na sala, e comprar um de cada vez](decisions/decoracao.md#2026-12-26--quantos-móveis-cabem-na-sala-e-comprar-um-de-cada-vez) | Móveis, decoração e editor |
+| 2026-12-26 | [Servir passando o dedo pelos fogões](decisions/interface.md#2026-12-26--servir-passando-o-dedo-pelos-fogões) | Interface |
+| 2026-12-26 | [Peça de evento custa o mesmo para todos](decisions/decoracao.md#2026-12-26--peça-de-evento-custa-o-mesmo-para-todos) | Móveis, decoração e editor |
 | 2026-12-25 | [Cadeira e balcão de fazenda, para a Caseira ficar completa](decisions/decoracao.md#2026-12-25--cadeira-e-balcão-de-fazenda-para-a-caseira-ficar-completa) | Móveis, decoração e editor |
 | 2026-12-25 | [O Cardápio fica aberto para encher a cozinha](decisions/interface.md#2026-12-25--o-cardápio-fica-aberto-para-encher-a-cozinha) | Interface |
 | 2026-12-25 | [A nota da casa mede o cardápio, e a lanchonete não fecha mais](decisions/salao.md#2026-12-25--a-nota-da-casa-mede-o-cardápio-e-a-lanchonete-não-fecha-mais) | Salão, cozinha e popularidade |

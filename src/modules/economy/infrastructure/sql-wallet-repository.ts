@@ -1,10 +1,10 @@
 import type { Db } from "@/shared/db";
 import type { BalanceChange, WalletRepository } from "../application/ports";
 import type { LedgerEntryView } from "../application/views";
-import type { Balances } from "../domain/wallet";
+import type { Balances, Wallet } from "../domain/wallet";
 
 // postgres.js returns bigint columns as strings; balances stay far below 2^53.
-type BalanceRow = { coins: string; premium: number };
+type WalletRow = { coins: string; premium: number; unseenRefund: string };
 type LedgerRow = Omit<LedgerEntryView, "balanceAfter" | "createdAt"> & {
   balanceAfter: string;
   createdAt: Date;
@@ -31,11 +31,19 @@ export class SqlWalletRepository implements WalletRepository {
     `;
   }
 
-  async find(playerId: string): Promise<Balances | null> {
-    const [row] = await this.db<BalanceRow[]>`
-      select coins, premium from economy.wallets where player_id = ${playerId}
+  async find(playerId: string): Promise<Wallet | null> {
+    const [row] = await this.db<WalletRow[]>`
+      select coins, premium, unseen_refund from economy.wallets where player_id = ${playerId}
     `;
-    return row ? { coins: Number(row.coins), premium: row.premium } : null;
+    return row ? { coins: Number(row.coins), premium: row.premium, unseenRefund: Number(row.unseenRefund) } : null;
+  }
+
+  async clearUnseenRefund(playerId: string, now: Date): Promise<void> {
+    await this.db`
+      update economy.wallets
+         set unseen_refund = 0, updated_at = ${now}
+       where player_id = ${playerId} and unseen_refund > 0
+    `;
   }
 
   credit(change: BalanceChange): Promise<number | null> {

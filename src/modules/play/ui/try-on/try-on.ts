@@ -42,8 +42,8 @@ export type Deal = {
   problem: string | null;
 };
 
-export function dealOf(tryOn: TryOn, { cafe, wallet, progress, serverNow }: Pick<GameSnapshot, "cafe" | "wallet" | "progress" | "serverNow">): Deal | null {
-  const asked = tryOn.kind === "swap" ? swapAsked(tryOn.swap) : surfaceAsked(tryOn.surfaceKey, cafe, progress.level);
+export function dealOf(tryOn: TryOn, { cafe, wallet, serverNow }: Pick<GameSnapshot, "cafe" | "wallet" | "serverNow">): Deal | null {
+  const asked = tryOn.kind === "swap" ? swapAsked(tryOn.swap) : surfaceAsked(tryOn.surfaceKey, cafe);
   if (!asked) return null;
   const { piece, price } = asked;
   const { currency } = price;
@@ -74,7 +74,7 @@ function swapAsked({ fromKey, toKey, quantity }: SwapInput): Asked {
   return swap ? { piece: swap.to, price: { ...swap.price, amount: swap.price.amount * quantity } } : null;
 }
 
-function surfaceAsked(surfaceKey: string, { ownedSurfaceKeys }: CafeView, playerLevel: number): Asked {
+function surfaceAsked(surfaceKey: string, { ownedSurfaceKeys }: CafeView): Asked {
   const surface = findSurface(surfaceKey);
-  return surface ? { piece: surface, price: surfacePriceFor(surface, ownedSurfaceKeys, playerLevel) } : null;
+  return surface ? { piece: surface, price: surfacePriceFor(surface, ownedSurfaceKeys) } : null;
 }

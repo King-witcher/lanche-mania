@@ -171,8 +171,7 @@ export type SurfaceKind = Surface["kind"];
  * Pieces on sale only while an event lasts, from `startsAt` to `endsAt` (GDD
  * §8): a date everybody knows, or anything we come up with. What the player
  * bought stays forever, and while it lasts its pieces count beyond what the room
- * holds (GDD §6). To bring one back, change the dates. Prices in coins are the
- * ones up to `EVENT_BASE_LEVEL`: from there on they follow the player's level.
+ * holds (GDD §6). To bring one back, change the dates.
  */
 export type EventCollection = {
   key: string;

@@ -41,7 +41,7 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
   **extrato** (ledger) com motivo, para auditoria e depuração.
 - Saldo nunca fica negativo: a compra falha se faltar saldo.
 - Vender um móvel devolve 50% do preço (arredondado para baixo) na mesma
-  moeda. Pisos, paredes e portas não são reembolsáveis. Peça de evento devolve metade do preço de até o nível 15 (§8).
+  moeda. Pisos, paredes e portas não são reembolsáveis.
 
 ## 4. Cozinha (fogões)
 
@@ -57,6 +57,9 @@ estragado ──limpar──▶ vazio              (sem reembolso)
 cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 ```
 
+- **Servir passando o dedo** (ou o mouse): apertar em um fogão com prato pronto ou estragado e arrastar pelos outros serve ou limpa cada um, na hora.
+  O prato pula para o balcão, com um som que sobe uma nota a cada um. Tocar em um por um também vale. Sem balcão livre, o prato fica no fogão, com um aviso.
+  Arrastar a partir de qualquer outro lugar continua movendo a câmera.
 - **Sem preparo**: escolher a receita já põe o prato no fogo, sem outros cliques. O modo de fazer
   ("Moer os grãos", "Bater a massa"...) fica só no catálogo: nenhuma tela mostra.
 - **Vizinho ajudando** (§12): um vizinho pode limpar um fogão estragado na sua cozinha.
@@ -582,14 +585,28 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - **Toque:** tocar seleciona e arrastar o selecionado move; arrastar fora
     dele move a câmera.
   - Soltar onde não cabe devolve o móvel ao lugar de antes.
-  - Comprar continua com outro igual na mão até o jogador parar ou o saldo
-    não dar para mais um.
+  - **Compra-se uma peça por vez**: depois de cada uma a mão fica vazia, e a barra oferece "Comprar outra", com o preço. O que sai do baú
+    continua com outro igual na mão até acabar.
   - Cadeira encostada numa mesa se vira sozinha para ela, a não ser que o
     jogador a tenha girado enquanto a posiciona.
   - O piso sob cada cadeira mostra se ela conta como lugar (verde) ou não
     (vermelho), já contando com o móvel na mão. A cadeira na mão segue as mesmas cores, e o móvel inteiro
     fica avermelhado onde não cabe: a barra não repete isso em texto. O salão fica vazio e em
     pausa (só visual) durante a edição.
+- **Quantos cabem**: a loja só vende o que ainda cabe na sala. Vale o que está nela, **nunca o que está no baú**, para dar para guardar coleções inteiras.
+
+  | Peça | Limite na sala |
+  |---|---|
+  | Cadeira | os lugares que a equipe atende (§6) e mais 7: de 14, com um garçom, a 63, com oito |
+  | Mesa | metade das cadeiras |
+  | Fogão | 20 |
+  | Balcão | 30 |
+  | Enfeites | sem limite |
+
+  - Cadeira além do que os garçons atendem é permitida até ali, com um aviso na barra antes da compra: às vezes ela só completa uma mesa.
+  - Quem já passou do limite não perde nada: só não põe mais.
+- **Trocar com o baú**: soltar uma cadeira nova em cima de outra, de outro modelo ou cor, troca as duas: a antiga vai para o baú, e a nova fica virada para o mesmo lado. Vale também para mesas,
+  para peça comprada ou do baú. Com a sala cheia, uma coleção guardada volta assim.
 - **Trocar no lugar**: mesa, cadeira, balcão e fogão viram outro modelo ou outra cor onde estão, **um só ou todos os iguais de uma vez**. Custa o preço do novo
   menos metade do atual, como vender e comprar; se der menos que zero, o jogador recebe a diferença. Está no clique do móvel e no menu do botão direito.
 - **Ver na sala** (o provador): da troca e da loja de pisos, paredes e portas, mostra a própria sala com a mudança antes de pagar. Só na tela de quem
@@ -658,14 +675,13 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - **Quem vê**: a partir do nível da primeira peça. Antes disso, o jogador está aprendendo o jogo.
   - **Contam além do limite da sala**: enquanto o evento dura, cada peça diferente soma mais 20 pontos de decoração, mesmo com a sala cheia de enfeites (§6). Depois,
     conta como qualquer enfeite, e a porta, como qualquer porta. A tooltip diz até quando.
-  - **O preço cresce com o nível**: do 15 em diante, o preço em moedas é multiplicado por `(nível / 15)²` (×4 no nível 30), porque o ganho é uma parte da
-    renda, que cresce assim. O preço em Diamantes não muda, e a venda devolve metade do preço de até o nível 15.
+  - **O preço é o mesmo para todos**, em qualquer nível, como no resto da loja. A venda devolve metade dele (§3).
   - Não entram nos parabéns de nível nem nos desafios sorteados.
   - Podem voltar: basta mudar as datas.
 
   **Natal** (até 6 de janeiro de 2027), com uma missão especial (§7) que paga os Diamantes do trenó:
 
-  | Peça | Nível | Preço até o nível 15 |
+  | Peça | Nível | Preço |
   |---|---|---|
   | Pilha de presentes | 7 | 2.000 moedas |
   | Árvore de Natal | 8 | 6.000 moedas |

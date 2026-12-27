@@ -15,6 +15,8 @@ e do **extrato** (ledger) de todas as alterações. Regras do jogo: GDD seção 
 - `reason` é a união `LedgerReason` (`domain/reasons.ts`); os valores são
   persistidos: adicione novos, nunca renomeie. `ref` é texto livre opcional
   (ex.: id do fogão/móvel) para depuração.
+- **Devolução com aviso**: a migração que devolve moedas soma o valor em `wallets.unseen_refund`, além do saldo e do extrato
+  (`price_refund`). É só o que falta contar ao jogador: a tela mostra uma vez, em qualquer navegador, e `acknowledgeRefund` zera.
 - `openWallet` é idempotente: carteira existente não muda. Cria linhas
   `start` para os saldos iniciais não nulos.
 - Colunas `bigint` chegam como string do postgres.js; o repositório converte
@@ -26,7 +28,8 @@ Server (`@/modules/economy`): `economy(db)` →
 - `openWallet({ playerId, coins, premium, now }): Promise<void>`
 - `credit({ playerId, currency, amount, reason, ref?, now }): Promise<{ balance }>`
 - `debit({ playerId, currency, amount, reason, ref?, now }): Promise<{ balance }>`
-- `getWalletView(playerId): Promise<WalletView>` (`{ coins, premium }`)
+- `getWalletView(playerId): Promise<WalletView>` (`{ coins, premium, unseenRefund }`)
+- `acknowledgeRefund({ playerId, now }): Promise<void>`
 - `getRecentLedger(playerId, limit = 50): Promise<LedgerEntryView[]>` (mais recente primeiro, `createdAt` em ms, limite 1..200)
 
 Client (`@/modules/economy/client`): tipos de view, `LedgerReason`,

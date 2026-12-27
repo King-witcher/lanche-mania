@@ -1,14 +1,18 @@
-import { findFurniture, priceAt, shopKeyOf, type Rotation } from "@/modules/catalog";
+import { findFurniture, shopKeyOf, type Rotation } from "@/modules/catalog";
 import type { ProgressEvent } from "@/modules/progression";
 import { ensure } from "@/shared/kernel";
 import type { PlayContext } from "../context";
+import { maxChairsOf } from "../room-capacity";
 import { playerLevel } from "../player-level";
 import { recordProgress } from "../record-progress";
 import { registerIfAppliance } from "../register-if-appliance";
 
-export type BuyFurnitureArgs = { furnitureKey: string; x: number; y: number; rotation: Rotation };
+export type BuyFurnitureArgs = { furnitureKey: string; x: number; y: number; rotation: Rotation; replacesId?: string };
 
-/** Pays for a piece of furniture and places it; stoves/counters join the kitchen. */
+/**
+ * Pays for a piece of furniture and places it; stoves/counters join the kitchen.
+ * Dropped on another chair or table (`replacesId`), it takes that place and the old one goes to the chest.
+ */
 export async function buyFurniture(ctx: PlayContext, args: BuyFurnitureArgs): Promise<void> {
   const { playerId, now } = ctx;
   const furniture = findFurniture(args.furnitureKey);
@@ -17,12 +21,12 @@ export async function buyFurniture(ctx: PlayContext, args: BuyFurnitureArgs): Pr
 
   await ctx.economy.debit({
     playerId,
-    ...priceAt(furniture, level),
+    ...furniture.price,
     reason: "furniture_purchase",
     ref: furniture.key,
     now,
   });
-  const placed = await ctx.cafe.placeItem({ playerId, ...args, playerLevel: level, now });
+  const placed = await ctx.cafe.placeItem({ playerId, ...args, playerLevel: level, maxChairs: await maxChairsOf(ctx), now });
   await registerIfAppliance(ctx, placed);
 
   const events: ProgressEvent[] = [

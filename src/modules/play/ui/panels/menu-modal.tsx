@@ -6,7 +6,7 @@ import { RecipePicker } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/snapshot";
 import { onlyDishAt, type TutorialStage } from "../guide/tutorial";
 import { type FreeStove, freeStoves, withChosenDishes } from "../interaction/chosen-dishes";
-import type { CookingQueue } from "../interaction/use-cooking-queue";
+import type { KitchenQueue } from "../interaction/use-kitchen-queue";
 import { hallFacts } from "../state/hall-facts";
 import { Modal } from "./panel-shell";
 import { stoveBonus } from "./stove-bonus";
@@ -22,7 +22,7 @@ type MenuModalProps = {
   /** Dish the current mission asks for. */
   wantedRecipeKey?: RecipeKey;
   tutorial: TutorialStage;
-  cooking: CookingQueue;
+  cooking: Pick<KitchenQueue, "chosen" | "cook">;
   /** Missing while the tutorial keeps the stove where it is. */
   onEditStove?: () => void;
   /** How the clicked stove can get better. */

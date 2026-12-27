@@ -50,9 +50,11 @@ Personagem: parta do **Visual** e dos cuidados em
    `node scripts/contact.mjs folha.png 380 asset-drafts/<lote>/*.png`
    Ficou ruim? Apague a imagem, ajuste o prompt e rode de novo.
 5. **Preparar** para o jogo com `readPng`, `trim`, `fit` e `writePng` de
-   `scripts/png.mjs`: cortar a sobra e reduzir ao tamanho final. Prédio ou
-   móvel encostado na grade: mesmo com guia o gerador erra o ângulo (a frente
-   sai a ~0,38 em vez de 0,5). Meça e corrija com `scripts/straighten.mjs`.
+   `scripts/png.mjs`: cortar a sobra e reduzir ao tamanho final.
+   **Tudo que é caixa (móvel, prédio, carro) precisa das arestas a 0,50**: mesmo com guia o gerador erra, e em fileira vira escada.
+   Meça com `node scripts/slopes.mjs [--wide] peça.png`: a borda de trás do tampo e a base, as duas. Só a base torta:
+   `scripts/straighten.mjs`. Tampo torto também (o mais comum): `endireitar-moveis.mjs` ou `endireitar-rua.mjs`, em
+   `asset-drafts/_ferramentas/`, que corrigem cada face a partir do rascunho grande; acrescente a peça na tabela do script.
 6. **Ligar no código** e ver na cena, na escala real.
 
 | Destino | Escala | Ligação |

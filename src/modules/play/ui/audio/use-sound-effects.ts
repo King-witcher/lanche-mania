@@ -4,22 +4,23 @@ import { useCallback, useEffect } from "react";
 import { runningAudio, syncAudio, wakeAudio } from "./audio-output";
 import { effectsPreference, useAudioPreference } from "./audio-preference";
 import { createCashSound } from "./cash-sound";
+import { createServeSound } from "./serve-sound";
 import { createSuccessSound } from "./success-sound";
 
-type Effects = { ctx: AudioContext; success: () => void; cash: () => void };
+type Effects = { ctx: AudioContext; success: () => void; cash: () => void; serve: () => void };
 
 /** One for the whole page: the game and a neighbor's café take turns on it. */
 let effects: Effects | null = null;
 
 function effectsOn(ctx: AudioContext): Effects {
   if (effects?.ctx !== ctx) {
-    effects = { ctx, success: createSuccessSound(ctx, ctx.destination), cash: createCashSound(ctx, ctx.destination) };
+    effects = { ctx, success: createSuccessSound(ctx, ctx.destination), cash: createCashSound(ctx, ctx.destination), serve: createServeSound(ctx, ctx.destination) };
   }
   return effects;
 }
 
 /** Silent until the first click or key of the page (browser autoplay rules), when turned off, or in a hidden tab. */
-function play(effect: "success" | "cash"): void {
+function play(effect: "success" | "cash" | "serve"): void {
   const ctx = runningAudio();
   if (ctx && effectsPreference.read()) effectsOn(ctx)[effect]();
 }
@@ -28,6 +29,8 @@ function play(effect: "success" | "cash"): void {
 export const playSuccess = () => play("success");
 /** A customer paid. */
 export const playCash = () => play("cash");
+/** A dish left its stove. */
+export const playServe = () => play("serve");
 
 /** On the first gesture, so the recording is loaded before the first customer pays. */
 function wakeUp() {

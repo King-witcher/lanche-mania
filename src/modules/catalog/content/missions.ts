@@ -146,7 +146,7 @@ export const MISSIONS: readonly Mission[] = [
     key: "terceiro_fogao",
     title: "Mais fogo na cozinha",
     description: "Compre mais um fogão.",
-    tip: "Com mais um fogão, um prato demorado cozinha enquanto os outros repõem o balcão.",
+    tip: "Vários pratos prontos? Passe o dedo pelos fogões e sirva todos de uma vez.",
     goal: { type: "buy_furniture", kind: "stove", count: 1 },
     reward: { coins: 2_000, premium: 1, xp: 100 },
   },

@@ -15,6 +15,25 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 12,
+    date: "2026-12-27",
+    title: "Tudo servido num gesto só",
+    notes: [
+      {
+        kind: "new",
+        title: "Passe o dedo e sirva tudo",
+        text: "Aperte em um fogão com prato pronto e arraste pelos outros: todos pulam para o balcão, um atrás do outro.",
+        pictures: ["pao_de_queijo", "brigadeiro", "coxinha"],
+      },
+      {
+        kind: "balance",
+        title: "Natal com o mesmo preço para todos",
+        text: "As peças de Natal não ficam mais caras com o seu nível. Pagou a mais? A diferença já voltou para você.",
+        pictures: ["arvore_natal", "poltrona_papai_noel", "guirlanda_natal"],
+      },
+    ],
+  },
+  {
     version: 11,
     date: "2026-12-25",
     title: "Uma casa bem falada",

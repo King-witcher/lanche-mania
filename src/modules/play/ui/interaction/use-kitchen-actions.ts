@@ -1,17 +1,14 @@
 "use client";
 
 import { useCallback, type RefObject } from "react";
-import { findFurniture, findRecipe, findSupply, recipeAtStove } from "@/modules/catalog";
+import { findFurniture, findSupply } from "@/modules/catalog";
 import { formatDuration, potionSavingAt, seasoningOn, type StoveView } from "@/modules/kitchen/client";
-import { stoveLevelIn } from "../../application/stove-level";
 import {
   applyPotion,
-  cleanStove,
   discardDish,
   discardServings,
   rushCooking,
   seasonCounter,
-  serveDish,
   swapPieces,
   upgradeStove,
 } from "../actions";
@@ -23,28 +20,6 @@ import type { SeasonAmount } from "./use-season-amount";
 /** Stove and counter actions, and swapping any piece in place, with the floating feedback shown over the item on success. */
 export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle | null>) {
   const float = useCallback((itemId: string, text: string, tone?: FloatTone) => scene.current?.floatAtItem(itemId, text, tone), [scene]);
-
-  const serve = useCallback(
-    async (stove: StoveView) => {
-      const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
-      const result = await run(() => serveDish(stove.id));
-      if (result?.ok && recipe) {
-        const { servings } = recipeAtStove(recipe, stoveLevelIn(result.snapshot.cafe, stove.id));
-        float(stove.id, `+${servings} porções`);
-      }
-      return result?.ok ?? false;
-    },
-    [run, float],
-  );
-
-  const clean = useCallback(
-    async (stoveId: string) => {
-      const result = await run(() => cleanStove(stoveId));
-      if (result?.ok) float(stoveId, "Fogão limpo", "info");
-      return result?.ok ?? false;
-    },
-    [run, float],
-  );
 
   const rush = useCallback(
     async (stoveId: string, amount: "hour" | "all") => {
@@ -107,7 +82,7 @@ export function useKitchenActions(run: RunAction, scene: RefObject<SceneHandle |
     [run, float],
   );
 
-  return { serve, clean, rush, speedUp, season, upgrade, swap, discard };
+  return { rush, speedUp, season, upgrade, swap, discard };
 }
 
 export type KitchenActions = ReturnType<typeof useKitchenActions>;

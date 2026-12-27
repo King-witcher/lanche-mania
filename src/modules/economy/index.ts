@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "@/shared/db";
+import { acknowledgeRefund, type AcknowledgeRefundInput } from "./application/acknowledge-refund";
 import { credit, type BalanceChangeInput } from "./application/credit";
 import { debit } from "./application/debit";
 import { getRecentLedger } from "./application/get-recent-ledger";
@@ -14,6 +15,7 @@ export function economy(db: Db) {
     openWallet: (input: OpenWalletInput) => openWallet(deps, input),
     credit: (input: BalanceChangeInput) => credit(deps, input),
     debit: (input: BalanceChangeInput) => debit(deps, input),
+    acknowledgeRefund: (input: AcknowledgeRefundInput) => acknowledgeRefund(deps, input),
     getWalletView: (playerId: string) => getWalletView(deps, playerId),
     getRecentLedger: (playerId: string, limit?: number) => getRecentLedger(deps, playerId, limit),
   };

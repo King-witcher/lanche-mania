@@ -27,9 +27,10 @@ import { Toolbar } from "./hud/toolbar";
 import { TopBar } from "./hud/top-bar";
 import { useSpeechBar } from "./hud/use-speech-bar";
 import { isMoot, type Overlay, type PanelKind } from "./interaction/overlay";
-import { useCookingQueue } from "./interaction/use-cooking-queue";
+import { canEmpty } from "./interaction/served-dishes";
 import { useEditKeys } from "./interaction/use-edit-keys";
 import { useKitchenActions } from "./interaction/use-kitchen-actions";
+import { useKitchenQueue } from "./interaction/use-kitchen-queue";
 import { useLayoutActions } from "./interaction/use-layout-actions";
 import { useLayoutQueue } from "./interaction/use-layout-queue";
 import { useOpenAtPress } from "./interaction/use-open-at-press";
@@ -48,6 +49,8 @@ import { eventGroup } from "./panels/shop/sections";
 import { useOwnStroll } from "./presence/use-own-stroll";
 import { SceneCanvas } from "./scene/scene-canvas";
 import { MAILBOX_ID, ME_ID, type SceneHandle } from "./scene/types";
+import { RefundDialog } from "./refund/refund-dialog";
+import { useRefundNotice } from "./refund/use-refund-notice";
 import { cityNeighbors } from "./state/city-neighbors";
 import { expansionOffer } from "./state/expansion-offer";
 import { customersSeen } from "./state/hall-guests";
@@ -67,7 +70,10 @@ const TOOLTIP_MS = 6_000;
 
 /** The whole game screen: full-screen scene with the HUD on top, and at most one overlay over both. */
 export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot }) {
-  const { snapshot, guests, settleGuest, nowMs, pending, run, toasts, pushToast, dismissToast } = useGame(initialSnapshot);
+  const { snapshot: saved, guests, settleGuest, nowMs, pending, run, toasts, pushToast, dismissToast } = useGame(initialSnapshot);
+  const sceneRef = useRef<SceneHandle | null>(null);
+  const cooking = useKitchenQueue(run, saved, nowMs, sceneRef);
+  const { snapshot } = cooking;
   const queue = useLayoutQueue(run, snapshot);
   const { cafe } = queue;
   const modeApi = useScreenMode(cafe);
@@ -78,13 +84,13 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const dailyCard = useDailyCard(snapshot);
   const { levelUp, known: levelUpKnown, dismiss: dismissLevelUp } = useLevelUp(snapshot.player.id, snapshot.progress.level);
   const whatsNew = useWhatsNew(snapshot.player.id, snapshot.progress.level);
+  const refund = useRefundNotice(run, snapshot.wallet);
   const router = useRouter();
 
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const closeOverlay = useCallback(() => setOverlay(null), []);
 
-  const sceneRef = useRef<SceneHandle | null>(null);
   const onSceneReady = useCallback((scene: SceneHandle | null) => {
     sceneRef.current = scene;
   }, []);
@@ -104,8 +110,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   };
 
   const kitchen = useKitchenActions(run, sceneRef);
-  const cooking = useCookingQueue(run, sceneRef);
-  const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, playerLevel: snapshot.progress.level, modeApi, notify: pushToast });
+  const layout = useLayoutActions({ run, queue, wallet: snapshot.wallet, waiters: snapshot.dining.waiters.length, playerLevel: snapshot.progress.level, modeApi, notify: pushToast });
   const fittingRoom = useTryOn({ modeApi, kitchen, layout, closePanel: closeOverlay, notify: pushToast });
   const { tryOn } = fittingRoom;
   // The panel it came from stays open behind it: Esc goes back there.
@@ -126,17 +131,18 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   const offers = inHand?.targets;
   // A beginner has no neighbors yet: nobody to write to, or to speak to.
   const isSociable = mode.kind === "play" && tutorial === "free";
+  // As text, so that the clock ticking does not make a new view every second.
+  const sweepableIds = mode.kind === "play" ? snapshot.kitchen.stoves.flatMap((stove) => (canEmpty(stove, nowMs) ? [stove.id] : [])).join() : "";
   const sceneView = useMemo(
-    () => ({ ...modeApi.sceneView, offers, mailboxIsButton: isSociable, meIsButton: isSociable }),
-    [modeApi.sceneView, offers, isSociable],
+    () => ({ ...modeApi.sceneView, offers, sweepable: new Set(sweepableIds.split(",")), mailboxIsButton: isSociable, meIsButton: isSociable }),
+    [modeApi.sceneView, offers, sweepableIds, isSociable],
   );
   const wasOpenAtPress = useOpenAtPress(overlay !== null);
   const handlers = useSceneHandlers({
     snapshot,
     nowMs,
-    pending,
     modeApi,
-    kitchen,
+    kitchenQueue: cooking,
     layout,
     inHand,
     scene: sceneRef,
@@ -154,12 +160,13 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
   // What opens by itself waits for the player to finish what is open.
   const idle = mode.kind === "play" && nothingOpen;
   const celebrating = idle ? levelUp : null;
-  const telling = idle && !levelUp && whatsNew.releases.length > 0;
-  const stamping = idle && levelUpKnown && !levelUp && !telling && dailyCard.open;
+  const refunding = idle && levelUpKnown && !levelUp && refund.amount > 0;
+  const telling = idle && !levelUp && !refunding && whatsNew.releases.length > 0;
+  const stamping = idle && levelUpKnown && !levelUp && !refunding && !telling && dailyCard.open;
   const guide = currentGuide(snapshot, nowMs, tutorial);
   const events = tutorial === "free" ? eventGroup(snapshot.progress.level, nowMs) : undefined;
   // While a panel is open or the layout is being edited, nothing points at the scene.
-  const pointedAt = guide?.pointing && idle && !celebrating && !telling && !stamping ? guide.step.target : null;
+  const pointedAt = guide?.pointing && idle && !celebrating && !refunding && !telling && !stamping ? guide.step.target : null;
   const balloonAt = guideItemId(pointedAt);
   // What changes by itself shows with the mouse on it. The tooltip takes the place of the balloon, except on the very item it points at.
   const hoversStove = snapshot.kitchen.stoves.some(({ id }) => id === hoveredId);
@@ -244,7 +251,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
             <EventButton events={events} onOpen={() => setOverlay({ kind: "panel", panel: "shop", shopSection: events.sections[0].key })} />
           )}
           <div className="relative flex max-w-full min-w-0 justify-center">
-            {tutorial === "free" && <SpeechBar bar={speech} onSay={say} shortcut={idle && !celebrating && !telling && !stamping} />}
+            {tutorial === "free" && <SpeechBar bar={speech} onSay={say} shortcut={idle && !celebrating && !refunding && !telling && !stamping} />}
             <Toolbar
               openPanel={openPanel}
               missionsBadge={rewards.waiting.today + rewards.waiting.more}
@@ -302,6 +309,7 @@ export function GameScreen({ initialSnapshot }: { initialSnapshot: GameSnapshot 
           onShow={setOverlay}
         />
       )}
+      {refunding && <RefundDialog amount={refund.amount} onClose={refund.dismiss} />}
       {telling && <WhatsNewDialog releases={whatsNew.releases} playerLevel={snapshot.progress.level} onClose={whatsNew.dismiss} />}
       {stamping && <LoyaltyDialog {...rewards.loyaltyCard} onClose={dailyCard.close} />}
     </div>

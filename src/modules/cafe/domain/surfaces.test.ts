@@ -31,7 +31,7 @@ describe("colors", () => {
   });
 
   it("cost a fifth once the player has the surface in any other color", () => {
-    const amount = (ownedKeys: string[], key = green.key) => surfacePriceFor(requireSurface(key), ownedKeys, 30).amount;
+    const amount = (ownedKeys: string[], key = green.key) => surfacePriceFor(requireSurface(key), ownedKeys).amount;
     expect(amount([])).toBe(3_000);
     expect(amount(["piso_xadrez_miudo"])).toBe(3_000);
     expect(amount(["piso_xadrez"])).toBe(600);

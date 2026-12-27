@@ -35,6 +35,7 @@ export function SceneCanvas({ snapshot, nowMs, view, onReady, ...callbacks }: Sc
     const stableCallbacks: SceneCallbacks = {
       onTileClick: (cell, screen) => latest.current.callbacks.onTileClick(cell, screen),
       onItemClick: (id, screen) => latest.current.callbacks.onItemClick(id, screen),
+      onSweep: (id) => latest.current.callbacks.onSweep?.(id),
       onItemMenu: (id) => latest.current.callbacks.onItemMenu?.(id),
       onItemHover: (id) => latest.current.callbacks.onItemHover?.(id),
       onNeighborClick: (id) => latest.current.callbacks.onNeighborClick?.(id),

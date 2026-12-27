@@ -73,7 +73,7 @@ export function snapshotWith({
   return {
     serverNow: NOW,
     player: { id: "p", username: "p", displayName: "P", avatarKey: "teo", cafeName: null },
-    wallet: { coins, premium: 0 },
+    wallet: { coins, premium: 0, unseenRefund: 0 },
     progress: {
       xp: xpToReachLevel(level),
       level,

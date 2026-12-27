@@ -1,7 +1,7 @@
 "use client";
 
 import { EVENT_POINTS } from "@/modules/cafe/client";
-import { EVENT_BASE_LEVEL, type EventCollection } from "@/modules/catalog";
+import type { EventCollection } from "@/modules/catalog";
 import { timeLeft } from "@/modules/progression/client";
 import type { GameSnapshot } from "../../../application/snapshot";
 import { FurnitureCard } from "./furniture-tab";
@@ -31,7 +31,7 @@ export function EventTab({ snapshot, event, nowMs, pending, onBuyFurniture, onUs
             Por tempo limitado: até {lastDayOf(event)} · {timeLeft(Date.parse(event.endsAt) - nowMs)}
           </strong>
           Até lá, cada peça diferente soma {EVENT_POINTS} de decoração, além do limite da sala. Depois, elas continuam suas e contam
-          como as outras. Do nível {EVENT_BASE_LEVEL} em diante, o preço em moedas cresce com você.
+          como as outras.
         </p>
       </div>
       <ShopGrid>

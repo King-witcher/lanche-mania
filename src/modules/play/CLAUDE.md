@@ -23,6 +23,7 @@ application/
   release-item.ts           # tira um móvel da sala (vender ou guardar): fogão/balcão precisa estar vazio
   register-if-appliance.ts  # o inverso: fogão/balcão que entra na sala entra na cozinha
   stove-level.ts            # nível de um fogão, lido da sala, para a cozinha e a tela
+  room-capacity.ts          # quantas cadeiras cabem na sala, pelos garçons
   hall-capacity.ts, servings.ts  # contas puras que servidor e tela dividem
   failure.ts                # erro → código e texto pt-BR (as duas pipelines usam)
   pay-reward.ts, player-level.ts, build-snapshot.ts, messages.ts
@@ -50,6 +51,7 @@ ui/decor-nouns.ts           # como a tela chama cada grupo de peças que decora
 ui/game-screen.tsx          # monta a tela: cena, HUD e, por cima, o que estiver aberto
 ui/overlays/                # o que cada overlay aberto mostra: open-overlay (diálogos e cards), open-panel (painéis da barra)
 ui/interaction/             # modos da tela (jogar/editar/posicionar/provar), filas otimistas (móveis e pratos), atalhos
+ui/room-space-text.ts       # por que a sala não recebe mais uma peça, e o aviso da cadeira sem garçom (a conta está em `interaction/room-space.ts`)
 ui/edit/                    # barra do editor: ações do móvel selecionado, ou loja e baú; nada flutua sobre a sala
 ui/try-on/                  # provador: a peça nova na própria sala antes de pagar, e a barra de comprar ou voltar
 ui/guide/                   # guia da missão atual: nextStep (puro), cartão, balão no fogão, destaque na barra
@@ -59,6 +61,7 @@ ui/panels/shop/line-shelf.ts   # galeria de coleções: ordem e quantas peças o
 ui/panels/shop/board-card.tsx  # card da loja e do baú: nome, o que soma na decoração (se somar) e botão; o resto vai em `details` (tooltip)
 ui/level-up/                # parabéns ao subir de nível e janela de níveis (`levels-dialog`, clique na barra de XP): o que cada um paga e libera
 ui/whats-new/               # modal "O que mudou": as versões (`RELEASES` do catálogo) que este navegador ainda não mostrou; pelo perfil, a última de novo
+ui/refund/                  # aviso de moedas devolvidas (`wallet.unseenRefund`): o motivo é um texto fixo, a trocar na próxima devolução
 ui/state/use-rewards.ts     # resgatar missões e a raspadinha do dia, um clique por vez
 ui/panels/loyalty-dialog.tsx + ui/state/use-daily-card.ts  # raspadinha: abre sozinha quando a do dia espera, depois dos parabéns, e pelo `ScratchCardButton` do HUD
 ui/scene/                   # cena Pixi; scene-input.ts traduz gestos (mouse/toque) em eventos por modo, item-layer.ts desenha os móveis
@@ -121,7 +124,7 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   o que os vizinhos fizeram. Subida de nível não gera aviso: `useLevelUp`
   compara o nível do snapshot com o último visto naquele navegador
   (`localStorage`), então a que veio com o jogo fechado também é comemorada.
-- **O que abre sozinho** na tela de jogo, um por vez e só com nada aberto: parabéns de nível → "O que mudou" → raspadinha.
+- **O que abre sozinho** na tela de jogo, um por vez e só com nada aberto: parabéns de nível → moedas devolvidas → "O que mudou" → raspadinha.
   A última versão vista fica no `localStorage`, como o nível; quem chega no nível 1 começa da atual.
 - `snapshot.ts` e `visit-snapshot.ts` são contrato com a UI: mudanças só retrocompatíveis. Campo que sai do tipo continua sendo enviado por uma versão
   (`open-tabs.ts`): quem está com a aba aberta durante a publicação ainda usa a tela anterior.
@@ -150,9 +153,11 @@ ui/actions.ts  requireUser() → schema.safeParse(args) → now = systemNow()  (
   É atalho: ação nova ali precisa ter também um caminho por clique, porque no toque não há menu. Ações de `useLayoutActions`
   podem rodar nos dois modos: só mexem na seleção quando o modo é a edição.
 - **Filas otimistas** (`ui/interaction/use-action-queue.ts`: uma ação por vez, em ordem, e de novo se não houve resposta, então
-  repetir precisa ser seguro): só os móveis e os pratos escolhidos no Cardápio aparecem antes da resposta.
-- **Fila dos pratos** (`use-cooking-queue.ts`): o `MenuModal` mostra a cozinha e o saldo por `withChosenDishes` (`chosen-dishes.ts`, puro), nunca direto
-  do `snapshot`: é assim que cliques seguidos acham cada um o seu fogão livre e não gastam o mesmo dinheiro duas vezes. O resto da tela espera a resposta.
+  repetir precisa ser seguro): só os móveis, os pratos escolhidos no Cardápio e os fogões servidos ou limpos aparecem antes da resposta.
+- **Fila da cozinha** (`use-kitchen-queue.ts`): cozinhar, servir e limpar vão na mesma fila, para um prato novo nunca chegar antes de o fogão esvaziar. O `snapshot`
+  que a tela usa sai dela, já com os fogões servidos (`withEmptiedStoves`, `served-dishes.ts`, puro). O `MenuModal` mostra a cozinha e o saldo por `withChosenDishes` (`chosen-dishes.ts`, puro), nunca direto
+  do `snapshot`: é assim que cliques seguidos acham cada um o seu fogão livre e não gastam o mesmo dinheiro duas vezes. Fora do Cardápio, o prato escolhido só aparece com a resposta.
+- **Passar o dedo** (`scene-input.ts`, `SceneView.sweepable`): só começa em cima de um fogão a esvaziar; em qualquer outro lugar, arrastar move a câmera. Os fogões entre dois pontos do gesto também contam.
 - **Fila dos móveis** (`use-layout-queue.ts`): mover, comprar,
   vender (também direto do baú), guardar e tirar móveis do baú. A tela de edição usa o `cafe` da
   fila, nunca o `snapshot.cafe`; `unsaved-*` é compra (ou peça do baú) ainda sem id real, não

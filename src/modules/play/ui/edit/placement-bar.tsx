@@ -1,28 +1,33 @@
 "use client";
 
-import { findFurniture, priceAt } from "@/modules/catalog";
+import { findFurniture } from "@/modules/catalog";
 import { PriceTag } from "../hud/currency";
 import type { Placement } from "../interaction/screen-mode";
 import { cx, ui } from "../theme";
 
 type PlacementBarProps = {
   placement: Placement;
-  playerLevel: number;
   /** Being dragged: releasing the pointer places it, so there is nothing to click. */
   held: boolean;
   valid: boolean;
+  /** Dropped here, it sends the chair or table under it to the chest. */
+  replacing: boolean;
   /** Copies in the chest, counting the one in hand. */
   inChest: number;
+  /** Something to know before placing it, which does not stop it. */
+  warning: string | null;
   onRotate: () => void;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-/** Nothing here depends on the tile: the ghost and the floor already show whether it fits and counts as a seat. */
-export function PlacementBar({ placement, playerLevel, held, valid, inChest, onRotate, onConfirm, onCancel }: PlacementBarProps) {
+/** Little here depends on the tile: the ghost and the floor already show whether it fits and counts as a seat. */
+export function PlacementBar({ placement, held, valid, replacing, inChest, warning, onRotate, onConfirm, onCancel }: PlacementBarProps) {
   const furniture = findFurniture(placement.furnitureKey);
-  const { fromChest } = placement;
+  const { fromChest, onlyReplacing } = placement;
   const buying = placement.movingItemId === null && !fromChest;
+  const thing = furniture?.kind === "table" ? "mesa" : "cadeira";
+  const note = replacing ? `A ${thing} que está aí vai para o baú.` : onlyReplacing ? `Sala cheia: escolha uma ${thing} para trocar.` : warning;
   const onWall = furniture?.kind === "wall_decor";
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
@@ -32,9 +37,10 @@ export function PlacementBar({ placement, playerLevel, held, valid, inChest, onR
         {buying && furniture && (
           <>
             {" "}
-            · <PriceTag {...priceAt(furniture, playerLevel)} />
+            · <PriceTag {...furniture.price} />
           </>
         )}
+        {note && <span className={cx("block max-w-80 font-sans text-sm leading-tight font-bold", !replacing && "text-[#c2403c]")}>{note}</span>}
       </span>
       {held ? (
         <span className="px-1 text-sm">
@@ -59,10 +65,10 @@ export function PlacementBar({ placement, playerLevel, held, valid, inChest, onR
             disabled={!valid}
             className={cx(ui.button, ui.primary, "hidden any-pointer-coarse:inline-flex")}
           >
-            {buying ? "Comprar aqui" : "Colocar aqui"}
+            {replacing ? "Trocar aqui" : buying ? "Comprar aqui" : "Colocar aqui"}
           </button>
           <button type="button" onClick={onCancel} title="Atalho: Esc" className={cx(ui.button, ui.wood)}>
-            {buying ? "Parar de comprar" : fromChest ? "Parar" : "Cancelar"}
+            {fromChest ? "Parar" : "Cancelar"}
           </button>
         </>
       )}

@@ -11,6 +11,7 @@ import { systemNow } from "@/shared/kernel";
 import type { PlayWork } from "../application/context";
 import { runPlayerAction } from "../application/run-player-action";
 import type { ActionResult } from "../application/snapshot";
+import { acknowledgeRefund as acknowledgeRefundUseCase } from "../application/use-cases/acknowledge-refund";
 import { buyFurniture as buyFurnitureUseCase } from "../application/use-cases/buy-furniture";
 import { buySupply as buySupplyUseCase } from "../application/use-cases/buy-supply";
 import { buyXpBoost as buyXpBoostUseCase } from "../application/use-cases/buy-xp-boost";
@@ -129,10 +130,11 @@ export async function buyFurniture(
   x: number,
   y: number,
   rotation: Rotation,
+  replacesId?: string,
 ): Promise<ActionResult> {
   return perform(
-    z.object({ furnitureKey: key, ...placementArgs }),
-    { furnitureKey, x, y, rotation },
+    z.object({ furnitureKey: key, ...placementArgs, replacesId: id.optional() }),
+    { furnitureKey, x, y, rotation, replacesId },
     (args) => (ctx) => buyFurnitureUseCase(ctx, args),
   );
 }
@@ -162,10 +164,11 @@ export async function placeStoredFurniture(
   x: number,
   y: number,
   rotation: Rotation,
+  replacesId?: string,
 ): Promise<ActionResult> {
   return perform(
-    z.object({ furnitureKey: key, ...placementArgs }),
-    { furnitureKey, x, y, rotation },
+    z.object({ furnitureKey: key, ...placementArgs, replacesId: id.optional() }),
+    { furnitureKey, x, y, rotation, replacesId },
     (args) => (ctx) => placeStoredFurnitureUseCase(ctx, args),
   );
 }
@@ -219,6 +222,11 @@ export async function sendLetter(input: LetterInput): Promise<ActionResult> {
 /** Opens a letter from the player's own mailbox. */
 export async function readLetter(letterId: string): Promise<ActionResult> {
   return perform(z.object({ letterId: id }), { letterId }, (args) => (ctx) => readLetterUseCase(ctx, args));
+}
+
+/** The player saw the notice of the coins given back. */
+export async function acknowledgeRefund(): Promise<ActionResult> {
+  return perform(noArgs, {}, () => acknowledgeRefundUseCase);
 }
 
 // profile

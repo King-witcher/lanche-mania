@@ -1,10 +1,10 @@
 import type { Rotation } from "@/modules/catalog";
-import { ensureCanPlace, ensureForSale, ensureFurnitureUnlocked, ensureEventOpen, requireFurniture } from "../domain";
-import { loadLayout } from "./load-cafe";
+import { ensureForSale, ensureFurnitureUnlocked, ensureEventOpen, requireFurniture } from "../domain";
+import { makeWay, type MakeWayInput } from "./make-way";
 import type { CafeDeps } from "./ports";
 import { toPlacedItemView, type PlacedItemView } from "./views";
 
-export type PlaceItemInput = {
+export type PlaceItemInput = MakeWayInput & {
   playerId: string;
   furnitureKey: string;
   x: number;
@@ -23,7 +23,7 @@ export async function placeItem(deps: CafeDeps, input: PlaceItemInput): Promise<
   ensureFurnitureUnlocked(furniture, playerLevel);
 
   const candidate = { furnitureKey, x, y, rotation };
-  ensureCanPlace(await loadLayout(deps, playerId), candidate);
+  await makeWay(deps, playerId, candidate, input);
 
   const [placed] = await deps.items.insertMany(playerId, [candidate], now);
   await deps.cafes.touch(playerId, now);

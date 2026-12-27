@@ -6,7 +6,7 @@ import { CUSTOMERS, WAITERS } from "./content/characters";
 import { CHALLENGES } from "./content/challenges";
 import { DECOR_SETS } from "./content/decor-sets";
 import { DOORS } from "./content/doors";
-import { EVENT_COLLECTIONS, eventGrowth } from "./content/event-collections";
+import { EVENT_COLLECTIONS } from "./content/event-collections";
 import { ALL_FURNITURE, furnitureRefund } from "./content/furniture";
 import { MISSIONS } from "./content/missions";
 import { COLORED_PAINTS, PAINTS } from "./content/paints";
@@ -47,7 +47,7 @@ export { CHARMED_LINES } from "./content/charmed-lines";
 export { DIALOGUES } from "./content/dialogues";
 export { DECOR_SETS } from "./content/decor-sets";
 export { DOORS } from "./content/doors";
-export { EVENT_BASE_LEVEL, EVENT_COLLECTIONS } from "./content/event-collections";
+export { EVENT_COLLECTIONS } from "./content/event-collections";
 export { ALL_FURNITURE, FURNITURE, furnitureRefund } from "./content/furniture";
 export {
   CHALLENGE_EFFORT,
@@ -150,16 +150,6 @@ const startingKeys: ReadonlySet<string> = new Set([
 ]);
 /** One of the plain pieces every café starts with, in any of its colors: changing them for any other is what decorates the room (GDD §6). */
 export const isStartingPiece = (key: string): boolean => startingKeys.has(shopKeyOf(key));
-/** Coins of a price that follows the level are rounded to this. */
-const PRICE_STEP = 100;
-/**
- * What the shop asks a player of this level. Only the pieces of an event follow the level, and only in coins: Diamonds
- * are worth the same at any level. Selling gives back half of `price`, never of this: otherwise a piece bought early would sell for more than it cost.
- */
-export function priceAt({ key, price }: Furniture | Surface, playerLevel: number): Price {
-  if (price.currency !== "coins" || !eventCollectionOf(key)) return price;
-  return { currency: price.currency, amount: Math.round((price.amount * eventGrowth(playerLevel)) / PRICE_STEP) * PRICE_STEP };
-}
 /** Only one floor and one wall show at a time, and they are not resold: whoever has one gets its other colors for a part of the price. */
 const OTHER_COLOR_SHARE = 0.2;
 export const otherColorPrice = ({ currency, amount }: Price): Price => ({ currency, amount: Math.round(amount * OTHER_COLOR_SHARE) });

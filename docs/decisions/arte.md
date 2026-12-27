@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-27 — Tudo que é caixa segue o ângulo exato da grade
+
+**Problema** (levantado pelo usuário): balcões, fogões, mesas e móveis de 2 casas em fileira formavam uma escada, e prédios e carros pareciam
+tortos na rua. O gerador desenha as arestas entre 0,47 e 0,65; a grade é 0,50. O degrau chegava a 4,7 px por emenda.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Correção | Endireitar a arte por cálculo, face por face, a partir do rascunho grande: 32 móveis (e as 4 cores da mesa quadrada), 12 prédios e 10 desenhos de carro | O desenho aprovado continua o mesmo, e o contorno, tão nítido quanto antes |
+| Medida certa | Borda de trás do tampo, borda da frente e base, as três a 0,50. Só a base não basta | Os prédios já tinham a base endireitada, e o telhado seguia torto |
+| Altura | O centro do tampo não muda de lugar | Pratos, balões e área de clique continuam valendo, sem mexer em `visual.height` |
+| Esticar a projeção do mundo | Descartado | O erro muda de peça para peça: na melhor projeção, 24 dos 32 móveis ainda teriam degrau, e o que hoje está certo entortaria |
+| Um valor de altura por imagem | Descartado | Achataria a peça em até 18%, e tampo e base nunca ficariam certos juntos |
+| Refazer em SVG | Descartado | À mão, o balcão ficou bom, mas o fogão perdeu o charme; por programa, o contorno fica serrilhado |
+| Cadeiras | Ficam como estão | O assento tem o mesmo erro, mas elas não encostam umas nas outras |
+
 ## 2026-12-24 — Mesa industrial apoiada no centro
 
 **Problema** (levantado pelo usuário): a mesa industrial parecia simples para o preço e o nível dela.

@@ -1,4 +1,4 @@
-import { findSurface, otherColorPrice, priceAt, shopKeyOf, type Price, type Surface, type SurfaceKind } from "@/modules/catalog";
+import { findSurface, otherColorPrice, shopKeyOf, type Price, type Surface, type SurfaceKind } from "@/modules/catalog";
 import { DomainError } from "@/shared/kernel";
 
 export function requireSurface(key: string): Surface {
@@ -14,9 +14,8 @@ export const ownsSurfaceInSomeColor = (key: string, ownedKeys: readonly string[]
   ownedKeys.some((owned) => shopKeyOf(owned) === shopKeyOf(key));
 
 /** What this player pays: the first color costs the full price, the others only a part of it. */
-export function surfacePriceFor(surface: Surface, ownedKeys: readonly string[], playerLevel: number): Price {
-  const price = priceAt(surface, playerLevel);
-  return ownsSurfaceInSomeColor(surface.key, ownedKeys) ? otherColorPrice(price) : price;
+export function surfacePriceFor({ key, price }: Surface, ownedKeys: readonly string[]): Price {
+  return ownsSurfaceInSomeColor(key, ownedKeys) ? otherColorPrice(price) : price;
 }
 
 /** Surfaces are bought once and then swapped freely. */

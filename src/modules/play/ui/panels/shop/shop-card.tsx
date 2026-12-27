@@ -24,6 +24,8 @@ type ShopCardProps = {
   actionLabel: string;
   owned?: boolean;
   inUse?: boolean;
+  /** The room takes no more of these. The details say what to do. */
+  roomFull?: boolean;
   disabled?: boolean;
   /** The current mission asks for it. */
   wanted?: boolean;
@@ -47,6 +49,7 @@ export function ShopCard({
   actionLabel,
   owned,
   inUse,
+  roomFull,
   disabled,
   wanted,
   onTryOn,
@@ -65,6 +68,8 @@ export function ShopCard({
       <div className="mt-auto flex min-h-10 w-full flex-col items-center justify-center gap-1.5">
         {locked ? (
           <span className="gm-title text-sm text-[#4a2e1b]/80">Libera no nível {unlockLevel}</span>
+        ) : roomFull ? (
+          <span className="gm-title text-sm text-[#c2403c]">Sala cheia</span>
         ) : inUse ? (
           <span className="gm-title text-[#1f7a55]">Em uso</span>
         ) : owned ? (

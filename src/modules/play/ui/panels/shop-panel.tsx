@@ -138,7 +138,15 @@ export function ShopPanel({
               />
             )}
             {section.type === "chest" && (
-              <ChestTab stored={stored} room={snapshot.cafe} nowMs={snapshot.serverNow} onPlace={onPlaceStored} onSell={onSellStored} />
+              <ChestTab
+                stored={stored}
+                room={snapshot.cafe}
+                waiters={snapshot.dining.waiters.length}
+                playerLevel={snapshot.progress.level}
+                nowMs={snapshot.serverNow}
+                onPlace={onPlaceStored}
+                onSell={onSellStored}
+              />
             )}
             {section.type === "xp_boost" && <XpBoostTab snapshot={snapshot} pending={pending} onBuy={onBuyXpBoost} />}
             {section.type === "comfort" && <ComfortTab snapshot={snapshot} pending={pending} wanted={wanted} onImprove={onImproveComfort} />}

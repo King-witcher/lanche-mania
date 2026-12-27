@@ -8,12 +8,14 @@ import type { TryOn } from "../try-on/try-on";
 import {
   chairSeat,
   initialPlacement,
+  leavingId,
   movingPlacement,
   placementAt,
   placementFits,
   rotatePlacement as turn,
   seatMarks,
   stepBack,
+  type Bought,
   type NewPlacementOptions,
   type Placement,
   type ScreenMode,
@@ -87,14 +89,20 @@ export function useScreenMode(cafe: CafeView) {
   const rotatePlacement = useCallback(() => setPlacement((p) => turn(cafe, p)), [cafe, setPlacement]);
 
   const back = useCallback(() => transition(stepBack), [transition]);
-  const select = useCallback((selectedId: string | null) => transition(() => ({ kind: "edit", selectedId })), [transition]);
+  /** Nothing selected keeps the offer to buy another one: a click on the floor must not take it away. */
+  const select = useCallback(
+    (selectedId: string | null) => transition((mode) => ({ kind: "edit", selectedId, bought: !selectedId && mode.kind === "edit" ? mode.bought : undefined })),
+    [transition],
+  );
+  /** The hand is empty after each purchase, in the editor, where the new piece can still be adjusted. */
+  const finishPurchase = useCallback((bought: Bought) => transition(() => ({ kind: "edit", selectedId: null, bought })), [transition]);
   const finishEdit = useCallback(() => transition(() => ({ kind: "play" })), [transition]);
 
   const placementValid = mode.kind === "place" && placementFits(cafe, mode.placement);
 
   const sceneView = useMemo<SceneView>(() => {
     if (mode.kind === "place") {
-      const { furnitureKey, x, y, rotation, movingItemId } = mode.placement;
+      const { furnitureKey, x, y, rotation } = mode.placement;
       return {
         mode: "place",
         ghost: {
@@ -106,7 +114,7 @@ export function useScreenMode(cafe: CafeView) {
           idleChair: placementValid && chairSeat(cafe, mode.placement)?.seat === false,
         },
         selectedItemId: null,
-        hiddenItemId: movingItemId,
+        hiddenItemId: leavingId(cafe, mode.placement),
         seatMarks: seatMarks(cafe, mode.placement),
       };
     }
@@ -133,6 +141,7 @@ export function useScreenMode(cafe: CafeView) {
     rotatePlacement,
     back,
     select,
+    finishPurchase,
     finishEdit,
   };
 }

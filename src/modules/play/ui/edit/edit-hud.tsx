@@ -1,11 +1,16 @@
 "use client";
 
+import { findFurniture } from "@/modules/catalog";
 import { countSeats, type CafeView } from "@/modules/cafe/client";
 import { seatsForWaiters } from "@/modules/dining/client";
 import { isUnsaved, storedCount } from "../interaction/layout-ops";
+import { roomSpaceFor } from "../interaction/room-space";
 import type { LayoutActions } from "../interaction/use-layout-actions";
+import { replacedIn } from "../interaction/screen-mode";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
+import { idleChairText, roomFullText } from "../room-space-text";
 import { BottomBar } from "./bottom-bar";
+import { BuyAnother } from "./buy-another";
 import { EditBar } from "./edit-bar";
 import { PlacementBar } from "./placement-bar";
 
@@ -26,14 +31,18 @@ export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, o
   if (mode.kind !== "edit" && mode.kind !== "place") return null;
 
   if (mode.kind === "place") {
+    const { furnitureKey, movingItemId } = mode.placement;
+    const replacing = replacedIn(cafe, mode.placement) !== undefined;
+    const isNewChair = !movingItemId && !replacing && findFurniture(furnitureKey)?.kind === "chair";
     return (
       <BottomBar>
         <PlacementBar
           placement={mode.placement}
-          playerLevel={playerLevel}
           held={mode.held}
           valid={modeApi.placementValid}
-          inChest={storedCount(cafe.stored, mode.placement.furnitureKey)}
+          replacing={replacing}
+          inChest={storedCount(cafe.stored, furnitureKey)}
+          warning={isNewChair ? idleChairText(countSeats(cafe), waiters) : null}
           onRotate={modeApi.rotatePlacement}
           onConfirm={layout.confirmPlacement}
           onCancel={modeApi.back}
@@ -43,11 +52,26 @@ export function EditHud({ cafe, waiters, playerLevel, modeApi, layout, onShop, o
   }
 
   const selected = cafe.items.find((item) => item.id === mode.selectedId && !isUnsaved(item.id));
+  const bought = selected ? undefined : mode.bought;
+  const boughtPiece = bought && findFurniture(bought.furnitureKey);
+  const space = bought && roomSpaceFor(cafe, bought.furnitureKey, waiters);
   return (
     <BottomBar>
       <EditBar
         cafe={cafe}
         selected={selected ?? null}
+        buyAnother={
+          bought &&
+          boughtPiece && (
+            <BuyAnother
+              piece={boughtPiece}
+              affordable={layout.affordable(bought.furnitureKey)}
+              roomFull={space && space.kind !== "free" ? roomFullText(boughtPiece.kind, space.limit, { waiters, level: playerLevel }) : null}
+              onBuy={() => layout.buyAnother(bought)}
+            />
+          )
+        }
+        showChest={!bought || space?.kind !== "free"}
         canUndo={layout.canUndo}
         onUndo={layout.undo}
         // `cafe.seats` is the server's; this one follows what was just moved.

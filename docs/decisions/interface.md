@@ -2,6 +2,21 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-26 — Servir passando o dedo pelos fogões
+
+**Problema** (levantado pelo usuário): com 12 fogões, servir pedia clique demais, e um clique dado antes da resposta se perdia. Substitui, para servir e limpar, o
+"as ações da cozinha continuam esperando" de [Editor de layout por manipulação direta](decoracao.md#2026-12-22--editor-de-layout-por-manipulação-direta).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Gesto | Apertar em um fogão pronto e arrastar pelos outros serve todos; estragado, limpa. Vale desde o começo e não custa nada | O usuário testou e gostou. Não muda o equilíbrio: a renda depende de fogões, lugares e cardápio |
+| Resposta | O prato pula para o balcão e o som sobe uma nota a cada um seguido; no Android, vibra de leve | É o que faz o gesto dar vontade de repetir |
+| Câmera | Só o arrasto que começa em um fogão a esvaziar serve | No celular, arrastar é também mover a câmera |
+| Contar ao jogador | Na dica da missão do terceiro fogão e em uma nota da versão, exceção à regra de que melhoria de controle não vira nota | Ninguém descobriria o gesto sozinho |
+| Cobrar moedas para servir tudo | Não | Quem tem pouca moeda voltaria a clicar um por um para economizar |
+| Sineta ou carrinho que serve tudo | Não | Com o gesto, ficam sem propósito (usuário) |
+| Fogão nível 3 que serve sozinho, ou ajudante de cozinha | Não por ora | Na simulação não facilitava demais, mas o gesto já resolve o cansaço, e servir continua sendo do jogador |
+
 ## 2026-12-25 — O Cardápio fica aberto para encher a cozinha
 
 **Pedido do usuário:** com vários fogões livres, reabrir o Cardápio a cada prato cansava. Substitui, só para escolher prato, o

@@ -30,6 +30,8 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - **Baú** (`cafe.stored_furniture`): peças do jogador fora da sala, só chave e
   quantidade (a peça volta com outro id). `storeItem` segue as regras de `removeItem`;
   `placeStoredItem` não checa nível. `takeStoredItems` (venda) exige a quantidade que o jogador viu: a fila repete pedido sem resposta, e sem isso venderia duas vezes. Guardado não conta em `seats` nem na decoração.
+- **Limite por sala** (`domain/room-limits.ts`): `placeItem` e `placeStoredItem` recusam mais um (`cafe.too_many_*`) contando só a sala, nunca o baú. Recebem `maxChairs`, que
+  depende dos garçons. Com `replacesId` (cadeira ou mesa solta em cima de outra, `replacedBy`), a antiga vai para o baú e o limite não vale, porque a sala não cresce.
 - Superfície é comprada uma vez (`cafe.owned_surfaces`) e aplicada à
   vontade; aplicar exige posse e troca o piso, a parede ou a porta conforme o `kind`.
 - **Cores** (`color` no catálogo): cada cor tem chave própria, que é a gravada no móvel ou como piso/parede em uso. `cafe.owned_surfaces` guarda a chave
@@ -38,7 +40,7 @@ compradas**. Regras do jogo: GDD seções 6 (lugares/decoração) e 8.
 - Regras de nível: o caso de uso recebe `playerLevel` e compara com o
   `unlockLevel` do catálogo (`cafe.locked_by_level`).
 - **Peça de evento** (`domain/event-sale.ts`): comprar exige que o evento esteja aberto em `now` (`cafe.event_over`). Quem já tem a peça a
-  guarda, tira do baú e aplica quando quiser. Durante o evento, o preço (`priceAt`) cresce com o nível, e cada peça diferente decora além do limite da sala. Por isso `roomDecor` recebe o `now`, e
+  guarda, tira do baú e aplica quando quiser. Durante o evento, cada peça diferente decora além do limite da sala. Por isso `roomDecor` recebe o `now`, e
   `getRoomView` não traz a decoração: quem a soma é o `play` (`cafeViewOf`).
 - O último fogão e o último balcão não podem ser removidos
   (`ensureNotLastAppliance`): os extras têm nível mínimo, e sem eles o
@@ -63,14 +65,14 @@ Server (`@/modules/cafe`): `cafe(db)` →
 `PlacedItemView` e os inputs/resultados.
 
 Client (`@/modules/cafe/client`): `footprint`, `occupiedCells`, `isInside`,
-`canPlace`, `countSeats`, `seating` (status de cada cadeira e motivo), `roomDecor`, `DECOR_GROUPS`, `DECOR_POINTS`, `decorGroupOf`, `EVENT_POINTS`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `ownsSurfaceInSomeColor`, `surfacePriceFor`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `streetCell`, `CAFE_NAME_MAX_LENGTH`, tipos de
+`canPlace`, `countSeats`, `roomLimitOf`, `isRoomFullOf`, `replacedBy`, `seating` (status de cada cadeira e motivo), `roomDecor`, `DECOR_GROUPS`, `DECOR_POINTS`, `decorGroupOf`, `EVENT_POINTS`, `completeSets`, `doorCell`, `isWallPiece`, `onOtherWall`, `ownsSurface`, `ownsSurfaceInSomeColor`, `surfacePriceFor`, `WALL_ROTATIONS`, `FACING` (para onde a cadeira olha), `ROTATIONS`, `isRotation`, `walkPath`, `blockedCells`, `cellsAround` (mesa cercada pelas próprias cadeiras: vale parar ao lado delas), `reachableCells`, `entranceCells`, `streetCell`, `CAFE_NAME_MAX_LENGTH`, tipos de
 view e `messages` (pt-BR por código de erro).
 
 ## Erros (`DomainError`)
 
 `cafe.not_found`, `cafe.item_not_found`, `cafe.unknown_furniture`,
 `cafe.unknown_surface`, `cafe.unknown_tier`, `cafe.out_of_bounds`,
-`cafe.overlap`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`, `cafe.max_comfort`, `cafe.comfort_changed`,
+`cafe.overlap`, `cafe.too_many_chairs`, `cafe.too_many_tables`, `cafe.too_many_counters`, `cafe.too_many_stoves`, `cafe.not_on_wall`, `cafe.on_door`, `cafe.locked_by_level`, `cafe.max_size`, `cafe.max_comfort`, `cafe.comfort_changed`,
 `cafe.surface_owned`, `cafe.surface_not_owned`, `cafe.last_stove`,
 `cafe.last_counter`, `cafe.not_in_chest`, `cafe.chest_changed`, `cafe.not_for_sale`, `cafe.event_over`, `cafe.not_upgradable`, `cafe.not_swappable`, `cafe.stove_changed`, `cafe.name_too_long`, `cafe.unreachable`. Ao criar um código novo,
 adicione a mensagem em `ui/messages.ts`.

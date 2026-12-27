@@ -46,7 +46,7 @@ export function SurfaceCard({ snapshot, surface: piece, pending, onUse, onTryOn 
   const isOwned = isMine(surface);
   const inUse = applied.includes(surface.key);
   const gain = decorGain(surface, cafe.decor, inUse, serverNow);
-  const price = surfacePriceFor(surface, cafe.ownedSurfaceKeys, progress.level);
+  const price = surfacePriceFor(surface, cafe.ownedSurfaceKeys);
   const event = eventCollectionOf(surface.key);
   return (
     <ShopCard

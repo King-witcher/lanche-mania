@@ -12,7 +12,7 @@ function send(op: LayoutOp): Promise<ActionResult> {
     case "move":
       return moveFurniture(op.itemId, op.x, op.y, op.rotation);
     case "buy":
-      return buyFurniture(op.furnitureKey, op.x, op.y, op.rotation);
+      return buyFurniture(op.furnitureKey, op.x, op.y, op.rotation, op.replacesId);
     case "sell":
       return sellFurniture(op.itemId);
     case "sell-stored":
@@ -20,7 +20,7 @@ function send(op: LayoutOp): Promise<ActionResult> {
     case "store":
       return storeFurniture(op.itemId);
     case "take-out":
-      return placeStoredFurniture(op.furnitureKey, op.x, op.y, op.rotation);
+      return placeStoredFurniture(op.furnitureKey, op.x, op.y, op.rotation, op.replacesId);
   }
 }
 
@@ -29,7 +29,7 @@ function send(op: LayoutOp): Promise<ActionResult> {
  * change the server refuses disappears from `cafe`.
  *
  * Sending one twice is safe: a repeated purchase (or piece from the chest) finds
- * its own spot taken, a repeated sale (or piece to store) finds no item, and a
+ * its own spot taken, or the piece it replaces gone; a repeated sale (or piece to store) finds no item, and a
  * repeated sale from the chest finds another quantity there.
  */
 export function useLayoutQueue(run: RunAction, { cafe: saved, serverNow }: Pick<GameSnapshot, "cafe" | "serverNow">) {

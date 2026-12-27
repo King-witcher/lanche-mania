@@ -103,6 +103,8 @@ export type SceneView = {
   meIsButton?: boolean;
   /** Button-like text over stoves that ask for a click, by stove id (a visit: "Limpar"). */
   stoveCalls?: Readonly<Record<string, string>>;
+  /** Stoves with a ready or spoiled dish: a drag that starts on one of them empties every other it crosses. */
+  sweepable?: ReadonlySet<string>;
   /** Where what the player holds can be used and what it gives there ("+2", "−1 h"), by stove or counter id. */
   offers?: Readonly<Record<string, string>>;
 };
@@ -123,6 +125,8 @@ export type SceneCallbacks = {
   onTileClick: (cell: SceneCell, screen: ScreenPoint) => void;
   /** `itemId` may also be a mess on the floor (`messIdOf`), here and in `onItemHover`, which knows the door (`DOOR_ID`), the mailbox (`MAILBOX_ID`) and the player's character (`ME_ID`) too. */
   onItemClick: (itemId: string, screen: ScreenPoint) => void;
+  /** A drag reached one of the `sweepable` stoves. */
+  onSweep?: (stoveId: string) => void;
   /** Right click on an item while playing. */
   onItemMenu?: (itemId: string) => void;
   /** The item under the mouse changed; null when there is none. Fingers do not hover. */
@@ -150,6 +154,8 @@ export type FloatTone = "good" | "info";
 /** What React may ask of a live scene. */
 export type SceneHandle = {
   floatAtItem: (itemId: string, text: string, tone?: FloatTone) => void;
+  /** A dish hops from its stove to a counter. */
+  flyDish: (stoveId: string, counterId: string, recipeKey: string) => void;
   fitToScreen: () => void;
   /** Changes with the camera: read it every frame to keep something next to the item (or to `DOOR_ID`, `MAILBOX_ID`, `ME_ID` or a mess on the floor). */
   itemScreenBox: (itemId: string) => ItemScreenBox | null;

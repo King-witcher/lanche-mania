@@ -11,13 +11,12 @@ type ItemMenuOverlayProps = OverlayContext & { itemId: string };
 
 /** The right-click menu next to its item, and what each entry does. */
 export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
-  const { snapshot, cafe, tutorial, nowMs, pending, scene, modeApi, kitchen, layout, setOverlay, close } = context;
+  const { snapshot, cafe, tutorial, nowMs, pending, scene, modeApi, cooking, layout, setOverlay, close } = context;
   const item = cafe.items.find(({ id }) => id === itemId);
   const menu = item && !isUnsaved(itemId) ? itemMenu(item, snapshot, nowMs, canEditPiece(tutorial, item.kind)) : null;
   if (!menu) return null;
 
   const pick = (action: ItemMenuAction) => {
-    const stove = snapshot.kitchen.stoves.find(({ id }) => id === itemId);
     switch (action) {
       case "recipes":
         return setOverlay({ kind: "recipes", stoveId: itemId });
@@ -36,8 +35,7 @@ export function ItemMenuOverlay({ itemId, ...context }: ItemMenuOverlayProps) {
         return layout.rotateItem(itemId);
     }
     close();
-    if (action === "serve" && stove) void kitchen.serve(stove);
-    if (action === "clean") void kitchen.clean(itemId);
+    if (action === "serve" || action === "clean") cooking.empty(itemId);
     if (action === "edit") {
       layout.clearHistory();
       modeApi.select(itemId);

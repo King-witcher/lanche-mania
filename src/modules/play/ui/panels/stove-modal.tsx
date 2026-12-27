@@ -12,6 +12,8 @@ type StoveModalProps = {
   nowMs: number;
   pending: boolean;
   kitchen: KitchenActions;
+  /** Serves the ready dish, or cleans the spoiled one. */
+  onEmpty: () => void;
   onShowRecipes: () => void;
   onDiscard: () => void;
   /** Missing while the tutorial keeps the stove where it is. */
@@ -30,6 +32,7 @@ export function StoveModal({
   nowMs,
   pending,
   kitchen,
+  onEmpty,
   onShowRecipes,
   onDiscard,
   onEdit,
@@ -39,7 +42,6 @@ export function StoveModal({
 }: StoveModalProps) {
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
   if (!stove) return null;
-  const closeOnSuccess = (ok: boolean) => ok && onClose();
 
   return (
     <Modal title="Fogão" onClose={onClose}>
@@ -54,8 +56,8 @@ export function StoveModal({
         onRush={(amount) => void kitchen.rush(stoveId, amount)}
         onPotion={(potionKey) => void kitchen.speedUp(stove, potionKey)}
         onBuyPotions={POTIONS.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level) ? onBuyPotions : undefined}
-        onServe={() => void kitchen.serve(stove).then(closeOnSuccess)}
-        onClean={() => void kitchen.clean(stoveId).then(closeOnSuccess)}
+        onServe={onEmpty}
+        onClean={onEmpty}
         onDiscard={onDiscard}
         onEdit={onEdit}
         improve={improve}

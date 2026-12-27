@@ -2,6 +2,8 @@
 
 import { findFurniture } from "@/modules/catalog";
 import type { CafeView, StoredFurniture } from "@/modules/cafe/client";
+import { roomSpaceFor } from "../../interaction/room-space";
+import { roomFullText } from "../../room-space-text";
 import { cx, ui } from "../../theme";
 import { BoardCard } from "./board-card";
 import { FurnitureDetails, furnitureGain } from "./furniture-tab";
@@ -12,13 +14,15 @@ import { CardText, ShopGrid } from "./shop-card";
 type ChestTabProps = {
   stored: readonly StoredFurniture[];
   room: CafeView;
+  waiters: number;
+  playerLevel: number;
   nowMs: number;
   onPlace: (furnitureKey: string) => void;
   onSell: (furnitureKey: string) => void;
 };
 
 /** What the player put away: one card per kind of piece, free to put back in the room, or to sell. */
-export function ChestTab({ stored, room, nowMs, onPlace, onSell }: ChestTabProps) {
+export function ChestTab({ stored, room, waiters, playerLevel, nowMs, onPlace, onSell }: ChestTabProps) {
   if (stored.length === 0) {
     return (
       <p className="py-10 text-center text-[#4a2e1b]/80">
@@ -33,8 +37,11 @@ export function ChestTab({ stored, room, nowMs, onPlace, onSell }: ChestTabProps
         if (!furniture) return null;
         const fullName = `${furniture.name}${furniture.color ? ` (${furniture.color.name.toLowerCase()})` : ""}`;
         const gain = furnitureGain(furniture, room, nowMs);
+        const space = roomSpaceFor(room, furnitureKey, waiters);
+        const roomFull = space.kind === "full" ? roomFullText(furniture.kind, space.limit, { waiters, level: playerLevel }) : null;
+        const details = <FurnitureDetails furniture={furniture} room={room} gain={gain} roomFull={roomFull} />;
         return (
-          <BoardCard key={furnitureKey} name={furniture.name} details={<FurnitureDetails furniture={furniture} room={room} gain={gain} />}>
+          <BoardCard key={furnitureKey} name={furniture.name} details={details}>
             <span className="gm-title absolute top-2 left-3 text-lg">×{quantity}</span>
             <div className="grid h-24 place-items-center">
               <FurnitureArt furniture={furniture} />
@@ -43,10 +50,12 @@ export function ChestTab({ stored, room, nowMs, onPlace, onSell }: ChestTabProps
             <button
               type="button"
               onClick={() => onPlace(furnitureKey)}
+              disabled={roomFull !== null}
+              title={roomFull ?? undefined}
               aria-label={`Colocar ${fullName} na sala`}
               className={cx(ui.button, ui.mint, "mt-auto w-full max-w-36")}
             >
-              Colocar
+              {roomFull ? "Sala cheia" : space.kind === "replace" ? "Trocar na sala" : "Colocar"}
             </button>
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { type Furniture, findRecipe, priceAt, type Surface, styleLine } from "@/modules/catalog";
+import { type Furniture, findRecipe, type Surface, styleLine } from "@/modules/catalog";
 import { PriceTag } from "../hud/currency";
 import { cx, ui } from "../theme";
 
@@ -20,7 +20,7 @@ export function PieceCard({ piece, recipeKey, playerLevel }: PieceCardProps) {
       {origin && <p className={ui.muted}>{origin}</p>}
       <p className="font-semibold tabular-nums">
         {piece.unlockLevel > playerLevel && <>Nível {piece.unlockLevel} · </>}
-        <PriceTag {...priceAt(piece, playerLevel)} />
+        <PriceTag {...piece.price} />
       </p>
       {dish && <p className={cx("text-xs", ui.muted)}>Com {dish}</p>}
     </>

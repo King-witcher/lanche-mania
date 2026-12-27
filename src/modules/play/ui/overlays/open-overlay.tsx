@@ -90,6 +90,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
           nowMs={nowMs}
           pending={pending}
           kitchen={kitchen}
+          onEmpty={() => cooking.empty(stoveId) && close()}
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={editOf(stoveId)}
@@ -213,7 +214,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
         layout.sellStored(furnitureKey, count);
         backToChest();
       };
-      return <SellDialog furnitureKey={furnitureKey} quantity={quantity} playerLevel={snapshot.progress.level} onClose={backToChest} onConfirm={sell} />;
+      return <SellDialog furnitureKey={furnitureKey} quantity={quantity} onClose={backToChest} onConfirm={sell} />;
     }
 
     case "sell": {
@@ -223,7 +224,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
         layout.sellItem(item.id);
         close();
       };
-      return <SellDialog furnitureKey={item.furnitureKey} playerLevel={snapshot.progress.level} onClose={close} onConfirm={sell} />;
+      return <SellDialog furnitureKey={item.furnitureKey} onClose={close} onConfirm={sell} />;
     }
   }
 }

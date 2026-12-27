@@ -4,7 +4,7 @@
  * server code; components receive callbacks instead of calling actions.
  */
 export type { CounterView, KitchenView, StoveView } from "./application/views";
-export { hasCounterFor } from "./domain/counter";
+export { counterFor, hasCounterFor } from "./domain/counter";
 export { quantityOf, type Pantry } from "./domain/pantry";
 export { bonusIfSeasoned, counterWorth, seasoningOn } from "./domain/seasoning";
 export { isDiscardable, type StoveStatus } from "./domain/stove-status";

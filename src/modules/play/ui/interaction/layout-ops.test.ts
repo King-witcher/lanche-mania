@@ -52,7 +52,23 @@ describe("the chest", () => {
   });
 
   it("costs nothing to take out", () => {
-    expect(unsavedCost([takeOut], "coins", 1)).toBe(0);
+    expect(unsavedCost([takeOut], "coins")).toBe(0);
+  });
+});
+
+describe("a chair dropped on another", () => {
+  const gala = { furnitureKey: "cadeira_gala", x: 0, y: 0, rotation: 0, replacesId: "a" } as const;
+  const room = { ...cafe(chair("a", 0, 0)), stored: [{ furnitureKey: "cadeira_gala", quantity: 2 }] };
+
+  it("trades places with the one from the chest", () => {
+    const after = applyLayoutOps(room, [{ opId: 1, type: "take-out", ...gala }]);
+    expect(after.items).toMatchObject([{ furnitureKey: "cadeira_gala", x: 0 }]);
+    expect(after.stored).toEqual([{ furnitureKey: "cadeira_gala", quantity: 1 }, { furnitureKey: "cadeira_madeira", quantity: 1 }]);
+  });
+
+  it("keeps the old one in the chest when the new one was bought", () => {
+    const after = applyLayoutOps(cafe(chair("a", 0, 0)), [{ opId: 1, type: "buy", ...gala }]);
+    expect(after.stored).toEqual([{ furnitureKey: "cadeira_madeira", quantity: 1 }]);
   });
 });
 
@@ -69,8 +85,8 @@ describe("enqueueOp", () => {
 });
 
 it("unsavedCost adds up purchases of that currency", () => {
-  expect(unsavedCost([buy(1, 1), move(2, "a", 1), buy(3, 2)], "coins", 1)).toBe(500);
-  expect(unsavedCost([buy(1, 1)], "premium", 1)).toBe(0);
+  expect(unsavedCost([buy(1, 1), move(2, "a", 1), buy(3, 2)], "coins")).toBe(500);
+  expect(unsavedCost([buy(1, 1)], "premium")).toBe(0);
 });
 
 describe("undoStep", () => {

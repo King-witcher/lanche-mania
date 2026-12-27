@@ -2,6 +2,48 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-26 — Quantos móveis cabem na sala, e comprar um de cada vez
+
+**Problema** (levantado pelo usuário): a compra em série deixava comprar sem querer mais do que se precisa, e nada impedia uma sala só de cadeiras.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Compra | Uma peça por vez, com "Comprar outra" na barra. Substitui a compra em série de [Editor de layout por manipulação direta](#2026-12-22--editor-de-layout-por-manipulação-direta) | Pedido do usuário. Sem o botão, voltaria o problema de abrir a loja 4 vezes para 4 cadeiras |
+| Cadeiras | Até 7 por garçom, mais 7 | A folga completa mesas e prepara a sala para o próximo garçom |
+| Mesas | Metade das cadeiras | Permite uma sala inteira de mesas para dois |
+| Fogões e balcões | 20 e 30 | Até 20 fogões é o que as contas de balanceamento cobriram |
+| Enfeites | Sem limite. Os 10 de cada modelo, pensados antes, descartados | A decoração já para de somar no que a sala comporta ([Todo estilo decora igual](#2026-12-25--todo-estilo-decora-igual-e-o-conforto-vira-a-progressão-da-casa)): encher de plantas é só gosto |
+| O que conta | Só a sala. Contar o baú descartado | O usuário quer guardar outras coleções. E serve para uma segunda lanchonete: cada uma com os seus garçons e o seu limite |
+| Cadeira sem garçom | Avisa antes, e deixa comprar | Pedido do usuário: às vezes se quer completar a mesa por beleza |
+| Trocar com o baú | Soltar uma cadeira ou mesa em cima de outra, mesmo com a sala cheia | Sem isso, trocar de coleção pediria guardar as antigas uma a uma. Fogão e balcão ficam de fora: podem ter comida |
+| Pontos de decoração | Não mudam | Cada peça já vale um número fixo desde o dia 25 |
+
+**Custo aceito:** com a sala cheia, a loja não vende cadeira nem para pôr no lugar de outra: é preciso guardar uma antes, ou usar a troca no lugar.
+
+## 2026-12-26 — Peça de evento custa o mesmo para todos
+
+**Problema** (levantado pelo usuário): é chato pagar mais caro que outro jogador só por ter um nível mais alto. E o preço crescia mais rápido que a renda:
+ele seguia as moedas ganhas por nível, que sobem em boa parte porque os níveis demoram mais.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Preço | O do catálogo, em qualquer nível. Substitui o que restava de [Peça de evento cresce com o nível](#2026-12-24--peça-de-evento-cresce-com-o-nível) | Todo o resto da loja já é assim |
+| Pontos | Sem mudança: 20 por peça diferente, além do limite da sala, enquanto o evento dura | Uns 11% de renda com a coleção completa, em qualquer nível a partir do 15. Uma nota maior dentro do limite descartada: a sala cheia ganharia só uns 2%, e o jogador teria que tirar enfeites de que gosta |
+| Quem pagou mais | Recebe a diferença, com um aviso que abre uma vez | Um jogador, 26.100 moedas |
+| Próximos eventos | Uma ou duas peças mais caras em níveis altos, com preço igual para todos | Quem está na frente também precisa de novidade |
+| Renda | Sem mudança | Por hora, ela sobe cada vez menos: quadruplica do nível 15 ao 30, e só uns 30% do 45 ao 60. O que falta é em que gastar depois do conforto do 58 |
+
+**Conta** (sala bem montada, 4 estrelas e sempre com comida; coleção de Natal completa, em moedas):
+
+| Nível | Renda por hora | Preço, antes → agora | Horas para se pagar, antes → agora |
+|---|---|---|---|
+| 15 | 14 mil | 58.500 → 58.500 | 33 → 33 |
+| 30 | 57 mil | 234.000 → 58.500 | 36 → 9 |
+| 45 | 108 mil | 526.500 → 58.500 | 45 → 5 |
+| 60 | 142 mil | 936.000 → 58.500 | 61 → 4 |
+
+**Custo aceito:** em nível alto, a coleção fica barata. No 45, a economia é de umas 4 horas de renda, uma vez só.
+
 ## 2026-12-25 — Cadeira e balcão de fazenda, para a Caseira ficar completa
 
 **Problema:** a Coleção Caseira só tinha a cadeira e o balcão simples, que não somam decoração. Quem ficava só com ela perdia de 8% a 12% da popularidade. Resolve

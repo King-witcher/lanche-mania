@@ -1,4 +1,4 @@
-import { findFurniture, priceAt, type Currency, type Rotation } from "@/modules/catalog";
+import { findFurniture, type Currency, type Rotation } from "@/modules/catalog";
 import { type CafeView, roomDecor, type StoredFurniture } from "@/modules/cafe/client";
 import { movingPlacement, placementFits, type Placement } from "./screen-mode";
 
@@ -9,13 +9,16 @@ import { movingPlacement, placementFits, type Placement } from "./screen-mode";
  */
 export type LayoutChange =
   | { type: "move"; itemId: string; x: number; y: number; rotation: Rotation }
-  | { type: "buy"; furnitureKey: string; x: number; y: number; rotation: Rotation }
+  | ({ type: "buy" } & NewPiece)
   | { type: "sell"; itemId: string }
   | { type: "store"; itemId: string }
   /** Straight from the chest; `inChest` is how many were there. */
   | { type: "sell-stored"; furnitureKey: string; count: number; inChest: number }
   /** From the chest back to the room. */
-  | { type: "take-out"; furnitureKey: string; x: number; y: number; rotation: Rotation };
+  | ({ type: "take-out" } & NewPiece);
+
+/** `replacesId`: the chair or table it was dropped on, which goes to the chest. */
+type NewPiece = { furnitureKey: string; x: number; y: number; rotation: Rotation; replacesId?: string };
 
 export type LayoutOp = LayoutChange & { opId: number };
 
@@ -52,15 +55,20 @@ function applyOp(cafe: CafeView, op: LayoutOp): CafeView {
       return { ...cafe, stored: withStored(cafe.stored, op.furnitureKey, -op.count) };
     case "buy":
     case "take-out": {
-      const { furnitureKey, x, y, rotation } = op;
+      const { furnitureKey, x, y, rotation, replacesId } = op;
       const kind = findFurniture(furnitureKey)?.kind;
       // The snapshot with the real item may arrive just before the op is removed.
       const arrived = items.some(
         (item) => item.furnitureKey === furnitureKey && item.x === x && item.y === y && item.rotation === rotation,
       );
       if (!kind || arrived) return cafe;
-      const added = { ...cafe, items: [...items, { id: `${UNSAVED_PREFIX}${op.opId}`, furnitureKey, kind, x, y, rotation }] };
-      return op.type === "take-out" ? { ...added, stored: withStored(cafe.stored, furnitureKey, -1) } : added;
+      const replaced = items.find(({ id }) => id === replacesId);
+      // Already gone: the server will refuse it.
+      if (replacesId && !replaced) return cafe;
+      const stored = replaced ? withStored(cafe.stored, replaced.furnitureKey, 1) : cafe.stored;
+      const others = items.filter((item) => item !== replaced);
+      const added = { ...cafe, stored, items: [...others, { id: `${UNSAVED_PREFIX}${op.opId}`, furnitureKey, kind, x, y, rotation }] };
+      return op.type === "take-out" ? { ...added, stored: withStored(stored, furnitureKey, -1) } : added;
     }
   }
 }
@@ -86,10 +94,9 @@ export function enqueueOp(ops: readonly LayoutOp[], op: LayoutOp): LayoutOp[] {
 }
 
 /** What the purchases on their way will cost, to not offer money already spent. */
-export function unsavedCost(ops: readonly LayoutOp[], currency: Currency, playerLevel: number): number {
+export function unsavedCost(ops: readonly LayoutOp[], currency: Currency): number {
   return ops.reduce((total, op) => {
-    const furniture = op.type === "buy" ? findFurniture(op.furnitureKey) : undefined;
-    const price = furniture && priceAt(furniture, playerLevel);
+    const price = op.type === "buy" ? findFurniture(op.furnitureKey)?.price : undefined;
     return price?.currency === currency ? total + price.amount : total;
   }, 0);
 }

@@ -63,7 +63,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
     case "shop": {
       const place = (furnitureKey: string, options?: { fromChest: true }) => {
         close();
-        modeApi.startPlacing(furnitureKey, options);
+        layout.takeInHand(furnitureKey, options);
       };
       return (
         <ShopPanel

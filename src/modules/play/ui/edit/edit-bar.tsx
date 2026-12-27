@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { findFurniture } from "@/modules/catalog";
 import { seating, type CafeView, type PlacedItemView } from "@/modules/cafe/client";
 import { SEAT_PROBLEM_TEXT } from "../format";
@@ -8,6 +9,10 @@ import { cx, ui } from "../theme";
 type EditBarProps = {
   cafe: CafeView;
   selected: PlacedItemView | null;
+  /** Right after a purchase, one more of the same, or why the room takes no more. */
+  buyAnother?: ReactNode;
+  /** Out of the way while another copy is on offer. */
+  showChest: boolean;
   canUndo: boolean;
   onUndo: () => void;
   /** Seats beyond what the waiters look after. */
@@ -24,7 +29,7 @@ type EditBarProps = {
  * The only controls of the editor, off the room so they never cover the furniture.
  * With an item selected, its actions take the place of the shop and the chest.
  */
-export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onDone, ...on }: EditBarProps) {
+export function EditBar({ cafe, selected, buyAnother, showChest, canUndo, onUndo, idleSeats, onDone, ...on }: EditBarProps) {
   const furniture = selected ? findFurniture(selected.furnitureKey) : undefined;
   const chair = selected?.kind === "chair" ? seating(cafe).chairs.get(selected.id) : undefined;
   const inChest = cafe.stored.reduce((sum, { quantity }) => sum + quantity, 0);
@@ -69,9 +74,12 @@ export function EditBar({ cafe, selected, canUndo, onUndo, idleSeats, onDone, ..
           <button type="button" onClick={on.onShop} className={cx(ui.button, ui.wood)}>
             Loja
           </button>
-          <button type="button" onClick={on.onChest} title="Móveis guardados" className={cx(ui.button, ui.wood)}>
-            Baú{inChest > 0 && ` (${inChest})`}
-          </button>
+          {buyAnother}
+          {showChest && (
+            <button type="button" onClick={on.onChest} title="Móveis guardados" className={cx(ui.button, ui.wood)}>
+              Baú{inChest > 0 && ` (${inChest})`}
+            </button>
+          )}
         </>
       )}
       <button type="button" onClick={onDone} className={cx(ui.button, ui.primary)}>

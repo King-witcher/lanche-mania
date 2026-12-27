@@ -4,8 +4,8 @@ import type { GameSnapshot } from "../../application/snapshot";
 import type { Guide } from "../guide/current-guide";
 import type { TutorialStage } from "../guide/tutorial";
 import type { Overlay } from "../interaction/overlay";
-import type { CookingQueue } from "../interaction/use-cooking-queue";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
+import type { KitchenQueue } from "../interaction/use-kitchen-queue";
 import type { LayoutActions } from "../interaction/use-layout-actions";
 import type { ScreenModeApi } from "../interaction/use-screen-mode";
 import type { SceneHandle } from "../scene/types";
@@ -27,7 +27,7 @@ export type OverlayContext = {
   run: RunAction;
   modeApi: ScreenModeApi;
   kitchen: KitchenActions;
-  cooking: CookingQueue;
+  cooking: KitchenQueue;
   layout: LayoutActions;
   rewards: Rewards;
   seenGoals: SeenGoals;

@@ -4,12 +4,14 @@ import {
   footprint,
   isWallPiece,
   onOtherWall,
+  replacedBy,
   ROTATIONS,
   seating,
   WALL_ROTATIONS,
   type CafeView,
   type Cell,
   type ChairSeat,
+  type PlacedItem,
   type PlacedItemView,
 } from "@/modules/cafe/client";
 import type { TryOn } from "../try-on/try-on";
@@ -28,10 +30,16 @@ export type Placement = {
   restRotation?: Rotation;
   /** The player chose the rotation: chairs stop turning to the nearest table by themselves. */
   rotatedByHand?: boolean;
+  /** The room takes no more of these: it only fits in the place of another. */
+  onlyReplacing?: boolean;
 };
 
+/** What was just bought, and where: enough to buy another one next to it. */
+export type Bought = Pick<Placement, "furnitureKey" | "x" | "y" | "rotation">;
+
 type PlayMode = { kind: "play" };
-type EditMode = { kind: "edit"; selectedId: string | null };
+/** `bought`: the hand is empty after a purchase, and the bar offers another one. */
+type EditMode = { kind: "edit"; selectedId: string | null; bought?: Bought };
 
 export type ScreenMode =
   | PlayMode
@@ -60,28 +68,51 @@ export function movingPlacement(item: PlacedItemView): Placement {
   return { furnitureKey, x, y, rotation, movingItemId: id };
 }
 
+/**
+ * The chair or table under a new one, which goes to the chest when it is dropped
+ * there. Always read from the room: a piece just bought changes id when the server answers.
+ */
+export const replacedIn = (cafe: CafeView, placement: Placement): PlacedItem | undefined =>
+  placement.movingItemId ? undefined : replacedBy(cafe, placement);
+
+/** The piece that will not be where it is once this one is placed. */
+export const leavingId = (cafe: CafeView, placement: Placement): string | null => placement.movingItemId ?? replacedIn(cafe, placement)?.id ?? null;
+
 /** Client preview only; the server validates the placement again. */
 export function placementFits(cafe: CafeView, placement: Placement): boolean {
-  const { furnitureKey, x, y, rotation, movingItemId } = placement;
-  return canPlace({ size: cafe.size, items: cafe.items }, { furnitureKey, x, y, rotation }, movingItemId ?? undefined).ok;
+  const { furnitureKey, x, y, rotation, onlyReplacing } = placement;
+  if (onlyReplacing && !replacedIn(cafe, placement)) return false;
+  return canPlace({ size: cafe.size, items: cafe.items }, { furnitureKey, x, y, rotation }, leavingId(cafe, placement) ?? undefined).ok;
 }
 
-export type NewPlacementOptions = { near?: Cell; rotation?: Rotation; fromChest?: boolean };
+export type NewPlacementOptions = { near?: Cell; rotation?: Rotation; fromChest?: boolean; onlyReplacing?: boolean };
 
 /** Where a new item's ghost starts: the free tile (or stretch of wall) closest to `near` (the middle by default). */
 export function initialPlacement(
   cafe: CafeView,
   furnitureKey: string,
-  { near, rotation = 0, fromChest = false }: NewPlacementOptions = {},
+  { near, rotation = 0, fromChest = false, onlyReplacing = false }: NewPlacementOptions = {},
 ): Placement {
   const middle = Math.floor(cafe.size / 2);
   const start = near ?? { x: middle, y: middle };
-  const base: Placement = { furnitureKey, ...start, rotation, movingItemId: null, fromChest };
+  const base: Placement = { furnitureKey, ...start, rotation, movingItemId: null, fromChest, onlyReplacing };
+  if (onlyReplacing) return onClosestReplaced(cafe, { ...base, restRotation: rotation }, start);
   // On a tie, the next copy stays on the wall of the last one.
   const walls = rotation === 90 ? [...WALL_ROTATIONS].reverse() : WALL_ROTATIONS;
   if (isWallPiece(furnitureKey)) return closestFit(cafe, base, start, walls) ?? { ...base, y: 0, rotation: 0 };
   return faceTable(cafe, { ...(closestFit(cafe, base, start, [rotation]) ?? base), restRotation: rotation });
 }
+
+/** In a full room, the ghost starts on the closest piece it can take the place of. */
+function onClosestReplaced(cafe: CafeView, piece: Placement, to: Cell): Placement {
+  const [closest] = cafe.items
+    .filter(({ x, y }) => replacedBy(cafe, { ...piece, x, y }))
+    .sort((a, b) => Math.hypot(a.x - to.x, a.y - to.y) - Math.hypot(b.x - to.x, b.y - to.y));
+  return closest ? onReplaced(piece, closest) : piece;
+}
+
+/** Turned like the piece it takes the place of, which is already facing its table. */
+const onReplaced = (piece: Placement, { x, y, rotation }: PlacedItem): Placement => ({ ...piece, x, y, rotation });
 
 /** The placement in one of these rotations that fits closest to a tile. */
 function closestFit(cafe: CafeView, piece: Placement, to: Cell, rotations: readonly Rotation[]): Placement | null {
@@ -107,6 +138,8 @@ export function placementAt(cafe: CafeView, placement: Placement, cell: Cell, wa
   if (placement.x === cell.x && placement.y === cell.y && (wall ?? placement.rotation) === placement.rotation) return placement;
   if (wall !== undefined) return { ...placement, x: cell.x, y: cell.y, rotation: wall };
   const restRotation = placement.restRotation ?? placement.rotation;
+  const replaced = replacedIn(cafe, { ...placement, ...cell });
+  if (replaced) return onReplaced({ ...placement, restRotation }, replaced);
   return faceTable(cafe, { ...placement, x: cell.x, y: cell.y, rotation: restRotation, restRotation });
 }
 
@@ -178,9 +211,10 @@ const GHOST_ID = "__placement__";
 const ghostId = (placement: Placement) => placement.movingItemId ?? GHOST_ID;
 
 function itemsWith(cafe: CafeView, placement: Placement): PlacedItemView[] {
-  const { furnitureKey, x, y, rotation, movingItemId } = placement;
+  const { furnitureKey, x, y, rotation } = placement;
   const kind = findFurniture(furnitureKey)?.kind;
-  const others = cafe.items.filter((item) => item.id !== movingItemId);
+  const leaving = leavingId(cafe, placement);
+  const others = cafe.items.filter((item) => item.id !== leaving);
   return kind ? [...others, { id: ghostId(placement), furnitureKey, kind, x, y, rotation }] : others;
 }
 

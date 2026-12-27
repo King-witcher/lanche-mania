@@ -65,7 +65,7 @@ export function discardServings(counter: Counter): Counter {
 type CounterContent = Pick<Counter, "recipeKey" | "servings">;
 
 /** Stacking on a counter with the same dish beats opening an empty one. */
-function findCounterFor<T extends CounterContent>(counters: readonly T[], recipeKey: RecipeKey): T | undefined {
+export function counterFor<T extends CounterContent>(counters: readonly T[], recipeKey: RecipeKey): T | undefined {
   return (
     counters.find((c) => c.servings > 0 && c.recipeKey === recipeKey) ?? counters.find((c) => c.servings === 0)
   );
@@ -73,11 +73,11 @@ function findCounterFor<T extends CounterContent>(counters: readonly T[], recipe
 
 /** Also used by the client, to explain why a ready dish cannot be served. */
 export function hasCounterFor(counters: readonly CounterContent[], recipeKey: RecipeKey): boolean {
-  return findCounterFor(counters, recipeKey) !== undefined;
+  return counterFor(counters, recipeKey) !== undefined;
 }
 
 export function chooseCounterFor(counters: readonly Counter[], dish: Dish): Counter {
-  const target = findCounterFor(counters, dish.recipeKey);
+  const target = counterFor(counters, dish.recipeKey);
   if (!target) throw new DomainError("kitchen.no_counter_available");
   return target;
 }

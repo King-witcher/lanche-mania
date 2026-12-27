@@ -24,6 +24,7 @@ import { drawRoom } from "./draw-room";
 import { WALL_HEIGHT } from "./wall-line";
 import { ExpansionLot } from "./expansion-lot";
 import { FloatingTexts } from "./floating-texts";
+import { FlyingDishes } from "./flying-dishes";
 import { drawFloorMarks } from "./floor-marks";
 import { GhostView } from "./ghost-view";
 import { TILE_WIDTH, tileToWorld } from "./iso";
@@ -73,6 +74,7 @@ export class CafeScene implements SceneHandle {
   private readonly mailbox = new Mailbox(this.backdrop.layer);
   private readonly input: SceneInput;
   private readonly floaters = new FloatingTexts();
+  private readonly flying = new FlyingDishes();
   private readonly speech = new SpeechLayer();
   private readonly actors: ActorLayer;
   private readonly camera: Camera;
@@ -117,6 +119,7 @@ export class CafeScene implements SceneHandle {
       this.messes.floor,
       this.objects,
       this.overlay,
+      this.flying.container,
       this.speech.container,
       this.floaters.container,
     );
@@ -184,6 +187,13 @@ export class CafeScene implements SceneHandle {
     this.floaters.spawn({ x: at.x, y: at.y - 34 }, text, TONE_COLORS[tone]);
   };
 
+  flyDish = (stoveId: string, counterId: string, recipeKey: string): void => {
+    const from = this.items.find(stoveId)?.anchor;
+    const to = this.items.find(counterId)?.anchor;
+    if (!from || !to || this.destroyed) return;
+    this.flying.spawn(recipeKey, { x: from.x, y: from.y - 18 }, { x: to.x, y: to.y - 6 });
+  };
+
   itemScreenBox = (itemId: string): ItemScreenBox | null => {
     if (itemId === DOOR_ID) return this.doorScreenBox();
     if (itemId === MAILBOX_ID) return this.mailboxScreenBox();
@@ -248,6 +258,7 @@ export class CafeScene implements SceneHandle {
     this.actors.destroy();
     this.items.clear();
     this.floaters.destroy();
+    this.flying.destroy();
     this.app.destroy({ removeView: true }, { children: true });
   }
 
@@ -311,6 +322,7 @@ export class CafeScene implements SceneHandle {
     this.messes.tick(delta);
     this.mailbox.tick(delta);
     this.floaters.tick(delta);
+    this.flying.tick(delta);
     this.backdrop.tick(delta, this.world.scale.x);
     this.actors.tick(delta);
     // The character may walk under the mouse, or away from it.

@@ -6,6 +6,7 @@ export * from "./furniture";
 export * from "./last-appliance";
 export * from "./grid";
 export * from "./seats";
+export * from "./room-limits";
 export * from "./room-pieces";
 export * from "./decor";
 export * from "./decor-sets";

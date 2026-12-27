@@ -27,7 +27,7 @@ export async function acquireSurface(
 
   await deps.surfaces.add(playerId, [surface.key], now);
   return {
-    price: surfacePriceFor(surface, ownedKeys, playerLevel),
+    price: surfacePriceFor(surface, ownedKeys),
     isNewPiece: !ownsSurfaceInSomeColor(surface.key, ownedKeys),
   };
 }

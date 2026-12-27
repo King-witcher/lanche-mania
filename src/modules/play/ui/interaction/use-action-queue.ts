@@ -83,5 +83,8 @@ export function useActionQueue<T extends object>(
     return () => window.removeEventListener("beforeunload", warn);
   }, [unsaved]);
 
-  return { ops, push };
+  /** The ones still in it at this very moment, before React draws again. */
+  const waiting = useCallback(() => queue.current, []);
+
+  return { ops, push, waiting };
 }

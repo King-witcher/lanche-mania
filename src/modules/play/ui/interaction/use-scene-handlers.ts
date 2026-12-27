@@ -8,7 +8,7 @@ import type { SceneCallbacks, SceneEditEvent, SceneHandle } from "../scene/types
 import { expansionOffer } from "../state/expansion-offer";
 import { isUnsaved } from "./layout-ops";
 import type { Overlay } from "./overlay";
-import type { KitchenActions } from "./use-kitchen-actions";
+import type { KitchenQueue } from "./use-kitchen-queue";
 import type { LayoutActions } from "./use-layout-actions";
 import type { ScreenModeApi } from "./use-screen-mode";
 import type { SupplyInHand } from "./use-supply-in-hand";
@@ -16,9 +16,8 @@ import type { SupplyInHand } from "./use-supply-in-hand";
 type Deps = {
   snapshot: GameSnapshot;
   nowMs: number;
-  pending: boolean;
   modeApi: ScreenModeApi;
-  kitchen: KitchenActions;
+  kitchenQueue: KitchenQueue;
   layout: LayoutActions;
   inHand: SupplyInHand | null;
   scene: RefObject<SceneHandle | null>;
@@ -40,9 +39,8 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
   const {
     snapshot,
     nowMs,
-    pending,
     modeApi,
-    kitchen,
+    kitchenQueue,
     layout,
     inHand,
     scene,
@@ -66,7 +64,7 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       return setOverlay({ kind: "item-tip", itemId });
     }
     const stove = snapshot.kitchen.stoves.find((s) => s.id === itemId);
-    if (!stove || pending) return;
+    if (!stove) return;
     switch (stoveStatusAt(stove, nowMs)) {
       case "empty":
         return setOverlay({ kind: "recipes", stoveId: stove.id });
@@ -77,9 +75,9 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
         if (stove.recipeKey && !hasCounterFor(snapshot.kitchen.counters, stove.recipeKey)) {
           return setOverlay({ kind: "stove", stoveId: stove.id });
         }
-        return void kitchen.serve(stove);
+        return void kitchenQueue.empty(stove.id);
       case "spoiled":
-        return void kitchen.clean(stove.id);
+        return void kitchenQueue.empty(stove.id);
     }
   };
 
@@ -106,6 +104,11 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
       if (mode.kind === "play") playClick(itemId);
       else if (mode.kind === "use") inHand?.applyTo(itemId);
       else if (mode.kind === "edit" && !isUnsaved(itemId)) modeApi.select(itemId);
+    },
+    onSweep: (stoveId) => {
+      setOverlay(null);
+      // Android only: a tick under the finger at each dish.
+      if (kitchenQueue.empty(stoveId)) navigator.vibrate?.(12);
     },
     onItemMenu: (itemId) => {
       if (modeApi.current().kind === "play" && !isUnsaved(itemId)) setOverlay({ kind: "item-menu", itemId });

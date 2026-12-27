@@ -52,13 +52,13 @@ describe("dealOf", () => {
       problem: null,
     });
 
-    const poor = { ...rich, wallet: { coins: amount - 1, premium: 0 } };
+    const poor = { ...rich, wallet: { ...rich.wallet, coins: amount - 1 } };
     expect(dealOf(swap("cadeira_gala", CHAIRS), poor)?.problem).toBe("Falta 1 moeda.");
     expect(dealOf(swap("cadeira_gala", 1), poor)?.problem).toBeNull();
   });
 
   it("gives coins back for a cheaper model, even to an empty wallet", () => {
-    const broke = { ...rich, wallet: { coins: 0, premium: 0 } };
+    const broke = { ...rich, wallet: { ...rich.wallet, coins: 0 } };
     const amount = furnitureRefund(priceOf("cadeira_gala")).amount - priceOf(PLAIN).amount;
     const deal = dealOf(swap("cadeira_madeira_azul", 1, "cadeira_gala"), broke);
     expect(deal).toMatchObject({

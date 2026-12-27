@@ -35,13 +35,16 @@ export type InputTarget = {
   setCursor: (cursor: string) => void;
 };
 
+/** World pixels between the points a sweep looks at: well under the size of a bubble. */
+const SWEEP_STEP = 8;
+
 type Grabbed = Pick<SceneGhost, "furnitureKey" | "x" | "y" | "rotation">;
 
 /**
  * Turns pointer gestures into scene events, by mode:
  * - play: click an item, a mess, the player's own character, the door, the mailbox, the floor, the ground of the next expansion
  *   or a neighbor's café in the city;
- *   right click opens the menu of an item;
+ *   right click opens the menu of an item; a drag that starts on a stove to empty sweeps the others;
  * - edit: click selects, right click turns, drag carries an item. With a finger
  *   only the selected item is carried, so dragging elsewhere still pans;
  * - place: the ghost follows the mouse and a click confirms. With a finger, a
@@ -53,6 +56,8 @@ export class SceneInput implements CameraHandlers {
   /** What the current press would carry if it becomes a drag. */
   private candidate: ItemView | null = null;
   private grabbed: Grabbed | null = null;
+  /** Where a sweep over the stoves is now. */
+  private sweepingAt: Point | null = null;
   private pointerKind: PointerKind = "mouse";
   private grabOffset: Point = { x: 0, y: 0 };
   private lastHover: Point | null = null;
@@ -96,12 +101,19 @@ export class SceneInput implements CameraHandlers {
     this.pointerKind = kind;
     this.candidate = null;
     if (this.mode === "place") return kind === "touch" && this.target.isOnGhost(world);
+    if (this.mode === "play" && !this.isLookOnly) return this.isSweepable(this.itemUnder(world));
     if (this.mode !== "edit") return false;
     this.candidate = kind === "touch" ? this.selectedUnder(world) : this.itemUnder(world);
     return this.candidate !== null;
   };
 
   onGrabStart = (world: Point): void => {
+    if (this.mode === "play") {
+      this.sweepingAt = world;
+      this.target.setHovered(null);
+      this.tellHovered(null);
+      return this.sweepTo(world);
+    }
     const ghost = this.target.view()?.ghost ?? null;
     const item = ghost ? null : this.candidate;
     this.grabbed = ghost ?? item?.item ?? null;
@@ -113,11 +125,13 @@ export class SceneInput implements CameraHandlers {
   };
 
   onGrabMove = (world: Point): void => {
+    if (this.sweepingAt) return this.sweepTo(world);
     this.lastHover = this.pointerKind === "mouse" ? world : null;
     if (this.grabbed) this.moveGhost(world, this.grabbed, this.grabOffset);
   };
 
   onGrabEnd = (dropped: boolean): void => {
+    this.sweepingAt = null;
     if (!this.grabbed) return;
     this.grabbed = null;
     this.callbacks.onEdit?.({ type: dropped ? "drop" : "grab-cancel" });
@@ -134,7 +148,7 @@ export class SceneInput implements CameraHandlers {
 
   /** Outline and cursor for what is under the mouse now; also called when the scene changes under it. */
   refresh = (): void => {
-    if (this.grabbed) return;
+    if (this.grabbed || this.sweepingAt) return;
     const at = this.isLookOnly ? null : this.lastHover;
     const isOnMe = at !== null && this.isMeUnder(at);
     const messId = at && !isOnMe ? this.messUnder(at) : null;
@@ -156,6 +170,25 @@ export class SceneInput implements CameraHandlers {
     else if (!item) this.target.setCursor(neighborId || door || mailbox || expansion ? "pointer" : "");
     else this.target.setCursor(this.mode === "edit" ? "grab" : "pointer");
   };
+
+  /** Every stove between the last point and this one: a fast finger skips many pixels at a time. */
+  private sweepTo(world: Point): void {
+    const from = this.sweepingAt ?? world;
+    this.sweepingAt = world;
+    const stoves = this.target.items().filter((view) => this.isSweepable(view));
+    const steps = Math.max(1, Math.ceil(Math.hypot(world.x - from.x, world.y - from.y) / SWEEP_STEP));
+    const crossed = new Set<string>();
+    for (let i = 1; i <= steps; i++) {
+      const point = { x: from.x + ((world.x - from.x) * i) / steps, y: from.y + ((world.y - from.y) * i) / steps };
+      const stove = itemAt(stoves.filter(({ item }) => !crossed.has(item.id)), point, this.hitOptions);
+      if (stove) crossed.add(stove.item.id);
+    }
+    for (const stoveId of crossed) this.callbacks.onSweep?.(stoveId);
+  }
+
+  private isSweepable(view: ItemView | null): boolean {
+    return view !== null && this.target.view()?.sweepable?.has(view.item.id) === true;
+  }
 
   /** What is not furniture and comes before everything around it. */
   private hoverOnly(sceneId: string): void {

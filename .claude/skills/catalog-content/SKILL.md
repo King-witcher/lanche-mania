@@ -67,7 +67,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       Coleção nova precisa de mesa, cadeira, decoração, piso e parede (`style-lines.test.ts`). E de uma foto para a loja: acrescente em `art/line-photos.mjs` e rode. No máximo 2
       peças da coleção por nível, que contam como uma novidade; cadeira nova chega com uma mesa da coleção.
 - [ ] Evento: arquivo novo em `content/events/` com início e fim (`-03:00`), ícone `gm-icon-*` e peças com `line: null`. Nunca em
-      `FURNITURE`/`SURFACES`. O preço é o de até o nível 15 (`EVENT_BASE_LEVEL`): dali em diante cresce sozinho com o nível. Níveis variados do 7 ao 15.
+      `FURNITURE`/`SURFACES`. O preço é o mesmo em qualquer nível. Níveis variados a partir do 7, com uma ou duas peças
+      mais caras em níveis altos, para quem está na frente também ter o que comprar.
       Enquanto o evento dura, cada peça diferente soma 2% além do limite da sala: conte as peças antes de criar uma coleção grande. Acabou? Não
       remova: os jogadores têm as peças.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de

@@ -6,6 +6,8 @@ import {
   chairSeat,
   initialPlacement,
   placementAt,
+  placementFits,
+  replacedIn,
   rotatedInPlace,
   rotatePlacement,
   seatMarks,
@@ -71,6 +73,38 @@ describe("placementAt", () => {
   it("respects a rotation chosen by hand", () => {
     const turned = rotatePlacement(cafe([table]), chair);
     expect(placementAt(cafe([table]), turned, { x: 5, y: 6 }).rotation).toBe(90);
+  });
+});
+
+describe("dropping a chair on another", () => {
+  const old = placed("old", "cadeira_madeira", "chair", 5, 6, 180);
+  const room = cafe([placed("t", "mesa_quadrada", "table", 5, 5), old]);
+
+  it("takes its place, turned the same way, and lets go of it when moving on", () => {
+    const over = placementAt(room, put("cadeira_gala", 1, 1), { x: 5, y: 6 });
+    expect(over).toMatchObject({ x: 5, y: 6, rotation: 180 });
+    expect(replacedIn(room, over)?.id).toBe("old");
+    expect(placementFits(room, over)).toBe(true);
+    expect(placementAt(room, over, { x: 1, y: 1 })).toMatchObject({ rotation: 0 });
+  });
+
+  it("still fits when the server gives the piece under it its real id", () => {
+    const [table, chair] = [room.items[1], { ...old, id: "unsaved-1" }];
+    const over = placementAt(cafe([table, chair]), put("cadeira_gala", 1, 1), { x: 5, y: 6 });
+    expect(placementFits(room, over)).toBe(true);
+    expect(placementFits(cafe([table]), { ...over, onlyReplacing: true })).toBe(false);
+  });
+
+  it("does not happen with an equal chair, nor with one that is only being moved", () => {
+    expect(placementFits(room, placementAt(room, put("cadeira_madeira", 1, 1), { x: 5, y: 6 }))).toBe(false);
+    const moving = put("cadeira_gala", 1, 1, 0, "mine");
+    expect(replacedIn(room, placementAt(room, moving, { x: 5, y: 6 }))).toBeUndefined();
+  });
+
+  it("is the only way in when the room is full", () => {
+    const start = initialPlacement(room, "cadeira_gala", { onlyReplacing: true });
+    expect(replacedIn(room, start)?.id).toBe("old");
+    expect(placementFits(room, placementAt(room, start, { x: 1, y: 1 }))).toBe(false);
   });
 });
 
