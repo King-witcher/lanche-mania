@@ -9,6 +9,8 @@ type MenuQuery = {
   filter: MenuFilter;
   /** Dishes on the counters and on the stoves. */
   presentKeys: ReadonlySet<RecipeKey>;
+  /** Dishes of an event: they come before the others the player can cook, whatever their level. */
+  eventKeys?: ReadonlySet<RecipeKey>;
   /** Dish the current mission asks for: it comes first. */
   wantedRecipeKey?: RecipeKey;
   /** The one dish on the board, for who is cooking for the first time. */
@@ -21,7 +23,7 @@ type MenuQuery = {
  */
 export function recipeMenu(
   recipes: readonly Recipe[],
-  { playerLevel, filter, presentKeys, wantedRecipeKey, onlyRecipeKey }: MenuQuery,
+  { playerLevel, filter, presentKeys, eventKeys, wantedRecipeKey, onlyRecipeKey }: MenuQuery,
 ): Recipe[] {
   if (onlyRecipeKey) return recipes.filter(({ key }) => key === onlyRecipeKey);
   const locked = recipes.filter((r) => r.unlockLevel > playerLevel);
@@ -29,7 +31,11 @@ export function recipeMenu(
 
   // Newest first: they are what the player just earned, and what usually pays best at their level.
   // Being short of coins does not move a card, so the board stays put as the balance changes.
-  const unlocked = recipes.filter((r) => r.unlockLevel <= playerLevel).sort((a, b) => b.unlockLevel - a.unlockLevel);
+  // Before them, the dishes of an event: they are there for a few days only.
+  const isOfEvent = (r: Recipe) => Number(eventKeys?.has(r.key) ?? false);
+  const unlocked = recipes
+    .filter((r) => r.unlockLevel <= playerLevel)
+    .sort((a, b) => isOfEvent(b) - isOfEvent(a) || b.unlockLevel - a.unlockLevel);
   const menu = [...unlocked, ...locked.filter((r) => r.unlockLevel === nextLevel)];
 
   const isWanted = (r: Recipe) => Number(r.key === wantedRecipeKey);

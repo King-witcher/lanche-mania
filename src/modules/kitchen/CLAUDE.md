@@ -45,6 +45,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`. Tirar 1 
 - Quem tira porção diz quais saem primeiro (`takeServings`): os clientes levam as temperadas; o vizinho (`serveNeighbor`), as outras.
 - **Poção**: `potionSavingFor` diz quanto ela tira, igual no servidor e no cliente. `potion_key` só existe com prato no
   fogão (check no banco), então todo caminho que esvazia o fogão passa por `emptyStove`.
+- **Prato de evento**: só vai ao fogo com o evento aberto em `now` (`ensureInSeason`, em `chooseRecipe`). Servir, vender e apressar nunca perguntam: a fornada começada vale até o fim.
 - Todo acesso ao repositório é filtrado por `player_id`.
 
 ## API pública
@@ -58,7 +59,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`. Tirar 1 
 - Client (`@/modules/kitchen/client`): tipos de view, `stoveStatusAt`, `isDiscardable`, `hasCounterFor`, `counterFor` (o balcão que o servidor vai escolher),
   `msUntilReady`, `msUntilSpoiled`, `cookProgress`, `rushCostAt`,
   `quantityOf`, `bonusIfSeasoned` (0 quando não dá para temperar), `seasoningOn`, `counterWorth(counter, tipFactor)` (quanto o balcão rende ao todo, com a gorjeta), `SeasoningRow`, `potionSavingAt`,
-  `formatDuration`, `messages`, `RecipePicker` (`tipFactor`: preço e XP aparecem já com a gorjeta; `wantedRecipeKey` opcional: prato que a missão pede; `servedRecipeKeys`: os que não ganham o selo "Novo"; `kitchen`: o que já está em um balcão ou fogão ganha o selo "No balcão" ou "No fogão"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos do fogão que recebe o próximo prato; `freeStoves`: quantos ainda recebem um; quais cards e em que ordem se decide ao abrir cada aba, para um prato escolhido não trocar o que está sob o próximo clique; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
+  `formatDuration`, `messages`, `RecipePicker` (`tipFactor`: preço e XP aparecem já com a gorjeta; `wantedRecipeKey` opcional: prato que a missão pede; `eventDishes`: os pratos do evento aberto, que vêm no topo com o ícone e o prazo; `servedRecipeKeys`: os que não ganham o selo "Novo"; `kitchen`: o que já está em um balcão ou fogão ganha o selo "No balcão" ou "No fogão"; sem `onChoose`, o cardápio é só para consulta; `stoveLevel`: mostra os tempos, porções e custos do fogão que recebe o próximo prato; `freeStoves`: quantos ainda recebem um; quais cards e em que ordem se decide ao abrir cada aba, para um prato escolhido não trocar o que está sob o próximo clique; `improveStove`: botão para evoluir ou trocar o fogão; `customersPerHour`: movimento normal do salão, para a tooltip dizer quanto a fornada dura), `StovePanel`.
 
 ## O que este módulo NÃO faz
 
@@ -76,7 +77,7 @@ está `spoiled`. Custo de apressar = `max(1, ceil(msRestante / HOUR))`. Tirar 1 
 
 `stove_not_found`, `counter_not_found`, `stove_busy`, `stove_empty`,
 `not_cooking`, `not_ready`, `not_spoiled`,
-`unknown_recipe`, `recipe_locked`, `counter_occupied`,
+`unknown_recipe`, `recipe_locked`, `event_over`, `counter_occupied`,
 `no_counter_available`, `invalid_servings`, `not_enough_servings`,
 `stove_not_empty`, `counter_not_empty`, `nothing_to_discard`,
 `counter_empty`, `unknown_supply`, `supply_locked`, `invalid_quantity`,

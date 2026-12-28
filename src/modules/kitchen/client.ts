@@ -18,6 +18,7 @@ export {
   stoveStatusAt,
 } from "./ui/stove-timing";
 export { messages, type KitchenErrorCode } from "./ui/messages";
+export type { EventDish } from "./ui/recipe-picker/event-dish";
 export { RecipePicker, type RecipePickerProps } from "./ui/recipe-picker/recipe-picker";
 export { SeasoningRow } from "./ui/seasoning-row";
 export { StovePanel, type StovePanelProps } from "./ui/stove-panel";

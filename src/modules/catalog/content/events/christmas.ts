@@ -1,5 +1,6 @@
 import type { EventCollection } from "../../types";
 import { doorArt } from "../doors";
+import { CHRISTMAS_RECIPES } from "./christmas-recipes";
 import { CHRISTMAS_TALK } from "./christmas-talk";
 
 /**
@@ -16,6 +17,7 @@ export const CHRISTMAS: EventCollection = {
   // The end of January 6th, when the trees come down: the player's day turns at 4 am.
   endsAt: "2027-01-07T04:00-03:00",
   talk: CHRISTMAS_TALK,
+  recipes: CHRISTMAS_RECIPES,
   furniture: [
     {
       key: "pilha_presentes",

@@ -10,6 +10,7 @@ export const messages = {
   "kitchen.nothing_to_discard": "Não há prato para jogar fora neste fogão.",
   "kitchen.unknown_recipe": "Receita desconhecida.",
   "kitchen.recipe_locked": "Você ainda não tem nível para esta receita.",
+  "kitchen.event_over": "Este prato era de um evento que já acabou.",
   "kitchen.counter_occupied": "Este balcão já tem outro prato.",
   "kitchen.counter_empty": "Este balcão já está vazio.",
   "kitchen.no_counter_available": "Nenhum balcão livre. Libere ou compre um balcão.",

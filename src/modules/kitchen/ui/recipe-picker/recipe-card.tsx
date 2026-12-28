@@ -3,11 +3,14 @@ import type { PointerEvent } from "react";
 import type { Recipe } from "@/modules/catalog";
 import { formatDuration } from "../format-duration";
 import { Coins } from "./coins";
+import type { EventDish } from "./event-dish";
 import { batchEarnings } from "./recipe-menu";
 import { STYLE_BADGE } from "./recipe-styles";
 
 type RecipeCardProps = {
   recipe: Recipe;
+  /** When it is only there for some days. */
+  event?: Pick<EventDish, "icon" | "until">;
   locked: boolean;
   affordable: boolean;
   /** The current mission asks for this dish. */
@@ -45,7 +48,7 @@ function tagOf({ locked, wanted, served, onStoves, onCounter }: RecipeCardProps)
  * tooltip is within reach of the keyboard.
  */
 export function RecipeCard(props: RecipeCardProps) {
-  const { recipe, locked, affordable, wanted, tipId, tipPinned, readOnly, ...on } = props;
+  const { recipe, event, locked, affordable, wanted, tipId, tipPinned, readOnly, ...on } = props;
   const disabled = !readOnly && (locked || !affordable);
   const tag = tagOf(props);
   const cardOf = (element: HTMLElement) => element.closest("li")!;
@@ -53,9 +56,7 @@ export function RecipeCard(props: RecipeCardProps) {
   return (
     <li
       className="relative flex"
-      onPointerEnter={(event: PointerEvent<HTMLLIElement>) =>
-        event.pointerType === "mouse" && on.onPeek(event.currentTarget, "hover")
-      }
+      onPointerEnter={(event: PointerEvent<HTMLLIElement>) => event.pointerType === "mouse" && on.onPeek(event.currentTarget, "hover")}
       onPointerLeave={on.onUnpeek}
     >
       <button
@@ -69,9 +70,7 @@ export function RecipeCard(props: RecipeCardProps) {
         onBlur={on.onUnpeek}
         className="gm-board-card gm-recipe-card flex w-full flex-col items-center p-1.5 pt-6 text-center sm:p-2 sm:pt-6"
       >
-        <span className={`gm-tag gm-recipe-style-${recipe.style} absolute top-2 left-2`}>
-          {STYLE_BADGE[recipe.style]}
-        </span>
+        <span className={`gm-tag gm-recipe-style-${recipe.style} absolute top-2 left-2`}>{STYLE_BADGE[recipe.style]}</span>
         {tag && (
           // The key makes it pop again at each dish that goes to a stove.
           <span key={tag.text} className={`gm-tag gm-recipe-tag gm-pop ${tag.tone} absolute -top-5 left-1/2 -translate-x-1/2`}>
@@ -82,7 +81,14 @@ export function RecipeCard(props: RecipeCardProps) {
           <DishArt recipe={recipe} />
           <span className="my-1.5 flex flex-1 flex-col">
             <span className="gm-title leading-tight">{recipe.name}</span>
-            {!locked && <span className="text-xs text-[#4a2e1b]/75">Nível {recipe.unlockLevel}</span>}
+            {event ? (
+              <span className="inline-flex items-center justify-center gap-1 text-xs font-bold text-[#a33a1f]">
+                <span aria-hidden className={`gm-icon ${event.icon} size-4`} />
+                Até {event.until}
+              </span>
+            ) : (
+              !locked && <span className="text-xs text-[#4a2e1b]/75">Nível {recipe.unlockLevel}</span>
+            )}
           </span>
           <Stats recipe={recipe} />
         </span>

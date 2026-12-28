@@ -110,6 +110,8 @@ export {
   visitorServingXp,
 } from "./content/neighbors";
 
+/** Every dish there can be on a stove or a counter: `RECIPES` is what can always be cooked, and the others come with an event. */
+export const ALL_RECIPES: readonly Recipe[] = [...RECIPES, ...EVENT_COLLECTIONS.flatMap(({ recipes }) => recipes)];
 /** Everything bought once and applied to the whole café, always on sale. */
 export const SURFACES: readonly Surface[] = [...PAINTS, ...DOORS];
 /** Every floor, wall and door a café can have: the other colors and the ones of events too. */
@@ -119,7 +121,7 @@ function indexBy<T extends { key: string }>(items: readonly T[]): ReadonlyMap<st
   return new Map(items.map((item) => [item.key, item]));
 }
 
-const recipesByKey = indexBy(RECIPES);
+const recipesByKey = indexBy(ALL_RECIPES);
 const furnitureByKey = indexBy(ALL_FURNITURE);
 const surfacesByKey = indexBy(ALL_SURFACES);
 const suppliesByKey = indexBy(SUPPLIES);
@@ -143,9 +145,9 @@ export function colorsOf<Piece extends Furniture | Surface>({ color }: Piece): P
   if (!color) return [];
   return [...ALL_FURNITURE, ...ALL_SURFACES].filter((piece): piece is Piece => piece.color?.modelKey === color.modelKey);
 }
-/** The event a piece came with; undefined for what is always on sale. */
+/** The event a piece or a dish came with; undefined for what is always there. */
 export const eventCollectionOf = (key: string): EventCollection | undefined =>
-  EVENT_COLLECTIONS.find(({ furniture, surfaces }) => [...furniture, ...surfaces].some((piece) => piece.key === key));
+  EVENT_COLLECTIONS.find(({ furniture, surfaces, recipes }) => [...furniture, ...surfaces, ...recipes].some((entry) => entry.key === key));
 export const isEventOpen = ({ startsAt, endsAt }: EventCollection, nowMs: number): boolean =>
   Date.parse(startsAt) <= nowMs && nowMs < Date.parse(endsAt);
 const keepsakesByKey = indexBy(KEEPSAKES);

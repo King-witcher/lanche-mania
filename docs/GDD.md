@@ -109,6 +109,9 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 - Receitas são liberadas por nível (catálogo): 69 pratos. São 2 no nível 1, 3 no nível 2,
   2 por nível do 3 ao 10 e 1 por nível do 11 ao 52 (o 13, o 19, o 24, o 31, o 37 e o 41 têm 2); os níveis seguintes ganham pratos nas próximas versões. O card mostra o nível de
   cada prato, e os mais novos vêm primeiro.
+- **Pratos de evento** (§8): só vão ao fogo enquanto o evento dura, e podem voltar com ele. O que já está no fogão ou no balcão quando ele acaba é servido e
+  vendido como sempre. No cardápio, vêm antes dos outros, com o símbolo do evento e o último dia. Contam como qualquer prato na variedade (§6) e não têm
+  nenhum bônus: quem perde a data só perde o sabor. Ficam fora dos favoritos dos clientes, dos parabéns de nível e dos desafios que pedem um prato certo.
 - **Três estilos de prato**, para nenhum ser o melhor em tudo:
   - **Rápido**: fica pronto em minutos e mantém o balcão cheio com o jogador
     por perto.
@@ -694,6 +697,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - **O preço é o mesmo para todos**, em qualquer nível, como no resto da loja. A venda devolve metade dele (§3).
   - Não entram nos parabéns de nível nem nos desafios sorteados.
   - Os clientes e garçons falam do evento enquanto ele dura (§6).
+  - Podem trazer também **pratos**, que ficam no cardápio e não na loja (§4).
   - Podem voltar: basta mudar as datas.
 
   **Natal** (até 6 de janeiro de 2027), com uma missão especial (§7) que paga os Diamantes do trenó:
@@ -708,6 +712,12 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   | Pisca-pisca (parede, as luzes piscam) | 12 | 2.500 moedas |
   | Poltrona do Papai Noel | 14 | 15.000 moedas |
   | Porta com guirlanda | 15 | 25.000 moedas |
+
+  | Prato | Nível | Estilo |
+  |---|---|---|
+  | Panetone | 7 | Para render |
+  | Peru de Natal | 18 | Especial |
+  | Tronco de Natal | 36 | Especial |
 
 - **Peças de luxo**: do nível 21 ao 30, a loja libera uma em quase todo nível, em moedas
   (1,4 milhão ao todo), e do 24 em diante também a coleção Gala. São só pela beleza: decoram e cozinham como as outras.

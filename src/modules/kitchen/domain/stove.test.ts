@@ -1,18 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { findRecipe, type Potion, recipeAtStove } from "@/modules/catalog";
+import { EVENT_COLLECTIONS, findRecipe, type Potion, recipeAtStove } from "@/modules/catalog";
 import { DomainError, HOUR, MINUTE, SECOND, addMs } from "@/shared/kernel";
-import {
-  chooseRecipe,
-  clean,
-  collect,
-  discard,
-  emptyStove,
-  rush,
-  rushCost,
-  speedUp,
-  stoveStatus,
-  type Stove,
-} from "./stove";
+import { chooseRecipe, clean, collect, discard, emptyStove, rush, rushCost, speedUp, stoveStatus, type Stove } from "./stove";
 
 const t0 = new Date("2026-12-21T12:00:00Z");
 const LEVEL_1 = { playerLevel: 1, stoveLevel: 0 } as const;
@@ -173,5 +162,24 @@ describe("potion", () => {
     expectCode(() => speedUp(emptyStove("s1"), potion(SECOND), t0), "kitchen.not_cooking");
     expect(speedUp(cookingStove(t0), potion(SECOND), t0).potionKey).toBe("test");
     expect(collect(used, 0, used.readyAt!).stove.potionKey).toBeNull();
+  });
+});
+
+describe("dish of an event", () => {
+  const event = EVENT_COLLECTIONS.find(({ recipes }) => recipes.length > 0)!;
+  const { key, cookMs } = event.recipes[0];
+  const opens = new Date(event.startsAt);
+  const ends = new Date(event.endsAt);
+  const cookAt = (now: Date) => chooseRecipe(emptyStove("s1"), key, { playerLevel: 99, stoveLevel: 0 }, now);
+
+  it("only goes on the fire while the event lasts", () => {
+    expectCode(() => cookAt(addMs(opens, -1)), "kitchen.event_over");
+    expect(cookAt(opens).recipeKey).toBe(key);
+    expectCode(() => cookAt(ends), "kitchen.event_over");
+  });
+
+  it("is still served when it gets ready after the event", () => {
+    const stove = cookAt(addMs(ends, -1));
+    expect(collect(stove, 0, addMs(ends, cookMs)).dish.recipeKey).toBe(key);
   });
 });

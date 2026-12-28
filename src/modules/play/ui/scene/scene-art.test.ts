@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALL_FURNITURE, ALL_SURFACES, CUSTOMERS, RECIPES, WAITERS } from "@/modules/catalog";
+import { ALL_FURNITURE, ALL_RECIPES, ALL_SURFACES, CUSTOMERS, RECIPES, WAITERS } from "@/modules/catalog";
 import { actorUrls, artOf } from "./actor-art";
 import { sceneArt } from "./scene-art";
 import type { SceneSnapshot } from "./types";
@@ -23,7 +23,13 @@ describe("sceneArt", () => {
     const urls = sceneArt(cafe, null);
 
     expect(urls).toEqual(
-      expect.arrayContaining([chair.visual.sprite!.front, chair.visual.sprite!.back, cooking.visual.sprite, sold.visual.sprite, artOf(WAITERS[0]).front.idle]),
+      expect.arrayContaining([
+        chair.visual.sprite!.front,
+        chair.visual.sprite!.back,
+        cooking.visual.sprite,
+        sold.visual.sprite,
+        artOf(WAITERS[0]).front.idle,
+      ]),
     );
     expect(urls).not.toContain(other.visual.sprite!.front);
     expect(urls).not.toContain(artOf(CUSTOMERS[0]).front.idle);
@@ -37,9 +43,13 @@ describe("sceneArt", () => {
   it("finds every picture in public/ (a new PNG in art/sprites needs `npm run art:webp`)", () => {
     const urls = [
       ...sceneArt(cafe, null),
-      ...ALL_FURNITURE.flatMap(({ visual: { sprite } }) => (sprite ? [sprite.front, sprite.back ?? [], ...(sprite.blink ?? [])].flat() : [])),
-      ...RECIPES.flatMap(({ visual }) => visual.sprite ?? []),
-      ...ALL_SURFACES.flatMap((surface) => (surface.kind === "door" ? Object.values(surface.visual.sprite) : (surface.visual.texture ?? []))),
+      ...ALL_FURNITURE.flatMap(({ visual: { sprite } }) =>
+        sprite ? [sprite.front, sprite.back ?? [], ...(sprite.blink ?? [])].flat() : [],
+      ),
+      ...ALL_RECIPES.flatMap(({ visual }) => visual.sprite ?? []),
+      ...ALL_SURFACES.flatMap((surface) =>
+        surface.kind === "door" ? Object.values(surface.visual.sprite) : (surface.visual.texture ?? []),
+      ),
       ...[...CUSTOMERS, ...WAITERS].map(artOf).flatMap(actorUrls),
     ];
     expect([...new Set(urls)].filter((url) => !existsSync(path.join(process.cwd(), "public", url)))).toEqual([]);

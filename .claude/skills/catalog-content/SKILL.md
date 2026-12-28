@@ -72,7 +72,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       `FURNITURE`/`SURFACES`. O preço é o mesmo em qualquer nível. Níveis variados a partir do 7, com uma ou duas peças
       mais caras em níveis altos, para quem está na frente também ter o que comprar.
       Enquanto o evento dura, cada peça diferente soma 2% além do limite da sala: conte as peças antes de criar uma coleção grande. Acabou? Não
-      remova: os jogadores têm as peças. As falas do elenco durante ele vão em `talk` (exemplo: `events/christmas-talk.ts`).
+      remova: os jogadores têm as peças. Pratos do evento vão em `recipes` (exemplo: `events/christmas-recipes.ts`): um por faixa de nível, com os
+      números de um prato comum, sem fãs e nunca em `RECIPES`. As falas do elenco durante ele vão em `talk` (exemplo: `events/christmas-talk.ts`).
 - [ ] Lembrança (presente): algo que ninguém compraria para mobiliar uma lanchonete, de chão e com `line: null`. Poucas românticas (coração só nelas):
       a maioria é para irmão e amigo. O nível é o de quem dá; espalhe também depois do último de hoje. As mais caras vêm em `wrapping: "golden"`.
 - [ ] Enfeite de parede (`wall_decor`): `size.depth` é 1 e `size.width` são as casas de

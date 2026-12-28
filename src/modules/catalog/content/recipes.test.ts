@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOUR, MINUTE } from "@/shared/kernel/time";
+import { ALL_RECIPES } from "..";
 import type { Recipe } from "../types";
 import { RECIPES } from "./recipes";
 
@@ -19,8 +20,8 @@ function dominates(better: Recipe, worse: Recipe): boolean {
 
 describe("recipes", () => {
   it("never unlocks a dish that is worse than one the player already has", () => {
-    for (const worse of RECIPES) {
-      const better = RECIPES.filter((r) => r !== worse && dominates(r, worse)).map((r) => r.key);
+    for (const worse of ALL_RECIPES) {
+      const better = ALL_RECIPES.filter((r) => r !== worse && dominates(r, worse)).map((r) => r.key);
       expect(better, worse.key).toEqual([]);
     }
   });
@@ -40,11 +41,11 @@ describe("recipes", () => {
   });
 
   it("always profits when sold out", () => {
-    for (const r of RECIPES) expect(r.servings * r.pricePerServing, r.key).toBeGreaterThan(r.cost);
+    for (const r of ALL_RECIPES) expect(r.servings * r.pricePerServing, r.key).toBeGreaterThan(r.cost);
   });
 
   it("lets who plays once a day leave a batch on the stove, with hours to spare", () => {
-    for (const r of RECIPES.filter((r) => r.style === "batch")) {
+    for (const r of ALL_RECIPES.filter((r) => r.style === "batch")) {
       expect(r.cookMs + r.freshMs, r.key).toBeGreaterThanOrEqual(30 * HOUR);
     }
   });

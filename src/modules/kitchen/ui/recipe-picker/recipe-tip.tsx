@@ -5,12 +5,15 @@ import type { Recipe } from "@/modules/catalog";
 import { Tip } from "@/shared/tip/tip";
 import { formatDuration } from "../format-duration";
 import { Coins } from "./coins";
+import type { EventDish } from "./event-dish";
 import { batchEarnings, batchLastsMs } from "./recipe-menu";
 
 type RecipeTipProps = {
   id: string;
   /** With the tip in its numbers. */
   recipe: Recipe;
+  /** When it is only there for some days. */
+  event?: Pick<EventDish, "until">;
   tipFactor: number;
   /** Usual flow of the hall, to tell how long the batch lasts. */
   customersPerHour: number;
@@ -21,7 +24,7 @@ type RecipeTipProps = {
 };
 
 /** What does not fit on the card of a dish, and only that: the card already has the time, the cost, and the XP and profit of the whole batch. */
-export function RecipeTip({ id, recipe, tipFactor, customersPerHour, ...tip }: RecipeTipProps) {
+export function RecipeTip({ id, recipe, event, tipFactor, customersPerHour, ...tip }: RecipeTipProps) {
   const { gross } = batchEarnings(recipe);
   const lastsMs = batchLastsMs(recipe, customersPerHour);
 
@@ -29,6 +32,11 @@ export function RecipeTip({ id, recipe, tipFactor, customersPerHour, ...tip }: R
     <Tip id={id} className="w-68" {...tip}>
       <p className="gm-title text-base leading-tight">{recipe.name}</p>
       <p className="mt-0.5 leading-snug">{recipe.description}</p>
+      {event && (
+        <p className="mt-1 font-semibold leading-snug text-[#a33a1f]">
+          Dá para cozinhar até {event.until}. O que já estiver no fogão ou no balcão continua valendo.
+        </p>
+      )}
       <dl className="mt-1.5">
         <Fact label="Porções">{recipe.servings}</Fact>
         <Fact label="Preço por porção">

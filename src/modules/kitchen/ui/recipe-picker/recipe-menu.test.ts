@@ -50,6 +50,12 @@ describe("recipeMenu", () => {
     expect(keys({ playerLevel: 1, filter: "missing", present: ["coffee", "bread"] })).toEqual([]);
   });
 
+  it("puts the dishes of an event before newer ones, and only peeks at the next level of them too", () => {
+    const eventKeys = new Set(["bread", "feast"]);
+    expect(keys({ playerLevel: 4, filter: "all", eventKeys })).toEqual(["bread", "cake", "stew", "juice", "coffee", "feast"]);
+    expect(keys({ playerLevel: 2, filter: "all", eventKeys })).not.toContain("feast");
+  });
+
   it("puts the dish the mission wants first", () => {
     expect(keys({ playerLevel: 2, filter: "all", wantedRecipeKey: "bread" })[0]).toBe("bread");
   });

@@ -191,6 +191,8 @@ export type EventCollection = {
   endsAt: string;
   furniture: readonly Furniture[];
   surfaces: readonly Surface[];
+  /** Dishes that only go on the fire while it lasts. A batch already started is served and sold as usual. */
+  recipes: readonly Recipe[];
   /** What people say in the hall only while it lasts. */
   talk?: EventTalk;
 };

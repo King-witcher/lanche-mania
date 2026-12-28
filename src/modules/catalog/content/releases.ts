@@ -16,6 +16,19 @@ export const PATCH_NOTE_KINDS: readonly PatchNoteKind[] = ["new", "balance", "im
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: 15,
+    date: "2026-12-28",
+    title: "A ceia está servida",
+    notes: [
+      {
+        kind: "new",
+        title: "Pratos de Natal no cardápio",
+        text: "Panetone, peru e um tronco de chocolate, só até 6 de janeiro. Corra para o fogão: depois, só no próximo Natal!",
+        items: ["panetone", "peru_de_natal", "tronco_de_natal"],
+      },
+    ],
+  },
+  {
     version: 14,
     date: "2026-12-27",
     title: "Boa conversa, boa companhia",

@@ -1,7 +1,7 @@
 import { recipeAtStove, type Potion, type Recipe, type RecipeKey, type StoveLevel } from "@/modules/catalog";
 import { addMs, ensure, HOUR } from "@/shared/kernel";
 import type { Dish } from "./dish";
-import { requireRecipe } from "./recipe";
+import { ensureInSeason, requireRecipe } from "./recipe";
 import { isDiscardable, potionSavingFor, rushCostFor, statusFromTimeline, type RushAmount, type StoveStatus } from "./stove-status";
 
 export type Stove = {
@@ -59,6 +59,7 @@ export function chooseRecipe(
     recipeKey,
     unlockLevel: recipe.unlockLevel,
   });
+  ensureInSeason(recipe, now);
   const { cookMs, freshMs } = recipeAtStove(recipe, stoveLevel);
   const readyAt = addMs(now, cookMs);
   return { ...emptyStove(stove.id), recipeKey, cookingStartedAt: now, readyAt, spoilsAt: addMs(readyAt, freshMs) };

@@ -5,6 +5,7 @@ import { findRecipe, recipeAtStove, RECIPES, type RecipeKey, type StoveLevel, wi
 import { useTip } from "@/shared/tip/use-tip";
 import type { KitchenView } from "../../application/views";
 import { Coins } from "./coins";
+import type { EventDish } from "./event-dish";
 import { FreeStoves } from "./free-stoves";
 import { RecipeCard } from "./recipe-card";
 import { type MenuFilter, recipeMenu } from "./recipe-menu";
@@ -20,6 +21,8 @@ export type RecipePickerProps = {
   customersPerHour: number;
   /** How many times the coins and the XP of the dish each customer leaves: the board shows them with the tip. */
   tipFactor: number;
+  /** Dishes of the events going on: they come on top, with their last day. */
+  eventDishes: readonly EventDish[];
   /** Dish the current mission asks for: it comes first, with a "Missão" tag. */
   wantedRecipeKey?: RecipeKey;
   /** The one dish on the board, for who is cooking for the first time: no filters either. */
@@ -48,6 +51,7 @@ export function RecipePicker({
   coins,
   customersPerHour,
   tipFactor,
+  eventDishes,
   wantedRecipeKey,
   onlyRecipeKey,
   servedRecipeKeys,
@@ -61,7 +65,11 @@ export function RecipePicker({
 }: RecipePickerProps) {
   const dishesFor = (filter: MenuFilter): RecipeKey[] => {
     const presentKeys = new Set([...kitchen.counters, ...kitchen.stoves].flatMap(({ recipeKey }) => recipeKey ?? []));
-    return recipeMenu(RECIPES, { playerLevel, filter, presentKeys, wantedRecipeKey, onlyRecipeKey }).map(({ key }) => key);
+    const ofEvents = eventDishes.map(({ recipe }) => recipe);
+    const eventKeys = new Set(ofEvents.map(({ key }) => key));
+    return recipeMenu([...ofEvents, ...RECIPES], { playerLevel, filter, presentKeys, eventKeys, wantedRecipeKey, onlyRecipeKey }).map(
+      ({ key }) => key,
+    );
   };
   // Which cards, and in which order, is settled when the tab opens: a dish just chosen must not bring another one under the next click.
   const [{ filter, dishes }, setTab] = useState(() => ({ filter: "all" as MenuFilter, dishes: dishesFor("all") }));
@@ -71,6 +79,7 @@ export function RecipePicker({
   const recipes = dishes.flatMap((key) => findRecipe(key) ?? []).map((recipe) => withTip(recipeAtStove(recipe, stoveLevel), tipFactor));
   const explained = tip && recipes.find(({ key }) => key === tip.item.key);
   const chosen = MENU_FILTERS.find((f) => f.key === filter)!;
+  const eventOf = (key: RecipeKey) => eventDishes.find(({ recipe }) => recipe.key === key);
   const readOnly = !onChoose;
 
   return (
@@ -109,7 +118,9 @@ export function RecipePicker({
           </div>
         </div>
         {/* Room for two lines on phones, so a longer hint does not push the grid. */}
-        <p className="min-h-10 px-2 py-1 text-sm leading-tight text-[#4a2e1b]/80 sm:min-h-0">{filter === "all" && hint ? hint : chosen.hint}</p>
+        <p className="min-h-10 px-2 py-1 text-sm leading-tight text-[#4a2e1b]/80 sm:min-h-0">
+          {filter === "all" && hint ? hint : chosen.hint}
+        </p>
       </div>
 
       <div role="tabpanel" aria-label={chosen.label} className="gm-scroll min-h-0 flex-1 px-2 pb-1">
@@ -119,6 +130,7 @@ export function RecipePicker({
             <RecipeCard
               key={recipe.key}
               recipe={recipe}
+              event={eventOf(recipe.key)}
               locked={recipe.unlockLevel > playerLevel}
               affordable={coins >= recipe.cost}
               wanted={recipe.key === wantedRecipeKey}
@@ -137,7 +149,9 @@ export function RecipePicker({
         </ul>
         {recipes.length === 0 && (
           <p className="py-10 text-center text-[#4a2e1b]/80">
-            {filter === "missing" ? "Tudo o que você sabe fazer já está no cardápio!" : "Nenhum prato deste estilo ainda. Suba de nível para liberar."}
+            {filter === "missing"
+              ? "Tudo o que você sabe fazer já está no cardápio!"
+              : "Nenhum prato deste estilo ainda. Suba de nível para liberar."}
           </p>
         )}
       </div>
@@ -162,6 +176,7 @@ export function RecipePicker({
           key={explained.key}
           id={tipId}
           recipe={explained}
+          event={eventOf(explained.key)}
           tipFactor={tipFactor}
           anchor={tip.anchor}
           pinned={tip.pinned}

@@ -2,6 +2,20 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-28 — Pratos de Natal, só durante o evento
+
+**Pedido do usuário:** o jogo merecia receitas de Natal. Ele escolheu três, e só enquanto o evento dura.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Quantos | Três: panetone (nível 7), peru de Natal (18) e tronco de Natal (36) | Uma por faixa do jogo. Uma só descartada: barata, quem está na frente ignora; cara, quem começou não vê |
+| Até quando | Só vão ao fogo com o evento aberto, e voltam com ele | Dá graça à data. Pratos o ano todo descartados: a rabanada já é assim |
+| Fim do evento | O que está no fogão ou no balcão continua valendo | Ninguém perde uma fornada por causa do relógio |
+| Vantagem | Nenhuma além de um prato a mais na variedade, com os números de um prato comum do nível | Quem perde a data não pode ficar para trás |
+| Prato rápido | Nenhum | A rabanada, no cardápio de sempre, já é rápida e de Natal |
+| Fãs e desafios | Fora dos favoritos e dos desafios que pedem um prato certo | Sumiriam depois. Trocar o favorito de alguém por um prato de 15 dias descartado |
+| Cardápio | No topo, com o símbolo e o último dia no lugar do nível | Prato de nível 7 ficaria no fim da lista de quem está no 40 |
+
 ## 2026-12-25 — A nota da casa mede o cardápio, e a lanchonete não fecha mais
 
 **Problema** (levantado pelo usuário): todo mundo cravava 5 estrelas e nunca mais caía. A nota só media se havia comida, e agendar o fechamento, um clique grátis,

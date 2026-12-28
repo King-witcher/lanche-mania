@@ -12,7 +12,7 @@ const LINES: EventTalk["lines"] = {
   bia: { arrive: ["Amigo secreto é o meu caso preferido do ano."], enjoy: ["Caso resolvido: o presente era este prato."] },
   caique: { arrive: ["Corri dez quilômetros de gorro de Papai Noel. Que calor!"], enjoy: ["Ceia também é carboidrato!"] },
   lourdes: { arrive: ["Fiz rabanada. O segredo? Continua sendo segredo."], enjoy: ["Feito com amor, meu bem. Natal é isso."] },
-  rubens: { arrive: ["Hum. Feliz Natal. Pronto, falei."], enjoy: ["Hum. Melhor que panetone. E eu gosto de panetone."] },
+  rubens: { arrive: ["Hum. Feliz Natal. Pronto, falei."], enjoy: ["Hum. Está bom. Muito bom. É o espírito natalino."] },
   aurora: { arrive: ["Já passei Natal na neve. Prefiro aqui, com vocês!"], enjoy: ["Gente, não comi ceia melhor em lugar nenhum!"] },
   dudu: { arrive: ["O Papai Noel come aqui? E a rena? Rena come coxinha?"], enjoy: ["Eu me comportei o ano todo! Quase todo!"] },
   patricia: { arrive: ["Pus o Natal na agenda. Das oito às oito e quinze."], enjoy: ["Melhor confraternização do ano. E sem crachá."] },

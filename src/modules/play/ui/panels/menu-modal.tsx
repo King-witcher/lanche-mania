@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import type { RecipeKey } from "@/modules/catalog";
 import { RecipePicker } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
+import { useClock } from "../clock/use-clock";
 import { onlyDishAt, type TutorialStage } from "../guide/tutorial";
 import { type FreeStove, freeStoves, withChosenDishes } from "../interaction/chosen-dishes";
 import type { KitchenQueue } from "../interaction/use-kitchen-queue";
 import { hallFacts } from "../state/hall-facts";
 import { Modal } from "../kit/panel-shell";
+import { eventDishesAt } from "./event-dishes";
 import { stoveBonus } from "./stove-bonus";
 
 /** Time to see the last dish leave for its stove, and for a double click not to reach the room behind. */
@@ -38,6 +40,9 @@ type MenuModalProps = {
 export function MenuModal({ snapshot, stoveId, wantedRecipeKey, tutorial, cooking, onEditStove, improveStove, onClose }: MenuModalProps) {
   /** Where the last dish went, once the player has chosen one. */
   const [last, setLast] = useState<FreeStove>();
+  const clock = useClock();
+  // Settled when the menu opens, like the order of its cards: if the event ends meanwhile, the server says so.
+  const [eventDishes] = useState(() => eventDishesAt(clock.now()));
   // A stove is free or not at any time: no clock needed.
   const { cafe, kitchen, wallet } = withChosenDishes(snapshot, cooking.chosen, snapshot.serverNow);
   const free = freeStoves({ cafe, kitchen }, snapshot.serverNow, stoveId);
@@ -69,6 +74,7 @@ export function MenuModal({ snapshot, stoveId, wantedRecipeKey, tutorial, cookin
         coins={wallet.coins}
         customersPerHour={usualFlow}
         tipFactor={tipFactor}
+        eventDishes={eventDishes}
         wantedRecipeKey={wantedRecipeKey}
         onlyRecipeKey={onlyDishAt(tutorial)}
         servedRecipeKeys={snapshot.progress.servedRecipeKeys}
