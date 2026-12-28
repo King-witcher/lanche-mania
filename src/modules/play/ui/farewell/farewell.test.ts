@@ -8,7 +8,6 @@ const dish = (msLeft: number, startedAgo = MINUTE): Partial<StoveView> => ({
   recipeKey: "lasanha",
   cookingStartedAt: NOW - startedAgo,
   readyAt: NOW + msLeft,
-  spoilsAt: NOW + msLeft + 24 * HOUR,
 });
 
 describe("farewellAt", () => {
@@ -16,13 +15,13 @@ describe("farewellAt", () => {
     const farewell = farewellAt(snapshotWith({ stoves: [dish(8 * HOUR), dish(2 * HOUR, 5 * MINUTE)] }), NOW);
     expect(farewell).toMatchObject({
       filledAt: NOW - MINUTE,
-      times: { next: { kind: "at", at: NOW + 2 * HOUR }, firstSpoilsAt: NOW + 26 * HOUR },
+      times: { next: { kind: "at", at: NOW + 2 * HOUR } },
       foodLasts: false,
     });
   });
 
   it("does not while there is something to do at a stove, now or in a few minutes", () => {
-    for (const other of [{}, dish(-MINUTE), dish(-25 * HOUR), dish(5 * MINUTE)]) {
+    for (const other of [{}, dish(-MINUTE), dish(5 * MINUTE)]) {
       expect(farewellAt(snapshotWith({ stoves: [dish(8 * HOUR), other] }), NOW)).toBeNull();
     }
   });

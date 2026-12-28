@@ -6,7 +6,7 @@ Mais perto do código: [cena](scene/CLAUDE.md), [cliques, modos e filas](interac
 ## Relógio (`clock/`)
 
 - A raiz (`Game`, `VisitScreen`) **nunca lê a hora no render**: o tempo passa quatro vezes por segundo, e a tela toda redesenharia junto.
-- Contador na folha: `useNow`. Algo que só muda de vez em quando (pronto, estragou): `useNowValue`, que redesenha só quando o valor muda.
+- Contador na folha: `useNow`. Algo que só muda de vez em quando (cozinhando, pronto): `useNowValue`, que redesenha só quando o valor muda.
 - Handler decide com `clock.now()`, a hora do clique. Tudo na hora do servidor, nunca `Date.now()`.
 
 ## Falar com o servidor (`state/`)

@@ -8,12 +8,10 @@ import {
   neighborOrderLimit,
   RATING_WINDOW_MS,
   RATINGS_PER_NEIGHBOR,
-  stoveHelpReward,
   visitorServingXp,
 } from "@/modules/catalog";
 import { ensure } from "@/shared/kernel";
 import { SocialError } from "./errors";
-import type { HelpKind } from "./neighbor-action";
 
 /**
  * Limits of what a visitor may do at neighbors' cafés (GDD §12). Rolling
@@ -102,7 +100,7 @@ export function assertNeighbors(visitorId: string, hostId: string | null): void 
 }
 
 /** Validates the help limit and says what the helper earns. */
-export function planHelp(kind: HelpKind, level: number, helps: Allowance): HelpReward {
+export function planHelp(level: number, helps: Allowance): HelpReward {
   ensure(helps.left > 0, SocialError.helpLimit, { refillAt: helps.refillAt?.getTime() });
-  return kind === "help_mess" ? messHelpReward(level) : stoveHelpReward(level);
+  return messHelpReward(level);
 }

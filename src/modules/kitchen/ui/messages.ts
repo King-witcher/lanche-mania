@@ -6,7 +6,6 @@ export const messages = {
   "kitchen.stove_empty": "Este fogão está vazio.",
   "kitchen.not_cooking": "Só dá para apressar um prato que está cozinhando.",
   "kitchen.not_ready": "O prato ainda não está pronto.",
-  "kitchen.not_spoiled": "Só dá para limpar um fogão com prato estragado.",
   "kitchen.nothing_to_discard": "Não há prato para jogar fora neste fogão.",
   "kitchen.unknown_recipe": "Receita desconhecida.",
   "kitchen.recipe_locked": "Você ainda não tem nível para esta receita.",

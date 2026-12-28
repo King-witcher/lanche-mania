@@ -171,7 +171,7 @@ export const MISSIONS: readonly Mission[] = [
     key: "boa_noite",
     title: "Boa noite, lanchonete",
     description: "Prepare um caldo verde.",
-    tip: "Antes de dormir, encha o balcão e deixe no fogão um prato para render: ele não estraga até de manhã.",
+    tip: "Antes de dormir, encha o balcão e deixe no fogão um prato para render: ele espera por você no fogão.",
     goal: { type: "cook_recipe", recipeKey: "caldo_verde", count: 1 },
     reward: { coins: 2_000, premium: 1, xp: 300 },
   },

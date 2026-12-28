@@ -95,7 +95,7 @@ export const EARLY_RELEASES: readonly Release[] = [
       {
         kind: "new",
         title: "Do cafezinho à feijoada",
-        text: "Escolha o prato, espere o tempo dele no fogo e sirva no balcão antes que estrague.",
+        text: "Escolha o prato, espere o tempo dele no fogo e sirva no balcão.",
         pictures: ["cafe_coado", "pao_de_queijo", "feijoada"],
       },
       {

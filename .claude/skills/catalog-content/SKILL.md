@@ -49,9 +49,8 @@ Fontes da verdade: tipos em `src/modules/catalog/types.ts`, dados em
       não pode ser desbloqueado depois da missão que o pede.
 - [ ] Receita: `style` coerente (rápido: minutos; especial: preço alto e poucas
       porções; para render: muitas porções, aguenta a noite, uns 25% menos XP por porção que o nível + 5). Preço alto **e**
-      muitas porções domina o nível. 1–4 `prepSteps` (só texto, hoje sem uso na tela; verbos curtos no infinitivo), `cookMs` e
-      `freshMs` com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`,
-      `freshMs > cookMs` para pratos longos (ritmo "volte amanhã").
+      muitas porções domina o nível. 1–4 `prepSteps` (só texto, hoje sem uso na tela; verbos curtos no infinitivo), `cookMs`
+      com as constantes `MINUTE/HOUR/DAY` de `@/shared/kernel/time`.
       `description`: uma ou duas frases curtas (até uns 90 caracteres) que deem fome ou um sorriso, fiéis à arte e sem número de jogo.
       Dê ao prato de 1 a 3 fãs nos `favorites` de `characters.ts` (e em
       `docs/characters.md`); `characters.test.ts` confere.
@@ -118,7 +117,7 @@ console.table(RECIPES.map((r) => {
   const profit = r.servings * r.pricePerServing - r.cost;
   return {
     key: r.key, lvl: r.unlockLevel, cookH: +(r.cookMs / H).toFixed(2),
-    freshH: +(r.freshMs / H).toFixed(2), "moedas/check-in": profit,
+    "moedas/check-in": profit,
     "moedas/h/fogão": Math.round(profit / (r.cookMs / H)),
     "porções/h/fogão": +(r.servings / (r.cookMs / H)).toFixed(1),
   };

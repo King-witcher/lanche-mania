@@ -14,7 +14,7 @@ import { listSpokenLines, type ListSpokenLinesInput } from "./application/list-s
 import { listVisits, type ListVisitsInput } from "./application/list-visits";
 import { openGift, type OpenGiftInput } from "./application/open-gift";
 import { readLetter, type ReadLetterInput } from "./application/read-letter";
-import { type HelpDone, recordHelp, type RecordHelpInput } from "./application/record-help";
+import { recordHelp, type RecordHelpInput } from "./application/record-help";
 import { recordOrder, type RecordOrderInput } from "./application/record-order";
 import { recordRating, type RecordRatingInput } from "./application/record-rating";
 import { renewVisit, type RenewVisitInput } from "./application/renew-visit";
@@ -73,7 +73,7 @@ export function social(db: Db) {
 }
 
 export type SocialApi = ReturnType<typeof social>;
-export type { GetAllowanceInput, HelpDone, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
+export type { GetAllowanceInput, RecordHelpInput, RecordOrderInput, RecordRatingInput, SetFavoriteInput, TakeUnseenInput };
 export type {
   AllowanceView,
   GiftView,

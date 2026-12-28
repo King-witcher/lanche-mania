@@ -2,7 +2,7 @@
 
 import { type RefObject, useCallback, useMemo } from "react";
 import { findRecipe, recipeAtStove } from "@/modules/catalog";
-import { counterFor, stoveStatusAt } from "@/modules/kitchen/client";
+import { counterFor } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { stoveLevelIn } from "../../domain/stove-level";
 import type { KitchenStepInput } from "../action-input";
@@ -31,7 +31,7 @@ const GATHER_MS = 200;
 function stepOf(op: KitchenOp): KitchenStepInput {
   const { stoveId } = op;
   if (op.type === "cook") return { type: "cook", stoveId, recipeKey: op.recipeKey };
-  return { type: op.servings > 0 ? "serve" : "clean", stoveId, recipeKey: op.recipeKey, readyAt: op.readyAt };
+  return { type: "serve", stoveId, recipeKey: op.recipeKey, readyAt: op.readyAt };
 }
 
 /**
@@ -65,27 +65,25 @@ export function useKitchenQueue({ run, snapshot: saved, latest }: KitchenLine, s
   const snapshot = useMemo(() => (kitchen === saved.kitchen ? saved : { ...saved, kitchen }), [saved, kitchen]);
 
   /**
-   * Serves a ready dish, or cleans a spoiled one. False when there is nothing to do there. A sweep crosses several
+   * Serves a ready dish. False when there is nothing to do there. A sweep crosses several
    * stoves before React draws again: each one looks at the kitchen the one before left.
    */
   const empty = useCallback(
     (stoveId: string): boolean => {
       const { cafe, kitchen } = latest();
-      const nowMs = clock.now();
       const now = withEmptiedStoves(kitchen, waiting().filter(isEmptied));
       const stove = now.stoves.find(({ id }) => id === stoveId);
       const recipe = stove?.recipeKey ? findRecipe(stove.recipeKey) : undefined;
-      if (!stove?.readyAt || !recipe || !canEmpty(stove, nowMs)) return false;
-      const spoiled = stoveStatusAt(stove, nowMs) === "spoiled";
-      const counter = spoiled ? undefined : counterFor(now.counters, recipe.key);
-      if (!spoiled && !counter) {
+      if (!stove?.readyAt || !recipe || !canEmpty(stove, clock.now())) return false;
+      const counter = counterFor(now.counters, recipe.key);
+      if (!counter) {
         scene.current?.floatAtItem(stoveId, "Sem balcão livre", "info");
         return false;
       }
       const { servings } = recipeAtStove(recipe, stoveLevelIn(cafe, stoveId));
-      push({ type: "empty", stoveId, recipeKey: recipe.key, readyAt: stove.readyAt, servings: spoiled ? 0 : servings });
-      if (counter) scene.current?.flyDish(stoveId, counter.id, recipe.key);
-      scene.current?.floatAtItem(stoveId, spoiled ? "Fogão limpo" : `+${servings}`, spoiled ? "info" : "good");
+      push({ type: "empty", stoveId, recipeKey: recipe.key, readyAt: stove.readyAt, servings });
+      scene.current?.flyDish(stoveId, counter.id, recipe.key);
+      scene.current?.floatAtItem(stoveId, `+${servings}`, "good");
       playServe();
       return true;
     },

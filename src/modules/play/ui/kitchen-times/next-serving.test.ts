@@ -10,7 +10,6 @@ const dish = (recipeKey: string, msLeft: number): Partial<StoveView> => ({
   recipeKey,
   cookingStartedAt: NOW - 10 * MINUTE,
   readyAt: NOW + msLeft,
-  spoilsAt: NOW + msLeft + 5 * MINUTE,
 });
 
 describe("nextServing", () => {
@@ -28,7 +27,7 @@ describe("nextServing", () => {
     expect(next({ counters, stoves: [dish("cafe_coado", -MINUTE), dish("pao_de_queijo", MINUTE)] })).toEqual({ kind: "at", at: NOW + MINUTE });
   });
 
-  it("has nothing to wait for with empty stoves or spoiled food", () => {
-    expect(next({ stoves: [{}, dish("cafe_coado", -6 * MINUTE)] })).toEqual({ kind: "nothing_cooking" });
+  it("has nothing to wait for with empty stoves", () => {
+    expect(next({ stoves: [{}, {}] })).toEqual({ kind: "nothing_cooking" });
   });
 });

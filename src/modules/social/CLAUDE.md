@@ -20,8 +20,8 @@ e aplica os limites das janelas móveis. Regras: GDD §12; números em
   avaliação vêm zeradas.
 - O módulo não mexe em moedas, XP nem balcões: devolve o plano e o `play`
   cobra, credita, consome porções e dá XP.
-- `kind` é persistido (`order`, `help_prep`, `help_clean`, `help_mess`, `rating`): não renomeie. `help_prep` só existe em
-  registros antigos, de quando havia etapas de preparo; ainda conta no limite e vira aviso.
+- `kind` é persistido (`order`, `help_prep`, `help_clean`, `help_mess`, `rating`): não renomeie. `help_prep` e `help_clean` só existem em
+  registros antigos, de quando havia etapas de preparo e prato estragado; ainda contam no limite e viram aviso.
 - `takeUnseenForHost` marca como vistos todos os registros do dono e devolve
   os 200 mais recentes (o `play` soma os pedidos iguais e mostra até 10 avisos); roda dentro da transação da ação do dono
   (`play/application/pipeline/run-player-action.ts`, depois do caso de uso).
@@ -80,4 +80,4 @@ Nas duas tabelas, a lanchonete é `host_id` ou, em um vizinho do jogo, `resident
 ## Erros (`social.*`)
 
 `neighbor_not_found`, `own_cafe`, `invalid_servings`, `appetite_exhausted`,
-`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `nothing_to_help`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`, `not_a_gift`, `gift_locked`, `gift_still_wrapped`, `gift_same_neighbor`.
+`appetite_exceeded`, `counter_share`, `help_limit`, `rating_limit`, `no_seat`, `not_seated`, `mess_gone`, `favorite_limit`, `too_far`, `not_there`, `speech_empty`, `speech_too_long`, `speech_locked`, `letters_locked`, `letter_empty`, `letter_too_long`, `letter_limit`, `mailbox_full`, `not_a_gift`, `gift_locked`, `gift_still_wrapped`, `gift_same_neighbor`.

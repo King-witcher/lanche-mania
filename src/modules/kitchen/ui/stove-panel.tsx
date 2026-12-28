@@ -12,7 +12,6 @@ import { RushRow } from "./rush-row";
 import {
   cookProgress,
   msUntilReady,
-  msUntilSpoiled,
   stoveStatusAt,
 } from "./stove-timing";
 
@@ -33,7 +32,6 @@ export type StovePanelProps = {
   /** Goes to where potions are sold. Without it, the player cannot buy any yet. */
   onBuyPotions?: () => void;
   onServe: () => void;
-  onClean: () => void;
   /** What can be done with the stove itself, or to be rid of the dish, whatever its status: a row at the bottom. */
   tools?: ReactNode;
   onClose: () => void;
@@ -43,7 +41,6 @@ const STATUS_LABEL = {
   empty: "Fogão livre",
   cooking: "Cozinhando",
   ready: "Pronto!",
-  spoiled: "Estragou",
 } as const;
 
 export function StovePanel(props: StovePanelProps) {
@@ -94,23 +91,12 @@ function StoveBody({ status, stove, nowMs, premium, pantry, pending, hasCounter,
     case "ready":
       return (
         <>
-          <p className="mb-2 text-sm font-semibold text-[#4a2e1b]/80">
-            Estraga em {formatDuration(msUntilSpoiled(stove, nowMs) ?? 0)}
-          </p>
           {!hasCounter && (
             <p className="mb-2 text-sm font-semibold text-[#a93632]">
               Todos os balcões estão com outro prato. Espere um esvaziar, compre outro ou jogue este fora.
             </p>
           )}
           <ActionButton label="Servir no balcão" onClick={on.onServe} pending={pending} disabled={!hasCounter} />
-        </>
-      );
-
-    case "spoiled":
-      return (
-        <>
-          <p className="mb-2 text-sm font-semibold text-[#a93632]">O prato passou do ponto e foi perdido.</p>
-          <ActionButton label="Limpar fogão" onClick={on.onClean} pending={pending} tone="muted" />
         </>
       );
   }
@@ -130,26 +116,20 @@ function ProgressBar({ value }: { value: number }) {
   );
 }
 
-const TONES = {
-  primary: "gm-btn-primary",
-  muted: "",
-} as const;
-
 type ActionButtonProps = {
   label: string;
   onClick: () => void;
   pending?: boolean;
   disabled?: boolean;
-  tone?: keyof typeof TONES;
 };
 
-function ActionButton({ label, onClick, pending, disabled, tone = "primary" }: ActionButtonProps) {
+function ActionButton({ label, onClick, pending, disabled }: ActionButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={pending || disabled}
-      className={`gm-btn w-full py-2 text-base ${TONES[tone]}`}
+      className="gm-btn gm-btn-primary w-full py-2 text-base"
     >
       {label}
     </button>

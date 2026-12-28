@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EVENT_COLLECTIONS, findRecipe, type Potion, recipeAtStove } from "@/modules/catalog";
-import { DomainError, HOUR, MINUTE, SECOND, addMs } from "@/shared/kernel";
-import { chooseRecipe, clean, collect, discard, emptyStove, rush, rushCost, speedUp, stoveStatus, type Stove } from "./stove";
+import { DAY, DomainError, HOUR, MINUTE, SECOND, addMs } from "@/shared/kernel";
+import { chooseRecipe, collect, discard, emptyStove, rush, rushCost, speedUp, stoveStatus, type Stove } from "./stove";
 
 const t0 = new Date("2026-12-21T12:00:00Z");
 const LEVEL_1 = { playerLevel: 1, stoveLevel: 0 } as const;
@@ -23,24 +23,20 @@ function cookingStove(now: Date): Stove {
 }
 
 describe("stove lifecycle", () => {
-  it("goes empty → cooking → ready → spoiled → empty", () => {
+  it("goes empty → cooking → ready, and waits there for as long as the player wants", () => {
     let stove = emptyStove("s1");
     expect(stoveStatus(stove, t0)).toBe("empty");
 
     stove = chooseRecipe(stove, recipe.key, LEVEL_1, t0);
     expect(stoveStatus(stove, t0)).toBe("cooking");
     expect(stove.readyAt).toEqual(addMs(t0, recipe.cookMs));
-    expect(stove.spoilsAt).toEqual(addMs(t0, recipe.cookMs + recipe.freshMs));
 
     const readyAt = stove.readyAt!;
-    const spoilsAt = stove.spoilsAt!;
     expect(stoveStatus(stove, addMs(readyAt, -1))).toBe("cooking");
     expect(stoveStatus(stove, readyAt)).toBe("ready");
-    expect(stoveStatus(stove, addMs(spoilsAt, -1))).toBe("ready");
-    expect(stoveStatus(stove, spoilsAt)).toBe("spoiled");
-
-    expectCode(() => collect(stove, 0, spoilsAt), "kitchen.not_ready");
-    expect(stoveStatus(clean(stove, spoilsAt), spoilsAt)).toBe("empty");
+    const aYearLater = addMs(readyAt, 365 * DAY);
+    expect(stoveStatus(stove, aYearLater)).toBe("ready");
+    expect(collect(stove, 0, aYearLater).dish.servings).toBe(recipe.servings);
   });
 
   it("collects a ready dish and empties the stove", () => {
@@ -58,15 +54,12 @@ describe("stove lifecycle", () => {
     const improved = recipeAtStove(recipe, 3);
     const stove = chooseRecipe(emptyStove("s1"), recipe.key, { playerLevel: 1, stoveLevel: 3 }, t0);
     expect(stove.readyAt).toEqual(addMs(t0, recipe.cookMs * 0.7));
-    // Ready sooner, but it spoils when it always did.
-    expect(stove.spoilsAt).toEqual(addMs(t0, recipe.cookMs + recipe.freshMs));
     expect(collect(stove, 3, stove.readyAt!).dish.servings).toBe(improved.servings);
     expect(improved.servings).toBeGreaterThan(recipe.servings);
   });
 
   it("rejects invalid transitions", () => {
     const empty = emptyStove("s1");
-    expectCode(() => clean(empty, t0), "kitchen.not_spoiled");
     expectCode(() => chooseRecipe(empty, "nope", { playerLevel: 99, stoveLevel: 0 }, t0), "kitchen.unknown_recipe");
     expectCode(() => chooseRecipe(empty, "feijoada", LEVEL_1, t0), "kitchen.recipe_locked");
 
@@ -76,16 +69,13 @@ describe("stove lifecycle", () => {
 });
 
 describe("discard", () => {
-  it("empties a stove that is cooking or ready", () => {
+  it("empties a stove with a dish", () => {
     const stove = cookingStove(t0);
-    expect(discard(stove, t0)).toEqual(emptyStove("s1"));
-    expect(discard(stove, stove.readyAt!)).toEqual(emptyStove("s1"));
+    expect(discard(stove)).toEqual(emptyStove("s1"));
   });
 
-  it("refuses an empty or spoiled stove", () => {
-    const spoiled = cookingStove(t0);
-    expectCode(() => discard(emptyStove("s1"), t0), "kitchen.nothing_to_discard");
-    expectCode(() => discard(spoiled, spoiled.spoilsAt!), "kitchen.nothing_to_discard");
+  it("refuses an empty stove", () => {
+    expectCode(() => discard(emptyStove("s1")), "kitchen.nothing_to_discard");
   });
 });
 
@@ -100,33 +90,31 @@ describe("rush", () => {
     expect(rushCost(cookingStove(t0), addMs(t0, 4 * MINUTE))).toBe(1);
   });
 
-  it("makes the dish ready now and restarts the fresh window", () => {
+  it("makes the dish ready now", () => {
     const now = addMs(t0, MINUTE);
-    const { stove, premiumCost } = rush(cookingStove(t0), { amount: "all", level: 0 }, now);
+    const { stove, premiumCost } = rush(cookingStove(t0), "all", now);
     expect(premiumCost).toBe(1);
     expect(stoveStatus(stove, now)).toBe("ready");
-    expect(stove.spoilsAt).toEqual(addMs(now, recipe.freshMs));
   });
 
-  it("takes one whole hour off for one premium, and the dish stays fresh for as long", () => {
+  it("takes one whole hour off for one premium", () => {
     const before = chooseRecipe(emptyStove("s2"), "feijoada", { playerLevel: 10, stoveLevel: 0 }, t0);
     const now = addMs(before.readyAt!, -(3 * HOUR + 20 * MINUTE));
-    const { stove, premiumCost } = rush(before, { amount: "hour", level: 0 }, now);
+    const { stove, premiumCost } = rush(before, "hour", now);
     expect(premiumCost).toBe(1);
     expect(stove.readyAt).toEqual(addMs(now, 2 * HOUR + 20 * MINUTE));
-    expect(stove.spoilsAt!.getTime() - stove.readyAt!.getTime()).toBe(before.spoilsAt!.getTime() - before.readyAt!.getTime());
   });
 
   it("finishes the dish when there is no whole hour left to take", () => {
     const now = addMs(t0, MINUTE);
-    const { stove, premiumCost } = rush(cookingStove(t0), { amount: "hour", level: 0 }, now);
+    const { stove, premiumCost } = rush(cookingStove(t0), "hour", now);
     expect(premiumCost).toBe(1);
     expect(stoveStatus(stove, now)).toBe("ready");
   });
 
   it("only works while cooking", () => {
     const stove = cookingStove(t0);
-    expectCode(() => rush(stove, { amount: "all", level: 0 }, stove.readyAt!), "kitchen.not_cooking");
+    expectCode(() => rush(stove, "all", stove.readyAt!), "kitchen.not_cooking");
   });
 });
 
@@ -142,11 +130,10 @@ describe("potion", () => {
   });
   const half = recipe.cookMs / 2;
 
-  it("takes its time off, and the dish still spoils when it would", () => {
+  it("takes its time off", () => {
     const before = cookingStove(t0);
     const after = speedUp(before, potion(half - SECOND), t0);
     expect(after.readyAt).toEqual(addMs(before.readyAt!, SECOND - half));
-    expect(after.spoilsAt).toEqual(before.spoilsAt);
   });
 
   it("takes at most half of the cooking, and never more than what is left", () => {

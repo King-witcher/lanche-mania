@@ -69,9 +69,9 @@ export class ItemLayer {
     this.showOffers(offers);
   }
 
-  updateStoves({ stoves }: KitchenView, nowMs: number, { stoveCalls: calls, marksFreeStoves }: SceneView): void {
+  updateStoves({ stoves }: KitchenView, nowMs: number, { marksFreeStoves }: SceneView): void {
     for (const stove of stoves) {
-      this.stoves.get(stove.id)?.update(stove, nowMs, calls?.[stove.id]);
+      this.stoves.get(stove.id)?.update(stove, nowMs);
       const view = this.find(stove.id);
       if (view) view.hasBubble = stoveStatusAt(stove, nowMs) !== "empty";
     }

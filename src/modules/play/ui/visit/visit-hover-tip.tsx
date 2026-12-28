@@ -2,7 +2,7 @@
 
 import type { ReactNode, RefObject } from "react";
 import type { SeatSpot } from "@/modules/cafe/client";
-import { findFurniture, findRecipe, type HelpReward, messHelpReward, stoveHelpReward, visitorServingXp } from "@/modules/catalog";
+import { findFurniture, findRecipe, type HelpReward, messHelpReward, visitorServingXp } from "@/modules/catalog";
 import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { useNow } from "../clock/use-clock";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
@@ -71,12 +71,7 @@ const Reward = ({ coins, xp }: HelpReward) => (
 
 function tipText(itemId: string, snapshot: VisitSnapshot, seat: SeatSpot | null, nowMs: number): TipText | null {
   const { allowance, visitor, kitchen } = snapshot;
-  switch (visitClick(itemId, snapshot, nowMs)) {
-    case "clean": {
-      const clearance = STOVE_BUBBLE_CLEARANCE;
-      if (allowance.helpsLeft <= 0) return { title: "Prato estragado", detail: `Mais uma ajuda ${refillText(allowance.helpsRefillAt, nowMs)}`, clearance };
-      return { title: "Ajudar: limpar o fogão", detail: <Reward {...stoveHelpReward(visitor.level)} />, clearance };
-    }
+  switch (visitClick(itemId, snapshot)) {
     case "tidy": {
       if (allowance.helpsLeft <= 0) return { title: "Sujeira", detail: `Mais uma ajuda ${refillText(allowance.helpsRefillAt, nowMs)}` };
       const isTable = messOf(itemId, snapshot)?.on === "table";

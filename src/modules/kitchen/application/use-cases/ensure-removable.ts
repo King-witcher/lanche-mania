@@ -6,7 +6,7 @@ import type { KitchenDeps } from "../ports";
 export type ApplianceRef = { playerId: string; placedItemId: string };
 
 /**
- * Selling a stove with food (even spoiled) or a counter with servings would
+ * Selling a stove with food or a counter with servings would
  * silently destroy what the player paid for, so it is refused. Ids that are
  * not kitchen appliances pass: `play` may ask about any furniture.
  */

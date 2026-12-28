@@ -6,7 +6,6 @@ import {
   NEIGHBOR_WINDOW_MS,
   neighborAppetite,
   RATING_WINDOW_MS,
-  stoveHelpReward,
   visitorServingXp,
 } from "@/modules/catalog";
 import { addMs, HOUR, MINUTE } from "@/shared/kernel";
@@ -93,9 +92,8 @@ describe("planOrder", () => {
 
 describe("planHelp", () => {
   it("dá a recompensa do nível enquanto há ajudas e bloqueia no limite", () => {
-    expect(planHelp("help_clean", 4, allowance(1))).toEqual(stoveHelpReward(4));
-    expect(planHelp("help_mess", 4, allowance(1))).toEqual(messHelpReward(4));
-    expect(() => planHelp("help_mess", 4, allowance(0, addMs(now, HOUR)))).toThrow("social.help_limit");
+    expect(planHelp(4, allowance(1))).toEqual(messHelpReward(4));
+    expect(() => planHelp(4, allowance(0, addMs(now, HOUR)))).toThrow("social.help_limit");
   });
 });
 
@@ -103,7 +101,7 @@ describe("ratingAllowance", () => {
   it("tem a sua própria janela, e não gasta as ajudas (nem o contrário)", () => {
     const favors: Favor[] = [
       { kind: "rating", at: ago(HOUR) },
-      { kind: "help_clean", at: ago(HOUR) },
+      { kind: "help_mess", at: ago(HOUR) },
     ];
     expect(ratingAllowance(ratingTimes(favors), now)).toMatchObject({ left: 0, refillAt: addMs(ago(HOUR), RATING_WINDOW_MS) });
     expect(helpAllowance(helpTimes(favors), now).left).toBe(HELPS_PER_NEIGHBOR - 1);

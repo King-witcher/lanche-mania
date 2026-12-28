@@ -13,7 +13,6 @@ const dish = (key: string, unlockLevel: number, style: RecipeStyle): Recipe => (
   cost: 10,
   prepSteps: ["Preparar"],
   cookMs: 1000,
-  freshMs: 1000,
   servings: 10,
   pricePerServing: 2,
   xpPerServing: 10,

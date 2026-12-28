@@ -54,7 +54,7 @@ Revisores rodam em paralelo sem problema: peça os dois na mesma mensagem.
 
 ## Exemplos de prompt
 
-- "Quero que pratos no balcão estraguem depois de 1 dia. Confira com o
+- "Quero que a chuva mude o movimento do salão. Confira com o
   game-design-keeper se isso conflita com o GDD, registre a decisão e implemente."
 - "Adicione a receita 'Pastel de feira' no nível 3 e mostre a tabela de sanidade."
 - "Use balance-economy: com check-in a cada 8 h, quanto tempo até o nível 10?

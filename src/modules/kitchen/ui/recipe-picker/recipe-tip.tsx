@@ -52,7 +52,6 @@ export function RecipeTip({ id, recipe, event, tipFactor, customersPerHour, ...t
           <Coins amount={gross} className="size-4" />
         </Fact>
         {lastsMs !== null && <Fact label="Vende tudo em">~{formatDuration(lastsMs)}</Fact>}
-        <Fact label="Estraga no fogão após">{formatDuration(recipe.freshMs)}</Fact>
       </dl>
       {tipFactor > 1 && <p className="mt-1 text-xs text-[#4a2e1b]/80">Moedas e XP já com a gorjeta de agora.</p>}
     </Tip>

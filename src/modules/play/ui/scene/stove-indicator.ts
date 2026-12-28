@@ -32,7 +32,6 @@ export class StoveIndicator {
   private readonly badge = new Graphics();
   private dishKey: string | null = null;
   private status: StoveStatus | null = null;
-  private call: string | undefined;
   private shown = "";
 
   constructor(anchor: Point) {
@@ -42,38 +41,26 @@ export class StoveIndicator {
     this.container.addChild(this.shape, this.dish, this.badge, this.label);
   }
 
-  /** With a `call`, a button-like pill with that text replaces the status. */
-  update(stove: StoveView, nowMs: number, call?: string): void {
+  update(stove: StoveView, nowMs: number): void {
     const status = stoveStatusAt(stove, nowMs);
     const progress = status === "cooking" ? Math.round((cookProgress(stove, nowMs) ?? 0) * RING_STEPS) / RING_STEPS : 0;
     // The clock ticks a few times a second, and most of the time nothing here moved enough to be seen.
-    const key = `${status}|${call}|${stove.recipeKey}|${progress}`;
+    const key = `${status}|${stove.recipeKey}|${progress}`;
     if (key === this.shown) return;
     this.shown = key;
-    const statusChanged = status !== this.status || call !== this.call;
+    if (status !== this.status) this.container.scale.set(1);
     this.status = status;
-    this.call = call;
-    if (statusChanged) this.container.scale.set(1);
 
     this.showDish(stove.recipeKey);
     this.shape.clear();
     this.badge.clear();
-    this.dish.tint = 0xffffff;
     this.container.visible = status !== "empty";
-
-    if (call) {
-      this.pill(76, SCENE_COLORS.terracotta);
-      this.placeDish(16, -27, 0);
-      if (status === "spoiled") this.dish.tint = SCENE_COLORS.spoiled;
-      this.setLabel(call, 12, 0xffffff, 9);
-      return;
-    }
 
     switch (status) {
       case "empty":
         return;
       case "cooking":
-        this.placeDish(22, 0, 0);
+        this.placeDish(22);
         this.progressRing(progress);
         this.setLabel("", 10, SCENE_COLORS.text);
         return;
@@ -81,17 +68,12 @@ export class StoveIndicator {
         this.dishBubble(SCENE_COLORS.ready);
         this.setLabel("✓", 10, 0xffffff, BADGE.x, BADGE.y);
         return;
-      case "spoiled":
-        this.dishBubble(SCENE_COLORS.spoiled);
-        this.dish.tint = SCENE_COLORS.spoiled;
-        this.setLabel("✕", 10, 0x2b2b2b, BADGE.x, BADGE.y);
-        return;
     }
   }
 
-  /** Ready dishes and calls pulse to get the player's attention. */
+  /** Ready dishes pulse to get the player's attention. */
   tick(elapsedMs: number): void {
-    if (this.status !== "ready" && !this.call) return;
+    if (this.status !== "ready") return;
     this.container.scale.set(1 + 0.1 * Math.sin(elapsedMs / 160));
   }
 
@@ -108,15 +90,14 @@ export class StoveIndicator {
     this.dish.addChild(dishView(recipeKey, DISH_WIDTH));
   }
 
-  private placeDish(width: number, x: number, y: number): void {
+  private placeDish(width: number): void {
     this.dish.scale.set(width / DISH_WIDTH);
-    this.dish.position.set(x, y);
   }
 
   /** The dish on a plate-like bubble, with the status as a small badge in its corner. */
   private dishBubble(color: number): void {
     this.shape.circle(0, 0, BUBBLE_RADIUS).fill(SCENE_COLORS.cream).stroke({ width: 3, color });
-    this.placeDish(24, 0, 0);
+    this.placeDish(24);
     this.badge.circle(BADGE.x, BADGE.y, 7).fill(color).stroke({ width: 1.5, color: SCENE_COLORS.text });
   }
 
@@ -128,10 +109,6 @@ export class StoveIndicator {
       .moveTo(0, -RING_RADIUS)
       .arc(0, 0, RING_RADIUS, top, top + 2 * Math.PI * Math.max(0.02, progress))
       .stroke({ width: 3, color: SCENE_COLORS.barFill });
-  }
-
-  private pill(width: number, fill: number): void {
-    this.shape.roundRect(-width / 2, -9, width, 18, 9).fill(fill).stroke({ width: 2, color: SCENE_COLORS.text });
   }
 
   private setLabel(text: string, size: number, fill: number, dx = 0, dy = 0): void {

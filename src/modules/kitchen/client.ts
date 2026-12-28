@@ -7,12 +7,11 @@ export type { CounterView, KitchenView, StoveView } from "./application/views";
 export { counterFor, hasCounterFor } from "./domain/counter";
 export { quantityOf, type Pantry } from "./domain/pantry";
 export { bonusIfSeasoned, counterWorth, seasoningOn } from "./domain/seasoning";
-export { isDiscardable, type StoveStatus } from "./domain/stove-status";
+export type { StoveStatus } from "./domain/stove-status";
 export { formatDuration } from "./ui/format-duration";
 export {
   cookProgress,
   msUntilReady,
-  msUntilSpoiled,
   potionSavingAt,
   rushCostAt,
   stoveStatusAt,

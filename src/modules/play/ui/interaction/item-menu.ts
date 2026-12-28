@@ -1,6 +1,5 @@
 import type { PlacedItemView } from "@/modules/cafe/client";
 import { findFurniture, isKeepsake, isTrophy } from "@/modules/catalog";
-import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { sellVerb } from "../edit/sell-verb";
 import { pieceNameOf } from "../gifts/gift-text";
@@ -35,21 +34,18 @@ const OFFER_LABELS: Record<PieceOffer, string> = { upgrade: "Evoluir", swap: "Tr
 export function itemMenu(
   item: PlacedItemView,
   { kitchen, progress, gifts }: Pick<GameSnapshot, "kitchen" | "progress" | "gifts">,
-  nowMs: number,
 ): ItemMenu | null {
   const furniture = findFurniture(item.furnitureKey);
   if (!furniture) return null;
-  const stove = kitchen.stoves.find(({ id }) => id === item.id);
   const servings = kitchen.counters.find(({ id }) => id === item.id)?.servings ?? 0;
-  const hasFood = servings > 0 || (stove !== undefined && stove.recipeKey !== null);
-  const canDiscard = stove ? isDiscardable(stoveStatusAt(stove, nowMs)) : servings > 0;
+  const hasFood = servings > 0 || kitchen.stoves.some(({ id, recipeKey }) => id === item.id && recipeKey !== null);
 
   const changes: ItemMenuEntry[] = offersFor(furniture, progress.level).map((offer) => ({
     action: offer,
     label: OFFER_LABELS[offer],
     name: offerLabel(furniture, offer),
   }));
-  if (canDiscard) changes.push({ action: "discard", label: "Jogar fora", name: "Jogar fora a comida" });
+  if (hasFood) changes.push({ action: "discard", label: "Jogar fora", name: "Jogar fora a comida" });
 
   const layout: ItemMenuEntry[] = [
     { action: "move", label: "Mover" },

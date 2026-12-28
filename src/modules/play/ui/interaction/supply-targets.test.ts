@@ -10,7 +10,6 @@ const cooking = (startedAgo: number, left: number, potionKey: string | null = nu
   recipeKey: "lasanha",
   cookingStartedAt: NOW - startedAgo,
   readyAt: NOW + left,
-  spoilsAt: NOW + left + HOUR,
   potionKey,
 });
 

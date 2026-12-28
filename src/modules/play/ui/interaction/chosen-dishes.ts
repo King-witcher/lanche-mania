@@ -17,10 +17,9 @@ export function withChosenDishes({ cafe, kitchen, wallet }: KitchenState, chosen
     const recipe = findRecipe(chosen.find(({ stoveId }) => stoveId === stove.id)?.recipeKey ?? "");
     // The snapshot with the dish on the stove may arrive just before the dish leaves the queue.
     if (!recipe || stoveStatusAt(stove, nowMs) !== "empty") return stove;
-    const { cost, cookMs, freshMs } = recipeAtStove(recipe, stoveLevelIn(cafe, stove.id));
+    const { cost, cookMs } = recipeAtStove(recipe, stoveLevelIn(cafe, stove.id));
     coins -= cost;
-    const readyAt = nowMs + cookMs;
-    return { ...stove, recipeKey: recipe.key, cookingStartedAt: nowMs, readyAt, spoilsAt: readyAt + freshMs };
+    return { ...stove, recipeKey: recipe.key, cookingStartedAt: nowMs, readyAt: nowMs + cookMs };
   });
   return { cafe, kitchen: { ...kitchen, stoves }, wallet: { ...wallet, coins } };
 }

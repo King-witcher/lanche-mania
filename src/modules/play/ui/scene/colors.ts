@@ -16,7 +16,6 @@ export const SCENE_COLORS = {
   /** Around a stove with nothing on it: has to show against the blue stove, the green one and the cream walls. */
   freeStove: 0x2fd39a,
   ready: 0x3fa36b,
-  spoiled: 0x8a8a8a,
   barTrack: 0x5a3a22,
   barFill: 0xf2a541,
   text: 0x3b2414,

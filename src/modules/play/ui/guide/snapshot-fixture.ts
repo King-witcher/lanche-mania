@@ -106,7 +106,6 @@ export function snapshotWith({
         recipeKey: null,
         cookingStartedAt: null,
         readyAt: null,
-        spoilsAt: null,
         potionKey: null,
         ...stove,
       })),

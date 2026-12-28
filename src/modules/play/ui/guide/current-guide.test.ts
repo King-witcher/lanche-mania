@@ -24,7 +24,7 @@ describe("currentGuide", () => {
   });
 
   it("stays on the first mission when every one of them waits", () => {
-    const cooking = { recipeKey: "pao_de_queijo", cookingStartedAt: NOW, readyAt: NOW + MINUTE, spoilsAt: NOW + 9 * MINUTE } as const;
+    const cooking = { recipeKey: "pao_de_queijo", cookingStartedAt: NOW, readyAt: NOW + MINUTE } as const;
     const guide = guideWith({ missions: [CUSTOMERS, BATCH], counters: [COFFEE_ON_SALE], stoves: [cooking, cooking] });
     expect(guide.mission.key).toBe("primeiros_clientes");
     expect(guide.step.target).toBeNull();
@@ -46,7 +46,7 @@ describe("currentGuide", () => {
 });
 
 describe("currentGuide while every mission waits", () => {
-  const batch = { recipeKey: "pao_de_queijo", cookingStartedAt: NOW, readyAt: NOW + 9 * MINUTE, spoilsAt: NOW + 99 * MINUTE } as const;
+  const batch = { recipeKey: "pao_de_queijo", cookingStartedAt: NOW, readyAt: NOW + 9 * MINUTE } as const;
   const BATCHES = { key: "fornada", progress: 0, target: 1 };
   const setup: Setup = { missions: [BATCHES, CUSTOMERS], stoves: [batch, {}], counters: [COFFEE_ON_SALE, {}], customersPerHour: 60 };
 
@@ -80,7 +80,7 @@ describe("currentGuide while every mission waits", () => {
 });
 
 describe("currentGuide with a dish that no counter takes", () => {
-  const juice = { recipeKey: "suco_de_laranja", cookingStartedAt: NOW - 9, readyAt: NOW - 1, spoilsAt: NOW + 99 * MINUTE } as const;
+  const juice = { recipeKey: "suco_de_laranja", cookingStartedAt: NOW - 9, readyAt: NOW - 1 } as const;
   const full = [COFFEE_ON_SALE, { recipeKey: "pao_de_queijo", servings: 20 }] as const;
   const setup: Setup = { level: 2, missions: [SEATS], stoves: [juice, {}], counters: [...full] };
 

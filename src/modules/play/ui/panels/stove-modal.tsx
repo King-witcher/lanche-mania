@@ -1,7 +1,7 @@
 "use client";
 
 import { POTIONS } from "@/modules/catalog";
-import { hasCounterFor, isDiscardable, StovePanel, stoveStatusAt } from "@/modules/kitchen/client";
+import { hasCounterFor, StovePanel } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { useNow } from "../clock/use-clock";
 import type { KitchenActions } from "../interaction/use-kitchen-actions";
@@ -13,8 +13,7 @@ type StoveModalProps = {
   stoveId: string;
   pending: boolean;
   kitchen: KitchenActions;
-  /** Serves the ready dish, or cleans the spoiled one. */
-  onEmpty: () => void;
+  onServe: () => void;
   onShowRecipes: () => void;
   onDiscard: () => void;
   /** Missing while the tutorial keeps the stove where it is. */
@@ -33,7 +32,7 @@ export function StoveModal({
   stoveId,
   pending,
   kitchen,
-  onEmpty,
+  onServe,
   onShowRecipes,
   onDiscard,
   onEdit,
@@ -45,7 +44,7 @@ export function StoveModal({
   const nowMs = useNow();
   const stove = snapshot.kitchen.stoves.find((s) => s.id === stoveId);
   if (!stove) return null;
-  const canDiscard = isDiscardable(stoveStatusAt(stove, nowMs));
+  const canDiscard = stove.recipeKey !== null;
 
   return (
     <Modal title="Fogão" onClose={onClose}>
@@ -60,8 +59,7 @@ export function StoveModal({
         onRush={(amount) => void kitchen.rush(stoveId, amount)}
         onPotion={(potionKey) => void kitchen.speedUp(stove, potionKey)}
         onBuyPotions={POTIONS.some(({ unlockLevel }) => unlockLevel <= snapshot.progress.level) ? onBuyPotions : undefined}
-        onServe={onEmpty}
-        onClean={onEmpty}
+        onServe={onServe}
         tools={
           (onUpgrade || onSwap || onEdit || canDiscard) && (
             <>

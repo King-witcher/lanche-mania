@@ -6,18 +6,11 @@ import type { StoveView } from "../application/views";
  * request. `nowMs` should already be corrected by the server clock offset.
  */
 export function stoveStatusAt(stove: StoveView, nowMs: number): StoveStatus {
-  return statusFromTimeline(
-    { recipeKey: stove.recipeKey, readyAtMs: stove.readyAt, spoilsAtMs: stove.spoilsAt },
-    nowMs,
-  );
+  return statusFromTimeline({ recipeKey: stove.recipeKey, readyAtMs: stove.readyAt }, nowMs);
 }
 
 export function msUntilReady(stove: StoveView, nowMs: number): number | null {
   return stove.readyAt === null ? null : Math.max(0, stove.readyAt - nowMs);
-}
-
-export function msUntilSpoiled(stove: StoveView, nowMs: number): number | null {
-  return stove.spoilsAt === null ? null : Math.max(0, stove.spoilsAt - nowMs);
 }
 
 /** Cooking progress from 0 to 1; null when the stove is empty. */

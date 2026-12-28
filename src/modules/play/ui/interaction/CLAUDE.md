@@ -5,9 +5,9 @@ Modos da tela: jogar, editar, posicionar e usar (algo da Despensa na mão). O qu
 ## Filas otimistas (`use-action-queue.ts`)
 
 Mostram já feito o que ainda não teve resposta. Mandam em ordem e repetem quando não há resposta, então **repetir precisa ser seguro**: a segunda vez tem de ser recusada sem mudar
-nada. Só os móveis, os pratos escolhidos no Cardápio e os fogões servidos ou limpos aparecem antes da resposta.
+nada. Só os móveis, os pratos escolhidos no Cardápio e os fogões servidos aparecem antes da resposta.
 
-- **Cozinha** (`use-kitchen-queue.ts`): cozinhar, servir e limpar vão na mesma fila, para um prato novo nunca chegar antes de o fogão esvaziar. O que se junta vai em um pedido só
+- **Cozinha** (`use-kitchen-queue.ts`): cozinhar e servir vão na mesma fila, para um prato novo nunca chegar antes de o fogão esvaziar. O que se junta vai em um pedido só
   (`atOnce`, `workAtStoves`), e o passo recusado não derruba os outros.
   - O `snapshot` que a tela usa sai dela, já com os fogões esvaziados (`served-dishes.ts`).
   - O Cardápio mostra cozinha e saldo por `withChosenDishes`, nunca direto do `snapshot`: é assim que cliques seguidos acham cada um o seu fogão e não gastam o mesmo dinheiro

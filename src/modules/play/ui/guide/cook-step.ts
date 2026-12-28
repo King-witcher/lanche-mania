@@ -18,7 +18,7 @@ type CookGoal = {
   choose: string;
 };
 
-/** What to do in the kitchen now, from the most urgent: serve, start a dish, clean, wait. */
+/** What to do in the kitchen now, from the most urgent: serve, start a dish, wait. */
 export function cookStep(
   snapshot: GameSnapshot,
   nowMs: number,
@@ -26,7 +26,7 @@ export function cookStep(
 ): NextStep {
   const { counters } = snapshot.kitchen;
   const stoves = snapshot.kitchen.stoves.map((stove) => ({ stove, status: stoveStatusAt(stove, nowMs) }));
-  const busy = stoves.filter(({ status }) => status !== "empty" && status !== "spoiled");
+  const busy = stoves.filter(({ status }) => status !== "empty");
   const counting = busy.filter(({ stove }) => stove.recipeKey !== null && counts(stove.recipeKey));
   const started = different ? new Set(counting.map(({ stove }) => stove.recipeKey)).size : counting.length;
   const needsMore = started < batches;
@@ -53,8 +53,6 @@ export function cookStep(
     if (missing > 0) return { text: `${coinsShort(missing, wanted?.name ?? "cozinhar")}.`, target: null };
     return atStove(empty.stove, choose);
   }
-  const spoiled = stoves.find(({ status }) => status === "spoiled");
-  if (needsMore && spoiled) return atStove(spoiled.stove, "O prato estragou: toque no fogão para limpar.");
 
   return (
     wait(counting, (stove, time) => `${dishName(stove)} fica pronto em ${time}.`) ??

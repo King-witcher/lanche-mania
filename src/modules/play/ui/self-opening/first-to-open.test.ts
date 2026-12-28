@@ -8,7 +8,7 @@ const everything: Waiting = {
   scratchCard: true,
   farewell: {
     filledAt: 1,
-    times: { next: { kind: "at", at: 2 }, food: { servings: 1, endsAt: 3 }, firstSpoilsAt: 4, spoiled: 0 },
+    times: { next: { kind: "at", at: 2 }, food: { servings: 1, endsAt: 3 } },
     foodLasts: true,
   },
 };

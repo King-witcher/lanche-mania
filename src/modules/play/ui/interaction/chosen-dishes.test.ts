@@ -4,7 +4,7 @@ import { NOW, snapshotWith } from "../guide/snapshot-fixture";
 import { freeStoves, withChosenDishes } from "./chosen-dishes";
 
 const COFFEE = findRecipe("cafe_coado")!;
-const cooking = { recipeKey: COFFEE.key, cookingStartedAt: NOW, readyAt: NOW + 1, spoilsAt: NOW + 2 };
+const cooking = { recipeKey: COFFEE.key, cookingStartedAt: NOW, readyAt: NOW + 1 };
 
 /** One stove per furniture key, in this order: `stove-0`, `stove-1`... */
 const kitchenOf = (keys: string[], busy: number[] = []) => {

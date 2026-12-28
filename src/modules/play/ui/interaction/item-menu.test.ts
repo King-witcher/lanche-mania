@@ -8,15 +8,14 @@ import { itemMenu } from "./item-menu";
 const placed = (id: string, furnitureKey: string, kind: PlacedItemView["kind"]): PlacedItemView => ({ id, furnitureKey, kind, x: 0, y: 0, rotation: 0 });
 const plainStove = placed("stove-0", "fogao_simples", "stove");
 
-const cookingUntil = (readyAt: number, spoilsAt = readyAt + 60 * MINUTE): Partial<StoveView> => ({
+const cookingUntil = (readyAt: number): Partial<StoveView> => ({
   recipeKey: "cafe_coado",
   cookingStartedAt: NOW - 10 * MINUTE,
   readyAt,
-  spoilsAt,
 });
 
 function menuOf(item: PlacedItemView, setup: Setup) {
-  const menu = itemMenu(item, snapshotWith(setup), NOW)!;
+  const menu = itemMenu(item, snapshotWith(setup))!;
   const enabled = [...menu.changes, ...menu.layout].filter(({ disabled }) => !disabled).map(({ action }) => action);
   return { ...menu, enabled };
 }
@@ -36,11 +35,6 @@ describe("itemMenu", () => {
   it("offers no way to get rid of a trophy", () => {
     const { enabled } = menuOf(placed("decor-0", "dois_gatos", "decor"), {});
     expect(enabled).toEqual(["move", "rotate", "store"]);
-  });
-
-  it("does not throw away a spoiled dish: a click cleans it", () => {
-    const { enabled } = menuOf(plainStove, { stoves: [cookingUntil(NOW - 2 * MINUTE, NOW - MINUTE)] });
-    expect(enabled).not.toContain("discard");
   });
 
   it("swaps a counter for another model even with food on it, once there is one for the level", () => {

@@ -185,7 +185,7 @@ function potionTexts({ savesMs }: Potion): SupplyTexts {
         <strong>−{formatDuration(savesMs)}</strong> no fogo
       </>
     ),
-    details: <p>O tempo que você ganha vira prazo a mais antes de o prato estragar.</p>,
+    details: <p>Só vai uma por prato, e ela tira no máximo metade do tempo dele.</p>,
     stock: (quantity) => `Você tem ${quantity}`,
   };
 }

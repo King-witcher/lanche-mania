@@ -2,6 +2,26 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-28 — O prato pronto não estraga mais
+
+**Decisão do usuário:** livrar os jogadores do prazo, para poderem voltar quando quiserem. Substitui "Prato estragando" da
+[rodada inicial](fundacao.md#2026-12-21--rodada-inicial) e as 30 h de "Pratos para render" em
+[Reputação em estrelas](#2026-12-22--reputação-em-estrelas-e-jogo-viável-uma-vez-por-dia).
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Prato pronto | Espera no fogão o tempo que for, como já esperava no balcão | Demorar já custa: o fogão para, o balcão esvazia e a nota cai. Perder a fornada era um segundo castigo, e caía em quem joga menos: os 21 pratos rápidos e 13 dos 23 especiais estragavam em menos de 24 h |
+| Meio-termo | Nenhum | Prato que esfria e vale menos descartado: a mesma complexidade, e ainda pune quem se ausenta |
+| Balanceamento | Preços, tempos, porções e XP não mudam | Veja a conta abaixo |
+| Fogão evoluído e poção | Só poupam tempo: não há mais prazo para aumentar | O prazo era o que compensava ficar pronto mais cedo |
+| Ajudar o vizinho | Só a sujeira e a louça. Sai a limpeza do fogão, com o "Limpar" na cena | Não há mais o que limpar no fogão. O limite de 12 ajudas fica |
+| Relógio e despedida | Dois horários em vez de três. Vermelho só sem comida no balcão ou com prato sem balcão livre | O terceiro era até quando nada estragava |
+| Banco | `stoves.spoils_at` fica, sem uso; o check deixa de exigi-la. O que já tinha estragado volta a estar pronto | A versão no ar ainda a lê até o próximo deploy |
+
+**Conta:** a melhor fornada de cada estilo, em moedas e em XP, nos níveis 3, 6, 10, 15, 25, 40 e 52, para quem volta a cada 4, 8, 12, 24
+e 48 h. O estilo que mais rende é o mesmo com e sem o prazo. A exceção é quem volta a cada 48 h nos níveis 3 e 6: antes perdia tudo.
+Fora da conta: o limite de clientes do salão e o ritmo de progressão completo.
+
 ## 2026-12-28 — Pratos de Natal, só durante o evento
 
 **Pedido do usuário:** o jogo merecia receitas de Natal. Ele escolheu três, e só enquanto o evento dura.

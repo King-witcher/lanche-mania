@@ -91,7 +91,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
           stoveId={stoveId}
           pending={pending}
           kitchen={kitchen}
-          onEmpty={() => cooking.empty(stoveId) && close()}
+          onServe={() => cooking.empty(stoveId) && close()}
           onShowRecipes={() => setOverlay({ kind: "recipes", stoveId })}
           onDiscard={() => askToDiscard(stoveId)}
           onEdit={editOf(stoveId)}

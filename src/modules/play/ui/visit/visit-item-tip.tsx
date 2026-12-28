@@ -7,7 +7,6 @@ import { useNowValue } from "../clock/use-clock";
 import { pieceNameOf, plaqueText } from "../gifts/gift-text";
 import { cx, ui } from "../theme";
 import { PieceCard } from "./piece-card";
-import { takesHelpAt } from "./stove-help";
 
 type VisitItemTipProps = { snapshot: VisitSnapshot; itemId: string };
 
@@ -30,7 +29,7 @@ export function VisitItemTip({ snapshot, itemId }: VisitItemTipProps) {
         <>
           <p className="gm-title text-base">{pieceNameOf(furniture, snapshot.keepsakes)}</p>
           {plaque && <p className="font-semibold wrap-anywhere">{plaque}</p>}
-          {stove && <StoveLines stove={stove} canHelp={snapshot.allowance.helpsLeft > 0} />}
+          {stove && <StoveLine stove={stove} />}
           {counter && <p className={ui.muted}>Balcão vazio. Volte quando {snapshot.host.displayName} servir um prato.</p>}
         </>
       )}
@@ -38,18 +37,11 @@ export function VisitItemTip({ snapshot, itemId }: VisitItemTipProps) {
   );
 }
 
-function StoveLines({ stove, canHelp }: { stove: StoveView; canHelp: boolean }) {
-  const line = useNowValue((nowMs) => stoveLine(stove, nowMs));
-  const takesHelp = useNowValue((nowMs) => takesHelpAt(stove, nowMs));
-  return (
-    <>
-      <p className={ui.muted}>{line}</p>
-      {canHelp && !takesHelp && <p className={cx("mt-1", ui.muted)}>Dá para ajudar quando houver um prato estragado aqui.</p>}
-    </>
-  );
+function StoveLine({ stove }: { stove: StoveView }) {
+  return <p className={ui.muted}>{useNowValue((nowMs) => stoveText(stove, nowMs))}</p>;
 }
 
-function stoveLine(stove: StoveView, nowMs: number): string {
+function stoveText(stove: StoveView, nowMs: number): string {
   const dish = stove.recipeKey ? findRecipe(stove.recipeKey)?.name : undefined;
   switch (stoveStatusAt(stove, nowMs)) {
     case "empty":
@@ -58,7 +50,5 @@ function stoveLine(stove: StoveView, nowMs: number): string {
       return `${dish ?? "Prato"} cozinhando: pronto em ${formatDuration(msUntilReady(stove, nowMs) ?? 0)}.`;
     case "ready":
       return `${dish ?? "Prato"} pronto, esperando o dono servir.`;
-    case "spoiled":
-      return "Prato estragado.";
   }
 }

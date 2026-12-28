@@ -9,5 +9,5 @@ export async function discardDish(
   { playerId, stoveId, now }: DiscardDishInput,
 ): Promise<void> {
   const stove = await loadStove(stoves, playerId, stoveId);
-  await stoves.save(playerId, discard(stove, now), now);
+  await stoves.save(playerId, discard(stove), now);
 }

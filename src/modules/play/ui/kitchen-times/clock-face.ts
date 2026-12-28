@@ -1,16 +1,15 @@
 import { DAY, HOUR, MINUTE } from "@/shared/kernel";
-import { type KitchenTimes, spoilsSoon } from "./kitchen-times";
+import type { KitchenTimes } from "./kitchen-times";
 
-/** `urgent`: food is being lost, or the café has none to sell. */
+/** `urgent`: the café has no food to sell, or a ready dish has no counter to go to. */
 export type ClockFace = { text: string; urgent: boolean };
 
 /** What the clock over the scene says: the wait for the next dish, or what the kitchen needs now. */
-export function clockFace(times: KitchenTimes, nowMs: number): ClockFace {
-  const { next, food, spoiled } = times;
-  const urgent = food.servings === 0 || spoiled > 0 || spoilsSoon(times, nowMs);
-  if (next.kind === "now") return { text: "Pronto!", urgent };
-  if (spoiled > 0) return { text: "Estragou", urgent };
+export function clockFace({ next, food }: KitchenTimes, nowMs: number): ClockFace {
+  const urgent = food.servings === 0;
   switch (next.kind) {
+    case "now":
+      return { text: "Pronto!", urgent };
     case "no_counter":
       return { text: "Sem balcão", urgent: true };
     case "nothing_cooking":

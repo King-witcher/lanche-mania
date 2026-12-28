@@ -11,7 +11,7 @@ import { KitchenTimesList } from "./kitchen-times-list";
 
 type KitchenClockProps = { snapshot: GameSnapshot; className: string };
 
-/** Always in sight: how long until the kitchen needs the player, in red when it is losing something. The card has the three times. */
+/** Always in sight: how long until the kitchen needs the player, in red when it has nothing to sell or no counter for a dish. The card has the two times. */
 export function KitchenClock({ snapshot, className }: KitchenClockProps) {
   const { kitchen } = snapshot;
   const food = foodOnCounters(snapshot);

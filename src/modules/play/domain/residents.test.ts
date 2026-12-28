@@ -45,7 +45,7 @@ describe.each(RESIDENTS.map((resident) => [resident.key, resident] as const))("%
     expect(resident.key).toContain("-");
   });
 
-  it("always has food and never lets a dish spoil", () => {
+  it("always has food on the counters and a dish on every stove", () => {
     for (const nowMs of [NOW, NOW + 7 * 3_600_000, NOW + 90 * 86_400_000]) {
       const { stoves, counters } = residentKitchen(resident, room.items, nowMs);
       expect(counters.every(({ servings }) => servings > 0)).toBe(true);

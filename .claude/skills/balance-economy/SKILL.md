@@ -19,7 +19,6 @@ números em `src/modules/catalog/content/` e em `src/modules/dining/domain/` (`r
        `progression` se existirem); só reimplemente uma fórmula do GDD se ela
        ainda não existir no código, e diga isso no relatório.
 4. [ ] Leia a tabela procurando:
-   - receita que **estraga** no padrão de check-in (fresh curto demais);
    - `moedas/h` negativa (custo > o que o salão consegue vender);
    - receita dominante: compare em vários ritmos (15 min, 1 h, 4 h, 10 h),
      por moedas e por XP; cada nível deve ter pelo menos 3 vencedoras;
@@ -43,16 +42,15 @@ import { customersPerHour } from "/Users/giuseppelanna/src/giuseppelanna/mania-d
 const H = 3_600_000;
 const pattern = { checkInEveryH: 4, stoves: 2, hall: { seats: 4, reputation: 50, decorPoints: 20, comfortLevel: 0, waiters: 1, crowd: 1 } };
 
-// Check-in a cada E h: o prato sai no 1º check-in após cookMs; estraga se esperar mais que freshMs.
+// Check-in a cada E h: o prato sai no 1º check-in após cookMs, e espera pronto até lá.
 function perHour(r: Recipe) {
   const E = pattern.checkInEveryH, cookH = r.cookMs / H;
   const cycleH = Math.max(1, Math.ceil(cookH / E)) * E;
-  const spoils = cycleH - cookH > r.freshMs / H;
-  const dishesH = spoils ? 0 : pattern.stoves / cycleH;
+  const dishesH = pattern.stoves / cycleH;
   const servingsH = dishesH * r.servings;
   const customersH = customersPerHour(pattern.hall);
   return {
-    key: r.key, lvl: r.unlockLevel, estraga: spoils, "porções/h": +servingsH.toFixed(1),
+    key: r.key, lvl: r.unlockLevel, "porções/h": +servingsH.toFixed(1),
     "clientes/h": +customersH.toFixed(1), gargalo: servingsH < customersH ? "fogão" : "salão",
     "moedas/h": Math.round(Math.min(servingsH, customersH) * r.pricePerServing - dishesH * r.cost),
     // XP comes from customers who eat (GDD §7), so the hall caps it too.
@@ -76,8 +74,7 @@ console.table(pace);
 ```
 
 Limitações do modelo (cite no relatório): supõe um prato só, com a nota da casa parada, e deixa de fora a gorjeta (`tipFactor`); ignora XP de missões, recompensas
-de nível, compra de móveis e o fato de porções sobrando ficarem no balcão
-(não estragam). Para essas, estenda o script em vez de estimar de cabeça.
+de nível, compra de móveis e o fato de porções sobrando ficarem no balcão. Para essas, estenda o script em vez de estimar de cabeça.
 
 ## Entregável
 

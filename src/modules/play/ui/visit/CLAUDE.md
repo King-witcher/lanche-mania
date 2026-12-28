@@ -9,4 +9,4 @@ O servidor: [application/neighbors](../../application/neighbors/CLAUDE.md). `vis
 - **O dono parado** entra pelo `alsoThere` do `useStroll`. Quando o de verdade chega, a cena segue com o mesmo `id`; quando ele para de jogar, fica onde estava.
 - **Vizinho do jogo** (`host.isResident`): esconda o que depende do dono (ajuda, avaliação, carta, presente, favorito). Andar, falar e o prato servido vêm do servidor, como em
   qualquer lanchonete: quem visita junto se vê.
-- Clique repetido em ajudar, limpar ou avaliar leva `stillApplies`: o segundo não faz nada.
+- Clique repetido em limpar ou avaliar leva `stillApplies`: o segundo não faz nada.

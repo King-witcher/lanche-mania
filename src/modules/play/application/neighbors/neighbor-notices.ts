@@ -52,7 +52,7 @@ function noticeFor(action: News, name: string): string {
     case "help_prep":
       return `${name} adiantou um preparo na sua cozinha`;
     case "help_clean":
-      return `${name} limpou um fogão estragado para você`;
+      return `${name} limpou um fogão na sua cozinha`;
     case "help_mess":
       return `${name} limpou ${action.times === 1 ? "uma sujeira" : `${action.times} sujeiras`} na sua lanchonete`;
     case "rating":

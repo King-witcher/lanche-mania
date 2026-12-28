@@ -46,7 +46,7 @@ describe("stove levels", () => {
     for (const { key } of improved) expect(shopStoves).toContain(findFurniture(shopKeyOf(key)));
   });
 
-  it("make every dish sooner, bigger and more profitable, and never spoil it earlier", () => {
+  it("make every dish sooner, bigger and more profitable", () => {
     const profit = (r: (typeof RECIPES)[number]) => r.servings * r.pricePerServing - r.cost;
     for (const recipe of RECIPES) {
       expect(recipeAtStove(recipe, 0)).toEqual(recipe);
@@ -56,7 +56,6 @@ describe("stove levels", () => {
         expect(after.servings, recipe.key).toBeGreaterThan(before.servings);
         expect(after.cost, recipe.key).toBeGreaterThanOrEqual(before.cost);
         expect(profit(after), recipe.key).toBeGreaterThan(profit(before));
-        expect(after.cookMs + after.freshMs, recipe.key).toBe(recipe.cookMs + recipe.freshMs);
       }
     }
   });

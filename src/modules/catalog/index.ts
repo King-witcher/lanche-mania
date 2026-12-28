@@ -105,7 +105,6 @@ export {
   RATING_WINDOW_MS,
   RATINGS_PER_NEIGHBOR,
   ratingXp,
-  stoveHelpReward,
   TABLE_MESSES,
   visitorServingXp,
 } from "./content/neighbors";

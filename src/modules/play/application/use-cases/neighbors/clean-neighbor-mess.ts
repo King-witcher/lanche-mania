@@ -21,6 +21,6 @@ export async function cleanNeighborMess(ctx: NeighborContext, { slot }: CleanNei
   if (mess.on === "table") await ensureBeside(ctx, mess.tableId);
   else await ensureAt(ctx, mess.cell);
 
-  await rewardHelp(ctx, { kind: "help_mess", messSlot: slot });
+  await rewardHelp(ctx, slot);
   await host.dining.receiveRating({ playerId: host.playerId, worthMinutes: CLEAN_MESS_MINUTES, now: host.now });
 }

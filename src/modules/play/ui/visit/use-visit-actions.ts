@@ -6,20 +6,17 @@ import { formatCoins } from "@/modules/economy/client";
 import type { Mess } from "@/modules/social/client";
 import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import type { GiftInput, LetterInput } from "../action-input";
-import { useClock } from "../clock/use-clock";
 import { messIdOf, type SceneHandle } from "../scene/types";
 import { wasTaken } from "../state/use-server-line";
 import {
   cleanNeighborMess,
   favoriteFromVisit,
-  helpNeighbor,
   orderAtNeighbor,
   orderAtResident,
   rateNeighbor,
   sendGiftFromVisit,
   sendLetterFromVisit,
 } from "../visit-actions";
-import { takesHelpAt } from "./stove-help";
 import type { RunVisitAction } from "./use-visit";
 
 type Options = {
@@ -38,7 +35,6 @@ export function useVisitActions({ run, snapshot, latest, scene }: Options) {
   const { username: hostUsername, isResident } = snapshot.host;
   /** The visitor's, which says what each action gives. */
   const { level } = snapshot.visitor;
-  const clock = useClock();
 
   const order = useCallback(
     async (counterId: string, seatId: string) => {
@@ -47,16 +43,6 @@ export function useVisitActions({ run, snapshot, latest, scene }: Options) {
       return result?.ok ?? false;
     },
     [run, hostUsername, isResident, level, scene],
-  );
-
-  const help = useCallback(
-    async (stoveId: string) => {
-      const isStillSpoiled = () => latest().kitchen.stoves.some((stove) => stove.id === stoveId && takesHelpAt(stove, clock.now()));
-      const result = await run(() => helpNeighbor(hostUsername, stoveId), isStillSpoiled);
-      if (result?.ok) scene.current?.floatAtItem(stoveId, "Fogão limpo", "info");
-      return result?.ok ?? false;
-    },
-    [run, hostUsername, latest, clock, scene],
   );
 
   const cleanMess = useCallback(
@@ -90,8 +76,8 @@ export function useVisitActions({ run, snapshot, latest, scene }: Options) {
   );
 
   return useMemo(
-    () => ({ order, help, cleanMess, setFavorite, rate, sendLetter, sendGift }),
-    [order, help, cleanMess, setFavorite, rate, sendLetter, sendGift],
+    () => ({ order, cleanMess, setFavorite, rate, sendLetter, sendGift }),
+    [order, cleanMess, setFavorite, rate, sendLetter, sendGift],
   );
 }
 

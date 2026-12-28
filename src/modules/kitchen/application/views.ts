@@ -8,7 +8,6 @@ export type StoveView = {
   recipeKey: RecipeKey | null;
   cookingStartedAt: number | null;
   readyAt: number | null;
-  spoilsAt: number | null;
   /** The potion already used on this batch. */
   potionKey: string | null;
 };
@@ -34,7 +33,6 @@ export function toStoveView(stove: Stove): StoveView {
     recipeKey: stove.recipeKey,
     cookingStartedAt: toMs(stove.cookingStartedAt),
     readyAt: toMs(stove.readyAt),
-    spoilsAt: toMs(stove.spoilsAt),
     potionKey: stove.potionKey,
   };
 }

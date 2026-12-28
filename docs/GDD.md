@@ -12,7 +12,7 @@ inspirado no gênero de "cafés sociais" dos anos 2010. O jogador monta o
 salão numa grade isométrica, cozinha pratos que levam minutos a dias reais,
 coloca as porções no balcão e garçons servem os clientes, mesmo com o
 jogador offline. O loop é: **escolher receita → esperar
-→ servir no balcão antes de estragar → clientes consomem → moedas e XP →
+→ servir no balcão → clientes consomem → moedas e XP →
 comprar móveis, receitas e ampliações**.
 
 **O jogo não tem fim**: os níveis sobem para sempre, e receitas, móveis e mecânicas novas chegam aos poucos, em
@@ -23,8 +23,8 @@ Uso doméstico (rede local), poucos jogadores, cada um com seu café.
 
 ## 2. Pilares
 
-1. **Voltar mais tarde vale a pena**: o tempo real e o prato que estraga
-   criam o ritmo de check-ins.
+1. **Voltar mais tarde vale a pena**: o tempo real cria o ritmo de check-ins. Cada um volta quando quiser: o prato
+   pronto espera, e ninguém perde comida por ficar longe.
 2. **Servidor é a verdade**: todo estado e todo cálculo de economia são
    feitos no servidor a partir de timestamps; o navegador só anima.
 3. **Montar o seu espaço**: layout e decoração são parte da diversão e
@@ -52,17 +52,15 @@ servidor):
 vazio ──escolher receita (paga o custo)──▶ cozinhando
 cozinhando ──(cookMs passou)──▶ pronto
 pronto ──servir no balcão──▶ vazio       (porções no balcão)
-pronto ──(freshMs passou)──▶ estragado
-estragado ──limpar──▶ vazio              (sem reembolso)
 cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
 ```
 
-- **Servir passando o dedo** (ou o mouse): apertar em um fogão com prato pronto ou estragado e arrastar pelos outros serve ou limpa cada um, na hora.
+- **O prato pronto espera o tempo que for**, no fogão como no balcão (§5): nada estraga. Demorar só custa o que o fogão parado e o balcão vazio deixam de render.
+- **Servir passando o dedo** (ou o mouse): apertar em um fogão com prato pronto e arrastar pelos outros serve cada um, na hora.
   O prato pula para o balcão, com um som que sobe uma nota a cada um. Tocar em um por um também vale. Sem balcão livre, o prato fica no fogão, com um aviso.
   Arrastar a partir de qualquer outro lugar continua movendo a câmera.
 - **Sem preparo**: escolher a receita já põe o prato no fogo, sem outros cliques. O modo de fazer
   ("Moer os grãos", "Bater a massa"...) fica só no catálogo: nenhuma tela mostra.
-- **Vizinho ajudando** (§12): um vizinho pode limpar um fogão estragado na sua cozinha.
 - **Modelos e níveis do fogão**: o fogão simples é o do começo. Todos os outros
   modelos cozinham melhor que ele, iguais entre si, e evoluem no lugar até o
   nível 3. O bônus é do nível, nunca do modelo: o estilo é escolha de gosto.
@@ -79,8 +77,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   - A loja só vende o nível 1. O custo do prato cresce com as porções, e o cardápio
     já mostra os números do fogão aberto.
   - Dá para evoluir ou trocar com um prato no fogo: o tempo dele não muda, e as
-    porções seguem o nível na hora de servir. O tempo poupado aumenta o prazo do
-    prato pronto, que nunca estraga antes do que estragaria no simples.
+    porções seguem o nível na hora de servir.
   - O fogão evoluído pode ir para o baú, e a venda devolve metade de tudo o que foi pago nele.
 
   | Modelo | Comprar | Trocar um simples | Evoluir ao 2 | Evoluir ao 3 |
@@ -92,17 +89,17 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   | Esmaltado | 25.000 | 24.000 | 15.000 | 60.000 |
   | De gala | 32.000 | 31.000 | 15.000 | 60.000 |
 - **Apressar**: com Diamantes, em um prato cozinhando. **−1 h** custa 1 e tira uma hora inteira, quantas vezes o jogador quiser;
-  **Pronto agora** termina na hora e custa `max(1, ceil(horas restantes))`. Na última hora só há o segundo. Não muda por quanto tempo o prato pronto dura.
-- **Relógio da cozinha**: no topo, ao lado da nota da casa, do nível 2 em diante. Mostra quanto falta para o próximo prato, ou "Pronto!", "Estragou", "Sem balcão" e
-  "Vazio" (nada no fogo). Fica **vermelho** quando os balcões estão sem comida, há prato estragado ou sem balcão livre, ou falta menos de 2 h para um estragar. O cartão dele traz três
-  horários: o próximo prato, até quando dura a comida do balcão (estimativa no movimento normal) e até quando nada estraga.
+  **Pronto agora** termina na hora e custa `max(1, ceil(horas restantes))`. Na última hora só há o segundo.
+- **Relógio da cozinha**: no topo, ao lado da nota da casa, do nível 2 em diante. Mostra quanto falta para o próximo prato, ou "Pronto!", "Sem balcão" e
+  "Vazio" (nada no fogo). Fica **vermelho** quando os balcões estão sem comida ou há prato pronto sem balcão livre. O cartão dele traz dois
+  horários: o próximo prato e até quando dura a comida do balcão (estimativa no movimento normal).
 - **Despedida**: quando o jogador ocupa o último fogão e o próximo prato fica a 15 min ou mais, um garçom avisa "Tudo no fogo!" em uma janela no centro e diz
-  que ele pode descansar, com os três horários do relógio. No máximo uma por hora com o jogo aberto, e nunca ao abrir o jogo. Vale do nível 2 em diante.
+  que ele pode descansar, com os dois horários do relógio. No máximo uma por hora com o jogo aberto, e nunca ao abrir o jogo. Vale do nível 2 em diante.
 - **Jogar fora**: um prato cozinhando ou pronto pode ser descartado para
   liberar o fogão, sempre com confirmação. Não devolve moedas nem
   Diamantes e não conta para missões de cozinhar (que contam ao servir).
 - O balão em cima do fogão mostra **qual prato** está nele em todos os
-  estados: cozinhando (o anel em volta se enche), pronto (✓) e estragado (cinza, ✕). O nome do
+  estados: cozinhando (o anel em volta se enche) e pronto (✓). O nome do
   prato e o tempo que falta aparecem ao passar o mouse; no toque, ao abrir o fogão.
 - Clicar num fogão com prato pronto serve direto; se todos os balcões estão
   com outro prato, abre o painel do fogão, que explica e oferece jogar fora.
@@ -128,11 +125,10 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   fornada a cada 1 a 3 min.
 - Balanceamento-alvo (uso doméstico, jogo casual): custo ≈ 30% do bruto
   (`porções × preço`; o café coado, ~17%, e o suco de laranja, ~23%, ficam
-  abaixo de propósito, para acelerar o começo), então todo prato vendido inteiro dá lucro; tudo
-  sobrevive a um check-in de ~4 h, e os pratos para render levam pelo
-  menos 30 h entre ir para o fogo e estragar, para quem entra uma vez por dia.
+  abaixo de propósito, para acelerar o começo), então todo prato vendido inteiro dá lucro. Para quem entra
+  uma vez por dia, os pratos para render são os melhores: são os que têm mais porções.
 - **Cardápio**: cards com a arte do prato, tempo, XP, lucro da fornada e
-  custo, com filtro por estilo e a aba **Para variar**, só com o que não está no balcão nem no fogão (§6); prato ainda não servido leva o selo "Novo", e o que já está em um balcão ou no fogo, "No balcão" ou "No fogão", para ver o que daria mais variedade (§6); os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, abaixo de uma descrição curta do prato. Só
+  custo, com filtro por estilo e a aba **Para variar**, só com o que não está no balcão nem no fogão (§6); prato ainda não servido leva o selo "Novo", e o que já está em um balcão ou no fogo, "No balcão" ou "No fogão", para ver o que daria mais variedade (§6); os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato) ficam numa tooltip, abaixo de uma descrição curta do prato. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
   O fogão vazio tem um contorno verde; com prato, a bolha dele diz como está. Na visita não há contorno: quem cozinha é o dono.
@@ -182,7 +178,6 @@ que o nível já liberou continua à venda. Cada item chega em um nível só seu
   | Relâmpago | 26 | 3 h | 8.000 |
 
   - **Uma por prato**, e no máximo **metade do tempo total** dele. O botão já mostra quanto ela tira daquele prato.
-  - O tempo ganho vira prazo: o prato estraga na mesma hora em que estragaria.
 - Números em `catalog/content/supplies.ts`.
 
 ## 5. Balcão
@@ -190,8 +185,7 @@ que o nível já liberou continua à venda. Cada item chega em um nível só seu
 - Cada balcão guarda **um tipo de prato** e um número de porções.
 - Servir um prato pronto exige um balcão vazio **ou** com o mesmo prato (as
   porções somam).
-- Porções no balcão não estragam: o prazo `freshMs` vale só para o prato
-  pronto ainda no fogão.
+- As porções esperam os clientes o tempo que for: nada estraga.
 - **Passar o mouse mostra, clicar age**, como no fogão: com o mouse em cima, o balcão mostra só números, com ícones: porções e
   preço, as temperadas e o bônus, quanto o balcão rende ao todo e quanto a comida de todos os balcões dura no movimento
   normal. O clique abre o mesmo cartão com o que dá para fazer: temperar, editar e jogar fora. No toque, tudo aparece ao tocar. Vazio, o clique abre o cartão comum do móvel.
@@ -592,7 +586,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - Nada flutua sobre a sala: os botões ficam na barra de baixo. Com um móvel selecionado são Girar e Guardar
     (e Vender, só no toque); sem nenhum, Loja e Baú.
   - **Botão direito fora da edição:** abre o menu do móvel, em ícones com o nome embaixo: mover, girar, guardar e vender, sempre nessa ordem,
-    e o que o muda (trocar, evoluir o fogão, jogar a comida fora). Só tem o que o clique não faz na hora: cozinhar, servir, limpar e temperar são do clique. É um atalho:
+    e o que o muda (trocar, evoluir o fogão, jogar a comida fora). Só tem o que o clique não faz na hora: cozinhar, servir e temperar são do clique. É um atalho:
     tudo o que está nele também se faz pelo clique ou toque.
   - **Mouse em cima, fora da edição:** uma etiqueta com o nome do móvel, de quem veio o presente e, na cadeira, só o
     problema de quando ela não conta como lugar. O clique abre o cartão: lugares da mesa, pontos de decoração e, em frase, só o que dá para mudar. Em cima de uma pessoa, só o nome dela:
@@ -789,8 +783,8 @@ jogo, não no cadastro.
   ela está *agora* (o salão dele é simulado até o momento), mas uma visita
   sozinha **não muda nada no jogo do dono**. Não dá para editar nem comprar no café dele.
 - **Andar pela lanchonete**: o visitante entra pela porta com o seu avatar e anda clicando no chão (3 casas
-  por segundo, desviando dos móveis). **Pedir e ajudar exigem ir até lá**: a mesa para pedir, uma casa livre ao lado do fogão
-  ou da mesa (ou das cadeiras dela) para limpar, a própria casa da sujeira no chão. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
+  por segundo, desviando dos móveis). **Pedir e ajudar exigem ir até lá**: a mesa para pedir, uma casa livre ao lado da mesa
+  (ou das cadeiras dela) para tirar a louça, a própria casa da sujeira no chão. O servidor confere que ele chegou. Com o mouse em cima, só o que tem ação mostra um tooltip, dizendo o que o clique faz.
   Clicar no que não tem ação só mostra o que é, sem andar até lá.
 - **Visitar junto**: dois jogadores na mesma lanchonete se veem andar, falar e comer, também nas dos vizinhos do jogo. Só os jogadores são os mesmos para todos: os clientes são encenados
   em cada tela.
@@ -814,14 +808,12 @@ jogo, não no cadastro.
 - **Apetite** (limite do pedido): `5 + nível do visitante ÷ 4` porções a cada 4 h,
   somando todos os vizinhos. Janela móvel: cada pedido "volta" 4 h depois
   de feito. Sem apetite, não dá para pedir.
-- **Ajudar**: clicar no que precisa de limpeza; o visitante vai até lá e limpa. Até **12 ajudas por vizinho a cada 4 h**, somando tudo:
+- **Ajudar**: clicar no que precisa de limpeza; o visitante vai até lá e limpa. Até **12 ajudas por vizinho a cada 4 h**:
 
   | O quê | Moedas (nível do visitante) | XP |
   |---|---|---|
   | Sujeira no chão ou louça em uma mesa | `50 + 10 × nível` | `5 × nível` |
-  | Fogão com prato *estragado* | `100 + 20 × nível` | `10 × nível` |
 
-  Enquanto houver ajudas, os fogões estragados mostram "Limpar" em destaque.
 - **Sujeira**: em toda lanchonete surge uma a cada **10 min**, com ou sem gente, até **8 de uma vez** (3 delas em mesas com lugar,
   se houver; o resto no chão, à vista e aonde dá para andar). A mais velha some sozinha. É a mesma para todos os visitantes: quem limpa, limpa
   para todos. Só aparece na visita: não é tarefa do dono nem tira nada dele. Cada uma limpa sobe a nota da casa dele (§6) como **6 minutos com o melhor cardápio**.
@@ -883,7 +875,7 @@ jogo, não no cadastro.
     O que se paga não vai para ninguém. **Não dá para** limpar, avaliar, favoritar nem escrever.
   - **Para se inspirar**: o mouse em cima de uma peça mostra também nome, cor, coleção, preço e, se o jogador ainda não chegou lá, o nível;
     piso, parede e porta ficam no card de decoração.
-  - **Sempre no auge**: balcões cheios, fogões cozinhando, a nota que o cardápio merece e clientes entrando. Nada acaba, estraga nem muda de nota.
+  - **Sempre no auge**: balcões cheios, fogões cozinhando, a nota que o cardápio merece e clientes entrando. Nada acaba nem muda de nota.
   - **Tudo ao alcance**: a sala só tem o que um jogador daquele nível pode ter, e o tamanho é o que se costuma ter quando as peças do estilo
     liberam, com no máximo **uma ampliação a mais**: há quem se apegue a um estilo e cresça com ele.
   - **Chegam aos poucos**: o jogador começa com os **2** de menor nível e, ao alcançar o nível de um deles, mais um abre a sua lanchonete, com aviso

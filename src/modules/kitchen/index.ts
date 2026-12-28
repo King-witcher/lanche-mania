@@ -1,7 +1,6 @@
 import "server-only";
 import type { Db } from "@/shared/db";
 import { chooseRecipe, type ChooseRecipeInput } from "./application/use-cases/choose-recipe";
-import { cleanStove, type CleanStoveInput } from "./application/use-cases/clean-stove";
 import { discardDish, type DiscardDishInput } from "./application/use-cases/discard-dish";
 import { discardServings, type DiscardServingsInput } from "./application/use-cases/discard-servings";
 import { ensureRemovable, type ApplianceRef } from "./application/use-cases/ensure-removable";
@@ -45,7 +44,6 @@ export function kitchenOver(deps: KitchenDeps) {
     chooseRecipe: (input: ChooseRecipeInput) => chooseRecipe(deps, input),
     rushCooking: (input: RushCookingInput) => rushCooking(deps, input),
     serveToCounter: (input: ServeToCounterInput) => serveToCounter(deps, input),
-    cleanStove: (input: CleanStoveInput) => cleanStove(deps, input),
     discardDish: (input: DiscardDishInput) => discardDish(deps, input),
     discardServings: (input: DiscardServingsInput) => discardServings(deps, input),
     previewConsumption: (input: PreviewConsumptionInput) => previewConsumption(deps, input),
@@ -69,7 +67,6 @@ export type { StoveStatus } from "./domain/stove-status";
 export type {
   ApplianceRef,
   ChooseRecipeInput,
-  CleanStoveInput,
   DiscardDishInput,
   DiscardServingsInput,
   PreviewConsumptionInput,

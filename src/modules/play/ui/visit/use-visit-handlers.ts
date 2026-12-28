@@ -36,7 +36,7 @@ type Deps = {
  * What a click means in a neighbor's café (`visitClick`): where there is
  * something to do, the visitor walks there first, and only then it happens. A chair or a table opens the
  * menu; a counter with food skips it and orders one serving to the table; a
- * stove with a spoiled dish is cleaned right away, like in the own kitchen, and so is a mess.
+ * mess is cleaned right away.
  * While they eat they stay at the table. Looking at a piece takes no walk, and the door leads home.
  */
 export function useVisitHandlers(deps: Deps): SceneCallbacks {
@@ -54,11 +54,6 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
     if (allowance.helpsLeft > 0) return false;
     notify(`Você já ajudou ${host.displayName} bastante. Mais uma ajuda ${refillText(allowance.helpsRefillAt, clock.now())}.`);
     return true;
-  };
-
-  const cleanStove = async (stoveId: string) => {
-    if (hasNoHelpsLeft()) return;
-    if (await latest.current.walkTo({ to: "item", itemId: stoveId })) await latest.current.actions.help(stoveId);
   };
 
   const tidy = async (itemId: string) => {
@@ -87,9 +82,7 @@ export function useVisitHandlers(deps: Deps): SceneCallbacks {
     onItemClick: (itemId) => {
       if (latest.current.meal.holds()) return;
       setOverlay(null);
-      switch (visitClick(itemId, latest.current.snapshot, clock.now())) {
-        case "clean":
-          return void cleanStove(itemId);
+      switch (visitClick(itemId, latest.current.snapshot)) {
         case "tidy":
           return void tidy(itemId);
         case "order":

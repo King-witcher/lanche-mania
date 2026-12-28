@@ -87,7 +87,7 @@ function Limits({ allowance }: { allowance: VisitSnapshot["allowance"] }) {
       {helpsMax > 0 && (
         <Chip icon="gm-icon-help" value={`${helpsLeft}/${helpsMax}`} label={`Suas ajudas aqui: ${helpsLeft} de ${helpsMax}`} align="right">
           <p className="font-semibold">Suas ajudas aqui</p>
-          <p>Limpe a sujeira do chão e das mesas e os fogões com prato estragado: você ganha moedas e XP.</p>
+          <p>Limpe a sujeira do chão e das mesas: você ganha moedas e XP.</p>
           {helpsLeft < helpsMax && <p>Mais uma <RefillIn at={allowance.helpsRefillAt} />.</p>}
         </Chip>
       )}

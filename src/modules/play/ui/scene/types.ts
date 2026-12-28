@@ -105,11 +105,9 @@ export type SceneView = {
   mailboxIsButton?: boolean;
   /** The player's own character can be clicked, to speak. */
   meIsButton?: boolean;
-  /** Button-like text over stoves that ask for a click, by stove id (a visit: "Limpar"). */
-  stoveCalls?: Readonly<Record<string, string>>;
   /** Outline the empty stoves: the player can cook there. Absent while editing, and on a visit, where only the owner cooks. */
   marksFreeStoves?: boolean;
-  /** Stoves with a ready or spoiled dish: a drag that starts on one of them empties every other it crosses. */
+  /** Stoves with a ready dish: a drag that starts on one of them empties every other it crosses. */
   sweepable?: ReadonlySet<string>;
   /** Where what the player holds can be used and what it gives there ("+2", "−1 h"), by stove or counter id. */
   offers?: Readonly<Record<string, string>>;

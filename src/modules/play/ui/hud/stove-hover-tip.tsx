@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import { findFurniture, findRecipe } from "@/modules/catalog";
-import { formatDuration, hasCounterFor, msUntilReady, msUntilSpoiled, stoveStatusAt, type KitchenView, type StoveView } from "@/modules/kitchen/client";
+import { formatDuration, hasCounterFor, msUntilReady, stoveStatusAt, type KitchenView, type StoveView } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { useNowValue } from "../clock/use-clock";
 import { STOVE_BUBBLE_CLEARANCE } from "../guide/guide-balloon";
@@ -44,12 +44,7 @@ function statusText(stove: StoveView, { counters }: KitchenView, nowMs: number):
       return "Livre";
     case "cooking":
       return `Pronto em ${formatDuration(msUntilReady(stove, nowMs) ?? 0)}`;
-    case "ready": {
-      const spoils = `estraga em ${formatDuration(msUntilSpoiled(stove, nowMs) ?? 0)}`;
-      const stuck = stove.recipeKey !== null && !hasCounterFor(counters, stove.recipeKey);
-      return stuck ? `Sem balcão livre: ${spoils}` : `Pronto: ${spoils}`;
-    }
-    case "spoiled":
-      return "Estragou: clique para limpar";
+    case "ready":
+      return stove.recipeKey !== null && !hasCounterFor(counters, stove.recipeKey) ? "Pronto, mas sem balcão livre" : "Pronto: clique para servir";
   }
 }

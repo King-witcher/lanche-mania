@@ -7,12 +7,11 @@ import { foodOnCounters, kitchenTimesAt } from "./kitchen-times";
 
 const FOOD: Partial<CounterView>[] = [{ recipeKey: "lasanha", servings: 50 }];
 
-/** `msLeft` until it is ready, and a day more until it spoils. */
+/** `msLeft` until it is ready. */
 const dish = (msLeft: number, recipeKey = "lasanha"): Partial<StoveView> => ({
   recipeKey,
   cookingStartedAt: NOW - 2 * DAY,
   readyAt: NOW + msLeft,
-  spoilsAt: NOW + msLeft + DAY,
 });
 
 function face(stoves: Partial<StoveView>[], counters = FOOD) {
@@ -26,13 +25,12 @@ describe("clockFace", () => {
     expect(face([dish(2 * HOUR)], [{}])).toEqual({ text: "2h", urgent: true });
   });
 
-  it("is urgent when a dish that waits is about to spoil", () => {
+  it("does not hurry a player with a dish waiting, however long it has been there", () => {
     expect(face([dish(-HOUR)])).toEqual({ text: "Pronto!", urgent: false });
-    expect(face([dish(-23 * HOUR)])).toEqual({ text: "Pronto!", urgent: true });
+    expect(face([dish(-30 * DAY)])).toEqual({ text: "Pronto!", urgent: false });
   });
 
   it("says what is wrong when a stove is stuck", () => {
-    expect(face([dish(-25 * HOUR), dish(HOUR)])).toEqual({ text: "Estragou", urgent: true });
     expect(face([dish(-HOUR, "cafe_coado")])).toEqual({ text: "Sem balcão", urgent: true });
   });
 

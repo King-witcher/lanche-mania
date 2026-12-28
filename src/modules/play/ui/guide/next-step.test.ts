@@ -12,10 +12,8 @@ const cooking = (recipeKey: string, msLeft: number): Partial<StoveView> => ({
   recipeKey,
   cookingStartedAt: NOW - MINUTE,
   readyAt: NOW + msLeft,
-  spoilsAt: NOW + msLeft + MINUTE,
 });
 const ready = (recipeKey: string) => cooking(recipeKey, -SECOND);
-const spoiled = (recipeKey: string) => cooking(recipeKey, -2 * MINUTE);
 
 describe("nextStep: cooking the first coffee", () => {
   it("follows the stove from empty to served", () => {
@@ -27,7 +25,6 @@ describe("nextStep: cooking the first coffee", () => {
       text: "Café coado: toque no fogão para servir no balcão.",
       target: onStove("stove-0"),
     });
-    expect(at(spoiled("cafe_coado")).text).toMatch(/limpar/);
   });
 
   it("does not ask for a second batch when one on the stove is enough", () => {

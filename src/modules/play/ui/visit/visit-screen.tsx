@@ -6,8 +6,7 @@ import { canTalkToNeighbors } from "@/modules/social/client";
 import type { VisitSnapshot } from "../../application/contracts/visit-snapshot";
 import { useBackgroundMusic } from "../audio/use-background-music";
 import { useSoundEffects } from "../audio/use-sound-effects";
-import { sameContent } from "../clock/now-reader";
-import { ClockProvider, useNowValue } from "../clock/use-clock";
+import { ClockProvider } from "../clock/use-clock";
 import { SpeechBar } from "../hud/speech-bar";
 import { ToastStack } from "../hud/toast-stack";
 import { useSpeechBar } from "../hud/use-speech-bar";
@@ -25,7 +24,6 @@ import { createStore } from "../kit/store";
 import { cx } from "../theme";
 import { visitHref } from "../visit-href";
 import { MenuDialog } from "./menu-dialog";
-import { stoveCallsAt } from "./stove-help";
 import { useMeal } from "./use-meal";
 import { useTable } from "./use-table";
 import { useVisit } from "./use-visit";
@@ -56,7 +54,7 @@ export function VisitScreen(props: VisitScreenProps) {
   );
 }
 
-/** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table, cleans up and helps at stoves. */
+/** A neighbor's café (GDD §12): the same scene, where the visitor walks around, eats at a table and cleans up. */
 function Visit({ initialSnapshot }: VisitScreenProps) {
   const { snapshot, latest, scene, pending, run, toasts, pushToast, dismissToast } = useVisit(initialSnapshot);
   const sound = { music: useBackgroundMusic(), effects: useSoundEffects() };
@@ -106,12 +104,8 @@ function Visit({ initialSnapshot }: VisitScreenProps) {
           onWrite: (text: string) => setOverlay({ kind: "write-letter", toId: host.id, text }),
         };
   const canTalk = canTalkToNeighbors(snapshot.visitor.level);
-  // Without helps left, the stoves show their plain status: a call would only lead to a refusal.
-  const canHelp = snapshot.allowance.helpsLeft > 0;
-  const stoveCalls = useNowValue((nowMs) => (canHelp ? stoveCallsAt(snapshot.kitchen.stoves, nowMs) : undefined), sameContent);
-  const quietView = snapshot.host.isResident ? RESIDENT_VIEW : VISIT_VIEW;
   const isCovered = coversRoom(overlay) || Boolean(levelUp);
-  const view = useMemo((): SceneView => ({ ...(stoveCalls ? { ...VISIT_VIEW, stoveCalls } : quietView), isCovered }), [stoveCalls, quietView, isCovered]);
+  const view = useMemo((): SceneView => ({ ...(host.isResident ? RESIDENT_VIEW : VISIT_VIEW), isCovered }), [host.isResident, isCovered]);
 
   return (
     <div className={cx("relative h-dvh w-full overflow-hidden select-none", pending && "cursor-progress")}>

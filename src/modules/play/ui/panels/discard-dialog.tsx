@@ -2,12 +2,9 @@
 
 import { findRecipe, recipeAtStove } from "@/modules/catalog";
 import { menuStars, reputationStars } from "@/modules/dining/client";
-import { isDiscardable, stoveStatusAt } from "@/modules/kitchen/client";
 import type { GameSnapshot } from "../../application/contracts/snapshot";
 import { dishesOnCounters, servingsText } from "../../domain/servings";
 import { stoveLevelIn } from "../../domain/stove-level";
-import { sameContent } from "../clock/now-reader";
-import { useNowValue } from "../clock/use-clock";
 import { formatDecimal } from "../format";
 import { cx, ui } from "../theme";
 import { DialogCard, Modal } from "../kit/panel-shell";
@@ -30,7 +27,7 @@ type DiscardDialogProps = {
 
 /** Confirms throwing away the food on a stove or counter (GDD §4 and §5): it cannot be undone. */
 export function DiscardDialog({ snapshot, itemId, pending, onConfirm, onClose }: DiscardDialogProps) {
-  const food = useNowValue((nowMs) => foodOn(snapshot, itemId, nowMs), sameContent);
+  const food = foodOn(snapshot, itemId);
 
   return (
     <Modal title="Jogar comida fora" onClose={onClose}>
@@ -44,7 +41,7 @@ export function DiscardDialog({ snapshot, itemId, pending, onConfirm, onClose }:
             {food.warning && <p className="mt-1 text-sm text-[#8a2a24]">{food.warning}</p>}
           </>
         ) : (
-          // Customers finished it, or it spoiled, while the dialog was open.
+          // Customers finished it while the dialog was open.
           <p className="text-sm">Não há mais nada para jogar fora aqui.</p>
         )}
         <div className="mt-4 flex justify-end gap-2">
@@ -67,12 +64,12 @@ export function DiscardDialog({ snapshot, itemId, pending, onConfirm, onClose }:
   );
 }
 
-function foodOn(snapshot: GameSnapshot, itemId: string, nowMs: number): Food | null {
+function foodOn(snapshot: GameSnapshot, itemId: string): Food | null {
   const { cafe, kitchen } = snapshot;
   const stove = kitchen.stoves.find((s) => s.id === itemId);
   if (stove) {
     const recipe = stove.recipeKey ? findRecipe(stove.recipeKey) : undefined;
-    if (!recipe || !isDiscardable(stoveStatusAt(stove, nowMs))) return null;
+    if (!recipe) return null;
     const { servings } = recipeAtStove(recipe, stoveLevelIn(cafe, itemId));
     return { from: "stove", dish: recipe.name, servings, warning: null };
   }

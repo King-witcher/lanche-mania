@@ -23,17 +23,14 @@ export const STOVE_LEVELS: Record<StoveLevel, StoveLevelRule> = {
 
 /**
  * The recipe as this stove makes it. More servings take more ingredients, so the
- * margin stays the same. The time saved goes to `freshMs`: the dish never spoils
- * earlier for being ready sooner, so who plays once a day loses nothing.
+ * margin stays the same.
  */
 export function recipeAtStove(recipe: Recipe, level: StoveLevel): Recipe {
   const rule = STOVE_LEVELS[level];
-  const cookMs = Math.round(recipe.cookMs * rule.cookTime);
   return {
     ...recipe,
     cost: Math.round(recipe.cost * rule.servings),
-    cookMs,
-    freshMs: recipe.freshMs + recipe.cookMs - cookMs,
+    cookMs: Math.round(recipe.cookMs * rule.cookTime),
     servings: Math.round(recipe.servings * rule.servings),
   };
 }

@@ -12,7 +12,7 @@ src/
     catalog/           # conteúdo estático do jogo (receitas, móveis, níveis, missões)
     identity/          # contas, senha, sessões, provedores de login
     cafe/              # layout da lanchonete: grade, móveis posicionados, piso/parede/porta, ampliação
-    kitchen/           # fogões (cozimento, estragar), balcões (porções) e despensa
+    kitchen/           # fogões (cozimento), balcões (porções) e despensa
     dining/            # salão: simulação de clientes, garçons, reputação
     economy/           # carteira (moedas, premium) e extrato
     progression/       # XP, níveis, missões, desafios
@@ -123,7 +123,7 @@ nem lock: cada um só escreve a própria linha. A resposta diz quem está lá, o
 foi dito (`social.spoken_lines`). O pedido também conta se há alguém na tela (`isAway`) e quais frases o dono já leu. As lidas e as de quem foi embora são apagadas.
 
 O navegador também chama `sync` periodicamente (≈15 s) para ver moedas
-entrando. Contadores de tempo (cozinhando, estraga em...) são calculados no
+entrando. Contadores de tempo (quanto falta para o prato) são calculados no
 cliente com as funções puras de domínio + diferença de relógio servidor.
 Esse relógio fica em `play/ui/clock/`: só quem mostra a hora redesenha quando
 ela anda, nunca a tela toda. As ações do jogador saem em fila, uma por vez

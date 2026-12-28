@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOUR, MINUTE } from "@/shared/kernel/time";
+import { MINUTE } from "@/shared/kernel/time";
 import { ALL_RECIPES } from "..";
 import type { Recipe } from "../types";
 import { RECIPES } from "./recipes";
@@ -13,8 +13,7 @@ function dominates(better: Recipe, worse: Recipe): boolean {
     profit(better) >= profit(worse) &&
     better.xpPerServing >= worse.xpPerServing &&
     better.servings >= worse.servings &&
-    better.cookMs <= worse.cookMs &&
-    better.freshMs >= worse.freshMs
+    better.cookMs <= worse.cookMs
   );
 }
 
@@ -42,12 +41,6 @@ describe("recipes", () => {
 
   it("always profits when sold out", () => {
     for (const r of ALL_RECIPES) expect(r.servings * r.pricePerServing, r.key).toBeGreaterThan(r.cost);
-  });
-
-  it("lets who plays once a day leave a batch on the stove, with hours to spare", () => {
-    for (const r of ALL_RECIPES.filter((r) => r.style === "batch")) {
-      expect(r.cookMs + r.freshMs, r.key).toBeGreaterThanOrEqual(30 * HOUR);
-    }
   });
 
   it("gives more XP as the levels go by, and more in the specials, which make few servings", () => {

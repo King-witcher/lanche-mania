@@ -4,14 +4,13 @@ import type { ReactNode } from "react";
 import { MINUTE } from "@/shared/kernel";
 import { useNow } from "../clock/use-clock";
 import { cx } from "../theme";
-import { type KitchenTimes, spoilsSoon } from "./kitchen-times";
+import type { KitchenTimes } from "./kitchen-times";
 import type { NextServing } from "./next-serving";
 import { aboutWhenText, whenText } from "./when-text";
 
-/** The three questions of who is about to leave: when the next dish is ready, until when there is food to sell, and until when nothing is lost. */
-export function KitchenTimesList({ times }: { times: KitchenTimes }) {
+/** The two questions of who is about to leave: when the next dish is ready, and until when there is food to sell. */
+export function KitchenTimesList({ times: { next, food } }: { times: KitchenTimes }) {
   const nowMs = useNow(MINUTE);
-  const { next, food, firstSpoilsAt, spoiled } = times;
   return (
     <dl>
       <Time label="Próximo prato" urgent={next.kind === "no_counter"}>
@@ -23,16 +22,6 @@ export function KitchenTimesList({ times }: { times: KitchenTimes }) {
         </Time>
       ) : (
         food.endsAt !== null && <Time label="Comida no balcão">{aboutWhenText(food.endsAt, nowMs)}</Time>
-      )}
-      {firstSpoilsAt !== null && (
-        <Time label="Nada estraga até" urgent={spoilsSoon(times, nowMs)}>
-          {whenText(firstSpoilsAt, nowMs)}
-        </Time>
-      )}
-      {spoiled > 0 && (
-        <Time label="Já estragou" urgent>
-          {spoiled === 1 ? "1 prato" : `${spoiled} pratos`}
-        </Time>
       )}
     </dl>
   );

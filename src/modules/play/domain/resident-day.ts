@@ -9,7 +9,7 @@ import { dishesOnCounters } from "./servings";
 /**
  * What goes on in a resident's café (GDD §12). Nothing is simulated or saved:
  * it all comes out of the clock, so everybody sees the same, the counters are
- * always full and no dish is ever left to spoil.
+ * always full and there is always something on the fire.
  */
 export function residentKitchen(resident: Resident, items: readonly PlacedItemView[], nowMs: number): KitchenView {
   const menu = resident.menu.flatMap((key) => findRecipe(key) ?? []);
@@ -22,11 +22,10 @@ export function residentKitchen(resident: Resident, items: readonly PlacedItemVi
 }
 
 /** One batch right after the other, each stove at its own point of the way. */
-function cooking(id: string, { key, cookMs, freshMs }: Recipe, nowMs: number): StoveView {
+function cooking(id: string, { key, cookMs }: Recipe, nowMs: number): StoveView {
   const lead = Math.floor(stableRoll(id) * cookMs);
   const cookingStartedAt = Math.floor((nowMs + lead) / cookMs) * cookMs - lead;
-  const readyAt = cookingStartedAt + cookMs;
-  return { id, recipeKey: key, cookingStartedAt, readyAt, spoilsAt: readyAt + freshMs, potionKey: null };
+  return { id, recipeKey: key, cookingStartedAt, readyAt: cookingStartedAt + cookMs, potionKey: null };
 }
 
 const full = (id: string, { key, servings, pricePerServing }: Recipe): CounterView => ({

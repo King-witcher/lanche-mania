@@ -35,7 +35,7 @@ export function buildItemViews(
 }
 
 const BUBBLE_HIT_RADIUS = 18;
-/** Stove bubbles can be pills ("Limpar"), about twice as wide as tall. */
+/** What floats over a stove can be a pill ("−1 h"), about twice as wide as tall. */
 const STOVE_BUBBLE_STRETCH = 2;
 const BUBBLE_OFFSET = 18;
 

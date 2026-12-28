@@ -26,6 +26,12 @@ export const RELEASES: readonly Release[] = [
         text: "Panetone, peru e um tronco de chocolate, só até 6 de janeiro. Corra para o fogão: depois, só no próximo Natal!",
         items: ["panetone", "peru_de_natal", "tronco_de_natal"],
       },
+      {
+        kind: "new",
+        title: "Nada mais estraga no fogão",
+        text: "Volte quando quiser: o prato pronto espera por você, sem pressa e sem perder nenhuma fornada.",
+        icon: "gm-icon-clock",
+      },
     ],
   },
   {

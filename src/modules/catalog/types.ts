@@ -39,8 +39,6 @@ export type Recipe = {
   prepSteps: string[];
   /** Real time the dish stays on the stove, from the moment it is chosen. */
   cookMs: number;
-  /** How long the dish waits on the stove once ready before it spoils. */
-  freshMs: number;
   /** Portions placed on the counter when the dish is served. */
   servings: number;
   /** Coins a customer pays for one serving. */

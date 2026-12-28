@@ -41,15 +41,12 @@ export const ratingXp = (level: number): number => xpSteps(level, 3);
 
 export type HelpReward = { coins: number; xp: number };
 
-/** What the visitor earns for each kind of help. New coins, unlike those of an order. */
-export function stoveHelpReward(level: number): HelpReward {
-  return { coins: 100 + 20 * level, xp: xpSteps(level, 2) };
-}
+/** What the visitor earns for each mess cleaned. New coins, unlike those of an order. */
 export function messHelpReward(level: number): HelpReward {
   return { coins: 50 + 10 * level, xp: xpSteps(level, 1) };
 }
 
-/** Helps (clean a spoiled stove or a mess) per neighbor per window. */
+/** Helps (messes cleaned) per neighbor per window. */
 export const HELPS_PER_NEIGHBOR = 12;
 
 /** Five-star ratings per neighbor per window. */

@@ -2,14 +2,13 @@ import { recipeAtStove, type Potion, type Recipe, type RecipeKey, type StoveLeve
 import { addMs, ensure, HOUR } from "@/shared/kernel";
 import type { Dish } from "./dish";
 import { ensureInSeason, requireRecipe } from "./recipe";
-import { isDiscardable, potionSavingFor, rushCostFor, statusFromTimeline, type RushAmount, type StoveStatus } from "./stove-status";
+import { potionSavingFor, rushCostFor, statusFromTimeline, type RushAmount, type StoveStatus } from "./stove-status";
 
 export type Stove = {
   id: string;
   recipeKey: RecipeKey | null;
   cookingStartedAt: Date | null;
   readyAt: Date | null;
-  spoilsAt: Date | null;
   /** The potion already used on this batch: there is only one per batch. */
   potionKey: string | null;
 };
@@ -20,7 +19,6 @@ export function emptyStove(id: string): Stove {
     recipeKey: null,
     cookingStartedAt: null,
     readyAt: null,
-    spoilsAt: null,
     potionKey: null,
   };
 }
@@ -30,7 +28,6 @@ export function stoveStatus(stove: Stove, now: Date): StoveStatus {
     {
       recipeKey: stove.recipeKey,
       readyAtMs: stove.readyAt?.getTime() ?? null,
-      spoilsAtMs: stove.spoilsAt?.getTime() ?? null,
     },
     now.getTime(),
   );
@@ -60,9 +57,8 @@ export function chooseRecipe(
     unlockLevel: recipe.unlockLevel,
   });
   ensureInSeason(recipe, now);
-  const { cookMs, freshMs } = recipeAtStove(recipe, stoveLevel);
-  const readyAt = addMs(now, cookMs);
-  return { ...emptyStove(stove.id), recipeKey, cookingStartedAt: now, readyAt, spoilsAt: addMs(readyAt, freshMs) };
+  const { cookMs } = recipeAtStove(recipe, stoveLevel);
+  return { ...emptyStove(stove.id), recipeKey, cookingStartedAt: now, readyAt: addMs(now, cookMs) };
 }
 
 export function rushCost(stove: Stove, now: Date): number {
@@ -70,31 +66,23 @@ export function rushCost(stove: Stove, now: Date): number {
   return rushCostFor(stove.readyAt?.getTime() ?? now.getTime(), now.getTime());
 }
 
-type Rush = { amount: RushAmount; level: StoveLevel };
-
-export function rush(stove: Stove, { amount, level }: Rush, now: Date): { stove: Stove; premiumCost: number } {
+export function rush(stove: Stove, amount: RushAmount, now: Date): { stove: Stove; premiumCost: number } {
   const premiumCost = rushCost(stove, now);
   // In the last hour, taking one off is the same as finishing, for the same price.
   if (amount === "hour" && premiumCost > 1) return { stove: anHourLater(stove), premiumCost: 1 };
-  const recipe = recipeAtStove(recipeOn(stove), level);
-  return {
-    stove: { ...stove, readyAt: now, spoilsAt: addMs(now, recipe.freshMs) },
-    premiumCost,
-  };
+  return { stove: { ...stove, readyAt: now }, premiumCost };
 }
 
-/** As if the dish had been on the fire for one more hour: it stays fresh for as long as always once ready. */
+/** As if the dish had been on the fire for one more hour. */
 function anHourLater(stove: Stove): Stove {
   const earlier = (date: Date | null) => date && addMs(date, -HOUR);
   return {
     ...stove,
     cookingStartedAt: earlier(stove.cookingStartedAt),
     readyAt: earlier(stove.readyAt),
-    spoilsAt: earlier(stove.spoilsAt),
   };
 }
 
-/** The time saved goes to the ready dish, as in an improved stove: it spoils when it always would. */
 export function speedUp(stove: Stove, potion: Potion, now: Date): Stove {
   ensureStatus(stove, now, "cooking", "kitchen.not_cooking");
   ensure(stove.potionKey === null, "kitchen.potion_already_used", { stoveId: stove.id });
@@ -117,15 +105,9 @@ export function collect(stove: Stove, level: StoveLevel, now: Date): { stove: St
   };
 }
 
-/** Throws away a spoiled dish. The recipe cost is not refunded. */
-export function clean(stove: Stove, now: Date): Stove {
-  ensureStatus(stove, now, "spoiled", "kitchen.not_spoiled");
-  return emptyStove(stove.id);
-}
-
 /** Gives up on a dish that is cooking or ready. Nothing is refunded. */
-export function discard(stove: Stove, now: Date): Stove {
-  ensure(isDiscardable(stoveStatus(stove, now)), "kitchen.nothing_to_discard", { stoveId: stove.id });
+export function discard(stove: Stove): Stove {
+  ensure(!isStoveEmpty(stove), "kitchen.nothing_to_discard", { stoveId: stove.id });
   return emptyStove(stove.id);
 }
 

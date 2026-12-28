@@ -22,7 +22,7 @@ Você escreve testes de domínio para o Lanche Mania. Política de testes:
 - Erros: `expect(() => f()).toThrow("kitchen.stove_busy")` (a mensagem padrão
   do `DomainError` é o código) ou `.toThrow(DomainError)`.
 - 3–8 casos por arquivo: caminho feliz, cada transição de estado, bordas
-  (exatamente no limite de `cookMs`/`freshMs`, saldo zero, grade cheia) e
+  (exatamente no limite de `cookMs`, saldo zero, grade cheia) e
   cada `DomainError`. Nomes de `it` em pt-BR descrevendo a regra.
 - Leia `docs/GDD.md` na seção da regra e o `CLAUDE.md` do módulo antes de escrever.
 

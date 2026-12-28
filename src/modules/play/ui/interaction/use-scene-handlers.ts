@@ -76,8 +76,6 @@ export function useSceneHandlers(deps: Deps): SceneCallbacks {
           return setOverlay({ kind: "stove", stoveId: stove.id });
         }
         return void kitchenQueue.empty(stove.id);
-      case "spoiled":
-        return void kitchenQueue.empty(stove.id);
     }
   };
 

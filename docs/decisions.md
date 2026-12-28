@@ -25,6 +25,7 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-28 | [O prato pronto não estraga mais](decisions/salao.md#2026-12-28--o-prato-pronto-não-estraga-mais) | Salão, cozinha e popularidade |
 | 2026-12-28 | [Pratos de Natal, só durante o evento](decisions/salao.md#2026-12-28--pratos-de-natal-só-durante-o-evento) | Salão, cozinha e popularidade |
 | 2026-12-28 | [Fogão vazio com contorno, no lugar do "+"](decisions/interface.md#2026-12-28--fogão-vazio-com-contorno-no-lugar-do-) | Interface |
 | 2026-12-28 | [Melhorias na loja, e o Baú em Decorar](decisions/decoracao.md#2026-12-28--melhorias-na-loja-e-o-baú-em-decorar) | Móveis, decoração e editor |
