@@ -11,9 +11,10 @@ export const SCENE_COLORS = {
   seatBad: 0xd9534f,
   cream: 0xfff8ec,
   terracotta: 0xc8603a,
-  mint: 0x8fd6b9,
   /** Servings that will sell with a seasoning. */
   seasoned: 0x3f8f4f,
+  /** Around a stove with nothing on it: has to show against the blue stove, the green one and the cream walls. */
+  freeStove: 0x2fd39a,
   ready: 0x3fa36b,
   spoiled: 0x8a8a8a,
   barTrack: 0x5a3a22,

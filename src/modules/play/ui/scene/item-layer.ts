@@ -1,7 +1,7 @@
 import { Sprite, type Container } from "pixi.js";
 import type { CafeView } from "@/modules/cafe/client";
 import { isTrophy } from "@/modules/catalog";
-import type { KitchenView } from "@/modules/kitchen/client";
+import { stoveStatusAt, type KitchenView } from "@/modules/kitchen/client";
 import { blinkOf } from "./blink";
 import { SCENE_COLORS } from "./colors";
 import { CounterIndicator } from "./counter-indicator";
@@ -20,6 +20,8 @@ export class ItemLayer {
   private offers = new Map<string, OfferPill>();
   private blinks: ((elapsedMs: number) => void)[] = [];
   private outlines: Sprite[] = [];
+  /** The player's own stoves with nothing on them. */
+  private freeStoveIds: readonly string[] = [];
   private hoveredId: string | null = null;
   private selectedId: string | null = null;
   private outlineKey = "";
@@ -67,8 +69,17 @@ export class ItemLayer {
     this.showOffers(offers);
   }
 
-  updateStoves({ stoves }: KitchenView, nowMs: number, { stoveCalls: calls }: SceneView): void {
-    for (const stove of stoves) this.stoves.get(stove.id)?.update(stove, nowMs, calls?.[stove.id]);
+  updateStoves({ stoves }: KitchenView, nowMs: number, { stoveCalls: calls, marksFreeStoves }: SceneView): void {
+    for (const stove of stoves) {
+      this.stoves.get(stove.id)?.update(stove, nowMs, calls?.[stove.id]);
+      const view = this.find(stove.id);
+      if (view) view.hasBubble = stoveStatusAt(stove, nowMs) !== "empty";
+    }
+    const freeIds = marksFreeStoves ? stoves.flatMap((stove) => (stoveStatusAt(stove, nowMs) === "empty" ? [stove.id] : [])) : [];
+    // The clock ticks a few times a second: only a change is worth looking at every outline again.
+    if (freeIds.join() === this.freeStoveIds.join()) return;
+    this.freeStoveIds = freeIds;
+    this.updateOutlines();
   }
 
   private showOffers(offers: NonNullable<SceneView["offers"]>): void {
@@ -119,9 +130,9 @@ export class ItemLayer {
     this.bubbles.addChild(bubble.container);
   }
 
-  /** Right behind the art of the item under the mouse, of the selected one and of those with an offer; and, always, of every trophy. */
+  /** Right behind the art of the item under the mouse, of the selected one, of those with an offer and of the free stoves; and, always, of every trophy. */
   private updateOutlines(): void {
-    const key = JSON.stringify([this.drawnKey, this.hoveredId, this.selectedId, [...this.offers.keys()]]);
+    const key = JSON.stringify([this.drawnKey, this.hoveredId, this.selectedId, [...this.offers.keys()], this.freeStoveIds]);
     if (key === this.outlineKey) return;
     this.clearOutlines();
     this.outlineKey = key;
@@ -129,10 +140,11 @@ export class ItemLayer {
       const isMarked = item.id === this.selectedId || this.offers.has(item.id);
       const standsOut = isMarked || item.id === this.hoveredId;
       const isPrize = isTrophy(item.furnitureKey);
-      if (!(display instanceof Sprite) || !(standsOut || isPrize)) continue;
+      const isFreeStove = this.freeStoveIds.includes(item.id);
+      if (!(display instanceof Sprite) || !(standsOut || isPrize || isFreeStove)) continue;
       const outline = isPrize
         ? outlineSprite(display, TROPHY_RIM.color, standsOut ? TROPHY_RIM.hoverWidth : TROPHY_RIM.width)
-        : outlineSprite(display, isMarked ? SCENE_COLORS.selection : SCENE_COLORS.hover);
+        : outlineSprite(display, isMarked ? SCENE_COLORS.selection : standsOut ? SCENE_COLORS.hover : SCENE_COLORS.freeStove);
       if (!outline) continue;
       // Faded while it is being moved: the ghost shows where it goes.
       outline.alpha = display.alpha;

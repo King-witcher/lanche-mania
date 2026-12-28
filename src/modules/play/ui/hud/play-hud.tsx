@@ -32,6 +32,8 @@ type PlayHudProps = {
   /** Button the current mission points at. */
   highlight: PanelKind | null;
   onTogglePanel: (panel: PanelKind) => void;
+  /** Missing while a beginner has nothing to arrange. */
+  onDecorate?: () => void;
   /** Missing until the player has a scratch card. */
   onScratchCard?: () => void;
   setOverlay: (overlay: Overlay) => void;
@@ -51,6 +53,7 @@ export function PlayHud(props: PlayHudProps) {
     openPanel,
     highlight,
     onTogglePanel,
+    onDecorate,
     onScratchCard,
     setOverlay,
   } = props;
@@ -60,7 +63,7 @@ export function PlayHud(props: PlayHudProps) {
   const events = isFree ? openEvents : undefined;
   return (
     <BottomBar>
-      <HudCorner side="left">{onScratchCard && <ScratchCardButton waiting={snapshot.loyalty.canStamp} onOpen={onScratchCard} />}</HudCorner>
+      <HudCorner side="left">{onScratchCard && snapshot.loyalty.canStamp && <ScratchCardButton onOpen={onScratchCard} />}</HudCorner>
       <HudCorner side="right">
         {isFree && mail.gifts > 0 && <GiftButton wrapped={mail.wrapped} neighbors={snapshot.neighbors} onOpen={mail.openGift} />}
         {events && (
@@ -78,6 +81,7 @@ export function PlayHud(props: PlayHudProps) {
           hasPantry={SUPPLIES.some(({ unlockLevel }) => unlockLevel <= level)}
           highlight={highlight}
           onToggle={onTogglePanel}
+          onDecorate={onDecorate}
         />
       </div>
     </BottomBar>

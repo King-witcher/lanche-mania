@@ -2,6 +2,23 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-28 — Melhorias na loja, e o Baú em Decorar
+
+**Ideia do usuário:** conforto e garçons têm algo em comum, como upgrades. A ampliação também: os três se compram em ordem, liberam por nível, valem para a casa toda e não vão para a sala.
+Resolve o "em aberto" de [Loja com 7 seções](interface.md#2026-12-23--loja-com-7-seções-e-os-tipos-em-abas) e substitui o lugar do Baú, da Ampliação e do Conforto nela.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Melhorias | Seção nova, a primeira depois do evento: Equipe, Ampliação e Conforto, na ordem em que aparecem no jogo | O conforto é o que mais aumenta a renda, e era a terceira aba de Mesas e cadeiras |
+| Equipe | Um card para o próximo garçom e um para cada um que já trabalha na casa | O mesmo formato do conforto |
+| "Reforma" | Vira "Pisos e paredes" (pisos, paredes, portas) | Ao lado de "Melhorias", os dois nomes diriam a mesma coisa |
+| Baú | Sai da loja e ganha janela própria, aberta por Decorar | Não vende nada, e quem ganhava um presente tinha de ir à loja para achá-lo |
+| Evoluir fogão | Continua no fogão | Vale só para aquele, não para a casa |
+| Boost de XP | Continua na Despensa | Ele se gasta, e melhoria é para sempre |
+| Bolinha de novidade | Some quando a aba é aberta, lembrada por navegador. O selo "Novo" da peça fica até o próximo nível | Ficava o nível inteiro: com várias acesas, nenhuma dizia nada |
+| Onde a loja abre | Onde o jogador pediu ou o cartão da missão manda, depois em novidade não vista e, sem nenhuma, na última aba. Antes, sempre em Fogões | Fogão se compra pouco |
+| Celular | A fila de seções deixa a próxima cortada na borda | Cabiam 4 exatas, e nada dizia que havia mais |
+
 ## 2026-12-27 — Troféus: peças raras que o jogo dá
 
 **Pedido do usuário:** peças raras, dadas pelo jogo a poucas pessoas, que ninguém perca por acidente.

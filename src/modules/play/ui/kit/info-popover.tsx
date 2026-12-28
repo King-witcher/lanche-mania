@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { cx, ui } from "../theme";
+import { usePinnedCard } from "./use-pinned-card";
 
 type InfoPopoverProps = {
   /** Accessible name of the trigger, e.g. "Como funciona a nota da casa". */
@@ -25,8 +26,7 @@ type InfoPopoverProps = {
  */
 export function InfoPopover({ label, trigger, triggerClassName, align = "left", fit = false, onOpen, onAct, children }: InfoPopoverProps) {
   const [hovered, setHovered] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const { rootRef, pinned, toggle } = usePinnedCard();
   const cardId = useId();
   const open = hovered || pinned;
 
@@ -35,25 +35,6 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
     setHovered(false);
     onOpen();
   });
-
-  useEffect(() => {
-    if (!pinned) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setPinned(false);
-    };
-    // Capture phase: Esc closes the card first, before leaving the layout editor.
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      setPinned(false);
-    };
-    window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKey, { capture: true });
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKey, { capture: true });
-    };
-  }, [pinned]);
 
   return (
     <div
@@ -68,7 +49,7 @@ export function InfoPopover({ label, trigger, triggerClassName, align = "left", 
         aria-haspopup={openDialog && "dialog"}
         aria-expanded={openDialog ? undefined : open}
         aria-controls={open ? cardId : undefined}
-        onClick={openDialog ?? onAct ?? (() => setPinned((value) => !value))}
+        onClick={openDialog ?? onAct ?? toggle}
         className={cx(openDialog || onAct ? "cursor-pointer" : "cursor-help", triggerClassName)}
       >
         {trigger}

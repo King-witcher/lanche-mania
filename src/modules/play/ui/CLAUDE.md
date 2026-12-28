@@ -39,12 +39,14 @@ nova que abre sozinha entra nessa lista, nunca por conta própria. Usa `useSelfO
 
 ## HUD e painéis
 
+- **Onde vai um botão**: na barra, o que se faz todo dia (no máximo 6, o que cabe no celular); nos cantos de baixo (`HudCorner`), só o que espera agora e depois some; no menu do avatar (`PlayerMenu`), o que é do jogador e do jogo.
 - **Passar o mouse mostra, clicar age**: com o mouse em cima, poucas palavras em uma etiqueta (`HoverTag`); a madeira fica para tabela de números e botões. No toque só há o clique, então o cartão do balcão traz os mesmos números (`CounterNumbers`).
 - **Ação de móvel** tem sempre o mesmo ícone (`ACTION_ICONS`, em `kit/action-tile.tsx`): em cartão e menu, `ActionTile`; em botão com texto, `ActionIcon`.
   Ordem: o que melhora, o lugar, e o que destrói por último. Em barra e janela, o botão principal é o último.
 - Números dos cards "como funciona" (`hud/explain/`) vêm das regras puras dos módulos, nunca digitados no texto.
 - O fluxo mostrado é `comingPerHour` (`hall-facts.ts`): zero sem comida. `dining.customersPerHour` é o fluxo com comida.
-- **Loja** (`panels/shop/`): `ShopSection` é sempre a aba, nunca o grupo. O que a peça soma vai no card; o resto, na tooltip.
+- **Loja** (`panels/shop/`): `ShopSection` é sempre a aba, nunca o grupo. O que a peça soma vai no card; o resto, na tooltip. A chave da aba fica no navegador (`use-shop-memory.ts`): última aberta e novidades já vistas neste nível.
+  O que se compra em ordem e vale para a casa toda vai em Melhorias. O Baú não é da loja: é o overlay `chest`, aberto pela edição.
 - **Missões** (`goal-sections.ts`): diz o que vai em "Hoje" e em "Mais", o que há para resgatar e o que é novidade (vista por navegador). Durante as lições não há seções.
 - **Provador** (`try-on/`): só troca o `cafe` que a cena recebe; nada vai ao servidor até comprar na barra. A cena fica só para olhar, e o painel de onde o jogador
   veio continua montado, escondido: "Voltar" o mostra como estava.

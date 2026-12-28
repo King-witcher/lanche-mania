@@ -1,12 +1,13 @@
-import type { Graphics } from "pixi.js";
-import { SCENE_COLORS } from "./colors";
+import { Sprite } from "pixi.js";
 import type { Point } from "./iso";
+import { HEART_ART } from "./scene-art";
+import { spriteTexture } from "./sprites";
 
-/** About 10 px wide at scale 1, centered on the point. */
-export function drawHeart(g: Graphics, { x, y }: Point, scale: number): void {
-  const r = 2.5 * scale;
-  g.circle(x - r, y - 2 * scale, r)
-    .circle(x + r, y - 2 * scale, r)
-    .fill(SCENE_COLORS.terracotta);
-  g.poly([x - 2 * r, y - scale, x + 2 * r, y - scale, x, y + 5 * scale]).fill(SCENE_COLORS.terracotta);
+/** `width` in world px, centered on the point. Null when the art did not load. */
+export function heartView({ x, y }: Point, width: number): Sprite | null {
+  const texture = spriteTexture(HEART_ART);
+  if (!texture) return null;
+  const heart = new Sprite({ texture, anchor: 0.5, position: { x, y } });
+  heart.scale.set(width / texture.width);
+  return heart;
 }

@@ -3,7 +3,7 @@
 import { type FormEvent, useState } from "react";
 import { CAFE_NAME_MAX_LENGTH } from "@/modules/cafe/client";
 import { CUSTOMERS } from "@/modules/catalog";
-import { DISPLAY_NAME_MAX_LENGTH, LogoutButton } from "@/modules/identity/client";
+import { DISPLAY_NAME_MAX_LENGTH } from "@/modules/identity/client";
 import { cafeTitle } from "../../application/cafe-title";
 import type { PlayerView } from "../../application/contracts/snapshot";
 import { Portrait } from "../kit/portrait";
@@ -13,21 +13,15 @@ import { PanelShell } from "../kit/panel-shell";
 
 export type ProfileChanges = { displayName: string; cafeName: string; avatarKey: string };
 
-const FORM_ID = "profile-form";
-
 type ProfileDialogProps = {
   player: PlayerView;
   pending: boolean;
   onSave: (changes: ProfileChanges) => void;
-  /** Hands over the link to this café. */
-  onShare: () => void;
-  /** Shows what changed in each release. */
-  onNews: () => void;
   onClose: () => void;
 };
 
 /** Who the player is for the neighbors: the café's name, their own and the avatar who walks around on visits (GDD §10). */
-export function ProfileDialog({ player, pending, onSave, onShare, onNews, onClose }: ProfileDialogProps) {
+export function ProfileDialog({ player, pending, onSave, onClose }: ProfileDialogProps) {
   const [cafeName, setCafeName] = useState(player.cafeName ?? "");
   const [displayName, setDisplayName] = useState(player.displayName);
   const [avatarKey, setAvatarKey] = useState(player.avatarKey);
@@ -40,24 +34,18 @@ export function ProfileDialog({ player, pending, onSave, onShare, onNews, onClos
 
   return (
     <PanelShell title="Seu perfil" onClose={onClose}>
-      <form id={FORM_ID} onSubmit={save} className="flex flex-col gap-3">
-        <div className="flex items-end gap-2">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-bold">
-            Nome da lanchonete
-            <input
-              value={cafeName}
-              onChange={(event) => setCafeName(event.target.value)}
-              maxLength={CAFE_NAME_MAX_LENGTH}
-              placeholder={cafeTitle({ cafeName: null, displayName: displayName.trim() || player.username })}
-              autoComplete="off"
-              className="gm-input px-3 py-2 text-base font-semibold"
-            />
-          </label>
-          <button type="button" onClick={onShare} title="Compartilhar o link da sua lanchonete" className={cx(ui.button, ui.gold, "h-11")}>
-            <span aria-hidden className="gm-icon gm-icon-share size-7" />
-            Compartilhar
-          </button>
-        </div>
+      <form onSubmit={save} className="flex flex-col gap-3">
+        <label className="flex flex-col gap-1 text-sm font-bold">
+          Nome da lanchonete
+          <input
+            value={cafeName}
+            onChange={(event) => setCafeName(event.target.value)}
+            maxLength={CAFE_NAME_MAX_LENGTH}
+            placeholder={cafeTitle({ cafeName: null, displayName: displayName.trim() || player.username })}
+            autoComplete="off"
+            className="gm-input px-3 py-2 text-base font-semibold"
+          />
+        </label>
         <label className="flex flex-col gap-1 text-sm font-bold">
           Seu nome
           <input
@@ -97,17 +85,10 @@ export function ProfileDialog({ player, pending, onSave, onShare, onNews, onClos
           </div>
           <p className={cx("mt-1 min-h-10 text-sm", ui.muted)}>{chosen?.personality}</p>
         </fieldset>
-      </form>
-      {/* Outside the form: leaving is a form of its own. */}
-      <div className="mt-2 flex flex-wrap gap-2">
-        <LogoutButton />
-        <button type="button" onClick={onNews} className={ui.button}>
-          Novidades
-        </button>
-        <button type="submit" form={FORM_ID} disabled={pending} className={cx(ui.button, ui.primary, "flex-1")}>
+        <button type="submit" disabled={pending} className={cx(ui.button, ui.primary, "py-2")}>
           Salvar
         </button>
-      </div>
+      </form>
     </PanelShell>
   );
 }

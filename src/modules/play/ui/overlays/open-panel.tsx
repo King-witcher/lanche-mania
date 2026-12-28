@@ -11,7 +11,6 @@ import { MenuModal } from "../panels/menu-modal";
 import { MissionsSheet } from "../panels/missions-sheet";
 import { NeighborsPanel } from "../panels/neighbors-panel";
 import { ShopPanel } from "../panels/shop-panel";
-import { StaffPanel } from "../panels/staff-panel";
 import type { OverlayContext } from "./overlay-context";
 
 type OpenPanelProps = OverlayContext & { open: Extract<Overlay, { kind: "panel" }> };
@@ -30,6 +29,7 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
     layout,
     rewards,
     seenGoals,
+    onScratchCard,
     startTryOn,
     setOverlay,
     close,
@@ -60,38 +60,33 @@ export function OpenPanel({ open, ...context }: OpenPanelProps) {
     }
 
     case "shop": {
-      const place = (furnitureKey: string, options?: { fromChest: true }) => {
+      const buy = (furnitureKey: string) => {
         close();
-        layout.takeInHand(furnitureKey, options);
+        layout.takeInHand(furnitureKey);
       };
       return (
         <ShopPanel
           snapshot={{ ...snapshot, cafe }}
-          stored={cafe.stored}
           pending={pending}
           initialSection={open.shopSection}
-          onlySections={shopSectionsAt(tutorial, { needsTable: tablesAreFull(cafe), hasStored: cafe.stored.length > 0 })}
+          onlySections={shopSectionsAt(tutorial, tablesAreFull(cafe))}
           initialLine={open.shopLine}
           wantedSection={guide?.wantedShopSection ?? null}
           onClose={close}
-          onBuyFurniture={(furnitureKey) => place(furnitureKey)}
+          onBuyFurniture={buy}
           onUseSurface={layout.chooseSurface}
           onTryOn={(surfaceKey) => startTryOn({ kind: "surface", surfaceKey })}
+          onHire={() => void run(hireWaiter)}
           onExpand={layout.expand}
           onImproveComfort={(toLevel) => void run(() => improveComfort(toLevel))}
           onBuySupply={(supplyKey, count) => void run(() => buySupply(supplyKey, count))}
           onBuyXpBoost={(packKey) => void run(() => buyXpBoost(packKey))}
-          onSellStored={(furnitureKey) => setOverlay({ kind: "sell-stored", furnitureKey })}
-          onPlaceStored={(furnitureKey) => place(furnitureKey, { fromChest: true })}
         />
       );
     }
 
-    case "staff":
-      return <StaffPanel snapshot={snapshot} pending={pending} onClose={close} onHire={() => void run(hireWaiter)} />;
-
     case "missions":
-      return <MissionsSheet snapshot={snapshot} rewards={rewards} seenGoals={seenGoals} onClose={close} />;
+      return <MissionsSheet snapshot={snapshot} rewards={rewards} seenGoals={seenGoals} onScratchCard={onScratchCard} onClose={close} />;
 
     case "neighbors":
       return (

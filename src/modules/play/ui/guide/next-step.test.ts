@@ -108,8 +108,8 @@ describe("nextStep: buying", () => {
     expect(missionShopSection(goal, snapshotWith({ chairs: 8 }).cafe)).toBe("table");
   });
 
-  it("opens the staff panel to hire", () => {
-    expect(step("reforco_na_equipe", { level: 3 }).target).toEqual({ kind: "panel", panel: "staff" });
+  it("opens the team in the shop to hire", () => {
+    expect(step("reforco_na_equipe", { level: 3 }).target).toEqual({ kind: "shop", section: "staff" });
   });
 
   it("leva à próxima melhoria de conforto, ou diz quanto falta para ela", () => {

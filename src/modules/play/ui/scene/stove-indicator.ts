@@ -19,7 +19,7 @@ const RING_RADIUS = 14;
 const RING_STEPS = 180;
 
 /**
- * Status bubble floating over one stove, always showing which dish is on it.
+ * Status bubble floating over one stove, always showing which dish is on it; none while it is empty.
  * Purely derived from the view + clock. The time left is in the tooltip: written
  * here, it ran into the bubble of the stove next to it.
  */
@@ -59,7 +59,7 @@ export class StoveIndicator {
     this.shape.clear();
     this.badge.clear();
     this.dish.tint = 0xffffff;
-    this.container.alpha = 1;
+    this.container.visible = status !== "empty";
 
     if (call) {
       this.pill(76, SCENE_COLORS.terracotta);
@@ -71,9 +71,6 @@ export class StoveIndicator {
 
     switch (status) {
       case "empty":
-        this.container.alpha = 0.7;
-        this.bubble(SCENE_COLORS.mint, 9);
-        this.setLabel("+", 14, SCENE_COLORS.text);
         return;
       case "cooking":
         this.placeDish(22, 0, 0);
@@ -131,10 +128,6 @@ export class StoveIndicator {
       .moveTo(0, -RING_RADIUS)
       .arc(0, 0, RING_RADIUS, top, top + 2 * Math.PI * Math.max(0.02, progress))
       .stroke({ width: 3, color: SCENE_COLORS.barFill });
-  }
-
-  private bubble(color: number, radius: number): void {
-    this.shape.circle(0, 0, radius).fill(color).stroke({ width: 2, color: SCENE_COLORS.text });
   }
 
   private pill(width: number, fill: number): void {

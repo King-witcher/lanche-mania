@@ -10,7 +10,7 @@ export type Section =
   | { type: "surface"; key: SurfaceKind; label: string; hint?: string }
   | { type: "supply"; key: SupplyKind; label: string; hint?: string }
   | { type: "event"; key: `event:${string}`; label: string; hint?: string; event: EventCollection }
-  | { type: "lines" | "expansion" | "comfort" | "xp_boost" | "chest"; key: ShopSection; label: string; hint?: string };
+  | { type: "lines" | "staff" | "expansion" | "comfort" | "xp_boost"; key: ShopSection; label: string; hint?: string };
 
 /** An entry of the side menu: its sections are tabs, unless there is only one. */
 export type SectionGroup = { key: string; label: string; icon: string; note?: string; sections: readonly [Section, ...Section[]] };
@@ -23,6 +23,27 @@ const eachHint = (kind: "stove" | "counter" | "table" | "chair", butPlain: strin
 const SURFACE_HINT = "Compre uma vez e troque quando quiser.";
 
 export const SECTION_GROUPS: readonly SectionGroup[] = [
+  {
+    key: "improvements",
+    label: "Melhorias",
+    icon: "gm-icon-improvements",
+    // Bought in order, for the whole house, with nothing to put in the room. In the order they first unlock.
+    sections: [
+      {
+        type: "staff",
+        key: "staff",
+        label: "Equipe",
+        hint: `Cada garçom cuida de ${SEATS_PER_WAITER} lugares. Lugar sem garçom não traz clientes.`,
+      },
+      { type: "expansion", key: "expansion", label: "Ampliação" },
+      {
+        type: "comfort",
+        key: "comfort",
+        label: "Conforto",
+        hint: "Cada melhoria vale para a casa toda, com qualquer móvel: traz mais clientes e aumenta a gorjeta, em moedas e XP.",
+      },
+    ],
+  },
   {
     key: "kitchen",
     label: "Cozinha",
@@ -44,7 +65,6 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
         label: "Cadeiras",
         hint: `${eachHint("chair", "a cadeira de madeira")} Cada garçom cuida de ${SEATS_PER_WAITER} lugares.`,
       },
-      { type: "comfort", key: "comfort", label: "Conforto", hint: "Cada melhoria vale para a casa toda, com qualquer móvel: traz mais clientes e aumenta a gorjeta, em moedas e XP." },
     ],
   },
   {
@@ -57,15 +77,13 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
     ],
   },
   {
-    key: "remodel",
-    label: "Reforma",
+    key: "surfaces",
+    label: "Pisos e paredes",
     icon: "gm-icon-remodel",
-    // The expansion comes last: most of the time it is locked or done, and it opens by itself when it is news.
     sections: [
       { type: "surface", key: "floor", label: "Pisos", hint: SURFACE_HINT },
       { type: "surface", key: "wall", label: "Paredes", hint: SURFACE_HINT },
       { type: "surface", key: "door", label: "Portas", hint: SURFACE_HINT },
-      { type: "expansion", key: "expansion", label: "Ampliação" },
     ],
   },
   {
@@ -101,12 +119,6 @@ export const SECTION_GROUPS: readonly SectionGroup[] = [
       },
       { type: "xp_boost", key: "xp_boost", label: "Boost de XP", hint: "As próximas porções vendidas dão o dobro de XP. Um pacote por dia." },
     ],
-  },
-  {
-    key: "chest",
-    label: "Baú",
-    icon: "gm-icon-chest",
-    sections: [{ type: "chest", key: "chest", label: "Baú", hint: "Colocar de volta na sala é grátis." }],
   },
 ];
 
@@ -150,4 +162,21 @@ export const groupsWith = (sections: readonly ShopSection[]): SectionGroup[] =>
 /** The tab a group opens on: what the mission asks for, then what the level just unlocked, then the first one. */
 export function sectionToOpen({ sections }: SectionGroup, wanted: ShopSection | null, news: ReadonlySet<ShopSection>): Section {
   return sections.find(({ key }) => key === wanted) ?? sections.find(({ key }) => news.has(key)) ?? sections[0];
+}
+
+type ShopVisit = {
+  /** Where the player asked to go. */
+  asked?: ShopSection;
+  /** What they have not opened yet. */
+  news: ReadonlySet<ShopSection>;
+  /** Where they were last time. */
+  last: ShopSection | null;
+};
+
+/** Where the shop opens: where the player asked, then on news they have not seen, then where they were. */
+export function sectionAtOpening(groups: readonly SectionGroup[], { asked, news, last }: ShopVisit): Section {
+  const sections = groups.flatMap((group) => group.sections);
+  const fresh = sections.find(({ key }) => news.has(key))?.key;
+  const wanted = asked ?? fresh ?? last ?? "stove";
+  return sections.find(({ key }) => key === wanted) ?? sections.find(({ key }) => key === "stove") ?? sections[0];
 }

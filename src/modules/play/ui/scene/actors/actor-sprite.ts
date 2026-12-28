@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { SCENE_COLORS } from "../colors";
 import { dishView } from "../dish-art";
-import { drawHeart } from "../heart";
+import { heartView } from "../heart";
 import { SPRITE_SCALE, tileToWorld, zIndexAt, type Point } from "../iso";
 import { actorUrls, SOLES, type ActorArt, type ActorPoses } from "../actor-art";
 import { isOnSprite, loadSprites, spriteTexture, unloadedSprites } from "../sprites";
@@ -15,6 +15,16 @@ export type ActorLook = { art: ActorArt; bodyColor: number; headColor?: number; 
 const BODY_HEIGHT = 64;
 const BUBBLE_Y = -BODY_HEIGHT - 16;
 const TRAY_Y = -26;
+/** Inside the bubble, and for the charmed also around it. `up`: above its center. In world px. */
+const HEARTS = {
+  order: [],
+  happy: [{ x: 0, up: 0, width: 14 }],
+  charmed: [
+    { x: 0, up: 0, width: 16 },
+    { x: -13, up: 11, width: 10 },
+    { x: 13, up: 13, width: 12 },
+  ],
+} as const;
 /** Easier to hit than the drawing, for a finger, in world px. */
 const REACH = { x: 16, above: BODY_HEIGHT, below: 4 } as const;
 /** Each step is two pictures (stride, then feet together); two steps cover about one tile. */
@@ -117,13 +127,11 @@ export class ActorSprite {
       .roundRect(-12, y - 11, 24, 22, 7)
       .fill(0xffffff)
       .stroke({ width: 1, color: SCENE_COLORS.outline, alpha: 0.4 });
-    if (bubble.kind === "happy") drawHeart(g, { x: 0, y }, 1);
-    if (bubble.kind === "charmed") {
-      drawHeart(g, { x: 0, y }, 1.5);
-      drawHeart(g, { x: -13, y: y - 11 }, 0.9);
-      drawHeart(g, { x: 13, y: y - 13 }, 1.1);
-    }
     this.bubble.addChild(g);
+    for (const { x, up, width } of HEARTS[bubble.kind]) {
+      const heart = heartView({ x, y: y - up }, width);
+      if (heart) this.bubble.addChild(heart);
+    }
     if (bubble.kind === "order") {
       const dish = dishView(bubble.recipeKey, 18);
       dish.position.set(0, y);

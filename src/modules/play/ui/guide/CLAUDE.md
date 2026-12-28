@@ -9,4 +9,4 @@ Tudo aqui é puro, menos `use-guide.ts` e os componentes. `useGuide` devolve o m
 - O destaque de receita e de seção da loja vale para qualquer missão em andamento, a do foco primeiro.
 - O balão e o botão pulsando só aparecem até `LAST_POINTING_MISSION`, no modo jogar e sem nada aberto. Depois, só o cartão guia, e a Despensa ainda pulsa. O balão nunca recebe cliques.
 - **Tutorial** (`tutorial.ts`): a etapa sai do nível e das missões, sem estado próprio, e ninguém pula. O primeiro cliente conta por `customersSeen`, que desconta quem a cena ainda vai encenar.
-- Só a tela esconde: o servidor aceita tudo o que o nível permite. Botão novo na barra → decida em `PANELS` se o iniciante o vê.
+- Só a tela esconde: o servidor aceita tudo o que o nível permite. Botão novo na barra → decida em `PANELS` se o iniciante o vê. Decorar não é painel: quem decide é `canDecorate`.

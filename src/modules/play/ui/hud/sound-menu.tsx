@@ -2,9 +2,7 @@
 
 import { cx } from "../theme";
 import { InfoPopover } from "../kit/info-popover";
-
-type Sound = { enabled: boolean; toggle: () => void };
-export type SoundControls = { music: Sound; effects: Sound };
+import { type SoundControls, SoundSwitches } from "./sound-switches";
 
 /** One round button for everything the player hears; its card turns the music and the effects on and off. */
 export function SoundMenu({ music, effects }: SoundControls) {
@@ -16,28 +14,10 @@ export function SoundMenu({ music, effects }: SoundControls) {
       triggerClassName="gm-chip gm-icon-btn relative size-11 justify-center"
       trigger={<NoteIcon enabled={music.enabled || effects.enabled} />}
     >
-      <div className="flex flex-col gap-2 text-base font-semibold">
-        <SoundSwitch label="Música" {...music} />
-        <SoundSwitch label="Efeitos" {...effects} />
+      <div className="flex w-44 flex-col gap-2">
+        <SoundSwitches music={music} effects={effects} className="gm-row gm-title flex cursor-pointer items-center gap-3 text-left text-base" />
       </div>
     </InfoPopover>
-  );
-}
-
-function SoundSwitch({ label, enabled, toggle }: Sound & { label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={enabled}
-      onClick={toggle}
-      className="flex cursor-pointer items-center justify-between gap-4 hover:brightness-105"
-    >
-      {label}
-      <span className="relative grid size-9 place-items-center">
-        <NoteIcon enabled={enabled} />
-      </span>
-    </button>
   );
 }
 

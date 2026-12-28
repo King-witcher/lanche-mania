@@ -1,15 +1,14 @@
 import { CornerButton } from "./corner-button";
 
-/** The scratch card of the day, always at hand; the number says today's is waiting. */
-export function ScratchCardButton({ waiting, onOpen }: { waiting: boolean; onOpen: () => void }) {
+/** The way straight to the scratch card, only while today's place is waiting. After that, the card is in the missions. */
+export function ScratchCardButton({ onOpen }: { onOpen: () => void }) {
   return (
     <CornerButton
       label="Raspadinha"
-      title={waiting ? "Raspadinha: a de hoje está esperando" : "Raspadinha: amanhã tem mais"}
+      title="Raspadinha: a de hoje está esperando"
       action="Abrir"
       icon="gm-icon-scratch-card -mt-2 size-12 sm:size-15"
       medal="bg-[#e8743b]"
-      badge={waiting ? 1 : 0}
       onOpen={onOpen}
     />
   );

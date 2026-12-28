@@ -24,7 +24,10 @@ export function HudCorner({ side, children }: { side: "left" | "right"; children
     <div
       className={cx(
         "absolute bottom-full mb-1 flex flex-col items-center gap-2 max-lg:landscape:flex-row lg:bottom-4 lg:mb-0",
-        side === "left" ? "left-3 lg:left-5" : "right-3 lg:right-5",
+        side === "left"
+          ? // Lying down, a wide phone has room beside the toolbar, and none under the mission card.
+            "left-3 min-[800px]:landscape:bottom-4 min-[800px]:landscape:mb-0 lg:left-5"
+          : "right-3 lg:right-5",
       )}
     >
       {children}

@@ -29,6 +29,7 @@ própria mesa. Porta, caixa e personagem só recebem clique quando a `SceneView`
 ## Gestos (`scene-input.ts`)
 
 - **Passar o dedo** só começa em cima de um fogão a esvaziar (`SceneView.sweepable`); em qualquer outro lugar, arrastar move a câmera. Os fogões entre dois pontos do gesto também contam.
+- **Fogão vazio** não tem bolha, só o contorno verde, e só com `SceneView.marksFreeStoves`: na visita quem cozinha é o dono.
 - `lookOnly`: só a câmera responde. `offers`: onde o que está na mão serve; a cena só desenha.
 - **Enquadramento** (`framing.ts`, puro) decide o zoom ao abrir, e a `Camera` só aplica. Só a roda e a pinça gravam o zoom lembrado, nunca um enquadramento automático.
 

@@ -5,7 +5,7 @@ import { cx, ui } from "../theme";
 import { PanelShell } from "../kit/panel-shell";
 import { useSelfOpenedDialog } from "../kit/use-self-opened-dialog";
 
-/** Opens by itself while today's place is waiting to be scratched, and from its button in the corner. */
+/** Opens by itself while today's place is waiting to be scratched, and from its button in the corner; after that, from the missions. */
 export function LoyaltyDialog({ onClose, ...card }: LoyaltyCardProps & { onClose: () => void }) {
   const { ready, close } = useSelfOpenedDialog(onClose);
   return (

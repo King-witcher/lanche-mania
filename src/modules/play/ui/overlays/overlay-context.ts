@@ -30,6 +30,10 @@ export type OverlayContext = {
   layout: LayoutActions;
   rewards: Rewards;
   seenGoals: SeenGoals;
+  /** Opens the scratch card in place of what is open; missing until the player has one. */
+  onScratchCard?: () => void;
+  /** Closes what is open and goes to the layout editor, with this piece selected. */
+  startEdit: (itemId: string) => void;
   /** Leaves what is open waiting, to show something new in the room. */
   startTryOn: (tryOn: TryOn) => void;
   notify: (text: string) => void;

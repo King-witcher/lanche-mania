@@ -51,4 +51,8 @@
   .gm-icon-chest { background-image: url("/ui/icon_chest.png"); }
   .gm-icon-share { background-image: url("/ui/icon_share.png"); }
   .gm-icon-scratch-card { background-image: url("/ui/icon_scratch_card.png"); }
+  .gm-icon-decorate { background-image: url("/ui/icon_decorate.png"); }
+  .gm-icon-improvements { background-image: url("/ui/icon_improvements.png"); }
+  .gm-icon-news { background-image: url("/ui/icon_news.png"); }
+  .gm-icon-effects { background-image: url("/ui/icon_effects.png"); }
 }

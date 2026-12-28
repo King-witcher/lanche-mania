@@ -10,6 +10,8 @@ export type ItemView = {
   item: PlacedItemView;
   shape: FurnitureShape;
   display: Container;
+  /** An empty stove has nothing over it to click. */
+  hasBubble: boolean;
 } & Pick<FurnitureShape, "hitArea" | "anchor">;
 
 /** Draws every placed item into `parent`, depth-sorted through zIndex. */
@@ -27,7 +29,7 @@ export function buildItemViews(
     display.alpha = item.id === fadedItemId ? 0.25 : 1;
     display.eventMode = "none";
     parent.addChild(display);
-    views.push({ item, shape, display, hitArea: shape.hitArea, anchor: shape.anchor });
+    views.push({ item, shape, display, hitArea: shape.hitArea, anchor: shape.anchor, hasBubble: item.kind === "stove" || item.kind === "counter" });
   }
   return views;
 }
@@ -59,10 +61,9 @@ function bubbleAt(views: readonly ItemView[], point: Point, offers: SceneView["o
   let nearest: ItemView | null = null;
   let nearestDistance = BUBBLE_HIT_RADIUS;
   for (const view of views) {
-    if (view.item.kind !== "stove" && view.item.kind !== "counter") continue;
     const stretch = view.item.kind === "stove" ? STOVE_BUBBLE_STRETCH : 1;
     const bubble = { x: view.anchor.x, y: view.anchor.y - BUBBLE_OFFSET };
-    const spots = view.item.id in offers ? [bubble, offerSpot(view)] : [bubble];
+    const spots = [...(view.hasBubble ? [bubble] : []), ...(view.item.id in offers ? [offerSpot(view)] : [])];
     const distance = Math.min(...spots.map((spot) => Math.hypot((point.x - spot.x) / stretch, point.y - spot.y)));
     if (distance >= nearestDistance) continue;
     nearest = view;

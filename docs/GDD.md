@@ -132,6 +132,7 @@ cozinhando ou pronto ──jogar fora──▶ vazio (sem reembolso)
   custo, com filtro por estilo e a aba **Para variar**, só com o que não está no balcão nem no fogão (§6); prato ainda não servido leva o selo "Novo", e o que já está em um balcão ou no fogo, "No balcão" ou "No fogão", para ver o que daria mais variedade (§6); os detalhes (porções, preço e XP por porção, venda total, em quanto tempo a fornada vende no salão do jogador, no movimento normal e como único prato, e o prazo no fogão) ficam numa tooltip, abaixo de uma descrição curta do prato. Só
   aparecem as receitas liberadas e as do próximo nível que traz novidade. O
   prato que a missão pede vem primeiro.
+  O fogão vazio tem um contorno verde; com prato, a bolha dele diz como está. Na visita não há contorno: quem cozinha é o dono.
   Abre ao clicar num fogão vazio ou pelo botão Cardápio da barra, e diz quantos fogões estão livres. **Fica aberto
   enquanto houver um**: cada prato escolhido vai para o fogão livre de maior nível. Aberto por um fogão, o primeiro prato
   vai para ele. Tempos, porções e custos são sempre os do fogão que recebe o próximo, e o selo "No fogão" conta quantos já
@@ -268,7 +269,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - A loja mostra os pontos de toda peça, para dar para comparar. O número fica apagado quando a sala já tem todas as que contam, e os detalhes dizem isso. A troca e o
     provador (§8) mostram quanto a sala ganha ou perde.
   - Na cena, quanto mais bonita a sala, mais gente termina de comer com corações e às vezes a elogia. É só enfeite, não paga nada.
-- **Conforto da casa**: na aba Conforto da loja, melhorias compradas em ordem (`COMFORT_LEVELS`), cada uma com a sua figura. Cada uma vale para a casa toda, com qualquer
+- **Conforto da casa**: em Melhorias, na loja, melhorias compradas em ordem (`COMFORT_LEVELS`), cada uma com a sua figura. Cada uma vale para a casa toda, com qualquer
   estilo de móvel, e soma o mesmo: 5%. É a progressão da casa depois de mobiliada, e continua no mesmo passo em níveis novos: o jogo não tem fim. A aba mostra as
   próximas quatro e as que a casa já tem.
 
@@ -329,7 +330,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   sem cliente simulado, ninguém aparece. A animação nunca altera estado.
 - **Cada pessoa tem nome e personalidade**: são 32 clientes e 8 garçons
   (quem é cada um: [characters.md](characters.md)). O garçom contratado tem sempre a mesma
-  cara, na cena e no painel "Equipe". Nenhum cliente está em dois lugares ao mesmo
+  cara, na cena e na aba "Equipe" da loja. Nenhum cliente está em dois lugares ao mesmo
   tempo, e os 4 últimos que vieram dão a vez a outros. Passar o mouse mostra o nome. O personagem de um
   jogador (§12) pode ter um cliente igual na sala: a plaquinha com o nome diz quem é o jogador.
 - **Amigos andam juntos** (quem tem uma história em comum que não seja rixa):
@@ -449,7 +450,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   |---|---|---|---|---|
   | Café | resgatar "O primeiro café" | Cardápio | só o café coado | – |
   | Primeiro cliente | alguém comer e pagar na tela | Cardápio e Missões | café e pão de queijo | – |
-  | Inauguração | nível 2 | Cardápio, Loja e Missões | café e pão de queijo | só cadeiras (e o baú, se tiver algo) |
+  | Inauguração | nível 2 | Cardápio, Loja e Missões (e Decorar, se o baú tiver algo) | café e pão de queijo | só cadeiras |
   | Livre | sempre | tudo | tudo o que o nível libera | tudo |
 
   - **A Loja espera o primeiro cliente**: comprar um móvel esvazia a sala, e o jogador perderia o momento em que alguém chega, come e paga.
@@ -489,7 +490,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 
   | Seção | O que tem |
   |---|---|
-  | **Hoje** | os 3 desafios do dia |
+  | **Hoje** | os 3 desafios do dia e a raspadinha |
   | **Mais** | missões especiais, a meta com prazo e as metas longas |
 
   A primeira das metas longas, "Casa bem falada" (servir um cliente com a nota em 4 ou mais; 2 Diamantes), pede 3 pratos
@@ -544,8 +545,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   - O dia vira às **4 h da manhã** (horário de Brasília), para a madrugada
     contar como o mesmo dia.
   - Não dá XP: ele controla o ritmo dos níveis.
-  - Do nível 2 em diante, tem um botão próprio no canto inferior esquerdo, com o número 1 quando a do dia espera, e abre
-    sozinha nessa hora, depois dos parabéns de nível.
+  - Do nível 2 em diante, enquanto a do dia espera, tem um botão próprio no canto inferior esquerdo e abre sozinha, depois dos
+    parabéns de nível. Raspada, o botão some até o dia seguinte, e o cartão continua em Missões.
 
 ## 8. Lanchonete: layout, decoração e ampliação
 
@@ -579,8 +580,8 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   chão nem bloqueiam a passagem: pode haver um fogão ou uma mesa embaixo. Só não
   podem se sobrepor nem cobrir a porta. Contam como enfeites (§6) e para a missão
   de decorar. Como não gastam piso, custam mais que os de chão. Girar troca de parede, e arrastar passa de uma para a outra.
-- Modo edição: comprar e posicionar, mover, girar, guardar, vender. Entra-se nele pelo
-  próprio móvel ("Editar móvel", também no cardápio e no painel do fogão). Para mexer em uma peça só, sem
+- Modo edição: comprar e posicionar, mover, girar, guardar, vender. Entra-se nele pelo botão
+  **Decorar** da barra ou pelo próprio móvel ("Editar móvel", também no cardápio e no painel do fogão). Para mexer em uma peça só, sem
   entrar na edição, há o menu do botão direito. Mover e girar são grátis e podem ser desfeitos enquanto a edição está
   aberta; compra, venda e baú não.
   - **Mouse:** arrastar move, clique seleciona, botão direito gira. Atalhos:
@@ -624,7 +625,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   olha; uma barra diz o que está sendo mostrado, com o botão de comprar e o de voltar.
 - **Baú**: guarda de graça, sem limite e desde o nível 1, qualquer móvel ou enfeite
   de parede que o jogador não queira na sala. Não é um móvel: abre pela barra
-  de edição ou pela seção "Baú" da loja, e não ocupa piso. O que está
+  de edição (Decorar), em uma janela própria, e não ocupa piso. O que está
   guardado não conta como lugar nem decoração. Colocar de volta é grátis, não exige
   nível e não conta para missões. Como na venda, fogão e balcão precisam estar vazios, e o
   último de cada fica na sala. Também se vende direto do baú, uma peça ou todas as iguais, pela mesma metade
@@ -646,10 +647,11 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
 - **Porta**: é a primeira coisa que o cliente vê, e não ocupa piso. Todos começam
   com a porta simples; os outros modelos liberam a partir do nível 5, e
   a de gala é paga em Diamantes.
-- **Loja**: 7 seções, e mais uma no topo enquanto houver evento (abaixo). Cozinha (fogões, balcões), Mesas e cadeiras (mesas, cadeiras, conforto), Enfeites (de chão, de parede) e Reforma
-  (pisos, paredes, portas, ampliação) se dividem em abas, assim como a Despensa (temperos, poções, boost de XP), que
-  junta o que se gasta; Coleções e Baú não têm tipos.
-  Uma seção abre na aba que a missão pede, depois na que tem novidade e, sem nenhuma das duas, na primeira.
+- **Loja**: 7 seções, e mais uma no topo enquanto houver evento (abaixo). **Melhorias** (equipe, ampliação, conforto) junta o que se compra em ordem, vale para a casa toda e não vai para
+  a sala. Cozinha (fogões, balcões), Mesas e cadeiras, Enfeites (de chão, de parede), Pisos e paredes (pisos, paredes, portas) e Despensa (temperos, poções, boost de XP), que
+  junta o que se gasta, também se dividem em abas; Coleções não tem tipos.
+  A loja abre onde o jogador pediu ou o cartão da missão manda, depois em uma novidade que ele ainda não viu e, sem nenhuma, onde ele estava da última vez. Uma seção abre na aba que a missão pede,
+  depois na que tem novidade e, sem nenhuma das duas, na primeira. A bolinha de novidade some quando a aba é aberta; o selo "Novo" da peça fica até o próximo nível.
 - **Coleções**: quase toda peça da loja é de uma coleção, desenhada para ficar bem junto das
   outras. Servem para achar o que combina, para planejar e para o desafio "Sala com estilo" (§7). **Não dão vantagem**: todas decoram igual (§6), e misturar
   é livre. Em Coleções, a loja abre em uma galeria: a foto de uma sala montada, o nível em que ela libera e quantas peças o jogador já tem
@@ -685,7 +687,7 @@ sincroniza ou age (ou um vizinho pede/ajuda na lanchonete dele, §12), cobrindo 
   inventarmos na hora. Têm início e fim iguais para todos, e quem comprou fica com a peça para sempre.
   - **Onde**: em um lugar só, que some com o evento: a primeira seção da loja, com o prazo à vista, e o símbolo dele, com o nome, no canto
     da tela que leva direto a ela. Dois eventos juntos dividem essa seção, em abas. Fora dela, a peça só aparece no Baú e, se for
-    piso, parede ou porta já comprada, na Reforma.
+    piso, parede ou porta já comprada, em Pisos e paredes.
   - **Quem vê**: a partir do nível da primeira peça. Antes disso, o jogador está aprendendo o jogo.
   - **Contam além do limite da sala**: enquanto o evento dura, cada peça diferente soma mais 20 pontos de decoração, mesmo com a sala cheia de enfeites (§6). Depois,
     conta como qualquer enfeite, e a porta, como qualquer porta. A tooltip diz até quando.
@@ -720,14 +722,15 @@ jogo, não no cadastro.
 ## 10. Contas
 
 - v1: usuário + senha, cadastro aberto, sessão em cookie httpOnly.
-- **Perfil** (clicando no avatar, no canto da tela), que também tem o botão de sair e o de rever as novidades de todas as versões. Livre para mudar quando quiser e sem custo:
+- **Menu do avatar** (no canto da tela): o que é do jogador e do jogo, e não da lanchonete. Editar o perfil, compartilhar (§12), rever as novidades de todas as versões, música, efeitos (§11) e sair da conta.
+- **Perfil** ("Editar", no menu do avatar). Livre para mudar quando quiser e sem custo:
   - **Nome da lanchonete**, até 30 caracteres. É o que aparece no topo, na cidade e no painel de vizinhos.
     Sem nome, é "Lanchonete de <nome do jogador>"; na placa da cidade, só o nome do jogador.
   - **Nome do jogador**: como os vizinhos o veem quando ele visita, pede ou ajuda. Não é o usuário, que serve
     para entrar e para o endereço da visita, e não muda.
   - **Avatar**: qualquer personagem do elenco que não seja garçom. Quem nunca escolheu já começa com um.
-- Futuro: Discord, Google e provedores OAuth/OIDC customizados ligados à
-  mesma conta.
+- Futuro: trocar e recuperar a senha, e Discord, Google e provedores OAuth/OIDC customizados ligados à
+  mesma conta. Isso é a **conta**, que só o jogador vê: entra no menu do avatar em uma linha própria, separada do perfil, que é o que os vizinhos veem.
 
 ## 11. Som
 
@@ -739,8 +742,8 @@ jogo, não no cadastro.
 - **Sucesso**: uma fanfarra curta ao resgatar uma missão ou um desafio e ao subir de nível. Se o resgate também sobe de nível, toca uma vez só.
 - **Dinheiro**: uma caixa registradora ("cha-ching") a cada cliente que come e paga na tela, mais baixa que a música. Quem paga junto toca uma
   vez só. Dinheiro que entra sem ninguém na cena (ausência, modo de edição) e a lanchonete de um vizinho não tocam.
-- O botão "Som" no topo, ao lado do de tela cheia (que não aparece no iPhone, onde o navegador não deixa), liga e desliga a música e os efeitos,
-  cada um por si; a escolha fica salva no navegador.
+- O menu do avatar (§10) liga e desliga a música e os efeitos, cada um por si; na visita, o botão "Som" no topo faz o mesmo. A escolha fica salva no
+  navegador. A tela cheia continua com um botão no topo (menos no iPhone, onde o navegador não deixa).
 - Partitura e o que é comum ao gênero ou próprio da música: [music.md](music.md).
 
 ## 12. Vizinhos
@@ -769,7 +772,7 @@ jogo, não no cadastro.
 - **Favoritos** (estrela no painel, até 8): têm lote garantido, nos lugares
   mais próximos. Os lotes que sobram vão para quem jogou por último.
   Favoritar é particular (o vizinho não fica sabendo) e não dá bônus.
-- **Compartilhar** (no perfil, só a própria lanchonete): entrega o link `/cafe/<usuário>`, uma página pública com a foto do salão, o nome, o dono, o
+- **Compartilhar** (no menu do avatar, só a própria lanchonete): entrega o link `/cafe/<usuário>`, uma página pública com a foto do salão, o nome, o dono, o
   nível e a nota. A foto aparece também na conversa onde o link é colado. Quem tem conta entra dali na lanchonete; quem não tem é convidado
   a montar a sua. A foto mostra os móveis, os pratos dos balcões e o dono de verdade; os clientes nas mesas são só enfeite.
 - **Visitar** (`/play/visit/<usuário>`): mostra a lanchonete do vizinho como

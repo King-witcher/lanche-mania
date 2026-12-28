@@ -68,19 +68,24 @@ export function nextStep(mission: Mission, snapshot: GameSnapshot, nowMs: number
       return seatStep(goal, snapshot, nowMs, remaining);
     case "hire_waiter": {
       const price: Price = { currency: "coins", amount: waiterHirePrice(snapshot.dining.waiters.length) };
-      const text = "Abra Equipe e contrate mais um garçom.";
-      return purchaseStep(snapshot, nowMs, { price, what: "mais um garçom", text, target: { kind: "panel", panel: "staff" } });
+      const text = "Abra a Loja em Melhorias e contrate mais um garçom.";
+      return purchaseStep(snapshot, nowMs, { price, what: "mais um garçom", text, target: { kind: "shop", section: "staff" } });
     }
     case "expand_cafe": {
       const price = findExpansion(snapshot.cafe.tier + 1)?.prices.find(({ currency }) => currency === "coins");
-      const text = "Abra a Loja em Ampliação e amplie a sala.";
+      const text = "Abra a Loja em Melhorias e amplie a sala.";
       return purchaseStep(snapshot, nowMs, { price, what: "ampliar", text, target: { kind: "shop", section: "expansion" } });
     }
     case "improve_comfort": {
       // They are bought in order: whatever the goal, what comes now is the one after the last bought.
       const price = findComfort(snapshot.cafe.comfortLevel + 1)?.price;
-      const text = "Abra a Loja em Mesas e cadeiras e compre a próxima melhoria de conforto.";
-      return purchaseStep(snapshot, nowMs, { price, what: "a próxima melhoria de conforto", text, target: { kind: "shop", section: "comfort" } });
+      const text = "Abra a Loja em Melhorias e compre a próxima melhoria de conforto.";
+      return purchaseStep(snapshot, nowMs, {
+        price,
+        what: "a próxima melhoria de conforto",
+        text,
+        target: { kind: "shop", section: "comfort" },
+      });
     }
     case "season_servings":
       return seasonStep(snapshot, nowMs);
@@ -104,6 +109,8 @@ export function missionShopSection(goal: MissionGoal, cafe: CafeView): ShopSecti
       return countersIn(cafe) < dishesForStars(HIGH_RATING_STARS) ? "counter" : null;
     case "reach_stars":
       return countersIn(cafe) < dishesForStars(goal.stars) ? "counter" : null;
+    case "hire_waiter":
+      return "staff";
     case "expand_cafe":
       return "expansion";
     case "improve_comfort":

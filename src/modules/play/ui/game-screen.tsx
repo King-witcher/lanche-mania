@@ -10,7 +10,7 @@ import { BottomBar } from "./edit/bottom-bar";
 import { EditHud } from "./edit/edit-hud";
 import { guideItemId, guideOverlay, guidePanel } from "./guide/guide-target";
 import { MissionCard } from "./guide/mission-card";
-import { tutorialStage } from "./guide/tutorial";
+import { canDecorate, tutorialStage } from "./guide/tutorial";
 import { useGuide } from "./guide/use-guide";
 import { HandBar } from "./hud/hand-bar";
 import { PlayHud } from "./hud/play-hud";
@@ -35,6 +35,7 @@ import { TickingScene } from "./ticking-scene";
 import { OpenOverlay } from "./overlays/open-overlay";
 import { useOwnStroll } from "./presence/use-own-stroll";
 import type { SceneHandle } from "./scene/types";
+import { shareCafe } from "./share/share-cafe";
 import { SelfOpenedDialog } from "./self-opening/self-opened-dialog";
 import { useSelfOpening } from "./self-opening/use-self-opening";
 import { customersSeen } from "./state/hall-guests";
@@ -155,14 +156,21 @@ function Game({ initialSnapshot }: GameScreenProps) {
 
   const openPanel = overlay?.kind === "panel" ? overlay.panel : null;
   const togglePanel = (panel: PanelKind) => {
-    // The blinking shop button opens where the mission points.
-    const shopSection = pointedAt?.kind === "shop" ? pointedAt.section : undefined;
+    // While the mission card says what to buy, the shop opens there.
+    const target = guide?.step.target;
+    const shopSection = target?.kind === "shop" ? target.section : undefined;
     setOverlay(openPanel === panel ? null : { kind: "panel", panel, shopSection });
+  };
+  const startEdit = (itemId: string | null) => {
+    closeOverlay();
+    layout.clearHistory();
+    modeApi.select(itemId);
   };
   const openScratchCard = () => {
     closeOverlay();
     opening.dailyCard.show();
   };
+  const onScratchCard = opening.dailyCard.available ? openScratchCard : undefined;
 
   return (
     <div
@@ -197,7 +205,9 @@ function Game({ initialSnapshot }: GameScreenProps) {
           hasClock={isFree}
           pending={pending}
           sound={sound}
-          onProfile={() => setOverlay({ kind: "profile" })}
+          onEditProfile={() => setOverlay({ kind: "profile" })}
+          onShare={() => void shareCafe(snapshot.player).then((text) => text && notify(text))}
+          onNews={() => setOverlay({ kind: "whats-new" })}
           onLevels={() => setOverlay({ kind: "levels" })}
         />
         {guide && isPlaying && (
@@ -238,7 +248,8 @@ function Game({ initialSnapshot }: GameScreenProps) {
           openPanel={openPanel}
           highlight={guidePanel(pointedAt)}
           onTogglePanel={togglePanel}
-          onScratchCard={opening.dailyCard.available ? openScratchCard : undefined}
+          onDecorate={canDecorate(tutorial, cafe.stored.length > 0) ? () => startEdit(null) : undefined}
+          onScratchCard={onScratchCard}
           setOverlay={setOverlay}
         />
       )}
@@ -250,7 +261,7 @@ function Game({ initialSnapshot }: GameScreenProps) {
         modeApi={modeApi}
         layout={layout}
         onShop={() => togglePanel("shop")}
-        onChest={() => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" })}
+        onChest={() => setOverlay({ kind: "chest" })}
         onSell={askToSell}
       />
 
@@ -271,6 +282,8 @@ function Game({ initialSnapshot }: GameScreenProps) {
           layout={layout}
           rewards={rewards}
           seenGoals={seenGoals}
+          onScratchCard={onScratchCard}
+          startEdit={startEdit}
           startTryOn={fittingRoom.start}
           notify={notify}
           setOverlay={setOverlay}

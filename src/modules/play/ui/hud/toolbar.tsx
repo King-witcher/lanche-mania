@@ -19,10 +19,12 @@ type ToolbarProps = {
   /** Button the current mission points at. */
   highlight: PanelKind | null;
   onToggle: (panel: PanelKind) => void;
+  /** Opens the layout editor, where the chest is. Missing while a beginner has nothing to arrange. */
+  onDecorate?: () => void;
 };
 
-/** From the counter outwards: cook, furnish, staff, then goals and the neighborhood. */
-export function Toolbar({ openPanel, missionsBadge, missionsNews, newMail, tutorial, hasPantry, highlight, onToggle }: ToolbarProps) {
+/** From the counter outwards: cook, buy and arrange, then goals and the neighborhood. Six is what a phone has room for. */
+export function Toolbar({ openPanel, missionsBadge, missionsNews, newMail, tutorial, hasPantry, highlight, onToggle, onDecorate }: ToolbarProps) {
   const panelTool = (panel: PanelKind, label: string, badge = 0, news = false) =>
     showsPanel(tutorial, panel) && (
       <Tool
@@ -41,7 +43,7 @@ export function Toolbar({ openPanel, missionsBadge, missionsNews, newMail, tutor
       {panelTool("menu", "Cardápio")}
       {hasPantry && panelTool("pantry", "Despensa")}
       {panelTool("shop", "Loja")}
-      {panelTool("staff", "Equipe")}
+      {onDecorate && <Tool icon="gm-icon-decorate" label="Decorar" onClick={onDecorate} />}
       {panelTool("missions", "Missões", missionsBadge, missionsNews)}
       {panelTool("neighbors", "Vizinhos", newMail)}
     </nav>

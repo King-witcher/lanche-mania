@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { StoredFurniture } from "@/modules/cafe/client";
 import { styleLine, type StyleLineKey } from "@/modules/catalog";
 import type { GameSnapshot } from "../../../application/contracts/snapshot";
 import { cx, ui } from "../../theme";
@@ -13,7 +12,6 @@ import { SurfaceCard } from "./surfaces-tab";
 
 type LinesTabProps = {
   snapshot: GameSnapshot;
-  stored: readonly StoredFurniture[];
   pending: boolean;
   /** Collection open at first; without it, the gallery. */
   initialLine?: StyleLineKey;
@@ -25,8 +23,7 @@ type LinesTabProps = {
 
 /** A gallery of collections; each one opens on all its pieces, from the furniture to the door. */
 export function LinesTab({ initialLine, ...props }: LinesTabProps) {
-  const { items, ownedSurfaceKeys } = props.snapshot.cafe;
-  const { stored } = props;
+  const { items, stored, ownedSurfaceKeys } = props.snapshot.cafe;
   const ownedKeys = useMemo(() => ownedShopKeys({ items, stored, ownedSurfaceKeys }), [items, stored, ownedSurfaceKeys]);
   const [open, setOpen] = useState<StyleLineKey | null>(initialLine ?? null);
   /** The one the player came back from: the gallery returns to it. */
@@ -71,7 +68,7 @@ function LineGallery({ playerLevel, ownedKeys, returnTo, onOpen }: LineGalleryPr
   );
 }
 
-type LinePiecesProps = Omit<LinesTabProps, "initialLine" | "stored"> & {
+type LinePiecesProps = Omit<LinesTabProps, "initialLine"> & {
   line: StyleLineKey;
   ownedKeys: ReadonlySet<string>;
   onBack: () => void;

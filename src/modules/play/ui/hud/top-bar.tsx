@@ -18,8 +18,8 @@ import { ReputationExplainer } from "./explain/reputation-explainer";
 import { FullscreenToggle } from "./fullscreen-toggle";
 import { InfoPopover } from "../kit/info-popover";
 import { LevelSign } from "./level-sign";
-import { SoundMenu, type SoundControls } from "./sound-menu";
-import { ProfileButton } from "./profile-button";
+import { PlayerMenu } from "./player-menu";
+import type { SoundControls } from "./sound-switches";
 
 /** Smaller on the narrowest phones, where the four would take two lines. */
 const chipButton =
@@ -31,12 +31,14 @@ type TopBarProps = {
   hasClock: boolean;
   pending: boolean;
   sound: SoundControls;
-  onProfile: () => void;
+  onEditProfile: () => void;
+  onShare: () => void;
+  onNews: () => void;
   onLevels: () => void;
 };
 
-/** How the café is doing on the left, straight over the scene; the round controls on the right. */
-export function TopBar({ snapshot, hasClock, pending, sound, onProfile, onLevels }: TopBarProps) {
+/** How the café is doing on the left, straight over the scene; the full screen and the player's menu on the right. */
+export function TopBar({ snapshot, hasClock, pending, sound, onEditProfile, onShare, onNews, onLevels }: TopBarProps) {
   const { wallet, progress, dining, xpBoost } = snapshot;
   const boosted = xpBoost.servingsLeft > 0;
   const premiumPerLevel = levelRewardFor(progress.level + 1).premium;
@@ -93,9 +95,8 @@ export function TopBar({ snapshot, hasClock, pending, sound, onProfile, onLevels
       </div>
 
       <div data-hud className="pointer-events-auto ml-auto flex items-center gap-1 sm:gap-2 lg:pt-5.5">
-        <SoundMenu {...sound} />
         <FullscreenToggle />
-        <ProfileButton player={snapshot.player} onOpen={onProfile} />
+        <PlayerMenu player={snapshot.player} sound={sound} onEditProfile={onEditProfile} onShare={onShare} onNews={onNews} />
       </div>
     </header>
   );

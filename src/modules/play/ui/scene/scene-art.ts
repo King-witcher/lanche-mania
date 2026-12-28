@@ -14,8 +14,11 @@ export const EXPANSION_ARROW = "/sprites/backdrop/seta_ampliar.webp";
 /** On the sidewalk outside every café. */
 export const MAILBOX_ART = { empty: "/sprites/mailbox/vazia.webp", withMail: "/sprites/mailbox/cheia.webp" } as const;
 
+/** Over a customer who liked the food. */
+export const HEART_ART = "/sprites/mood/coracao.webp";
+
 /** In every café, whatever is in it. */
-const ALWAYS = [...backdropArtUrls(), ...messArtUrls(), ...Object.values(UI_ICONS), ...Object.values(MAILBOX_ART), EXPANSION_ARROW, PARKED_BIKE];
+const ALWAYS = [...backdropArtUrls(), ...messArtUrls(), ...Object.values(UI_ICONS), ...Object.values(MAILBOX_ART), EXPANSION_ARROW, HEART_ART, PARKED_BIKE];
 
 /**
  * The pictures this café needs before it can be drawn. The rest of the catalog, ten times

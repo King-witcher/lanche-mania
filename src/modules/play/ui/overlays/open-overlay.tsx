@@ -16,6 +16,7 @@ import { DraftOverlay } from "../letters/draft-overlay";
 import { LetterOverlay } from "../letters/letter-overlay";
 import { alreadyHasIn } from "../../application/level-unlocks";
 import { LevelsDialog } from "../level-up/levels-dialog";
+import { ChestPanel } from "../panels/chest-panel";
 import { DiscardDialog } from "../panels/discard-dialog";
 import { ExpansionDialog } from "../panels/expansion-dialog";
 import { MenuModal } from "../panels/menu-modal";
@@ -24,7 +25,6 @@ import { StoveModal } from "../panels/stove-modal";
 import { SwapDialog } from "../panels/swap-dialog";
 import { UpgradeDialog } from "../panels/upgrade-dialog";
 import { FollowItem } from "../scene/follow-item";
-import { shareCafe } from "../share/share-cafe";
 import { wasTaken } from "../state/use-server-line";
 import { WhatsNewDialog } from "../whats-new/whats-new-dialog";
 import { ItemMenuOverlay } from "./item-menu-overlay";
@@ -35,16 +35,11 @@ type OpenOverlayProps = OverlayContext & { overlay: Overlay };
 
 /** The one dialog, panel or tooltip open on the game screen, if any. */
 export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
-  const { snapshot, cafe, pending, scene, guide, tutorial, run, modeApi, kitchen, cooking, layout, startTryOn, notify, setOverlay, close } =
+  const { snapshot, cafe, pending, scene, guide, tutorial, run, modeApi, kitchen, cooking, layout, startEdit, startTryOn, notify, setOverlay, close } =
     context;
   const playing = modeApi.mode.kind === "play";
 
   const askToDiscard = (itemId: string) => setOverlay({ kind: "discard", itemId });
-  const startEdit = (itemId: string) => {
-    close();
-    layout.clearHistory();
-    modeApi.select(itemId);
-  };
   const editOf = (itemId: string) => {
     const kind = cafe.items.find(({ id }) => id === itemId)?.kind;
     return canEditPiece(tutorial, kind) ? () => startEdit(itemId) : undefined;
@@ -170,16 +165,7 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
     case "profile": {
       const save = ({ displayName, cafeName, avatarKey }: ProfileChanges) =>
         void run(() => updateProfile(displayName, cafeName, avatarKey)).then((result) => result?.ok && close());
-      return (
-        <ProfileDialog
-          player={snapshot.player}
-          pending={pending}
-          onSave={save}
-          onShare={() => void shareCafe(snapshot.player).then((text) => text && notify(text))}
-          onNews={() => setOverlay({ kind: "whats-new" })}
-          onClose={close}
-        />
-      );
+      return <ProfileDialog player={snapshot.player} pending={pending} onSave={save} onClose={close} />;
     }
 
     case "whats-new":
@@ -229,11 +215,26 @@ export function OpenOverlay({ overlay, ...context }: OpenOverlayProps) {
       );
     }
 
+    case "chest": {
+      const place = (furnitureKey: string) => {
+        close();
+        layout.takeInHand(furnitureKey, { fromChest: true });
+      };
+      return (
+        <ChestPanel
+          snapshot={{ ...snapshot, cafe }}
+          onPlace={place}
+          onSell={(furnitureKey) => setOverlay({ kind: "sell-stored", furnitureKey })}
+          onClose={close}
+        />
+      );
+    }
+
     case "sell-stored": {
       const { furnitureKey } = overlay;
       const quantity = storedCount(cafe.stored, furnitureKey);
       if (quantity === 0) return null;
-      const backToChest = () => setOverlay({ kind: "panel", panel: "shop", shopSection: "chest" });
+      const backToChest = () => setOverlay({ kind: "chest" });
       const sell = (count: number) => {
         layout.sellStored(furnitureKey, count);
         backToChest();

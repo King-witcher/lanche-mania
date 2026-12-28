@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MISSIONS } from "@/modules/catalog";
 import { snapshotWith } from "./snapshot-fixture";
-import { canEditPiece, onlyDishAt, shopSectionsAt, showsPanel, tutorialStage } from "./tutorial";
+import { canDecorate, canEditPiece, onlyDishAt, shopSectionsAt, showsPanel, tutorialStage } from "./tutorial";
 
 const first = { key: MISSIONS[0].key, progress: 0, target: 1 };
 const served = (level: number) => {
@@ -27,12 +27,16 @@ describe("tutorialStage", () => {
     expect(showsPanel("welcome", "shop")).toBe(false);
     expect(showsPanel("opening", "shop")).toBe(true);
     expect(showsPanel("opening", "neighbors")).toBe(false);
-    expect(shopSectionsAt("opening", { needsTable: false, hasStored: false })).toEqual(["chair"]);
-    expect(shopSectionsAt("free", { needsTable: false, hasStored: false })).toBeNull();
+    expect(shopSectionsAt("opening", false)).toEqual(["chair"]);
+    expect(shopSectionsAt("free", false)).toBeNull();
   });
 
-  it("always sells the way back when a table was sold or a piece was stored", () => {
-    expect(shopSectionsAt("opening", { needsTable: true, hasStored: true })).toEqual(["chair", "table", "chest"]);
+  it("always leaves a way back when a table was sold or a piece was stored", () => {
+    expect(shopSectionsAt("opening", true)).toEqual(["chair", "table"]);
+    expect(canDecorate("opening", true)).toBe(true);
+    // Nothing stored: the editor would only empty the room.
+    expect(canDecorate("opening", false)).toBe(false);
+    expect(canDecorate("free", false)).toBe(true);
   });
 
   it("does not let a beginner sell the kitchen, only fix the chairs", () => {

@@ -39,10 +39,11 @@ export const onlyDishAt = (stage: TutorialStage): RecipeKey | undefined => (stag
 export const canEditPiece = (stage: TutorialStage, kind: FurnitureKind | undefined): boolean =>
   stage === "free" || (stage === "opening" && kind === "chair");
 
-type ShopNeeds = { /** No side of a table left for a chair. */ needsTable: boolean; hasStored: boolean };
+/** The way to the whole layout and the chest. A beginner only needs it to take back what they stored: a chair is moved from its own card. */
+export const canDecorate = (stage: TutorialStage, hasStored: boolean): boolean => stage === "free" || (stage === "opening" && hasStored);
 
-/** What the shop sells; null for everything. A sold table can be bought back, and a stored piece taken from the chest. */
-export function shopSectionsAt(stage: TutorialStage, { needsTable, hasStored }: ShopNeeds): readonly ShopSection[] | null {
+/** What the shop sells; null for everything. `needsTable`: no side of a table left for a chair, maybe because one was sold. */
+export function shopSectionsAt(stage: TutorialStage, needsTable: boolean): readonly ShopSection[] | null {
   if (stage === "free") return null;
-  return ["chair", ...(needsTable ? (["table"] as const) : []), ...(hasStored ? (["chest"] as const) : [])];
+  return needsTable ? ["chair", "table"] : ["chair"];
 }

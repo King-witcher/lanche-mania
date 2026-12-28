@@ -346,7 +346,7 @@ export const MISSIONS: readonly Mission[] = [
     key: "ninguem_quer_ir_embora",
     title: "Ninguém quer ir embora",
     description: "Chegue a 5 melhorias de conforto.",
-    tip: "Cada melhoria é para sempre e vale com qualquer móvel. A próxima está na Loja, em Mesas e cadeiras, na aba Conforto.",
+    tip: "Cada melhoria é para sempre e vale com qualquer móvel. A próxima está na Loja, em Melhorias, na aba Conforto.",
     goal: { type: "improve_comfort", level: 5 },
     reward: { coins: 60_000, premium: 2, xp: 0 },
   },

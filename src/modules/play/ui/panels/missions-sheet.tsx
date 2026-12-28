@@ -10,22 +10,26 @@ import type { Rewards } from "../state/use-rewards";
 import type { SeenGoals } from "../state/use-seen-goals";
 import { cx, ui } from "../theme";
 import { PanelShell } from "../kit/panel-shell";
+import { ScratchCardRow } from "./scratch-card-row";
 
 type MissionsSheetProps = {
   snapshot: GameSnapshot;
   rewards: Rewards;
   seenGoals: SeenGoals;
+  /** Missing until the player has a scratch card. */
+  onScratchCard?: () => void;
   onClose: () => void;
 };
 
 const LABELS: Record<GoalSection, string> = { today: "Hoje", more: "Mais" };
 
 /** The lessons; once those are over, what is for today and what lasts longer. */
-export function MissionsSheet({ snapshot, rewards, seenGoals, onClose }: MissionsSheetProps) {
+export function MissionsSheet({ snapshot, rewards, seenGoals, onScratchCard, onClose }: MissionsSheetProps) {
   const { waiting } = rewards;
   const [section, setSection] = useState<GoalSection>(waiting.today === 0 && waiting.more > 0 ? "more" : "today");
   const { learning, missions } = snapshot.progress;
   const { markSeen } = seenGoals;
+  const scratchCard = onScratchCard && <ScratchCardRow waiting={snapshot.loyalty.canStamp} onOpen={onScratchCard} />;
 
   // Also when a new goal arrives with the section open.
   useEffect(() => {
@@ -38,6 +42,7 @@ export function MissionsSheet({ snapshot, rewards, seenGoals, onClose }: Mission
         <ClaimAll rewards={rewards} />
         <SectionTitle>Missões em andamento</SectionTitle>
         <MissionsPanel missions={missions} onClaim={rewards.claimOne} claiming={rewards.claiming} />
+        {scratchCard}
       </PanelShell>
     );
   }
@@ -62,6 +67,7 @@ export function MissionsSheet({ snapshot, rewards, seenGoals, onClose }: Mission
       <div role="tabpanel" aria-label={LABELS[section]} className="mt-3">
         <ClaimAll rewards={rewards} />
         {section === "today" ? <Today snapshot={snapshot} rewards={rewards} /> : <More snapshot={snapshot} rewards={rewards} />}
+        {section === "today" && scratchCard}
       </div>
     </PanelShell>
   );

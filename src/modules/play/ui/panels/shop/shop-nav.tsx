@@ -9,7 +9,7 @@ type News = ReadonlySet<ShopSection>;
 
 type ShopMenuProps = { groups: readonly SectionGroup[]; current: SectionGroup; news: News; onOpen: (group: SectionGroup) => void };
 
-/** Groups of the shop, on the side (one row to swipe on phones). The chest sells nothing, so it stands apart. */
+/** Groups of the shop, on the side. On phones, one row to swipe: the width leaves the last one cut, to show there is more. */
 export function ShopMenu({ groups, current, news, onOpen }: ShopMenuProps) {
   const list = useRef<HTMLDivElement>(null);
   // On phones the group that opens may be past the end of the row.
@@ -32,10 +32,7 @@ export function ShopMenu({ groups, current, news, onOpen }: ShopMenuProps) {
           data-group={group.key}
           aria-selected={group.key === current.key}
           onClick={() => onOpen(group)}
-          className={cx(
-            "gm-board-tab relative flex w-19 shrink-0 flex-col items-center gap-0.5 p-1 text-xs leading-tight sm:w-auto sm:flex-row sm:gap-2 sm:px-2 sm:py-1.5 sm:text-left sm:text-base",
-            group.key === "chest" && "sm:mt-3",
-          )}
+          className="gm-board-tab relative flex w-[21%] min-w-17 shrink-0 flex-col items-center gap-0.5 px-0.5 py-1 text-xs leading-tight sm:w-auto sm:min-w-0 sm:flex-row sm:gap-2 sm:px-2 sm:py-1.5 sm:text-left sm:text-base"
         >
           <span aria-hidden className={cx("gm-icon size-6 sm:size-7", group.icon)} />
           <span>

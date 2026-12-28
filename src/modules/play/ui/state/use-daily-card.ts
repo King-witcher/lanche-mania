@@ -9,7 +9,7 @@ const FIRST_LEVEL_TO_OFFER = 2;
 /**
  * The scratch card: it opens by itself from the moment today's place is
  * available until the player closes it, scratched or not. If the day turns with
- * the game open, it is offered again. Its button opens it at any time.
+ * the game open, it is offered again. The missions open it at any time.
  */
 export function useDailyCard({ loyalty, progress }: GameSnapshot) {
   const available = progress.level >= FIRST_LEVEL_TO_OFFER;

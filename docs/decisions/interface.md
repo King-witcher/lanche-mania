@@ -2,6 +2,33 @@
 
 [Índice de decisões](../decisions.md). Mais recente no topo.
 
+## 2026-12-28 — Fogão vazio com contorno, no lugar do "+"
+
+**Problema** (levantado pelo usuário): o "+" ficava sobre todo fogão vazio, até na casa do vizinho, onde quem visita não cozinha.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Fogão vazio | Contorno verde, sem nada em cima. Com o mouse, o contorno claro de sempre | Uma fila de "+" poluía a cozinha. Sem marca nenhuma descartado: nada diria que dá para cozinhar ali |
+| Pronto, cozinhando e estragado | Continuam só com a bolha do prato | Contorno em todos foi testado: com fogões encostados, um cobre o do outro e as cores viram listras. A bolha ainda diz qual é o prato |
+| Na visita | Fogão vazio sem marca. "Limpar" continua no estragado | Só se destaca o que dá para fazer ali |
+| Na edição | Sem contorno | Ali o destaque é o do móvel escolhido |
+
+## 2026-12-28 — Cada canto do HUD responde a uma pergunta
+
+**Pedido do usuário:** uma revisão geral do HUD, sem encher a tela de atalhos. O perfil tinha virado o lugar de tudo, e a barra guardava um botão que quase não se usa.
+
+| Tema | Decisão | Motivo / alternativa descartada |
+|---|---|---|
+| Regra | Em cima, à esquerda, como a casa vai; na barra, o que se faz todo dia; nos cantos de baixo, o que espera agora e depois some; no avatar, o jogador e o jogo | Botão novo só entra se couber em uma delas |
+| Barra | Cardápio, Despensa, Loja, Decorar, Missões e Vizinhos. Seis é o que cabe no celular em pé | "Cardápio" e "Despensa" já quase se encostam |
+| Equipe | Sai da barra e vai para [Melhorias, na loja](decoracao.md#2026-12-28--melhorias-na-loja-e-o-baú-em-decorar) | São 8 garçons ao todo, o último no nível 39 |
+| Decorar | Entra na barra e abre a edição, com Loja e Baú. **Substitui** "Editar" em [Cardápio na barra, no lugar de Editar](#2026-12-22--cardápio-na-barra-no-lugar-de-editar) | Hoje há coleções, presentes e troféus no baú, e só se chegava à edição clicando em um móvel. Um botão só para o Baú descartado: decorar é mover, comprar e tirar do baú |
+| Avatar | Abre um menu curto: Editar (perfil), Compartilhar, Novidades, Música, Efeitos e Sair da conta. **Substitui** o que [Topo sem molduras](#2026-12-23--topo-sem-molduras-tela-cheia-e-menos-texto-na-loja) e [As novidades das versões anteriores](#2026-12-27--as-novidades-das-versões-anteriores) dizem do perfil | "Novidades" no meio do formulário também perdia o que não foi salvo. Uma engrenagem à parte descartada: dois botões para coisas raras |
+| Som | Vai para esse menu; na visita, continua no topo. **Substitui** o som em [Clientes/h sai do topo](#2026-12-27--clientesh-sai-do-topo-e-vai-para-o-card-da-nota). Tela cheia fica à mão | Desligar a música continua a dois toques |
+| Raspadinha | No canto só enquanto a do dia espera; depois, em Missões | Raspada, o botão passava o dia sem nada a oferecer |
+| Conta e senha | Fora por enquanto. Quando existir, uma linha própria no menu | Perfil é o que os vizinhos veem; conta é só do jogador |
+| Cartão da missão | Começa recolhido também no celular deitado | Aberto, cobria a barra |
+
 ## 2026-12-27 — As novidades das versões anteriores
 
 **Problema** (levantado pelo usuário): às vezes saem várias versões no mesmo dia, e quem joga pode não acompanhar tudo. Um popup

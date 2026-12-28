@@ -25,6 +25,9 @@ Decisão nova: entra no topo do arquivo do tema **e** no topo da linha do tempo 
 
 | Data | Decisão | Tema |
 |---|---|---|
+| 2026-12-28 | [Fogão vazio com contorno, no lugar do "+"](decisions/interface.md#2026-12-28--fogão-vazio-com-contorno-no-lugar-do-) | Interface |
+| 2026-12-28 | [Melhorias na loja, e o Baú em Decorar](decisions/decoracao.md#2026-12-28--melhorias-na-loja-e-o-baú-em-decorar) | Móveis, decoração e editor |
+| 2026-12-28 | [Cada canto do HUD responde a uma pergunta](decisions/interface.md#2026-12-28--cada-canto-do-hud-responde-a-uma-pergunta) | Interface |
 | 2026-12-27 | [As novidades das versões anteriores](decisions/interface.md#2026-12-27--as-novidades-das-versões-anteriores) | Interface |
 | 2026-12-27 | [Visitar junto, também nos vizinhos do jogo](decisions/vizinhos.md#2026-12-27--visitar-junto-também-nos-vizinhos-do-jogo) | Vizinhos |
 | 2026-12-27 | [Mensagens que esperam ser lidas, e quem dorme](decisions/vizinhos.md#2026-12-27--mensagens-que-esperam-ser-lidas-e-quem-dorme) | Vizinhos |

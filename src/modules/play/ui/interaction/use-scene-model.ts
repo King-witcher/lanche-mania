@@ -57,9 +57,10 @@ export function useSceneModel(options: Options): { sceneSnapshot: SceneSnapshot;
       sweepable: new Set(sweepableIds.split(",")),
       mailboxIsButton: isSociable,
       meIsButton: isSociable,
+      marksFreeStoves: isPlaying,
       isCovered,
     }),
-    [modeApi.sceneView, offers, sweepableIds, isSociable, isCovered],
+    [modeApi.sceneView, offers, sweepableIds, isPlaying, isSociable, isCovered],
   );
   return { sceneSnapshot, sceneView };
 }

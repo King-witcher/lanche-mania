@@ -42,7 +42,7 @@ export function EditBar({ cafe, selected, keepsakes, buyAnother, showChest, canU
   return (
     <div className={cx(ui.panel, "pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 px-3 py-2")}>
       <p className="pr-3 text-sm leading-tight">
-        <span className="gm-title block text-base">{furniture ? pieceNameOf(furniture, keepsakes) : "Modo edição"}</span>
+        <span className="gm-title block text-base">{furniture ? pieceNameOf(furniture, keepsakes) : "Decorar"}</span>
         {chair && !chair.seat ? (
           <span className="font-bold text-[#c2403c]">{SEAT_PROBLEM_TEXT[chair.problem]}</span>
         ) : (

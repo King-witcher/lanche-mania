@@ -4,14 +4,13 @@ import type { LetterView } from "@/modules/social/client";
 import { storedCount } from "./layout-ops";
 import { canOffer, type PieceOffer } from "./piece-offer";
 
-export type PanelKind = "menu" | "pantry" | "shop" | "staff" | "missions" | "neighbors";
+export type PanelKind = "menu" | "pantry" | "shop" | "missions" | "neighbors";
 
 /**
- * `lines` shows the same pieces by style line instead of by kind; `comfort`, the comfort of the
- * whole house; `chest`, what the player put away; `xp_boost`, the
- * double XP; `event:<key>`, the collection of an event, while it lasts.
+ * `lines` shows the same pieces by style line instead of by kind; `staff`, the waiters; `comfort`,
+ * the comfort of the whole house; `xp_boost`, the double XP; `event:<key>`, the collection of an event, while it lasts.
  */
-export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "expansion" | "comfort" | "chest" | "xp_boost" | `event:${string}`;
+export type ShopSection = FurnitureKind | SurfaceKind | SupplyKind | "lines" | "staff" | "expansion" | "comfort" | "xp_boost" | `event:${string}`;
 
 /** What the player is writing to a neighbor: there may be something to lose in it. */
 export type Draft =
@@ -44,7 +43,9 @@ export type Overlay =
   /** What each level gives, up to the next one. */
   | { kind: "levels" }
   | { kind: "sell"; itemId: string }
-  /** Sells pieces straight from the chest. */
+  /** What the player put away. */
+  | { kind: "chest" }
+  /** Sells pieces straight from it. */
   | { kind: "sell-stored"; furnitureKey: string }
   /** Offers the next level of a stove, or other models in place of a piece. */
   | { kind: PieceOffer; itemId: string }
